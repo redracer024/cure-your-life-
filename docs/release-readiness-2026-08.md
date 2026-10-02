@@ -1,5 +1,18 @@
 # Release Readiness Report — 2026-08-07
 
+> **HISTORICAL SNAPSHOT (2026-08-07, Batch 35).** The branch, commit, and status
+> facts below describe the codebase **as it stood at report time** on branch
+> `experiment/3d-medical-ui`. This document is kept for the external-prerequisite
+> record only. The current release state — including the trust, privacy,
+> safety-language, and release-hardening pass — lives in
+> `docs/release-hardening-checklist.md`, which supersedes the status labels here.
+>
+> Label scheme used by the current checklist (and applied to the stale
+> "browser-pending" items below):
+> `VERIFIED IN CODE` (source/test assertions), `TESTED LOCALLY` (ran green in
+> this checkout), `REQUIRES DEPLOYED VERIFICATION` (needs the production
+> environment or a real browser against it).
+
 > **Product:** BodySignal
 > **Tagline:** Explore the whole pattern.
 > **Branch:** `experiment/3d-medical-ui`
@@ -150,7 +163,7 @@ All areas verified green as of this report.
 | Assessment session storage | PASS | `tmp-validate-assessment-session-storage.ts` |
 | Assessment session | PASS | `tmp-validate-assessment-session.ts` |
 | Assessment ownership | PASS | `tmp-validate-assessment-ownership.ts` |
-| Assessment UI (static) | PASS | `tmp-validate-assessment-ui.ts` (406/406 static assertions; 32 browser-dependent tests pending) |
+| Assessment UI (static) | PASS | `tmp-validate-assessment-ui.ts` (406/406 static assertions `VERIFIED IN CODE`; 32 browser-dependent tests `REQUIRES DEPLOYED VERIFICATION`) |
 | Questions | PASS | `tmp-validate-questions.ts` |
 | Branding | PASS | `tmp-validate-brand-identity.ts` |
 | Production config | PASS | `tmp-validate-production-config.ts` |
@@ -180,7 +193,7 @@ npx tsx tmp-validate-scoped-ui.ts               PASS
 npx tsx tmp-validate-assessment-session-storage.ts  PASS
 npx tsx tmp-validate-assessment-session.ts      PASS
 npx tsx tmp-validate-assessment-ownership.ts    PASS
-npx tsx tmp-validate-assessment-ui.ts           PASS (406 static; 32 browser-pending)
+npx tsx tmp-validate-assessment-ui.ts           PASS (406 static VERIFIED IN CODE; 32 browser-pending REQUIRES DEPLOYED VERIFICATION)
 npx tsx tmp-validate-questions.ts               PASS
 ```
 
@@ -218,7 +231,7 @@ Targeted smoke tests were run. Full browser suite was **not** run. See §5.
 | Item | Notes |
 |------|-------|
 | Full browser validation (all assessment specs) | Not run in this batch — targeted smoke tests only. See §6. |
-| `tmp-validate-assessment-ui.ts` | Browser-dependent; 32 tests pending in this headless CLI environment. Pre-existing, unrelated to BodySignal auth/billing/security. |
+| `tmp-validate-assessment-ui.ts` | Browser-dependent; 32 tests pending in this headless CLI environment (`REQUIRES DEPLOYED VERIFICATION`). Pre-existing, unrelated to BodySignal auth/billing/security. |
 | SMTP / email delivery | Supabase `mailer_autoconfirm=true`, no SMTP configured. Password reset and confirmation emails will not send until configured. |
 | Production domain | `APP_URL` is set to `https://example.com` placeholder in `.env.example`. The **CURRENT LIVE RENDER ORIGIN** is `https://bodysignal-xa18.onrender.com`. Server fails closed if `APP_URL` is missing. |
 | Service-role rotation | The Supabase `service_role` key was previously referenced in a development chat (Supabase project: `psurstxfufkqqtpuaxel`) and must be rotated before production deployment. Local `.env` and `.env.local` contain the old key. |

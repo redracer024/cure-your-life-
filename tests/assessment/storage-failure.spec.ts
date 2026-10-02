@@ -10,13 +10,13 @@ import {
 
 test.describe('storage failure handling', () => {
   test('load failure shows a non-blocking notice and the quiz starts fresh', async ({ page }) => {
-    await page.context().addInitScript(() => {
+    await page.context().addInitScript((key) => {
       const orig = Storage.prototype.getItem;
-      Storage.prototype.getItem = function (key) {
-        if (key === 'cure-life-assessment-session') throw new Error('forced read failure');
-        return orig.call(this, key);
+      Storage.prototype.getItem = function (item: string) {
+        if (item === key) throw new Error('forced read failure');
+        return orig.call(this, item);
       };
-    });
+    }, STORAGE_KEY);
     const dialog = await openAssessment(page);
     await expect(dialog.getByRole('heading', { name: 'Somatic Pattern Assessment' })).toBeVisible();
     const notice = page.locator('[role="status"]').filter({ hasText: /may not survive/ });
@@ -43,17 +43,17 @@ test.describe('storage failure handling', () => {
   });
 
   test('one-time write failure shows a notice, then clears after a successful save', async ({ page }) => {
-    await page.context().addInitScript(() => {
+    await page.context().addInitScript((key) => {
       const orig = Storage.prototype.setItem;
       let failedOnce = false;
-      Storage.prototype.setItem = function (key, value) {
-        if (key === 'cure-life-assessment-session' && !failedOnce) {
+      Storage.prototype.setItem = function (item: string, value: string) {
+        if (item === key && !failedOnce) {
           failedOnce = true;
           throw new Error('forced assessment write failure');
         }
-        return orig.call(this, key, value);
+        return orig.call(this, item, value);
       };
-    });
+    }, STORAGE_KEY);
     const dialog = await openAssessment(page);
     await expect(dialog.getByRole('heading', { name: 'Somatic Pattern Assessment' })).toBeVisible();
     const failNotice = page.locator('[role="status"]').filter({ hasText: /could not be saved/ });

@@ -29,6 +29,42 @@ export const invisibleOnePattern: PatternEntry =   {
       'Loneliness associated with remaining difficult to know',
       'Persistent or concerning physical or mental-health symptoms should be evaluated by a qualified professional',
     ],
+    stressAndBody: [
+      'Some people notice that attention goes outward toward other people\'s comfort, reactions, and impressions, while their own physical state goes unexamined.',
+      'Breathing may become quieter or shallower when attention turns toward them, and settle again once the focus moves elsewhere.',
+      'Posture, gaze, voice, and movement may become smaller or more restrained during moments of being watched or evaluated.',
+      'Fatigue is commonly reported after long stretches of self-monitoring, social events, or sustained self-presentation.',
+      'Withdrawal, mental distance, or reduced expressiveness may follow prolonged exposure to attention.',
+      'Sleep can become harder during periods where someone feels observed, exposed, or responsible for how they are perceived.',
+      'These observations do not establish one cause, diagnosis, or history.',
+      'New, severe, persistent, or concerning symptoms require evaluation by a qualified healthcare professional.',
+    ],
+    symbolicBodyMap: [
+      {
+        area: 'Silhouette',
+        meaning: 'Symbolically, a silhouette may represent the deliberate work of taking up less space — fewer opinions, smaller preferences, and a lighter claim on attention.',
+      },
+      {
+        area: 'Voice',
+        meaning: 'As a metaphor, the voice may represent the distance between knowing what you want and being willing to be heard saying it.',
+      },
+      {
+        area: 'Gaze',
+        meaning: 'Symbolically, looking away may represent reducing contact with being seen, evaluated, or remembered.',
+      },
+      {
+        area: 'Background',
+        meaning: 'As a reflective image, the background may represent a position that feels safer than the center of the room, and also harder to be found in.',
+      },
+      {
+        area: 'Veil',
+        meaning: 'Metaphorically, a veil may represent the parts of a person that stay covered even inside close relationships.',
+      },
+      {
+        area: 'Unopened Letter',
+        meaning: 'Symbolically, an unopened letter may represent preferences, ambitions, and needs that were never brought into the room.',
+      },
+    ],
     subPatterns: [
       {
         id: 'invisible-presence-minimizer',
@@ -71,13 +107,6 @@ export const invisibleOnePattern: PatternEntry =   {
           'What risk am I responding to, and how current is it?',
           'What level of visibility would serve me without exposing more than I choose?',
           'What contribution do I want included even if I remain low-profile?',
-        ],
-        relatedPatternIds: [
-          'invisible-one',
-          'silenced-one',
-          'shame-bearer',
-          'avoidant-one',
-          'hypervigilant-one',
         ],
         relatedResponseIds: [
           'self-erasure',
@@ -127,12 +156,6 @@ export const invisibleOnePattern: PatternEntry =   {
           'Is the praise accurate, exaggerated, incomplete, or unsafe?',
           'What credit belongs to me without taking credit from anyone else?',
           'Would accepting this acknowledgment support fair opportunity or compensation?',
-        ],
-        relatedPatternIds: [
-          'invisible-one',
-          'shame-bearer',
-          'perfectionist',
-          'silenced-one',
         ],
         relatedResponseIds: [
           'approval-seeking',
@@ -184,13 +207,6 @@ export const invisibleOnePattern: PatternEntry =   {
           'Is the background role chosen, imposed, or simply familiar?',
           'What form of recognition would preserve privacy while accurately reflecting contribution?',
         ],
-        relatedPatternIds: [
-          'invisible-one',
-          'silenced-one',
-          'avoidant-one',
-          'controller',
-          'overloaded-one',
-        ],
         relatedResponseIds: [
           'protective-derailment',
           'self-erasure',
@@ -239,13 +255,6 @@ export const invisibleOnePattern: PatternEntry =   {
           'What actual risk would greater visibility create?',
           'What opportunity requires only limited disclosure rather than full exposure?',
           'What would pursuit look like if recognition were private, gradual, or controlled?',
-        ],
-        relatedPatternIds: [
-          'invisible-one',
-          'perfectionist',
-          'shame-bearer',
-          'avoidant-one',
-          'controller',
         ],
         relatedResponseIds: [
           'self-erasure',
@@ -297,13 +306,6 @@ export const invisibleOnePattern: PatternEntry =   {
           'Could credit, compensation, or inclusion occur without public exposure?',
           'What boundary would make acknowledgment more acceptable?',
         ],
-        relatedPatternIds: [
-          'invisible-one',
-          'shame-bearer',
-          'entangled-one',
-          'unheld-one',
-          'overloaded-one',
-        ],
         relatedResponseIds: [
           'approval-seeking',
           'reassurance-seeking',
@@ -353,13 +355,6 @@ export const invisibleOnePattern: PatternEntry =   {
           'Which adaptations are chosen skills and which feel unavailable to stop?',
           'Where can I express disagreement or preference without serious cost?',
           'What part of me is currently known only in fragments?',
-        ],
-        relatedPatternIds: [
-          'invisible-one',
-          'silenced-one',
-          'shame-bearer',
-          'entangled-one',
-          'unheld-one',
         ],
         relatedResponseIds: [
           'approval-seeking',
@@ -411,13 +406,6 @@ export const invisibleOnePattern: PatternEntry =   {
           'What risk do I associate with another person knowing about it?',
           'Is support unavailable, unsafe, unwanted, or simply difficult to request?',
           'What limited request or boundary would preserve autonomy while making the need accurate?',
-        ],
-        relatedPatternIds: [
-          'invisible-one',
-          'unheld-one',
-          'over-responsible-one',
-          'overloaded-one',
-          'avoidant-one',
         ],
         relatedResponseIds: [
           'self-erasure',
@@ -584,17 +572,17 @@ export const invisibleOnePattern: PatternEntry =   {
       'I am the one few people truly know.',
     ],
     relationshipLenses: [
-      { context: 'dating', title: 'Dating', description: 'They may be attentive, accommodating, and present while revealing very little about their own preferences, ambitions, fears, or emotional depth. Their partner may enjoy the lack of demands at first, then become frustrated by the absence of a clearly expressed person to know. Intimacy remains limited because meaningful closeness requires some degree of visibility.' },
-      { context: 'partnership', title: 'Long-Term Partnership', description: 'Even after years together, important parts of them may remain concealed. They may share routines and responsibilities while withholding dreams, disappointments, pride, anger, and desire. Their partner may sense distance without understanding what is missing. The Invisible One may feel lonely while also resisting the exposure required to become more fully known.' },
-      { context: 'friendships', title: 'Friendships', description: 'They may listen carefully, show up reliably, and know a great deal about their friends while offering only selected fragments of themselves. Others may assume they are private, easygoing, or unaffected. The friendship can feel warm yet uneven because the Invisible One remains difficult to know.' },
-      { context: 'parenting', title: 'Parenting', description: 'They may struggle to model visible self-expression, pride, authority, or personal preference. Their children may know what the parent does for them but know less about who the parent is. The parent may also avoid celebrations, photographs, recognition, or leadership moments that would place attention on them.' },
-      { context: 'work', title: 'Work', description: 'They may be capable, reliable, and repeatedly overlooked. They may soften their ideas, fail to state their goals, decline visible assignments, or let others present their work. They may feel resentful about being overlooked while also recognizing that consistently minimizing their contributions makes recognition less likely.' },
-      { context: 'conflict', title: 'Conflict', description: 'Conflict creates visibility. Their preferences, limits, mistakes, anger, and values may suddenly become observable. They may withdraw, redirect, agree prematurely, or reduce their position to avoid becoming the focus. Unlike the Silenced One, the central fear is not only speaking. It is being exposed, evaluated, and remembered.' },
-      { context: 'receiving', title: 'Receiving Care', description: 'Receiving care places attention on their internal experience. They may minimize distress, refuse help, joke, redirect the conversation, or insist that someone else needs support more. Care can feel less like comfort and more like being examined.' },
+      { context: 'dating', title: 'Dating', description: 'The Invisible One may be attentive, adaptable, and easy to be around, and reveal strikingly little about what they actually want. Early on that reads as low maintenance. Later it reads as an absence: a partner who cannot name a preference, a plan, or a fear. Intimacy requires being known, and being known requires being visible, which is the exact risk the pattern avoids. The other person may feel they are dating a role rather than a person, and may start filling in the blanks with guesses. The need underneath is connection without exposure being dangerous. The direct alternative is offering one specific, low-stakes piece of self: an opinion, a memory, something wanted. Repair: \'I have been keeping the conversation on you. Here is something about me.\'' },
+      { context: 'partnership', title: 'Long-Term Partnership', description: 'Years in, parts of the person may still be unshared: ambitions, disappointments, pride, anger, desire. A partner may sense distance without being able to name its source, and may assume the problem is with them. The Invisible One may feel lonely inside a good relationship while also resisting the exact exposure that would end the loneliness. Both people can end up settling for a warm, workable arrangement neither would describe as close. The underlying need is to be met as a whole person, not only as the helpful, undemanding one. A direct alternative is one deliberate disclosure a week, small and specific. Repair: \'I keep things level so I do not have to be seen. That has been lonely, and I would like to change it.\'' },
+      { context: 'friendships', title: 'Friendships', description: 'Friends may know the pattern well and the person barely. Listening, showing up, remembering, and never asking for much creates friendships that are warm and structurally thin. Friends may assume the person is private or unaffected and simply stop probing. The Invisible One may then feel overlooked by people who were never given much to notice. Underneath, the need is to be known rather than merely appreciated. The more direct alternative is volunteering something before being asked, even briefly. Repair: \'I know I mostly listen. I have things going on too, and I would like to tell you about them.\'' },
+      { context: 'parenting', title: 'Parenting', description: 'Children learn what is modeled. A parent who never claims a preference, takes credit, or asks for help can teach, without meaning to, that these things are not permitted. Children may know the parent\'s role and very little of the parent\'s person: what they wanted, feared, or were proud of. Celebrations, photographs, and public moments may be avoided, and a child may read that avoidance as disinterest in them. The need underneath is to be present enough to be remembered. The direct alternative is claiming one small visible stake, such as saying what you would like to do on a birthday. Repair: \'I skipped that because attention makes me uncomfortable. It was important to you, and I should have come.\'' },
+      { context: 'work', title: 'Work', description: 'The Invisible One can be capable, consistent, and repeatedly overlooked. They may soften their ideas in meetings, let someone else present their work, avoid roles that carry visibility, and decline the chance to state a goal. Colleagues may genuinely not know what they want, including advancement. The pattern then supplies the explanation: being overlooked starts to feel like proof rather than an outcome with contributing causes. The underlying need is recognition that does not require becoming a performer. A direct alternative is claiming authorship once, in writing, where it is tolerable. Repair: \'I let that be presented by someone else. I would like to be credited for it going forward.\'' },
+      { context: 'conflict', title: 'Conflict', description: 'Conflict is difficult partly because it makes a person visible: preferences, limits, mistakes, and anger all become observable. The pattern encourages withdrawing, agreeing early, or shrinking the position until the disagreement ends. The other person may leave believing there was no disagreement and then face unexplained distance afterwards. Underneath, the need is to hold a position while being watched. The more direct alternative is stating one limit and staying in the room for two minutes after saying it. Repair: \'I agreed to end the conversation. I did not actually agree with you.\'' },
+      { context: 'receiving', title: 'Receiving Care', description: 'Care turns attention inward, which is uncomfortable. The response may be to minimize, joke, redirect to someone else\'s needs, or insist the gesture was unnecessary. The other person may experience their care as unwanted and quietly stop offering it. The need underneath is comfort that does not require being examined. The direct alternative is accepting one offer without explaining or deflecting, even if it feels awkward. Repair: \'I turned that into a joke because being looked after is uncomfortable. I am glad you offered.\'' },
     ],
     nervousSystemProfile: {
-      defaultResponse: 'A common response may involve becoming quieter, less expressive, or more likely to deflect attention when visibility feels uncomfortable.',
-      threatScan: 'Some people notice that they become highly aware of being watched, evaluated, praised, photographed, questioned, or asked to speak about themselves.',
+      defaultResponse: 'A common response may involve becoming quieter, less expressive, or more likely to deflect attention when visibility feels uncomfortable. Before any deliberate choice, the person may already be shrinking their posture, softening their voice, minimizing an achievement, or handing credit to someone else. From the inside this can feel like modesty, or like the safest available option in a room where being noticed has carried a cost. From the outside it may look like calm, agreeableness, or a lack of ambition. The response tends to guard against evaluation, envy, or expectation, and it often begins before the person notices they have disappeared.',
+      threatScan: 'Some people notice that they become highly aware of being watched, evaluated, praised, photographed, questioned, or asked to speak about themselves. What counts as danger is often not criticism alone but attention itself, since praise and scrutiny can feel equally exposing. Ambiguous cues may be read as impending judgment: a glance, a pause, a raised eyebrow, or an invitation to share. The scan can miss ordinary safety, and it can miss the person\'s own wants, which may go unspoken for years. Under stress it generalizes until any recognition feels like a trap rather than a gift.',
       activationSigns: [
         'A sudden sense of exposure when attention shifts toward them.',
         'Increased awareness of heartbeat, breathing, facial warmth, or muscle tension during visible moments.',
@@ -621,19 +609,19 @@ export const invisibleOnePattern: PatternEntry =   {
       ],
     },
     wisdomPerspectives: [
-      { id: 'buddhism', label: 'Buddhism', question: 'What attachment may be narrowing your life?', content: 'A Buddhist lens might examine attachment to invisibility as a guarantee of safety. The strategy may once have reduced harm, yet clinging to it in every setting can limit connection and choice. This perspective does not deny that visibility can carry real risks. It asks whether the person can respond to the present situation rather than treating every form of attention as the same danger.', reflection: 'Where is invisibility still protecting you? Where has it begun to restrict a life you now want?' },
-      { id: 'stoicism', label: 'Stoicism', question: 'What is within your control, and what is not?', content: 'The Invisible One may attempt to control how others perceive them by appearing neutral, undemanding, ordinary, or difficult to evaluate. Yet other people\'s opinions remain outside their control. A Stoic perspective asks the person to focus instead on whether their actions reflect their own judgment, values, and chosen responsibilities.', reflection: 'What would you express or pursue if you stopped trying to prevent everyone from forming an opinion of you?' },
-      { id: 'somatic', label: 'Somatic Perspective', question: 'What changes when attention turns toward you?', content: 'Some people notice changes in posture, gaze, breathing, voice, or movement when they become the focus of attention. These responses do not prove one cause or history. Somatic reflection asks what happens during visible moments and whether the person can remain present without forcing themselves to perform, expand, or appear confident.', reflection: 'When someone notices or praises you, what changes in your posture, gaze, voice, or attention? What would help you remain present for five more seconds without deflecting?' },
-      { id: 'chakra', label: 'Chakra and Yogic Tradition', question: 'How might visibility and presence be explored symbolically?', content: 'Within chakra traditions, the throat center is symbolically associated with expression, the solar plexus with personal agency, the heart with connection, and the root with belonging. As a reflective framework, these images may help someone consider where they minimize their voice, authority, emotional presence, or right to occupy space. They are metaphors, not claims about energy states or physical symptoms.', reflection: 'Where do you make yourself less visible than you want to be? What form of presence would feel chosen rather than forced?' },
-      { id: 'symbolic', label: 'Symbolic Perspective', question: 'If this pattern were a story, what role would the person be playing?', content: 'The Invisible One is the uncredited figure at the edge of the scene. Their work affects the story, but their name rarely appears. They observe, contribute, and sometimes protect others from behind the curtain. The curtain offers safety, yet it also prevents anyone from responding to the person standing behind it.', reflection: 'Where are you contributing from behind a curtain? What part of you wants to be acknowledged without being placed on display?' },
-      { id: 'mythology', label: 'Mythology', question: 'What happens when safety depends on remaining unrecognized?', content: 'In stories, hidden heirs and disguised figures often survive by concealing their identity. The disguise protects them, but it also prevents recognition, belonging, and full participation in their own life. The Invisible One may live inside a similar bargain: anonymity reduces exposure, yet it also keeps their abilities, desires, and identity outside the story others can respond to.', reflection: 'What part of you has been living under a disguise? What would become possible if one trusted person recognized it?' },
+      { id: 'buddhism', label: 'Buddhism', question: 'What attachment may be narrowing your life?', content: 'A Buddhist lens might examine attachment to invisibility as a guarantee of safety. The strategy may once have reduced real harm, yet clinging to it in every setting can limit connection and choice. Attachment also runs the other way, in the craving for approval that makes exposure feel unbearable. This perspective does not deny that visibility can carry risks. It asks whether the person can respond to the present situation rather than treating every form of attention as the same danger, and whether being seen might be met without the whole self being placed on display.', reflection: 'Where is invisibility still protecting you? Where has it begun to restrict a life you now want?' },
+      { id: 'stoicism', label: 'Stoicism', question: 'What is within your control, and what is not?', content: 'The Invisible One may attempt to control how others perceive them by appearing neutral, undemanding, ordinary, or difficult to evaluate. Yet other people\'s opinions remain outside their control—and, as it turns out, so does invisibility. A Stoic perspective asks the person to focus instead on whether their actions reflect their own judgment, values, and chosen responsibilities. What is up to us is what we express and pursue; what is not is whether it is approved. The practice is to act from one\'s own assessment rather than from a prediction about other people\'s reactions.', reflection: 'What would you express or pursue if you stopped trying to prevent everyone from forming an opinion of you?' },
+      { id: 'somatic', label: 'Somatic Perspective', question: 'What changes when attention turns toward you?', content: 'Some people notice changes in posture, gaze, breathing, voice, or movement when they become the focus of attention—a closing of the shoulders, a downward glance, a smaller voice. These responses do not prove one cause or a history, and they may be as ordinary as the physical signs of being watched. Somatic reflection asks what happens during visible moments, and whether the person can remain present without forcing themselves to perform, expand, or appear confident. The aim is tolerance rather than transformation: staying for a few more seconds, and letting the posture settle on its own.', reflection: 'When someone notices or praises you, what changes in your posture, gaze, voice, or attention? What would help you remain present for five more seconds without deflecting?' },
+      { id: 'chakra', label: 'Chakra and Yogic Tradition', question: 'How might visibility and presence be explored symbolically?', content: 'A symbolic reading through the chakra traditions might look first to the throat, associated with expression and the right to speak, and to the root, associated with belonging and the ground of being. The solar plexus, tied to personal power, and the heart, tied to connection, complete the map. Used gently and without any claim about physiology, these images can invite someone to notice where visibility feels withheld—voice, belonging, agency, or warmth—and whether being seen can be met without the whole self being placed on display.', reflection: 'Where do you make yourself less visible than you want to be? What form of presence would feel chosen rather than forced?' },
+      { id: 'symbolic', label: 'Symbolic Perspective', question: 'If this pattern were a story, what role would the person be playing?', content: 'The Invisible One is the uncredited figure at the edge of the scene. Their work affects the story, but their name rarely appears; they observe, contribute, and sometimes protect others from behind a curtain. The curtain offers safety, and it also prevents anyone from responding to the person standing behind it. The image is not of someone with nothing to show, but of someone whose contribution is real and unnamed. It asks where the work is being done offstage, and what part of the person would like to be acknowledged without being put on display.', reflection: 'Where are you contributing from behind a curtain? What part of you wants to be acknowledged without being placed on display?' },
+      { id: 'mythology', label: 'Mythology', question: 'What happens when safety depends on remaining unrecognized?', content: 'In stories, hidden heirs and disguised figures often survive by concealing their identity—Odysseus returns in rags, and the disguised traveler is recognized only at the last moment. The disguise protects them, and it also delays recognition, belonging, and full participation in their own life. The Invisible One may live inside a similar bargain: anonymity reduces exposure, while it also keeps their abilities, desires, and identity outside the story others can respond to. The myth asks when the disguise has stopped being a strategy and become a place to live.', reflection: 'What part of you has been living under a disguise? What would become possible if one trusted person recognized it?' },
     ],
     recoveryRoadmap: [
-      { stage: 1, title: 'Notice the Disappearing Act', goal: 'Recognize the reflex to minimize, redirect, and conceal.', description: 'The Invisible One begins by noticing ordinary moments of self-erasure: deflecting praise, omitting meaningful details, hiding preferences, softening accomplishments, or automatically choosing the background. The purpose is observation, not shame.', practice: 'For one week, record moments when you reduced your visibility. Note what happened, what you feared might happen, and what you did next.' },
-      { stage: 2, title: 'Claim Small Visibility', goal: 'Practice being known in low-pressure situations.', description: 'Visibility does not have to begin with public performance. It can begin with stating a preference, accepting a compliment, showing someone a piece of work, or sharing a genuine reaction without immediately minimizing it.', practice: 'Each day, share one preference, accomplishment, opinion, or feeling with someone reasonably safe.' },
-      { stage: 3, title: 'Stay Present While Seen', goal: 'Increase tolerance for attention without performing or disappearing.', description: 'The goal is not to become comfortable with every form of attention. It is to notice the urge to redirect or vanish and remain present slightly longer when the situation is safe enough. Visibility becomes an experience to evaluate, not an automatic emergency.', practice: 'When receiving safe attention, pause before deflecting. Take one breath, say "thank you" or answer honestly, and remain in the moment for five additional seconds.' },
-      { stage: 4, title: 'Reclaim Preference and Ambition', goal: 'Allow wants, talents, and goals to become visible.', description: 'The Invisible One may hide not only vulnerability but also pride, desire, competence, attractiveness, creativity, and ambition. This stage involves admitting what they want without immediately dismissing it as selfish, unrealistic, or attention-seeking.', practice: 'Write down one thing you want that would require being seen. Identify the smallest visible action that moves toward it.' },
-      { stage: 5, title: 'Choose Your Presence', goal: 'Replace automatic invisibility with deliberate choice.', description: 'Healing does not require constant visibility. Privacy, modesty, and stepping back can remain healthy choices. The change is that presence and privacy are selected according to the situation rather than dictated by fear. The person can step forward without surrendering boundaries and step back without disappearing from their own life.', practice: 'Each day, choose one moment to be more visible and one moment to protect your privacy intentionally. Notice the difference between choice and reflex.' },
+      { stage: 1, title: 'Notice the Disappearing Act', goal: 'Recognize the reflex to minimize, redirect, and conceal.',        description: 'The Invisible One begins by noticing ordinary moments of self-erasure: deflecting praise, omitting meaningful details, hiding preferences, softening accomplishments, or automatically choosing the background. The purpose is observation, not shame, because these moves have usually been protective rather than careless. A worked example: someone asks how a project went, and the answer becomes \'it was fine\' instead of naming the part that was actually yours. Recording these moments turns a reflex into something visible enough to reconsider.', practice: 'For one week, record moments when you reduced your visibility. Note what happened, what you feared might happen, and what you did next.' },
+      { stage: 2, title: 'Claim Small Visibility', goal: 'Practice being known in low-pressure situations.',        description: 'Visibility does not have to begin with public performance. It can begin with stating a preference, accepting a compliment, showing someone a piece of work, or sharing a genuine reaction without immediately minimizing it. Low stakes matter here, because the point is to collect evidence that being known does not have to be dangerous. An example is answering \'what do you want to eat\' with a real answer instead of \'whatever you like\', then noticing that nothing bad follows.', practice: 'Each day, share one preference, accomplishment, opinion, or feeling with someone reasonably safe.' },
+      { stage: 3, title: 'Stay Present While Seen', goal: 'Increase tolerance for attention without performing or disappearing.',        description: 'The goal is not to become comfortable with every form of attention. It is to notice the urge to redirect or vanish and remain present slightly longer when the situation is safe enough. Visibility becomes an experience to evaluate rather than an automatic emergency. Small units of exposure help: staying for one extra breath before deflecting, hearing a compliment without countering it, and letting the moment end on its own terms rather than being cut short by reflex.', practice: 'When receiving safe attention, pause before deflecting. Take one breath, say "thank you" or answer honestly, and remain in the moment for five additional seconds.' },
+      { stage: 4, title: 'Reclaim Preference and Ambition', goal: 'Allow wants, talents, and goals to become visible.',        description: 'The Invisible One may hide not only vulnerability but also pride, desire, competence, attractiveness, creativity, and ambition. This stage involves admitting what they want without immediately dismissing it as selfish, unrealistic, or attention-seeking. Naming a want to oneself is separate from announcing it, and it is where the pattern usually loosens first. An example: writing down \'I would like to lead this\' and letting it stand as a real sentence instead of a joke.', practice: 'Write down one thing you want that would require being seen. Identify the smallest visible action that moves toward it.' },
+      { stage: 5, title: 'Choose Your Presence', goal: 'Replace automatic invisibility with deliberate choice.',        description: 'Healing does not require constant visibility. Privacy, modesty, and stepping back can remain healthy choices. The change is that presence and privacy are selected according to the situation rather than dictated by fear. Recurrence is normal, especially in unfamiliar rooms or around old audiences, and the practice is not to prevent it but to notice it and choose again. The person can step forward without surrendering boundaries and step back without disappearing from their own life.', practice: 'Each day, choose one moment to be more visible and one moment to protect your privacy intentionally. Notice the difference between choice and reflex.' },
     ],
     originalQuotes: [
       'You are not invisible because you have nothing to show. You learned that showing yourself carried a cost.',

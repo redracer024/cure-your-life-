@@ -88,13 +88,6 @@ export const controllerPattern: PatternEntry =   {
           'Would another method still satisfy safety, quality, legality, and the agreement?',
           'What responsibility am I carrying that makes this standard feel nonnegotiable?',
         ],
-        relatedPatternIds: [
-          'controller',
-          'perfectionist',
-          'over-responsible-one',
-          'overloaded-one',
-          'martyr',
-        ],
         relatedResponseIds: [
           'critical-evaluation',
           'defensive-response',
@@ -145,13 +138,6 @@ export const controllerPattern: PatternEntry =   {
           'Was feedback requested, required, or simply available to give?',
           'What is already sufficient, effective, or complete?',
         ],
-        relatedPatternIds: [
-          'controller',
-          'perfectionist',
-          'shame-bearer',
-          'martyr',
-          'over-responsible-one',
-        ],
         relatedResponseIds: [
           'critical-evaluation',
           'defensive-response',
@@ -200,13 +186,6 @@ export const controllerPattern: PatternEntry =   {
           'What information would actually change my next action?',
           'Do I still own this responsibility, or have I only transferred the task?',
           'What monitoring could be replaced by documentation, checkpoints, authority, or a reliable system?',
-        ],
-        relatedPatternIds: [
-          'controller',
-          'hypervigilant-one',
-          'overloaded-one',
-          'perfectionist',
-          'over-responsible-one',
         ],
         relatedResponseIds: [
           'protective-derailment',
@@ -257,13 +236,6 @@ export const controllerPattern: PatternEntry =   {
           'What evidence am I trying to establish through performance?',
           'Would I still choose this level of effort without recognition or comparison?',
           'What part of my life receives less attention while I continue proving this?',
-        ],
-        relatedPatternIds: [
-          'controller',
-          'perfectionist',
-          'shame-bearer',
-          'overloaded-one',
-          'invisible-one',
         ],
         relatedResponseIds: [
           'approval-seeking',
@@ -316,13 +288,6 @@ export const controllerPattern: PatternEntry =   {
           'What is the cost of deciding now, and what is the cost of continued delay?',
           'What threshold would make the current evidence sufficient?',
         ],
-        relatedPatternIds: [
-          'controller',
-          'avoidant-one',
-          'perfectionist',
-          'over-responsible-one',
-          'hypervigilant-one',
-        ],
         relatedResponseIds: [
           'critical-evaluation',
           'over-explaining',
@@ -373,13 +338,6 @@ export const controllerPattern: PatternEntry =   {
           'What part must remain stable, and what part could adapt?',
           'Would the original plan still be chosen if we were starting with today’s information?',
         ],
-        relatedPatternIds: [
-          'controller',
-          'perfectionist',
-          'over-responsible-one',
-          'overloaded-one',
-          'avoidant-one',
-        ],
         relatedResponseIds: [
           'defensive-response',
           'critical-evaluation',
@@ -429,13 +387,6 @@ export const controllerPattern: PatternEntry =   {
           'Which context is necessary for accuracy, and which context mainly protects how I am viewed?',
           'Have I addressed both intent and effect?',
           'What remains true even if the other person interprets the event differently?',
-        ],
-        relatedPatternIds: [
-          'controller',
-          'silenced-one',
-          'shame-bearer',
-          'over-responsible-one',
-          'perfectionist',
         ],
         relatedResponseIds: [
           'over-explaining',
@@ -590,17 +541,18 @@ export const controllerPattern: PatternEntry =   {
       'I am the one who can never relax.',
     ],
     relationshipLenses: [
-      { context: 'dating', title: 'Dating', description: 'They plan the dates, choose the restaurants, and decide the pace of the relationship. Their partner may feel swept up, but also infantilized. The Controller mistakes control for care. They may choose partners who are passive or accommodating—someone who won\'t challenge their need for control. Over time, the dynamic becomes hierarchical, not partnership.' },
-      { context: 'partnership', title: 'Long-Term Partnership', description: 'The Controller becomes the manager of the household, finances, and decisions. Their partner may initially appreciate the reliability, but over time they feel stifled. Small decisions are made without consultation. The partner may stop offering opinions, knowing they will be overruled. The Controller resents the passivity, not seeing they created it. Love becomes performance of logistics.' },
-      { context: 'friendships', title: 'Friendships', description: 'They plan the catch-ups, coordinate the logistics, and decide the activities. Their friends may find them reliable but also exhausting. The Controller may give unsolicited advice about their friends\' lives. They may also feel resentful when friends don\'t follow their advice. Their friendships are less about sharing and more about being the one who manages everything.' },
-      { context: 'parenting', title: 'Parenting', description: 'The Controller parent plans every hour, manages every outcome, and struggles to let their children make mistakes. They may feel that if they don\'t control everything, their children will fail. This leads to children who lack agency and may rebel or withdraw. The Controller parent is exhausted but cannot stop, because stopping would mean confronting the fear beneath the control.' },
-      { context: 'work', title: 'Work', description: 'They are the person who cannot let go of a project. They micromanage, check in, and redo others\' work. They are considered efficient—but also difficult to work with. They may be promoted to leadership positions but struggle to delegate or trust their team. Their stress is invisible because they appear to be managing everything well. They are managing, but they are not leading.' },
-      { context: 'conflict', title: 'Conflict', description: 'They cannot tolerate conflict because it is a loss of control. They may shut down, escalate, or become rigid. They cannot rest until the conflict is resolved—and often only if resolved their way. They may apologize quickly to restore order, or argue relentlessly to prove their perspective is right. The goal is not resolution—it is the return of control.' },
-      { context: 'receiving', title: 'Receiving Care', description: 'Receiving is unbearable. It means yielding control. They may not know how to be cared for because they have always been the one in charge. They may subtly direct any care offered, or reject it entirely. They may find the experience of vulnerability so uncomfortable that they avoid it at all costs. The cost is never being truly supported.' },
+      { context: 'dating', title: 'Dating', description: 'Early dating is often run like a project with good intentions: the plan, the reservation, the route, the timing. The other person may feel swept up, and also slightly managed, like a passenger on a trip they did not help design. The pattern shows up when their preferences arrive as variables to be accommodated rather than contributions to be welcomed, and when spontaneity starts to feel like exposure. The need underneath is safety in the face of uncertainty, which is real and is not usually served by a partner who has stopped offering opinions. The direct alternative is deliberately leaving a decision open: \'You choose, and I will not optimize it.\' Repair: \'I planned straight over you. What would you have picked?\'' },
+      { context: 'partnership', title: 'Long-Term Partnership', description: 'The Controller often becomes the manager of the household, the finances, and the calendar. A partner may initially appreciate the reliability and then notice they have stopped being consulted. Small decisions get made alone, opinions quietly stop being offered, and the resulting passivity gets read as not caring. That reading closes the loop on itself: less input produces more control, which produces less input. Both people can contribute to that, and neither is usually being cruel. The underlying need is predictability and safety, which is legitimate. A direct alternative is explicit shared authority over named domains, and tolerating a different result. Repair: \'I made that decision without you. I would rather have your input, even if it changes the plan.\'' },
+      { context: 'friendships', title: 'Friendships', description: 'The Controller plans the catch-ups, coordinates the logistics, and generally decides what the group does. Friends may experience them as reliable and also tiring, especially when advice arrives unrequested and their choices get quietly evaluated. When friends do not follow the advice, hurt or irritation tends to follow, and the friendship can start to feel like an ongoing review. Underneath, the need is a stable social world that does not spring surprises. The more direct alternative is asking before advising, and letting a friend\'s plan stand even when a better one is easy to see. Repair: \'I gave you a solution you did not ask for. Tell me what you actually wanted from me.\'' },
+      { context: 'parenting', title: 'Parenting', description: 'The impulse is to plan every hour and prevent every avoidable mistake, because a mistake can feel like proof of failure rather than a normal part of growing up. Children may respond by becoming hesitant, by deferring every decision upward, or by rebelling against an oversight that never relaxes. Some learn to hide problems instead of bringing them forward. The need underneath is protection, which is real. The direct alternative is matching supervision to age and actual risk, and letting children own outcomes they can survive. Repair matters more than prevention: \'I took over because I was worried. That was mine. What would you like to do next time?\'' },
+      { context: 'work', title: 'Work', description: 'The pattern shows up as redoing other people\'s work, checking in more often than needed, and refusing to let go of any part of a project. Colleagues may see efficiency and also difficulty. Promotion to leadership often exposes the gap between managing work and leading people: delegation stalls, information concentrates, and the team stays dependent on one person. The underlying need is not domination but a genuine fear that things will fail if they are not watched. A direct alternative is handing over a defined piece with real authority and agreeing in advance what done looks like. Repair: \'I kept checking because I did not trust the handover. Let us define it once so I can stop hovering.\'' },
+      { context: 'conflict', title: 'Conflict', description: 'Conflict is where tolerance runs out, because it is precisely the loss of control this pattern exists to prevent. Responses may swing between rigidity, escalation, and a fast apology that restores calm without addressing anything. The other person may learn to end discussions quickly, which lowers surface tension and leaves the underlying issue untouched. Underneath, the need is to remain safe while something is unresolved, which is possible but takes practice. The more direct alternative is staying in the conversation after the discomfort arrives, for one more minute, without forcing a resolution today. Repair: \'I rushed to settle that so I could stop feeling unsettled. I would rather come back to it when I can hear you.\'' },
+      { context: 'receiving', title: 'Receiving Care', description: 'Care requires yielding, which can feel close to unbearable here. The person may direct how the help is given, correct it, decline it entirely, or accept it while remaining visibly braced. The other person may end up feeling like an assistant rather than a partner, and may stop offering anything that cannot be tightly specified in advance. The need underneath is permission to be supported without becoming responsible for the support. The direct alternative is accepting one act of care with no corrections and no repayment. Repair: \'I managed the help you offered. I would like to try receiving it as it comes.\'' },
+      { context: 'substance', title: 'Alcohol, Substances, and Control', description: 'When someone close is using alcohol or drugs, control can begin to feel like safety. The person may count drinks, watch speech or movement, track coming and going, control access to money or vehicles, check whether promises were kept, or create increasingly detailed rules around the next possible episode.\n\nSome restrictions are legitimate safety measures. Protecting children, preventing impaired driving, securing shared money, or responding to violence is not the same thing as trying to control another adult\'s recovery. The useful distinction is whether an action protects something you are actually responsible for or attempts to manage another person\'s choices from the outside.\n\nChecking and rule-making can also temporarily reduce anxiety. When a rule fails, the temptation is often to make the next rule tighter. But another adult\'s substance use cannot be supervised into recovery.\n\nThe practical work is deciding what you control on your side: your money, transportation, home, participation, safety, and access to outside help. Where violence, child danger, impaired driving, overdose risk, or medical danger are present, immediate safety comes first. Detox and withdrawal decisions belong with medical professionals.' },
     ],
     nervousSystemProfile: {
-      defaultResponse: 'A common pattern may involve a state of high alert vigilance—the body and mind preparing to manage, correct, or intervene. Control may serve as a way of maintaining a sense of safety.',
-      threatScan: 'The threat-scan may be calibrated to signs of chaos, unpredictability, or loss of order. Some people notice they detect small deviations that others don\'t feel and experience a somatic response—a tight chest, a drop in the gut, a surge of urgency.',
+      defaultResponse: 'A common pattern may involve a state of high-alert vigilance in which the body and mind prepare to manage, correct, or intervene. Before any deliberate choice, the person may already be scanning the room, tightening a plan, or stepping in to handle something that is technically fine. From the inside this can feel like responsibility, or like the only way to keep a bad outcome from arriving. From the outside it may look like competence, or like difficulty letting anything alone. Control may function as a way of maintaining a sense of safety, and the response often begins before the person notices they have taken over.',
+      threatScan: 'The threat-scan may be calibrated to signs of chaos, unpredictability, or loss of order. Some people notice they detect small deviations others do not feel, and experience a bodily response—a tight chest, a drop in the gut, a surge of urgency. A changed plan, an unanswered message, or a variable left open can register as danger even when nothing is wrong. What counts as threat is often uncertainty itself rather than any specific harm. The scan can miss evidence that things proceed well without supervision, and under stress it tightens until more of the world looks like something that must be handled.',
       activationSigns: [
         'Gripped posture—jaw clenched, shoulders braced, chest tight.',
         'Rapid, shallow breathing that reinforces the sense of emergency.',
@@ -627,12 +579,12 @@ export const controllerPattern: PatternEntry =   {
       ],
     },
     wisdomPerspectives: [
-      { id: 'buddhism', label: 'Buddhism', question: 'What attachment creates suffering here?', content: 'The Controller is attached to outcome—the belief that they can and must engineer the future. This attachment creates chronic anxiety because the future is inherently unknowable. Buddhism points to the futility of this grasping: the more you try to control, the more you suffer. The attachment is to a self that must be in charge, but the self is not fixed—it cannot hold everything.', reflection: 'What would happen if you released the need to know the outcome? What if you trusted that things could work out without your constant management?' },
-      { id: 'stoicism', label: 'Stoicism', question: 'What is within your control, and what is not?', content: 'The Controller has confused their domain: they are trying to control things they cannot—others\' actions, outcomes, the future. Stoicism teaches a simple distinction: only your own judgment, choices, and intentions are within your control. You can plan, but you cannot ensure the plan works. You can influence, but you cannot force outcomes. Releasing the illusion of control is the beginning of peace.', reflection: 'What are you trying to control that is not yours to control? What if you limited your energy to your own actions?' },
-      { id: 'somatic', label: 'Somatic Perspective', question: 'What is the body preparing for when it holds everything so tightly?', content: 'The body may be preparing for chaos. It has learned that the world is unpredictable and dangerous. The shoulders brace. The jaw clenches. The breath becomes shallow. This is not a choice—it is a somatic adaptation to a past where chaos was a threat. The body is living in a past that is no longer present. It does not know it is safe to relax.', reflection: 'Where do you feel control in your body? What would happen if you consciously released that grip for a moment?' },
+      { id: 'buddhism', label: 'Buddhism', question: 'What attachment creates suffering here?', content: 'The Controller may be attached to outcome—to the belief that the future can and must be engineered. That attachment produces chronic anxiety, because the future cannot be secured by effort alone. Craving for certainty and aversion to the unplanned both pull attention toward managing. Buddhism does not tell the person to stop caring; it questions the grasping, and the fixed self-image of the one who must always be in charge. Releasing the outcome is not passivity. It is noticing that control was never the ground of safety it appeared to be, and that the grip itself is a source of the tension being managed.', reflection: 'What would happen if you released the need to know the outcome? What if you trusted that things could work out without your constant management?' },
+      { id: 'stoicism', label: 'Stoicism', question: 'What is within your control, and what is not?', content: 'The Controller may have confused their domain, trying to govern things that were never theirs: other people\'s choices, the future, the result of the plan. Stoicism draws a firm line. What is up to us is our own judgment, intention, and action; what is not is the outcome or another person\'s conduct. One can plan carefully and still hold the plan loosely, which is what the reserve clause is for. The practice is not to stop influencing the world but to stop requiring certainty from it, and to put energy into the choices that are actually within reach.', reflection: 'What are you trying to control that is not yours to control? What if you limited your energy to your own actions?' },
+      { id: 'somatic', label: 'Somatic Perspective', question: 'What is the body preparing for when it holds everything so tightly?', content: 'The body may be braced for chaos, holding a readiness shaped by experience: shoulders up, jaw set, breath shallow, hands gripping. These are observations, not proof of a cause or a history, and they may persist long after the situation that shaped them has changed. A gripping posture is expensive to maintain, and it can make it hard to register that the present is calm. Somatic reflection asks the person to notice the grip and occasionally test releasing it for a moment—not to force relaxation, but to learn what the body does when it is no longer on duty.', reflection: 'Where do you feel control in your body? What would happen if you consciously released that grip for a moment?' },
       { id: 'chakra', label: 'Chakra and Yogic Tradition', question: 'Where is power and control out of balance?', content: 'Within chakra traditions, the solar plexus center is symbolically associated with personal will and direction, the heart with connection, and the root with grounded safety. As a reflective framework, the Controller may experience their energy as concentrated in will and management, while the sense of open connection or trust in support feels less available. These images are not claims about energy states—they are metaphors that can help someone ask where their attention is distributed and what may be asking for more balance.', reflection: 'What would it feel like to lead from the heart instead of the solar plexus? What would you trust if you didn\'t have to control it?' },
-      { id: 'symbolic', label: 'Symbolic Perspective', question: 'If this pattern were a story, what role would you be playing?', content: 'The Controller is the General who refuses to surrender, even when the battle has ended. They are the one who stands guard at the gate, convinced that if they sleep, the enemy will enter. They are the captain who will not relinquish the wheel, even in calm seas. The role is exhausting, but they have forgotten that they can step down.', reflection: 'What would happen if you stopped guarding? What would you see if you allowed yourself to rest in the safety that is already present?' },
-      { id: 'mythology', label: 'Mythology', question: 'Which myth captures the cost of constant control?', content: 'The myth of Sisyphus captures this pattern—the endless, futile effort of controlling what cannot be controlled. But there is also the story of Prometheus, who tried to outwit the gods and was bound to a rock. The Controller is bound to their own system. They have become a prisoner of their own vigilance.', reflection: 'What would it mean to be unchained? What would you do with the freedom of not having to manage everything?' },
+      { id: 'symbolic', label: 'Symbolic Perspective', question: 'If this pattern were a story, what role would you be playing?', content: 'The Controller is the General who refuses to surrender after the battle has ended, the guard at a gate that no longer needs guarding, the captain who will not give up the wheel in calm seas. The role is exhausting, and its cost is hidden, because holding everything together looks like strength from the outside. Underneath the armor is a person who has forgotten that stepping down is allowed. The image does not ask for carelessness or for abandoning real duties. It asks what the guard is protecting now, and whether the danger being prevented is still the one actually present.', reflection: 'What would happen if you stopped guarding? What would you see if you allowed yourself to rest in the safety that is already present?' },
+      { id: 'mythology', label: 'Mythology', question: 'Which myth captures the cost of constant control?', content: 'Sisyphus captures the endless quality of managing what cannot finally be managed, pushing the same stone knowing it will roll back. Prometheus, who tried to outwit the gods, was bound to a rock—a fitting image for the one chained to their own vigilance. Another figure is Atlas, holding up a sky that others may not have asked him to carry. These myths do not say that effort is pointless or that care is a fault. They ask a narrower question: which burdens are genuinely yours, and what becomes possible when the ones you did not have to hold are set down.', reflection: 'What would it mean to be unchained? What would you do with the freedom of not having to manage everything?' },
     ],
     recoveryRoadmap: [
       { stage: 1, title: 'Notice the Urgency', goal: 'Recognize the somatic signal of control—the spike of anxiety that says "you must act now."', description: 'The Controller is driven by a sense of urgency that feels like necessity. The first stage is noticing this signal as a signal, not a truth. It\'s the body\'s anxiety, not the world\'s emergency. You can pause and observe it without acting on it.', practice: 'The Urgency Pause: when you feel the urge to correct or take over, pause for five breaths. Notice the sensation of urgency. You don\'t have to act on it.' },

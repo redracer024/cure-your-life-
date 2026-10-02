@@ -1,6 +1,5 @@
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
-import { SomaticShaderCanvas } from '../SomaticShaderCanvas';
 import { triggerHapticPattern, getSymptomHapticPattern, shiftHue } from '../../lib/ailmentHelpers';
 import { getCategoryImage } from './ailmentCardImages';
 
@@ -76,15 +75,15 @@ export function AilmentHeroCard({ enriched, isSelected, onSelect, categoryMeta, 
                         ? 'border-white/40 text-white shadow-[0_0_25px_rgba(255,255,255,0.15)]'
                         : 'border-white/10 text-slate-300 group-hover:border-white/30 group-hover:text-white'
                         }`}>
-                        {/* Shader Background */}
-                        <div className={`absolute -inset-2 -z-10 transition-all duration-700 ${isSelected ? 'opacity-100 scale-110 rotate-6' : 'opacity-40 group-hover/btn:opacity-80 group-hover/btn:scale-110 group-hover/btn:rotate-3'
-                            }`}>
-                            <SomaticShaderCanvas
-                                colorA={hexToRgbNormalized(categoryMeta.color)}
-                                colorB={hexToRgbNormalized(categoryMeta.color, 0.4)}
-                                intensity={isSelected ? 1.4 : 0.8}
-                            />
-                        </div>
+                        {/* Decorative glow background (CSS fallback — no per-card WebGL context) */}
+                        <div
+                            className={`absolute -inset-2 -z-10 transition-all duration-700 ${isSelected ? 'opacity-100 scale-110 rotate-6' : 'opacity-40 group-hover/btn:opacity-80 group-hover/btn:scale-110 group-hover/btn:rotate-3'
+                                }`}
+                            style={{
+                                background: `radial-gradient(60% 120% at 22% 30%, ${shiftHue(categoryMeta.color, index * 8)}66 0%, transparent 70%), radial-gradient(70% 120% at 78% 72%, ${categoryMeta.color}55 0%, transparent 75%)`,
+                                filter: 'blur(6px)',
+                            }}
+                        />
 
                         {/* Button Content Overlay */}
                         <div className="absolute inset-[1px] rounded-[11px] bg-black/60 group-hover/btn:bg-black/40 transition-colors duration-500 -z-10" />

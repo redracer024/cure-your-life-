@@ -1,10 +1,9 @@
 export function isMediaUrlSafe(url: string): boolean {
   try {
-    const parsed = new URL(url, 'http://localhost');
-    const scheme = parsed.protocol.toLowerCase();
-    if (scheme !== 'https:') return false;
-    if (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1') return true;
-    return true;
+    // Root-relative media resolves on this app's origin; reject protocol-relative URLs.
+    if (url.startsWith('/') && !url.startsWith('//')) return true;
+    const parsed = new URL(url);
+    return parsed.protocol.toLowerCase() === 'https:';
   } catch {
     return false;
   }

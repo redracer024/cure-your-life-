@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { PremiumProvider, usePremium } from './context/PremiumContext';
-import { CurrentSignalProvider, useCurrentSignal } from './context/CurrentSignalContext';
+import { CurrentSignalProvider } from './context/CurrentSignalContext';
 import { AppLayout } from './components/layout/AppLayout';
 import { Navigation } from './components/Navigation';
 import { AuthSection } from './components/AuthSection';
@@ -12,9 +12,9 @@ import { TabContentRouter } from './components/layout/TabContentRouter';
 import { AppErrorBoundary } from './components/AppErrorBoundary';
 import { useDecoderState } from './hooks/useDecoderState';
 import { useDictionaryNavigation } from './hooks/useDictionaryNavigation';
-import type { JournalPromptData } from './hooks/useDictionaryNavigation';
-import { navigateToDictionaryForSignal } from './lib/dictionaryHandoff';
+import type { JournalPromptData, TabType } from './hooks/useDictionaryNavigation';
 import { authFetch } from './lib/supabaseClient';
+import { getCoreAilments } from './data';
 import { MedicalDisclosureModal, hasDisclosureAcknowledged, MEDICAL_DISCLOSURE_VERSION } from './components/legal/MedicalDisclosureModal';
 
 function AppInner() {
@@ -23,6 +23,10 @@ function AppInner() {
   const decoder = useDecoderState(premium.isPremium, premium.setShowPaywall);
   const dict = useDictionaryNavigation();
   const [showQuiz, setShowQuiz] = useState(false);
+  const [pendingMessageRecordId, setPendingMessageRecordId] = useState<string | null>(null);
+  const [pendingMessagePersonId, setPendingMessagePersonId] = useState<string | null>(null);
+  const [pendingDraftPersonId, setPendingDraftPersonId] = useState<string | null>(null);
+  const [pendingAttachmentSection, setPendingAttachmentSection] = useState<string | null>(null);
   const [disclosureOpen, setDisclosureOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
   const [disclosureAcknowledged, setDisclosureAcknowledged] = useState(() => hasDisclosureAcknowledged());
@@ -76,7 +80,7 @@ function AppInner() {
     requireDisclosure(() => setShowQuiz(true));
   }, [requireDisclosure]);
 
-  const handleSetActiveTab = useCallback((tab: 'dictionary' | 'decoder' | 'daily' | 'journal' | 'patterns' | 'lenses') => {
+  const handleSetActiveTab = useCallback((tab: TabType) => {
     if (tab === 'decoder') {
       openDecoder();
     } else if (tab === 'journal') {
@@ -90,11 +94,37 @@ function AppInner() {
     dict.setActiveTab('lenses');
   }, [dict]);
 
-  const { currentSignal } = useCurrentSignal();
+  const handleOpenAttachmentPattern = useCallback((patternId: string) => {
+    dict.setHighlightPatternId(patternId);
+    dict.setActiveTab('patterns');
+  }, [dict]);
 
-  const handleExploreSignal = useCallback(() => {
-    navigateToDictionaryForSignal(currentSignal, dict);
-  }, [currentSignal, dict]);
+  React.useEffect(() => {
+    const navigate = (event: Event) => {
+      const tab = (event as CustomEvent<TabType>).detail;
+      if (tab === 'journal' || tab === 'attachment' || tab === 'eventReflection' || tab === 'regulation' || tab === 'messageLab' || tab === 'safeScripts' || tab === 'pause' || tab === 'speakToVoid') dict.setActiveTab(tab);
+    };
+    const receiveMessageDraft = (event: Event) => {
+      const detail: unknown = (event as CustomEvent<unknown>).detail;
+      if (typeof detail === 'string') {
+        dict.setPendingMessageDraft(detail);
+        setPendingDraftPersonId(null);
+      } else if (detail && typeof detail === 'object' && 'text' in detail && typeof detail.text === 'string') {
+        dict.setPendingMessageDraft(detail.text);
+        setPendingDraftPersonId('personId' in detail && typeof detail.personId === 'string' ? detail.personId : null);
+      }
+    };
+    const attachmentSection = (event: Event) => {
+      const section = (event as CustomEvent<string>).detail;
+      if (typeof section !== 'string') return;
+      setPendingAttachmentSection(section);
+      dict.setActiveTab('attachment');
+    };
+    window.addEventListener('bodysignal:navigate', navigate);
+    window.addEventListener('bodysignal:message-draft', receiveMessageDraft);
+    window.addEventListener('bodysignal:attachment-section', attachmentSection);
+    return () => { window.removeEventListener('bodysignal:navigate', navigate); window.removeEventListener('bodysignal:message-draft', receiveMessageDraft); window.removeEventListener('bodysignal:attachment-section', attachmentSection); };
+  }, [dict.setActiveTab, dict.setPendingMessageDraft]);
 
   return (
     <AppLayout>
@@ -134,7 +164,28 @@ function AppInner() {
           onOpenJournal={handleOpenJournal}
           journalPromptData={dict.journalPromptData}
           onOpenLenses={handleOpenLenses}
-          onExploreSignal={handleExploreSignal}
+          onOpenAttachmentPattern={handleOpenAttachmentPattern}
+          pendingMessageDraft={dict.pendingMessageDraft}
+          onConsumeMessageDraft={() => { dict.setPendingMessageDraft(null); setPendingDraftPersonId(null); }}
+          pendingDraftPersonId={pendingDraftPersonId}
+          initialAttachmentSection={pendingAttachmentSection}
+          onOpenMessage={(recordId, personId) => { setPendingMessageRecordId(recordId ?? null); setPendingMessagePersonId(personId ?? null); dict.setActiveTab('messageLab'); }}
+          pendingMessageRecordId={pendingMessageRecordId}
+          pendingMessagePersonId={pendingMessagePersonId}
+          onConsumeMessageRecord={() => { setPendingMessageRecordId(null); setPendingMessagePersonId(null); }}
+          onSearch={(result) => {
+            dict.setSearchQuery(result.type === 'medical' ? result.title : '');
+            dict.setSelectedCategory(result.type === 'medical' ? 'All' : null);
+            if (result.type === 'medical' && result.destination.id) {
+              const match = getCoreAilments().find((item) => item.id === result.destination.id);
+              dict.setSelectedAilment((match as import('./types').Ailment | undefined) ?? null);
+            } else {
+              dict.setSelectedAilment(null);
+            }
+            if (result.type === 'pattern' && result.destination.id) dict.setHighlightPatternId(result.destination.id);
+            if (result.type === 'attachment' && result.destination.id) setPendingAttachmentSection(result.destination.id);
+            handleSetActiveTab(result.destination.tab);
+          }}
         />
       </div>
       <AssessmentQuizHost

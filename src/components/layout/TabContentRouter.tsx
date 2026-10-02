@@ -1,22 +1,39 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { Compass, AlertCircle } from 'lucide-react';
 import { AppHeader, SearchCommandBar } from '../AppHeader';
-import { CategoryGrid } from '../ailments/CategoryGrid';
 import { CategoryDetailHeader } from '../ailments/CategoryDetailHeader';
 import { DictionarySearchHeader } from '../ailments/DictionarySearchHeader';
 import AilmentAccordionItem from '../ailments/AilmentAccordionItem';
 import { FloatingBackToTop, scrollToTop } from '../ailments/BackToTop';
 import { ArrowUp } from 'lucide-react';
-import { SymptomDecoder } from '../SymptomDecoder';
-import DailyPromptsPanel from '../DailyPromptsPanel';
-import SomaticJournalPanel from '../SomaticJournalPanel';
-import { PatternDictionary } from '../patterns/PatternDictionary';
-import { UnderstandingLenses } from '../UnderstandingLenses';
-import { BodySignalDashboard } from '../dashboard/BodySignalDashboard';
+const SymptomDecoder = lazy(() => import('../SymptomDecoder').then((module) => ({ default: module.SymptomDecoder })));
+const CategoryGrid = lazy(() => import('../ailments/CategoryGrid').then((module) => ({ default: module.CategoryGrid })));
+const DailyPromptsPanel = lazy(() => import('../DailyPromptsPanel'));
+const SomaticJournalPanel = lazy(() => import('../SomaticJournalPanel'));
+const PatternDictionary = lazy(() => import('../patterns/PatternDictionary').then((module) => ({ default: module.PatternDictionary })));
+const UnderstandingLenses = lazy(() => import('../UnderstandingLenses').then((module) => ({ default: module.UnderstandingLenses })));
+const AttachmentDynamics = lazy(() => import('../attachment/AttachmentDynamics').then((module) => ({ default: module.AttachmentDynamics })));
+const BodySignalDashboard = lazy(() => import('../dashboard/BodySignalDashboard').then((module) => ({ default: module.BodySignalDashboard })));
+const RelationshipLab = lazy(() => import('../relationships/RelationshipLab').then((module) => ({ default: module.RelationshipLab })));
+const MyBodySignal = lazy(() => import('../relationships/MyBodySignal').then((module) => ({ default: module.MyBodySignal })));
+const MessageLab = lazy(() => import('../relationships/MessageLab').then((module) => ({ default: module.MessageLab })));
+const RegulationHub = lazy(() => import('../relationships/RegulationHub').then((module) => ({ default: module.RegulationHub })));
+const SafeScripts = lazy(() => import('../relationships/SafeScripts').then((module) => ({ default: module.SafeScripts })));
+const PauseNoContact = lazy(() => import('../relationships/PauseNoContact').then((module) => ({ default: module.PauseNoContact })));
+const SpeakToVoid = lazy(() => import('../relationships/SpeakToVoid').then((module) => ({ default: module.SpeakToVoid })));
 import type { Ailment } from '../../types';
 import type { AilmentCore } from '../../types/dictionary';
 import { getCoreAilments } from '../../data';
 import type { TabType, JournalPromptData } from '../../hooks/useDictionaryNavigation';
+import type { AttachmentSectionId } from '../../types/attachment';
+
+function SectionLoadingFallback() {
+  return (
+    <div role="status" aria-live="polite" className="flex flex-1 items-center justify-center p-8 text-sm text-slate-400">
+      Loading this section…
+    </div>
+  );
+}
 
 interface TabContentRouterProps {
   activeTab: TabType;
@@ -47,7 +64,16 @@ interface TabContentRouterProps {
   onOpenJournal: (data: { sourcePatternId: string; sourcePatternName: string; prompt: string }) => void;
   journalPromptData: JournalPromptData | null;
   onOpenLenses: () => void;
-  onExploreSignal: () => void;
+  onOpenAttachmentPattern: (patternId: string) => void;
+  onSearch: (result: import('../../lib/search/unifiedSearch').UnifiedSearchResult) => void;
+  pendingMessageDraft: string | null;
+  pendingDraftPersonId: string | null;
+  initialAttachmentSection: string | null;
+  onConsumeMessageDraft: () => void;
+  onOpenMessage: (recordId?: string, personId?: string) => void;
+  pendingMessageRecordId: string | null;
+  pendingMessagePersonId: string | null;
+  onConsumeMessageRecord: () => void;
 }
 
 export const TabContentRouter: React.FC<TabContentRouterProps> = ({
@@ -66,19 +92,28 @@ export const TabContentRouter: React.FC<TabContentRouterProps> = ({
   highlightPatternId, onClearHighlightPattern,
   onOpenJournal, journalPromptData,
   onOpenLenses,
-  onExploreSignal,
+  onOpenAttachmentPattern,
+  onSearch,
+  pendingMessageDraft,
+  pendingDraftPersonId,
+  initialAttachmentSection,
+  onConsumeMessageDraft,
+  onOpenMessage,
+  pendingMessageRecordId,
+  pendingMessagePersonId,
+  onConsumeMessageRecord,
 }) => {
   if (activeTab === 'home') {
     return (
-      <BodySignalDashboard
-        onNavigateToTab={setActiveTab}
-        onExploreSignal={onExploreSignal}
-      />
+      <Suspense fallback={<SectionLoadingFallback />}>
+        <BodySignalDashboard onNavigateToTab={setActiveTab} onOpenDecoder={openDecoder} onSearch={onSearch} />
+      </Suspense>
     );
   }
 
   if (activeTab === 'dictionary') {
     return (
+      <Suspense fallback={<SectionLoadingFallback />}>
       <main className="flex-1 min-h-0 flex flex-col p-6 md:p-10 overflow-y-auto w-full space-y-8">
         <AppHeader />
         <SearchCommandBar
@@ -88,7 +123,7 @@ export const TabContentRouter: React.FC<TabContentRouterProps> = ({
           selectedCategory={selectedCategory}
         />
 
-        <div className="w-full max-w-4xl mx-auto space-y-6">
+        <div className="w-full max-w-4xl mx-auto space-y-6 mt-8 md:mt-12">
           <CategoryGrid
             categories={categories}
             selectedCategory={selectedCategory}
@@ -174,33 +209,38 @@ export const TabContentRouter: React.FC<TabContentRouterProps> = ({
 
         {selectedCategory !== null && <FloatingBackToTop />}
       </main>
+      </Suspense>
     );
   }
 
   if (activeTab === 'patterns') {
     return (
-      <PatternDictionary
-        onOpenQuiz={onOpenQuiz}
-        highlightPatternId={highlightPatternId}
-        onClearHighlight={onClearHighlightPattern}
-        onOpenJournal={onOpenJournal}
-      />
+      <Suspense fallback={<SectionLoadingFallback />}>
+        <PatternDictionary
+          onOpenQuiz={onOpenQuiz}
+          highlightPatternId={highlightPatternId}
+          onClearHighlight={onClearHighlightPattern}
+          onOpenJournal={onOpenJournal}
+        />
+      </Suspense>
     );
   }
 
   if (activeTab === 'decoder') {
     return (
-      <SymptomDecoder
-        customSymptom={customSymptom}
-        setCustomSymptom={setCustomSymptom}
-        customHabits={customHabits}
-        setCustomHabits={setCustomHabits}
-        isDecoding={isDecoding}
-        decodedResult={decodedResult}
-        decodeError={decodeError}
-        handleDecodeSymptom={handleDecodeSymptom}
-        setDecodedResult={setDecodedResult}
-      />
+      <Suspense fallback={<SectionLoadingFallback />}>
+        <SymptomDecoder
+          customSymptom={customSymptom}
+          setCustomSymptom={setCustomSymptom}
+          customHabits={customHabits}
+          setCustomHabits={setCustomHabits}
+          isDecoding={isDecoding}
+          decodedResult={decodedResult}
+          decodeError={decodeError}
+          handleDecodeSymptom={handleDecodeSymptom}
+          setDecodedResult={setDecodedResult}
+        />
+      </Suspense>
     );
   }
 
@@ -212,13 +252,35 @@ export const TabContentRouter: React.FC<TabContentRouterProps> = ({
           <h1 className="text-4xl md:text-7xl font-black uppercase tracking-tighter">Somatic<br /><span className="text-indigo-500">Reflections</span></h1>
           <p className="text-base text-slate-400 max-w-xl font-light">Write, process, and release the tension.</p>
         </div>
-        <div className="pt-4"><DailyPromptsPanel /></div>
+        <Suspense fallback={<SectionLoadingFallback />}><div className="pt-4"><DailyPromptsPanel /></div></Suspense>
       </main>
     );
   }
 
+  if (activeTab === 'relationshipLab') return <Suspense fallback={<SectionLoadingFallback />}><RelationshipLab onNavigate={setActiveTab} /></Suspense>;
+
+  if (activeTab === 'messageLab') return <Suspense fallback={<SectionLoadingFallback />}><MessageLab initialMessage={pendingMessageDraft ?? ''} initialDraftPersonId={pendingDraftPersonId ?? undefined} onConsumeInitialMessage={onConsumeMessageDraft} initialRecordId={pendingMessageRecordId ?? undefined} initialPersonId={pendingMessagePersonId ?? undefined} onConsumeInitialRecord={onConsumeMessageRecord} /></Suspense>;
+
+  if (activeTab === 'regulation') return <Suspense fallback={<SectionLoadingFallback />}><RegulationHub onNavigate={setActiveTab} /></Suspense>;
+
+  if (activeTab === 'safeScripts') return <Suspense fallback={<SectionLoadingFallback />}><SafeScripts onNavigate={setActiveTab} onUseScript={(text, personId) => { window.dispatchEvent(new CustomEvent('bodysignal:message-draft', { detail: { text, personId } })); setActiveTab('messageLab'); }} /></Suspense>;
+
+  if (activeTab === 'pause') return <Suspense fallback={<SectionLoadingFallback />}><PauseNoContact onNavigate={setActiveTab} /></Suspense>;
+
+  if (activeTab === 'speakToVoid') return <Suspense fallback={<SectionLoadingFallback />}><SpeakToVoid onNavigate={setActiveTab} onUseMessage={(text, personId) => { window.dispatchEvent(new CustomEvent('bodysignal:message-draft', { detail: { text, personId } })); setActiveTab('messageLab'); }} /></Suspense>;
+
+  if (activeTab === 'myBodySignal') return <Suspense fallback={<SectionLoadingFallback />}><MyBodySignal onNavigate={setActiveTab} onOpenMessage={onOpenMessage} /></Suspense>;
+
+  if (activeTab === 'attachment' || activeTab === 'eventReflection') {
+    return (
+      <Suspense fallback={<SectionLoadingFallback />}>
+        <AttachmentDynamics onOpenJournal={onJournalRedirect} onOpenPattern={onOpenAttachmentPattern} initialSection={(activeTab === 'eventReflection' ? 'attachment-event-reflection' : initialAttachmentSection) as AttachmentSectionId | null} />
+      </Suspense>
+    );
+  }
+
   if (activeTab === 'lenses') {
-    return <UnderstandingLenses />;
+    return <Suspense fallback={<SectionLoadingFallback />}><UnderstandingLenses /></Suspense>;
   }
 
   return (
@@ -228,7 +290,7 @@ export const TabContentRouter: React.FC<TabContentRouterProps> = ({
         <h1 className="text-4xl md:text-7xl font-black uppercase tracking-tighter">Somatic<br /><span className="text-indigo-500">Journal</span></h1>
         <p className="text-base text-slate-400 max-w-xl font-light">Log physical symptoms and decode connections.</p>
       </div>
-      <div className="pt-4"><SomaticJournalPanel initialPromptData={journalPromptData} /></div>
+      <Suspense fallback={<SectionLoadingFallback />}><div className="pt-4"><SomaticJournalPanel initialPromptData={journalPromptData} /></div></Suspense>
     </main>
   );
 };

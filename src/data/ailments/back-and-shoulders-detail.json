@@ -1,6 +1,6 @@
 [
   {
-    "id": "middle-back-problems",
+    "id": "back-middle",
     "structuredContent": {
       "version": 1,
       "laterality": {
@@ -145,7 +145,23 @@
             "First check danger signs. Then check mechanics. Then check the life pattern.",
             "The symbolism can help you listen. The red flags tell you when listening needs a doctor.",
             "Reinforce the bridge safely or keep hauling emotional luggage that should have been donated decades ago. Your choice."
-          ]
+          ],
+          "laterality": {
+            "left": {
+              "title": "The Broken Bridge",
+              "paragraphs": [
+                "Your middle back is a bridge with the left lane closed, traffic backed up behind grief that never got a proper exit ramp.",
+                "Repair the bridge safely or keep making grief commute through a closed lane. Your choice."
+              ]
+            },
+            "right": {
+              "title": "The Overstuffed Suitcase",
+              "paragraphs": [
+                "Your middle back is a suitcase packed with everyone else’s obligations until the zipper starts negotiating with God.",
+                "Unpack the suitcase safely or keep dragging everyone else’s expectations through airport security. Your choice."
+              ]
+            }
+          }
         },
         "brutal": {
           "label": "Brutally Honest",
@@ -156,7 +172,23 @@
             "The hard truth: your body may be telling you something about load, movement, posture, fear, grief, obligation, or support.",
             "The other hard truth: sometimes it is a disc, muscle, rib, nerve, lung, kidney, liver, or other physical issue. The metaphor does not get to outrank biology.",
             "Reinforce the bridge safely or keep hauling emotional luggage that should have been donated decades ago. Your choice."
-          ]
+          ],
+          "laterality": {
+            "left": {
+              "title": "The Unprocessed Grief Reality Check",
+              "paragraphs": [
+                "You may have Middle Back Pain — Left Side. You may also have a grief, loss, mourning, and emotional traffic that stopped moving pattern.",
+                "Repair the bridge safely or keep making grief commute through a closed lane. Your choice."
+              ]
+            },
+            "right": {
+              "title": "The Unreleased Duty Reality Check",
+              "paragraphs": [
+                "You may have Middle Back Pain — Right Side. You may also have a obligation, duty, responsibility, and expectations that may not be yours pattern.",
+                "Unpack the suitcase safely or keep dragging everyone else’s expectations through airport security. Your choice."
+              ]
+            }
+          }
         }
       },
       "influenceLayers": [
@@ -204,8 +236,50 @@
             "The reset is not pretending pain is emotional.",
             "It is checking safety, supporting tissue, and asking what the body no longer wants to carry."
           ]
+        },
+        {
+          "layer": 6,
+          "title": "Load Pattern",
+          "tag": "Burden",
+          "paragraphs": [
+            "Back pain often invites the question: what load is literal and what load is emotional?",
+            "Both can be true, because apparently one spine must host the whole meeting."
+          ]
+        },
+        {
+          "layer": 7,
+          "title": "Guarding Loop",
+          "tag": "Nervous System",
+          "paragraphs": [
+            "Pain can create guarding, guarding can create more pain, and stress can tighten the loop.",
+            "Breaking the loop may require movement, care, rest, boundaries, and treatment."
+          ]
         }
       ],
+      "influenceLaterality": {
+        "left": [
+          {
+            "layer": 1,
+            "title": "The Broken Bridge",
+            "tag": "Analogy",
+            "paragraphs": [
+              "Your middle back is a bridge with the left lane closed, traffic backed up behind grief that never got a proper exit ramp.",
+              "The analogy is a handle, not a diagnosis."
+            ]
+          }
+        ],
+        "right": [
+          {
+            "layer": 1,
+            "title": "The Overstuffed Suitcase",
+            "tag": "Analogy",
+            "paragraphs": [
+              "Your middle back is a suitcase packed with everyone else’s obligations until the zipper starts negotiating with God.",
+              "The analogy is a handle, not a diagnosis."
+            ]
+          }
+        ]
+      },
       "reset": {
         "title": "Thoracic Reset & Load Release",
         "modality": "Safety-First Mobility + Autonomic Downregulation",
@@ -215,7 +289,31 @@
           "If safe, sit supported or lie on your back with knees bent.",
           "Breathe in for 4 seconds and exhale for 8 seconds while softening the middle back.",
           "Ask: what physical load needs adjustment, and what old emotional weight could be set down or shared?"
-        ]
+        ],
+        "laterality": {
+          "left": {
+            "title": "Left-Side Grief Release",
+            "modality": "Safety-First Mobility + Autonomic Downregulation",
+            "steps": [
+              "Screen red flags first: trauma, fever, weakness/numbness, saddle numbness, bowel/bladder change, chest pain, severe abdominal pain, urinary symptoms, cancer history, or unexplained weight loss.",
+              "If red flags are present, seek medical care urgently.",
+              "If safe, lie on your back with knees bent or sit supported.",
+              "Breathe in for 4 seconds and exhale for 8 seconds while softening the painful side.",
+              "Ask: what physical load needs adjustment, and what emotional load needs to be set down?"
+            ]
+          },
+          "right": {
+            "title": "Right-Side Obligation Release",
+            "modality": "Safety-First Mobility + Autonomic Downregulation",
+            "steps": [
+              "Screen red flags first: trauma, fever, weakness/numbness, saddle numbness, bowel/bladder change, chest pain, severe abdominal pain, urinary symptoms, cancer history, or unexplained weight loss.",
+              "If red flags are present, seek medical care urgently.",
+              "If safe, lie on your back with knees bent or sit supported.",
+              "Breathe in for 4 seconds and exhale for 8 seconds while softening the painful side.",
+              "Ask: what physical load needs adjustment, and what emotional load needs to be set down?"
+            ]
+          }
+        }
       },
       "naturalSupport": {
         "title": "Supportive Care",
@@ -301,7 +399,7 @@
     }
   },
   {
-    "id": "lower-back-problems",
+    "id": "back-lower",
     "structuredContent": {
       "version": 1,
       "laterality": {
@@ -449,7 +547,23 @@
             "First check danger signs. Then check mechanics. Then check the life pattern.",
             "The symbolism can help you listen. The red flags tell you when listening needs a doctor.",
             "Reinforce the foundation safely or keep insisting the house should hold the whole neighborhood. Your choice."
-          ]
+          ],
+          "laterality": {
+            "left": {
+              "title": "The Lopsided Wheelbarrow",
+              "paragraphs": [
+                "Your lower back is a wheelbarrow overloaded on the left side, grinding because everything got dumped onto one wheel.",
+                "Set down the lopsided load safely or keep letting one wheel drag the whole emotional landscaping business. Your choice."
+              ]
+            },
+            "right": {
+              "title": "The Stuck Right Pedal",
+              "paragraphs": [
+                "Your lower back is a car with the right pedal stuck, trying to move forward while the mechanism jams.",
+                "Unjam the pedal safely or keep asking a frozen car to win the race. Your choice."
+              ]
+            }
+          }
         },
         "brutal": {
           "label": "Brutally Honest",
@@ -460,7 +574,23 @@
             "The hard truth: your body may be telling you something about load, movement, posture, fear, obligation, or support.",
             "The other hard truth: sometimes it is a disc, muscle, ligament, nerve, sacroiliac joint, kidney, or other physical issue. The metaphor does not get to outrank biology.",
             "Reinforce the foundation safely or keep asking the floor to do the ceiling's job. Your choice."
-          ]
+          ],
+          "laterality": {
+            "left": {
+              "title": "The Carried Burden Reality Check",
+              "paragraphs": [
+                "You may have Lower Back Pain — Left Side. You may also have a carried grief, receiving support, and burdens that may not be yours pattern.",
+                "Set down the lopsided load safely or keep letting one wheel drag the whole emotional landscaping business. Your choice."
+              ]
+            },
+            "right": {
+              "title": "The Blocked Action Reality Check",
+              "paragraphs": [
+                "You may have Lower Back Pain — Right Side. You may also have a blocked action, forward motion, and the right to move pattern.",
+                "Unjam the pedal safely or keep asking a frozen car to win the race. Your choice."
+              ]
+            }
+          }
         }
       },
       "influenceLayers": [
@@ -508,8 +638,50 @@
             "The reset is not pretending pain is emotional.",
             "It is checking safety, supporting tissue, and asking what the body no longer wants to carry."
           ]
+        },
+        {
+          "layer": 6,
+          "title": "Load Pattern",
+          "tag": "Burden",
+          "paragraphs": [
+            "Back pain often invites the question: what load is literal and what load is emotional?",
+            "Both can be true, because apparently one spine must host the whole meeting."
+          ]
+        },
+        {
+          "layer": 7,
+          "title": "Guarding Loop",
+          "tag": "Nervous System",
+          "paragraphs": [
+            "Pain can create guarding, guarding can create more pain, and stress can tighten the loop.",
+            "Breaking the loop may require movement, care, rest, boundaries, and treatment."
+          ]
         }
       ],
+      "influenceLaterality": {
+        "left": [
+          {
+            "layer": 1,
+            "title": "The Lopsided Wheelbarrow",
+            "tag": "Analogy",
+            "paragraphs": [
+              "Your lower back is a wheelbarrow overloaded on the left side, grinding because everything got dumped onto one wheel.",
+              "The analogy is a handle, not a diagnosis."
+            ]
+          }
+        ],
+        "right": [
+          {
+            "layer": 1,
+            "title": "The Stuck Right Pedal",
+            "tag": "Analogy",
+            "paragraphs": [
+              "Your lower back is a car with the right pedal stuck, trying to move forward while the mechanism jams.",
+              "The analogy is a handle, not a diagnosis."
+            ]
+          }
+        ]
+      },
       "reset": {
         "title": "Foundation Reset & Load Release",
         "modality": "Safety-First Mobility + Autonomic Downregulation",
@@ -519,7 +691,31 @@
           "If safe, lie on your back with knees bent or sit supported.",
           "Breathe in for 4 seconds and exhale for 8 seconds while softening the lower back.",
           "Ask: what physical load needs adjustment, and what emotional load needs to be set down or shared?"
-        ]
+        ],
+        "laterality": {
+          "left": {
+            "title": "Left-Side Burden Release",
+            "modality": "Safety-First Mobility + Autonomic Downregulation",
+            "steps": [
+              "Screen red flags first: trauma, fever, weakness/numbness, saddle numbness, bowel/bladder change, chest pain, severe abdominal pain, urinary symptoms, cancer history, or unexplained weight loss.",
+              "If red flags are present, seek medical care urgently.",
+              "If safe, lie on your back with knees bent or sit supported.",
+              "Breathe in for 4 seconds and exhale for 8 seconds while softening the painful side.",
+              "Ask: what physical load needs adjustment, and what emotional load needs to be set down?"
+            ]
+          },
+          "right": {
+            "title": "Right-Side Action Unblocking",
+            "modality": "Safety-First Mobility + Autonomic Downregulation",
+            "steps": [
+              "Screen red flags first: trauma, fever, weakness/numbness, saddle numbness, bowel/bladder change, chest pain, severe abdominal pain, urinary symptoms, cancer history, or unexplained weight loss.",
+              "If red flags are present, seek medical care urgently.",
+              "If safe, lie on your back with knees bent or sit supported.",
+              "Breathe in for 4 seconds and exhale for 8 seconds while softening the painful side.",
+              "Ask: what physical load needs adjustment, and what emotional load needs to be set down?"
+            ]
+          }
+        }
       },
       "naturalSupport": {
         "title": "Supportive Care",
@@ -858,25 +1054,24 @@
     "id": "shoulder-tension",
     "medical_safety": {
       "critical_alerts": [
-        "Loss of bowel or bladder control (cauda equina risk)",
-        "Numbness in the groin or saddle area",
-        "Progressive weakness, numbness, or tingling in one or both legs",
-        "Severe, unrelenting back pain that does not improve when lying down",
-        "Back pain accompanied by fever, chills, or unexplained weight loss",
-        "Back pain after a high-impact fall or vehicle collision"
+        "Sudden severe pain, deformity, or inability to move the shoulder after an injury",
+        "Shoulder pain with chest pain, shortness of breath, sweating, or pain spreading to the arm, jaw, or neck",
+        "Fever, chills, or unexplained weight loss with shoulder pain",
+        "New weakness, numbness, or tingling in the arm or hand",
+        "Severe neck pain with arm weakness or numbness, or shoulder pain after a fall or collision"
       ],
       "seek_immediate_care_if": [
-        "You experience sudden bowel or bladder dysfunction or saddle-area numbness",
-        "Your leg weakness progresses rapidly or you cannot lift your foot (foot drop)",
-        "The back pain started after major physical trauma like a car crash or high fall"
+        "Shoulder or arm pain comes with chest pain, breathlessness, sweating, or fainting",
+        "You have a shoulder injury with severe pain, deformity, or an inability to move the arm",
+        "You develop new arm weakness or numbness, or severe neck pain after trauma"
       ],
       "schedule_care_if": [
-        "Your pain persists for more than 4 to 6 weeks despite rest",
-        "The pain radiates down past your knee or may contribute to persistent numbness",
-        "You have a history of cancer, osteoporosis, or immunosuppression and develop new back pain"
+        "Shoulder stiffness, aching, or tension persists for more than a few weeks or keeps returning",
+        "Pain limits daily activity, work, or sleep, or follows a specific strain or repetitive task",
+        "You have reduced range of motion, or pain that radiates down the arm"
       ],
-      "self_care_allowed_if": "Gentle movement, stretching, and applying ice or heat may be used for mild, uncomplicated muscular soreness.",
-      "do_not_ignore": "Back and spinal symptoms must be evaluated to rule out nerve compression, infection, or structural instability.",
+      "self_care_allowed_if": "Gentle movement, posture and workstation changes, heat or ice, and rest from aggravating activity are reasonable for mild, familiar muscle tension without red flags.",
+      "do_not_ignore": "Shoulder pain with chest symptoms can signal a heart problem, and persistent shoulder pain deserves assessment.",
       "disclaimer": "This app is for education and self-reflection only. It does not diagnose, treat, prevent, or cure disease. Seek professional medical care for diagnosis, treatment, medication decisions, or urgent symptoms."
     }
   },
@@ -1891,7 +2086,7 @@
     }
   },
   {
-    "id": "upper-back-problems",
+    "id": "back-upper",
     "structuredContent": {
       "version": 1,
       "laterality": {
@@ -2048,7 +2243,23 @@
             "First check danger signs. Then check mechanics. Then check the life pattern.",
             "The symbolism can help you listen. The red flags tell you when listening needs a doctor.",
             "Repack the backpack safely or keep letting one strap hold the entire human condition. Your choice."
-          ]
+          ],
+          "laterality": {
+            "left": {
+              "title": "The Overloaded Backpack",
+              "paragraphs": [
+                "Your upper back is a backpack overloaded on the left strap, digging into the shoulder because apparently you volunteered to carry the world.",
+                "Repack the backpack safely or keep letting one strap hold the entire human condition. Your choice."
+              ]
+            },
+            "right": {
+              "title": "The Rusty Gear",
+              "paragraphs": [
+                "Your upper back is a machine with a rusty right gear, grinding every time action, expression, or movement tries to happen.",
+                "Oil the gear safely or keep expecting a rusty machine to perform miracles. Your choice."
+              ]
+            }
+          }
         },
         "brutal": {
           "label": "Brutally Honest",
@@ -2060,7 +2271,23 @@
             "The other hard truth: sometimes it is a trapezius strain, cervical disc, rib dysfunction, lung, heart, gallbladder, liver, or other physical issue. The metaphor does not get to outrank biology.",
             "Before deciding your shoulder blades are carrying ancestral responsibility for the entire bloodline, check whether you have spent fourteen hours hunched over a screen like a gargoyle with Wi-Fi. Then check the actual red flags. After anatomy gets its turn, you can investigate why you keep volunteering to manage everyone else's emotional luggage.",
             "Repack the backpack safely or keep letting one strap hold the entire human condition. Your choice."
-          ]
+          ],
+          "laterality": {
+            "left": {
+              "title": "The World on the Shoulders Reality Check",
+              "paragraphs": [
+                "You may have Upper Back Pain — Left Side. You may also have a emotional burden, sorrow, caretaking, and carrying too much pattern.",
+                "Repack the backpack safely or keep letting one strap hold the entire human condition. Your choice."
+              ]
+            },
+            "right": {
+              "title": "The Blocked Expression Reality Check",
+              "paragraphs": [
+                "You may have Upper Back Pain — Right Side. You may also have a blocked action, expression, doing, and resistance to movement pattern.",
+                "Oil the gear safely or keep expecting a rusty machine to perform miracles. Your choice."
+              ]
+            }
+          }
         }
       },
       "influenceLayers": [
@@ -2108,8 +2335,50 @@
             "The reset is not pretending pain is emotional.",
             "It is checking safety, supporting tissue, and asking what the body no longer wants to carry."
           ]
+        },
+        {
+          "layer": 6,
+          "title": "Load Pattern",
+          "tag": "Burden",
+          "paragraphs": [
+            "Back pain often invites the question: what load is literal and what load is emotional?",
+            "Both can be true, because apparently one spine must host the whole meeting."
+          ]
+        },
+        {
+          "layer": 7,
+          "title": "Guarding Loop",
+          "tag": "Nervous System",
+          "paragraphs": [
+            "Pain can create guarding, guarding can create more pain, and stress can tighten the loop.",
+            "Breaking the loop may require movement, care, rest, boundaries, and treatment."
+          ]
         }
       ],
+      "influenceLaterality": {
+        "left": [
+          {
+            "layer": 1,
+            "title": "The Overloaded Backpack",
+            "tag": "Analogy",
+            "paragraphs": [
+              "Your upper back is a backpack overloaded on the left strap, digging into the shoulder because apparently you volunteered to carry the world.",
+              "The analogy is a handle, not a diagnosis."
+            ]
+          }
+        ],
+        "right": [
+          {
+            "layer": 1,
+            "title": "The Rusty Gear",
+            "tag": "Analogy",
+            "paragraphs": [
+              "Your upper back is a machine with a rusty right gear, grinding every time action, expression, or movement tries to happen.",
+              "The analogy is a handle, not a diagnosis."
+            ]
+          }
+        ]
+      },
       "reset": {
         "title": "Upper Back Reset & Load Release",
         "modality": "Safety-First Mobility + Autonomic Downregulation",
@@ -2119,7 +2388,31 @@
           "If safe, sit supported or lie on your back with knees bent.",
           "Breathe in for 4 seconds and exhale for 8 seconds while softening the upper back and shoulder blades.",
           "Ask: what physical load needs adjustment, and what emotional load needs to be set down or shared?"
-        ]
+        ],
+        "laterality": {
+          "left": {
+            "title": "Left Upper Back Burden Release",
+            "modality": "Safety-First Mobility + Autonomic Downregulation",
+            "steps": [
+              "Screen red flags first: trauma, fever, weakness/numbness, saddle numbness, bowel/bladder change, chest pain, severe abdominal pain, urinary symptoms, cancer history, or unexplained weight loss.",
+              "If red flags are present, seek medical care urgently.",
+              "If safe, lie on your back with knees bent or sit supported.",
+              "Breathe in for 4 seconds and exhale for 8 seconds while softening the painful side.",
+              "Ask: what physical load needs adjustment, and what emotional load needs to be set down?"
+            ]
+          },
+          "right": {
+            "title": "Right Upper Back Action Release",
+            "modality": "Safety-First Mobility + Autonomic Downregulation",
+            "steps": [
+              "Screen red flags first: trauma, fever, weakness/numbness, saddle numbness, bowel/bladder change, chest pain, severe abdominal pain, urinary symptoms, cancer history, or unexplained weight loss.",
+              "If red flags are present, seek medical care urgently.",
+              "If safe, lie on your back with knees bent or sit supported.",
+              "Breathe in for 4 seconds and exhale for 8 seconds while softening the painful side.",
+              "Ask: what physical load needs adjustment, and what emotional load needs to be set down?"
+            ]
+          }
+        }
       },
       "naturalSupport": {
         "title": "Supportive Care",

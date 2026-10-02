@@ -16,7 +16,16 @@ export type TabType =
   | 'daily'
   | 'journal'
   | 'patterns'
-  | 'lenses';
+  | 'attachment'
+  | 'eventReflection'
+  | 'lenses'
+  | 'relationshipLab'
+  | 'myBodySignal'
+  | 'messageLab'
+  | 'regulation'
+  | 'safeScripts'
+  | 'pause'
+  | 'speakToVoid';
 
 export interface JournalPromptData {
   sourceType: 'pattern-journal-prompt';
@@ -40,6 +49,8 @@ export interface DictionaryNavigation {
   setHighlightPatternId: (id: string | null) => void;
   journalPromptData: JournalPromptData | null;
   setJournalPromptData: (data: JournalPromptData | null) => void;
+  setPendingMessageDraft: (message: string | null) => void;
+  pendingMessageDraft: string | null;
 }
 
 export function useDictionaryNavigation(): DictionaryNavigation {
@@ -49,6 +60,7 @@ export function useDictionaryNavigation(): DictionaryNavigation {
   const [selectedAilment, setSelectedAilment] = useState<Ailment | null>(null);
   const [highlightPatternId, setHighlightPatternId] = useState<string | null>(null);
   const [journalPromptData, setJournalPromptData] = useState<JournalPromptData | null>(null);
+  const [pendingMessageDraft, setPendingMessageDraft] = useState<string | null>(null);
 
   const categories = useMemo(() => {
     return getCategories();
@@ -86,5 +98,6 @@ export function useDictionaryNavigation(): DictionaryNavigation {
     filteredAilments, categories,
     highlightPatternId, setHighlightPatternId,
     journalPromptData, setJournalPromptData,
+    pendingMessageDraft, setPendingMessageDraft,
   };
 }

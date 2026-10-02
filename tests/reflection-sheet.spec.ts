@@ -12,8 +12,11 @@ async function dismissModals(page: Page) {
 
 async function openWorksheet(page: Page) {
   await dismissModals(page);
-  await page.getByText(CATEGORY, { exact: true }).first().click();
-  await page.getByText(AILMENT, { exact: true }).first().click();
+  // The app now opens on Home; choose the dictionary destination before picking
+  // the stable category and ailment controls.
+  await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('button', { name: 'Psychosomatic Dictionary' }).click();
+  await page.getByRole('button', { name: new RegExp(CATEGORY) }).first().click();
+  await page.getByRole('button', { name: new RegExp(AILMENT) }).first().click();
   const btn = page.getByRole('button', { name: /Reflection Worksheet/i });
   await expect(btn).toBeVisible();
   await btn.click();
@@ -33,21 +36,19 @@ test('ailment reflection worksheet: grouped same-page answering, save, restore, 
   await expect(childhoodHeader).toBeVisible();
   await expect(adulthoodHeader).toBeVisible();
 
-  // Sections are collapsible: open the two we want to answer.
+  // The reflection uses a single-open accordion to keep a long form readable.
+  // Answer in one section, then expand the next instead of requiring both open.
+  const childField = page.getByRole('textbox', { name: /What helps this child feel calm and supported before sleep/i });
+  const adultField = page.getByRole('textbox', { name: /Is this new, recurring, or worsening/i });
   await childhoodHeader.click();
-  await adulthoodHeader.click();
-  await page.waitForTimeout(600);
-
-  // 3. Answer two questions from DIFFERENT sections, inline.
-  const childField = page.getByLabel(/What helps this child/i);
-  const adultField = page.getByLabel(/Is this new, recurring, or worsening/i);
   await expect(childField).toBeVisible();
-  await expect(adultField).toBeVisible();
   await childField.fill('A calm, blame-free bedtime routine.');
+  await adulthoodHeader.click();
+  await expect(adultField).toBeVisible();
   await adultField.fill('It has been recurring for a while.');
 
   // 4. Save once.
-  const saveBtn = page.getByRole('button', { name: /Save Reflections/i });
+  const saveBtn = page.getByRole('button', { name: /Complete Session|Update Reflections/i });
   await expect(saveBtn).toBeEnabled();
   await saveBtn.click();
   await expect(page.getByText(/Reflections saved/i)).toBeVisible();
@@ -61,14 +62,16 @@ test('ailment reflection worksheet: grouped same-page answering, save, restore, 
   await page.waitForLoadState('networkidle');
   await openWorksheet(page);
   // Sections collapse by default; expand to reveal the restored answers.
-  await page.getByRole('button', { name: /CHILDHOOD.*answered/i }).click();
-  await page.getByRole('button', { name: /ADULTHOOD.*answered/i }).click();
-  await page.waitForTimeout(600);
-  await expect(page.getByLabel(/What helps this child/i)).toHaveValue('A calm, blame-free bedtime routine.', { timeout: 20000 });
-  await expect(page.getByLabel(/Is this new, recurring, or worsening/i)).toHaveValue('It has been recurring for a while.', { timeout: 20000 });
+  const restoredChildHeader = page.getByRole('button', { name: /CHILDHOOD.*answered/i });
+  const restoredAdultHeader = page.getByRole('button', { name: /ADULTHOOD.*answered/i });
+  await restoredChildHeader.click();
+  await expect(page.getByRole('textbox', { name: /What helps this child feel calm and supported before sleep/i })).toHaveValue('A calm, blame-free bedtime routine.');
+  await restoredAdultHeader.click();
+  await expect(page.getByRole('textbox', { name: /Is this new, recurring, or worsening/i })).toHaveValue('It has been recurring for a while.');
 
   // 6. Edit one answer and update once.
-  const childEdit = page.getByLabel(/What helps this child/i);
+  await restoredChildHeader.click();
+  const childEdit = page.getByRole('textbox', { name: /What helps this child feel calm and supported before sleep/i });
   await childEdit.evaluate((el, val) => {
     const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set!;
     setter.call(el, val);
@@ -78,7 +81,7 @@ test('ailment reflection worksheet: grouped same-page answering, save, restore, 
   await expect(updateBtn).toBeEnabled();
   await updateBtn.click();
   await expect(page.getByText(/Reflections saved/i)).toBeVisible({ timeout: 10000 });
-  const afterVal = await page.getByLabel(/What helps this child/i).inputValue();
+  const afterVal = await childEdit.inputValue();
   console.log('AFTER_UPDATE_VALUE=', afterVal);
   await expect(afterVal).toContain('nightlight');
 

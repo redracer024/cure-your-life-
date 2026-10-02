@@ -8,8 +8,10 @@ import {
 } from '../../../src/lib/quiz/assessmentSession';
 import type { AssessmentSession } from '../../../src/types/assessmentSession';
 import { resolveAssessmentItem } from '../../../src/lib/quiz/assessmentUiModel';
+import { getAssessmentSessionStorageKey } from '../../../src/lib/quiz/assessmentSessionStorage';
 
-export const STORAGE_KEY = 'cure-life-assessment-session';
+export const STORAGE_KEY = getAssessmentSessionStorageKey({ kind: 'anonymous' });
+const LEGACY_STORAGE_KEY = 'cure-life-assessment-session';
 const SEED_ONCE_MARKER_KEY = `${STORAGE_KEY}:seeded-once`;
 
 export type SeedKind =
@@ -222,14 +224,15 @@ export const test = base.extend<{ seed: (kind: SeedKind) => Promise<void> }>({
       const json = sessionJson(kind);
       if (json === null) return;
       await context.addInitScript(
-        ([key, value, markerKey]) => {
+        ([key, value, markerKey, legacyKey]) => {
           if (sessionStorage.getItem(markerKey) === '1') {
             return;
           }
+          localStorage.removeItem(legacyKey);
           localStorage.setItem(key, value);
           sessionStorage.setItem(markerKey, '1');
         },
-        [STORAGE_KEY, json, SEED_ONCE_MARKER_KEY] as const,
+        [STORAGE_KEY, json, SEED_ONCE_MARKER_KEY, LEGACY_STORAGE_KEY] as const,
       );
     });
   },
@@ -237,9 +240,19 @@ export const test = base.extend<{ seed: (kind: SeedKind) => Promise<void> }>({
 
 export { expect };
 
-/** Opens the landing page and activates the Personality Pattern Quiz dialog. */
+/** Opens the dictionary tab and launches the Personality Pattern Quiz dialog. */
 export async function openAssessment(page: Page): Promise<Locator> {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const acknowledge = page.getByRole('button', { name: /I understand and acknowledge/i });
+  if (await acknowledge.isVisible().catch(() => false)) await acknowledge.click();
+
+  const compactNavigation = page.getByRole('navigation', { name: 'Section navigation' });
+  const compactDictionary = compactNavigation.getByRole('button', { name: 'Dictionary', exact: true });
+  if (await compactDictionary.isVisible().catch(() => false)) {
+    await compactDictionary.click();
+  } else {
+    await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('button', { name: 'Psychosomatic Dictionary' }).click();
+  }
   const cta = page.getByRole('button', { name: /Personality Pattern Quiz/ }).first();
   await expect(cta).toBeVisible();
   await cta.click();

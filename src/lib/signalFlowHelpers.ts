@@ -44,6 +44,16 @@ export function deriveResumeSummary(signal: CurrentSignal): string {
   return parts.join(' · ');
 }
 
+export function deriveSignalMetadataSummary(signal: CurrentSignal): string {
+  const parts: string[] = [];
+  if (signal.bodyRegion) parts.push(signal.bodyRegion);
+  if (signal.bodySide) parts.push(signal.bodySide);
+  if (signal.intensity) parts.push(`${signal.intensity}/10`);
+  if (signal.duration) parts.push(signal.duration);
+  if (signal.onset) parts.push(signal.onset);
+  return parts.join(' · ');
+}
+
 export function isSignalReadyToExplore(signal: CurrentSignal | null): boolean {
   if (!isMeaningfulSignal(signal)) return false;
   if (!signal.bodyRegion) return false;

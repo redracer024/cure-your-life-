@@ -88,13 +88,6 @@ export const hypervigilantOnePattern: PatternEntry =   {
           'What action is proportionate even if the meaning remains uncertain?',
           'Does my role actually require continued monitoring?',
         ],
-        relatedPatternIds: [
-          'hypervigilant-one',
-          'unheld-one',
-          'entangled-one',
-          'over-responsible-one',
-          'anger-shield',
-        ],
         relatedResponseIds: [
           'protective-derailment',
           'reassurance-seeking',
@@ -145,13 +138,6 @@ export const hypervigilantOnePattern: PatternEntry =   {
           'Which risks already have an adequate plan?',
           'What new evidence would justify expanding preparation?',
         ],
-        relatedPatternIds: [
-          'hypervigilant-one',
-          'controller',
-          'over-responsible-one',
-          'perfectionist',
-          'overloaded-one',
-        ],
         relatedResponseIds: [
           'critical-evaluation',
           'protective-derailment',
@@ -201,13 +187,6 @@ export const hypervigilantOnePattern: PatternEntry =   {
           'What additional preparation would materially improve safety?',
           'Is participation still wanted after the actual risk is considered?',
         ],
-        relatedPatternIds: [
-          'hypervigilant-one',
-          'controller',
-          'avoidant-one',
-          'anger-shield',
-          'over-responsible-one',
-        ],
         relatedResponseIds: [
           'protective-derailment',
           'critical-evaluation',
@@ -256,13 +235,6 @@ export const hypervigilantOnePattern: PatternEntry =   {
           'What evidence is authorized and materially relevant?',
           'What finding would change my decision?',
           'Am I seeking information, certainty, or control over another person\u2019s privacy?',
-        ],
-        relatedPatternIds: [
-          'hypervigilant-one',
-          'unheld-one',
-          'entangled-one',
-          'controller',
-          'shame-bearer',
         ],
         relatedResponseIds: [
           'critical-evaluation',
@@ -314,13 +286,6 @@ export const hypervigilantOnePattern: PatternEntry =   {
           'What safety action is available without confrontation?',
           'What responsibility belongs solely to the person choosing intimidation or violence?',
         ],
-        relatedPatternIds: [
-          'hypervigilant-one',
-          'anger-shield',
-          'controller',
-          'over-responsible-one',
-          'entangled-one',
-        ],
         relatedResponseIds: [
           'protective-derailment',
           'defensive-response',
@@ -371,12 +336,6 @@ export const hypervigilantOnePattern: PatternEntry =   {
           'Has a clinician provided a monitoring or escalation plan?',
           'Will another check change the next action?',
         ],
-        relatedPatternIds: [
-          'hypervigilant-one',
-          'controller',
-          'over-responsible-one',
-          'perfectionist',
-        ],
         relatedResponseIds: [
           'reassurance-seeking',
           'critical-evaluation',
@@ -425,13 +384,6 @@ export const hypervigilantOnePattern: PatternEntry =   {
           'Is the access authorized and freely consented to?',
           'What result would change my action?',
           'How often does checking add genuinely new information?',
-        ],
-        relatedPatternIds: [
-          'hypervigilant-one',
-          'unheld-one',
-          'entangled-one',
-          'controller',
-          'over-responsible-one',
         ],
         relatedResponseIds: [
           'reassurance-seeking',
@@ -483,13 +435,6 @@ export const hypervigilantOnePattern: PatternEntry =   {
           'Is this the most likely risk or the most severe imaginable risk?',
           'What external preparation would matter more than another mental run-through?',
         ],
-        relatedPatternIds: [
-          'hypervigilant-one',
-          'controller',
-          'over-responsible-one',
-          'perfectionist',
-          'grief-bearer',
-        ],
         relatedResponseIds: [
           'critical-evaluation',
           'protective-derailment',
@@ -538,13 +483,6 @@ export const hypervigilantOnePattern: PatternEntry =   {
           'What change would end the watch?',
           'Is reliable backup available?',
           'Does each additional check change safety or response?',
-        ],
-        relatedPatternIds: [
-          'hypervigilant-one',
-          'over-responsible-one',
-          'unheld-one',
-          'overloaded-one',
-          'rescuer',
         ],
         relatedResponseIds: [
           'protective-derailment',
@@ -595,13 +533,6 @@ export const hypervigilantOnePattern: PatternEntry =   {
           'What independence can be added without removing necessary protection?',
           'When will the safety plan be reassessed?',
         ],
-        relatedPatternIds: [
-          'hypervigilant-one',
-          'over-responsible-one',
-          'controller',
-          'overloaded-one',
-          'rescuer',
-        ],
         relatedResponseIds: [
           'protective-derailment',
           'critical-evaluation',
@@ -650,13 +581,6 @@ export const hypervigilantOnePattern: PatternEntry =   {
           'What action can I take if that risk appears?',
           'What responsibility belongs to professionals, courts, treatment providers, or emergency services?',
           'What cannot be controlled through observation alone?',
-        ],
-        relatedPatternIds: [
-          'hypervigilant-one',
-          'over-responsible-one',
-          'rescuer',
-          'entangled-one',
-          'anger-shield',
         ],
         relatedResponseIds: [
           'protective-derailment',
@@ -708,13 +632,6 @@ export const hypervigilantOnePattern: PatternEntry =   {
           'What precaution is proportionate while uncertainty remains?',
           'What evidence would meaningfully confirm or weaken the interpretation?',
         ],
-        relatedPatternIds: [
-          'hypervigilant-one',
-          'unheld-one',
-          'entangled-one',
-          'controller',
-          'anger-shield',
-        ],
         relatedResponseIds: [
           'critical-evaluation',
           'protective-derailment',
@@ -763,13 +680,6 @@ export const hypervigilantOnePattern: PatternEntry =   {
           'What responsibility comes from my actual role?',
           'Who else has authority to address the situation?',
           'Does my intervention improve safety or merely conceal conflict?',
-        ],
-        relatedPatternIds: [
-          'hypervigilant-one',
-          'over-responsible-one',
-          'controller',
-          'entangled-one',
-          'anger-shield',
         ],
         relatedResponseIds: [
           'protective-derailment',
@@ -821,13 +731,6 @@ export const hypervigilantOnePattern: PatternEntry =   {
           'Can the system be maintained, tested, and afforded?',
           'What condition would indicate that preparation is sufficient for now?',
         ],
-        relatedPatternIds: [
-          'hypervigilant-one',
-          'controller',
-          'over-responsible-one',
-          'overloaded-one',
-          'perfectionist',
-        ],
         relatedResponseIds: [
           'protective-derailment',
           'critical-evaluation',
@@ -876,13 +779,6 @@ export const hypervigilantOnePattern: PatternEntry =   {
           'What part is known, possible, or merely imaginable?',
           'What practical preparation is justified now?',
           'What current decision is being shaped by an outcome that remains uncertain?',
-        ],
-        relatedPatternIds: [
-          'hypervigilant-one',
-          'grief-bearer',
-          'unheld-one',
-          'shame-bearer',
-          'avoidant-one',
         ],
         relatedResponseIds: [
           'protective-derailment',
@@ -1069,18 +965,18 @@ export const hypervigilantOnePattern: PatternEntry =   {
       'I am the one learning to move between awareness, action, and participation.',
     ],
     relationshipLenses: [
-      { context: 'dating', title: 'Dating', description: 'The person may monitor response times, tone, availability, online activity, location, affection, or inconsistencies for signs of rejection or betrayal. Real red flags deserve attention. Suspicion alone does not justify secret surveillance, interrogation, or access to private information.' },
-      { context: 'partnership', title: 'Long-Term Partnership', description: 'Mood shifts, silence, finances, substance use, messages, routines, or location may become objects of repeated monitoring. Trust can erode when reassurance never settles the question or when one partner is expected to provide constant proof. Evidence-based boundaries remain appropriate when real risk exists.' },
-      { context: 'friendships', title: 'Friendships', description: 'The person may over-read pauses, changed plans, shorter replies, or group mood and repeatedly ask whether anyone is upset. Friends may begin managing their communication to prevent interpretation rather than interacting naturally.' },
-      { context: 'parenting', title: 'Parenting', description: 'Developmentally appropriate supervision protects children. Monitoring can become intrusive when fear prevents age-appropriate independence, transfers adult danger awareness to the child, or requires children to report adult moods. Online monitoring should be lawful, transparent, proportionate, and appropriate to age and risk.' },
-      { context: 'work', title: 'Work', description: 'The person may monitor reactions, messages, mistakes, schedules, leadership changes, safety conditions, or workplace politics. Some observations reveal real risk or injustice. Repeated scanning can also reduce focus, inhibit delegation, and make ambiguous feedback appear conclusive.' },
-      { context: 'conflict', title: 'Conflict', description: 'Changes in volume, posture, proximity, intoxication, access to weapons, following, threats, or blocked exits can require immediate action. The person does not need absolute proof of intent before leaving. Once a safe boundary or exit is available, staying to gather more evidence may increase risk.' },
-      { context: 'receiving', title: 'Receiving Care', description: 'Care may be monitored for signs that it will be withdrawn, weaponized, made conditional, or followed by obligation. The person may test support repeatedly rather than deciding what evidence and boundaries would make receiving possible.' },
-      { context: 'substance', title: 'Alcohol, Substances, and Safety Monitoring', description: 'Counting drinks, watching speech or movement, protecting children, securing keys, or preparing to leave may be appropriate during immediate substance-related danger. Permanent surveillance cannot control another adult\u2019s use. Blackouts do not erase impact, and intoxication does not excuse harm. Repeated danger may require independent safety planning, treatment support, separation, legal help, or emergency assistance.' },
+      { context: 'dating', title: 'Dating', description: 'Response times, tone, availability, online activity, location, affection, and inconsistencies all become data. Some of that notice is genuinely useful, and real red flags deserve attention and action. The pattern appears when ambiguous signals get treated as conclusive ones, and when checking produces more doubt rather than a decision. The other person may feel tested or audited rather than courted, and may start managing their communication to avoid being interpreted. The need underneath is to feel safe enough to stop scanning. The direct alternative is naming the question out loud instead of resolving it through surveillance: \'I noticed the change in tone and I am asking about it.\' Suspicion alone does not justify secret surveillance, interrogation, or access to private information. Repair: \'I read into something that was not there. I should have asked.\'' },
+      { context: 'partnership', title: 'Long-Term Partnership', description: 'Mood shifts, silence, finances, substance use, messages, routines, or location may become objects of repeated monitoring. Trust erodes in a specific way: reassurance never settles the question, so proof gets requested again in a different form, and one partner ends up permanently demonstrating something rather than living. The other person may withdraw, which the pattern reads as confirmation. The underlying need is stability that does not require constant verification. A direct alternative is agreeing in advance what evidence and what boundaries would actually settle a specific concern. Evidence-based boundaries remain appropriate where real risk exists. Repair: \'I kept checking instead of telling you what I was afraid of.\'' },
+      { context: 'friendships', title: 'Friendships', description: 'The person may over-read pauses, changed plans, shorter replies, or group mood, and repeatedly ask whether anyone is upset. Friends may begin managing their communication to prevent interpretation rather than interacting naturally, which makes the friendship pleasant and slightly false. Underneath, the need is to know where they stand without constant confirmation. The more direct alternative is one direct question instead of several indirect probes. Repair: \'I have been reading tea leaves instead of just asking you. Let me ask properly.\'' },
+      { context: 'parenting', title: 'Parenting', description: 'Developmentally appropriate supervision protects children. Monitoring becomes intrusive when fear prevents age-appropriate independence, when adult danger awareness gets transferred to the child, or when children are required to report adult moods. A child may learn to manage a parent\'s anxiety, which narrows their own world. The need underneath is protecting a child without making the child responsible for that protection. The direct alternative is matching oversight to age and actual risk, and naming the worry out loud so it stays the adult\'s. Online monitoring should be lawful, transparent, proportionate, and appropriate to age and risk. Repair: \'I checked on you because of my own worry, not because of anything you did.\'' },
+      { context: 'work', title: 'Work', description: 'The person may monitor reactions, messages, mistakes, schedules, leadership changes, safety conditions, and workplace politics. Some observations are accurate and useful, and some reveal real injustice worth acting on. Repeated scanning can also reduce focus, inhibit delegation, and make ambiguous feedback look conclusive. The underlying need is predictability and a reliable read on the environment. A direct alternative is converting one observation into one question or one documented concern. Repair: \'I spent the week monitoring instead of asking. Tell me where things actually stand.\'' },
+      { context: 'conflict', title: 'Conflict', description: 'Changes in volume, posture, proximity, intoxication, access to weapons, following, threats, or blocked exits can require immediate action. The person does not need absolute proof of intent before leaving. Once a safe boundary or exit is available, staying to gather more evidence may increase risk rather than improve the decision. Underneath, the need is safety, not certainty. The more direct alternative is acting on the pattern of evidence already available rather than waiting for a conclusive moment. Repair here means reviewing what the body noticed early, and trusting it sooner next time.' },
+      { context: 'receiving', title: 'Receiving Care', description: 'Care may be monitored for signs that it will be withdrawn, weaponized, made conditional, or followed by an obligation. The person may test support repeatedly rather than deciding what evidence and what boundaries would make receiving possible. The other person may experience their care as perpetually on trial. The need underneath is support that has already been checked and can be trusted. The direct alternative is defining in advance what would count as a reliable offer, then accepting one. Repair: \'I kept testing you instead of telling you what would have made it feel safe.\'' },
+      { context: 'substance', title: 'Alcohol, Substances, and Safety Monitoring', description: 'Living around unpredictable substance use can make close observation genuinely useful. Watching speech, movement, driving ability, mood, or level of consciousness may provide information needed for immediate safety. That kind of vigilance is tied to a specific risk and a specific decision.\n\nThe problem is when the scanning no longer switches off: listening for doors, watching phones, checking pupils, tracking timing, studying tone of voice, sleeping lightly, or rehearsing the next crisis long before there is anything new to act on. Monitoring can begin serving anxiety more than safety, even when the original danger was very real.\n\nThat distinction matters because the answer is not simply "stop watching." It is to move from endless surveillance toward a plan: what signs actually require action, what you will do, who else can help, and what responsibilities are not yours to carry.\n\nWhere violence, child endangerment, impaired driving, overdose risk, or medical danger are present, immediate protective action comes first. Detox and withdrawal decisions belong with medical professionals.' },
     ],
     nervousSystemProfile: {
-      defaultResponse: 'A common response may involve attention repeatedly returning to possible signs of danger, conflict, betrayal, instability, intoxication, rejection, illness, or environmental change.',
-      threatScan: 'Some people notice themselves reviewing tone, silence, movement, messages, exits, sounds, locations, routines, body sensations, and other ambiguous information for possible warning signs.',
+      defaultResponse: 'A common response may involve attention repeatedly returning to possible signs of danger, conflict, betrayal, instability, intoxication, rejection, illness, or environmental change. Before any deliberate decision, the person may already be checking a message, listening for a sound, scanning a room, or reviewing what changed in someone’s tone. From the inside this can feel like responsibility or care, or like the only way to avoid being caught unprepared. From the outside it may look like anxiety, control, or someone who cannot settle. The response tends to guard against a threat arriving unseen, and it often continues past the point where it changes anything.',
+      threatScan: 'Some people notice themselves reviewing tone, silence, movement, messages, exits, sounds, locations, routines, body sensations, and other ambiguous information for possible warning signs. What counts as danger is broad: inconsistency, unexplained change, or any detail that does not fit the expected pattern. Ambiguous cues can then read as evidence, so a delay looks like trouble and a neutral expression looks like hidden tension. The scan can miss the plain information that things are fine, and the cost of the watching itself. Under stress it generalizes until almost everything appears to require checking.',
       activationSigns: [
         'Repeated questioning, checking, looking, listening, searching, or reviewing.',
         'Difficulty returning attention to an activity while uncertainty remains.',
@@ -1110,19 +1006,19 @@ export const hypervigilantOnePattern: PatternEntry =   {
       ],
     },
     wisdomPerspectives: [
-      { id: 'buddhism', label: 'Buddhism', question: 'What relationship to uncertainty may be creating suffering here?', content: 'A Buddhist lens may examine the attempt to secure certainty through continuous attention. The problem is not observation or preparation. Suffering may increase when no amount of information is allowed to become enough and every possible future demands present attention.', reflection: 'What uncertainty are you trying to eliminate completely? What reasonable action can occur without complete certainty?' },
-      { id: 'stoicism', label: 'Stoicism', question: 'What belongs within your control, and what does not?', content: 'The Hypervigilant One may attempt to track other people\u2019s behavior, future events, hidden intentions, health outcomes, weather, conflict, or betrayal. A Stoic perspective returns attention to preparation, boundaries, documentation, medical care, legal action, exit decisions, and present conduct.', reflection: 'What action is within your control? What outcome are you trying to guarantee through observation?' },
-      { id: 'somatic', label: 'Somatic Perspective', question: 'What changes as monitoring intensifies?', content: 'Some people notice shifts in gaze, breathing, posture, speech, movement, or attention while monitoring uncertainty. These observations do not establish one cause or history. They may help identify the moment when useful observation becomes repetitive checking or when evidence already supports action.', reflection: 'What changes first as you begin monitoring? Does that change call for information, action, support, distance, or a limit on further checking?' },
-      { id: 'chakra', label: 'Chakra and Yogic Tradition', question: 'How might grounding, agency, perception, and connection be explored symbolically?', content: 'Within chakra traditions, the root center is symbolically associated with grounding, the solar plexus with agency, the heart with connection, and the brow center with perception. As a reflective framework, these images may help someone consider whether perception is leading to action, whether protection has displaced connection, or whether uncertainty has become the organizer of attention. They are metaphors, not claims about energy states or physical symptoms.', reflection: 'What has been observed? What action belongs to you? What attention can return to connection or the present afterward?' },
-      { id: 'symbolic', label: 'Symbolic Perspective', question: 'When does the watchtower serve the village, and when does it confine the watcher?', content: 'The Hypervigilant One stands in a watchtower scanning the horizon. The tower offers perspective and warning. It also separates the watcher from ordinary life below. The task is not destroying the tower. It is deciding when a watch is necessary, when another person can take a shift, and when the watcher can return to the village.', reflection: 'What risk currently deserves a watch? What watch has continued without changing action or safety?' },
-      { id: 'mythology', label: 'Mythology', question: 'What is the cost of being assigned endless watch?', content: 'Argus Panoptes was a many-eyed guardian in Greek mythology. Some of his eyes rested while others remained watchful, making him exceptionally difficult to surprise. The image honors vigilance while also raising a question: what happens when guardianship becomes the entire role and every eye remains assigned to duty?', reflection: 'What deserves your attention now? What can be entrusted to a plan, another person, or a later check?' },
+      { id: 'buddhism', label: 'Buddhism', question: 'What relationship to uncertainty may be creating suffering here?', content: 'A Buddhist lens may examine the attempt to secure certainty through continuous attention. The problem is not observation or preparation, which can be wise. Suffering may increase when no amount of information is allowed to become enough, and every possible future demands present attention. Craving for certainty and aversion to the unknown both keep the mind turning. The tradition points to the impermanence that makes total security impossible and to the peace available when the mind stops demanding a guarantee. The practice is not to stop noticing, but to let a reasonable amount of information suffice and return to the present.', reflection: 'What uncertainty are you trying to eliminate completely? What reasonable action can occur without complete certainty?' },
+      { id: 'stoicism', label: 'Stoicism', question: 'What belongs within your control, and what does not?', content: 'The Hypervigilant One may attempt to track other people’s behavior, future events, hidden intentions, health outcomes, weather, conflict, or betrayal. A Stoic perspective returns attention to preparation, boundaries, documentation, medical care, legal action, exit decisions, and present conduct—the things actually within reach. What is up to us is what we do with what we notice; what is not is the future or another person’s hidden mind. Certainty is not available, but a proportionate plan often is. The practice is to act on what the evidence supports and to stop paying attention where attention no longer changes anything.', reflection: 'What action is within your control? What outcome are you trying to guarantee through observation?' },
+      { id: 'somatic', label: 'Somatic Perspective', question: 'What changes as monitoring intensifies?', content: 'Some people notice shifts in gaze, breathing, posture, speech, movement, or attention while monitoring uncertainty—a held breath, a stillness, an alertness that will not stand down. These observations do not establish one cause or a history, and they may be as ordinary as the body’s response to perceived risk. They may help identify the moment when useful observation becomes repetitive checking, or when evidence already supports action. The useful question is not whether the body is overreacting but what it is responding to, and whether the next movement should be information, action, support, distance, or simply a limit on further checking.', reflection: 'What changes first as you begin monitoring? Does that change call for information, action, support, distance, or a limit on further checking?' },
+      { id: 'chakra', label: 'Chakra and Yogic Tradition', question: 'How might grounding, agency, perception, and connection be explored symbolically?', content: 'Within the chakra traditions, read as a symbolic map, the brow center is associated with perception and insight, the root with grounding, the solar plexus with agency, and the heart with connection. For the Hypervigilant One, the imagery can invite the question of whether perception is serving action and connection or has quietly replaced them, and whether the watcher can use what is seen and then return to ordinary life. The framework is symbolic, and it is offered here without any claim about the body.', reflection: 'What has been observed? What action belongs to you? What attention can return to connection or the present afterward?' },
+      { id: 'symbolic', label: 'Symbolic Perspective', question: 'When does the watchtower serve the village, and when does it confine the watcher?', content: 'The Hypervigilant One stands in a watchtower scanning the horizon. The tower offers perspective and warning, and it also separates the watcher from ordinary life below. The task is not destroying the tower, which would abandon real vigilance, but deciding when a watch is necessary, when another person can take a shift, and when the watcher can return to the village. The image holds a real tension: the same attention that keeps people safe can also keep the watcher lonely, and a watch that never ends stops being protection and becomes a place to live.', reflection: 'What risk currently deserves a watch? What watch has continued without changing action or safety?' },
+      { id: 'mythology', label: 'Mythology', question: 'What is the cost of being assigned endless watch?', content: 'Argus Panoptes was a many-eyed guardian in Greek mythology, with eyes that rested in turns so that he could remain almost impossible to surprise. The image honors vigilance rather than mocking it; some watches are genuinely needed. It also raises the question of what happens when guardianship becomes the entire role and every eye stays assigned to duty. When Argus is finally lulled and killed, the story quietly suggests the cost of being defined entirely by the watch. The reflection is not to stop guarding, but to ask what deserves attention now and what can be entrusted to a plan, another person, or a later check.', reflection: 'What deserves your attention now? What can be entrusted to a plan, another person, or a later check?' },
     ],
     recoveryRoadmap: [
-      { stage: 1, title: 'Name What Is Being Monitored', goal: 'Identify the specific person, signal, environment, sensation, or possible outcome receiving repeated attention.', description: 'Broad unease becomes easier to examine when the object of monitoring is named precisely.', practice: 'Complete: "I am monitoring ____ for signs of ____."' },
-      { stage: 2, title: 'Separate Observation From Interpretation', goal: 'Distinguish what was directly noticed from what was predicted, assumed, feared, remembered, or inferred.', description: 'Observations may be important without proving every interpretation. Separating the categories supports both safety and accuracy.', practice: 'Write four lines: observation, interpretation, possibility, and evidence.' },
-      { stage: 3, title: 'Choose Useful Safety Action', goal: 'Decide what action, boundary, documentation, support, medical care, legal guidance, or exit is justified by the evidence.', description: 'Monitoring should inform a decision. When evidence already supports action, collecting more signals may not improve safety.', practice: 'Complete: "Based on what I know, the next proportionate action is ____."' },
-      { stage: 4, title: 'Limit Repetitive Monitoring', goal: 'Reduce checking that no longer changes safety, decisions, or available information.', description: 'A scheduled check, delegated responsibility, written plan, or decision threshold can replace open-ended monitoring when circumstances permit.', practice: 'Choose a check limit, return time, responsible person, or specific condition that would justify renewed monitoring.' },
-      { stage: 5, title: 'Build Flexible Attention', goal: 'Practice moving attention between safety, relationships, work, rest, pleasure, and the present without denying real risk.', description: 'Flexible attention does not require pretending the future is safe. It allows reasonable precautions to coexist with participation in the current moment.', practice: 'After completing one appropriate safety action, spend a defined period attending to one present activity before checking again.' },
+      { stage: 1, title: 'Name What Is Being Monitored', goal: 'Identify the specific person, signal, environment, sensation, or possible outcome receiving repeated attention.',        description: 'Broad unease becomes easier to examine when the object of monitoring is named precisely. Vague vigilance cannot be tested, but a specific subject can, and naming it often separates a real risk from a general readiness. A worked example: not \'I am watching everything\', but \'I am monitoring my partner’s tone for signs of anger\', which makes the pattern visible and gives it edges that can be worked with.', practice: 'Complete: "I am monitoring ____ for signs of ____."' },
+      { stage: 2, title: 'Separate Observation From Interpretation', goal: 'Distinguish what was directly noticed from what was predicted, assumed, feared, remembered, or inferred.',        description: 'Observations may be important without proving every interpretation, and separating the categories supports both safety and accuracy. This is the skill that keeps a real risk from being lost inside speculation, and a speculation from being treated as a fact. A worked example: \'they were quiet at dinner\' is the observation; \'they are angry with me\' is the interpretation; \'they may be tired\' is a possibility; and the evidence is what actually supports each one.', practice: 'Write four lines: observation, interpretation, possibility, and evidence.' },
+      { stage: 3, title: 'Choose Useful Safety Action', goal: 'Decide what action, boundary, documentation, support, medical care, legal guidance, or exit is justified by the evidence.',        description: 'Monitoring should inform a decision. When evidence already supports action, collecting more signals may not improve safety and can replace the harder step with an easier one. This stage asks what the information is actually for. A worked example: repeated checking of messages yields nothing new, while deciding what you will do if a boundary is crossed converts observation into a plan with an endpoint.', practice: 'Complete: "Based on what I know, the next proportionate action is ____."' },
+      { stage: 4, title: 'Limit Repetitive Monitoring', goal: 'Reduce checking that no longer changes safety, decisions, or available information.',        description: 'A scheduled check, delegated responsibility, written plan, or decision threshold can replace open-ended monitoring when circumstances permit. The point is not to stop caring about safety but to stop paying attention where it changes nothing. A worked example: checking once in the morning and once at an agreed time rather than continuously, and letting a written plan hold the concern in between. Where danger is real and active, safety planning and outside help take priority over any reduction.', practice: 'Choose a check limit, return time, responsible person, or specific condition that would justify renewed monitoring.' },
+      { stage: 5, title: 'Build Flexible Attention', goal: 'Practice moving attention between safety, relationships, work, rest, pleasure, and the present without denying real risk.',        description: 'Flexible attention does not require pretending the future is safe. It allows reasonable precautions to coexist with participation in the current moment, which is what keeps the watch from consuming the life it protects. A worked example: completing one appropriate safety action, then deliberately attending to a meal, a conversation, or a piece of work for a defined period before checking again. Recurrence under stress is expected; the practice is to return to the present a little sooner each time.', practice: 'After completing one appropriate safety action, spend a defined period attending to one present activity before checking again.' },
     ],
     originalQuotes: [
       'Observation becomes protection when it informs a proportionate action.',

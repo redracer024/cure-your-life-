@@ -52,3 +52,20 @@ export function clearJournalEntries(
 ): OwnerListClearStatus {
   return clearOwnerList(owner, JOURNAL_STORAGE_CONFIG, storage);
 }
+
+export function clearJournalEntryDraft(
+  owner: StorageOwner,
+  storage?: StorageLike,
+): OwnerListClearStatus {
+  const target = storage ?? (() => {
+    if (typeof window === 'undefined') return null;
+    try { return window.localStorage; } catch { return null; }
+  })();
+  if (!target) return 'unavailable';
+  try {
+    target.removeItem(`${getJournalOwnerKey(owner)}:entry-draft:v1`);
+    return 'cleared';
+  } catch {
+    return 'remove-failed';
+  }
+}

@@ -228,33 +228,6 @@
         ]
       }
     },
-    "biologyPath": [
-      {
-        "title": "Grief Shield",
-        "description": "The emotional center contracts to protect the heart from painful interactions or old grief.",
-        "expandedDetails": "A subconscious command activates defensive chest posture, physically pulling the shoulders forward and tightening the pectoral girdle."
-      },
-      {
-        "title": "Apical Breathing",
-        "description": "Your breathing pattern shifts entirely from the belly up to the collarbones.",
-        "expandedDetails": "You stop using your diaphragm. Breathing becomes shallow and rapid, relying solely on upper rib cage expansion."
-      },
-      {
-        "title": "Intercostal Strain",
-        "description": "The small muscles between your ribs undergo chronic contraction and muscle fatigue.",
-        "expandedDetails": "The intercostals and pectoralis minor muscles are forced to act as primary movers of respiration, leading to micro-spasms and local soreness."
-      },
-      {
-        "title": "Oxygen Clamping",
-        "description": "Shallow breathing alters carbon dioxide levels in the blood, triggering a brainstem alarm.",
-        "expandedDetails": "A drop in arterial CO2 (hypocapnia) can contribute to systemic vasoconstriction and lightheadedness, which the brain interprets as an active lack of oxygen."
-      },
-      {
-        "title": "Somatic Suffocation",
-        "description": "A tight, iron band wraps around your lungs, making full expansion feel impossible.",
-        "expandedDetails": "The physical constriction feedback loop is complete, generating a secondary panic wave that further locks up respiratory muscles."
-      }
-    ],
     "medical_safety": {
       "critical_alerts": [
         "Chest pressure/pain with shortness of breath, sweating, nausea, lightheadedness, fainting, or pain to arm/jaw/back",
@@ -293,7 +266,7 @@
       "schedule_care_if": [
         "You experience occasional mild shortness of breath during normal daily activities",
         "You have persistent coughing, wheezing, or blood pressure readings that are consistently elevated",
-        "You experience occasional heart palpitations or skipping beats that do not may contribute to dizziness or pain"
+        "You experience occasional heart palpitations or skipping beats that do not cause dizziness or pain"
       ],
       "self_care_allowed_if": "Slow diaphragmatic breathing and relaxation techniques can help soothe mild, stress-induced chest tightness or hyperventilation.",
       "do_not_ignore": "Chest or breathing discomfort requires immediate medical attention to rule out life-threatening cardiac or pulmonary emergencies.",
@@ -2062,25 +2035,25 @@
     "id": "lung-problems",
     "medical_safety": {
       "critical_alerts": [
-        "Chest pain, pressure, squeezing, or fullness",
-        "Pain radiating to the arm, shoulder, neck, jaw, or back",
-        "Severe shortness of breath or difficulty breathing",
-        "Fainting, dizziness, or lightheadedness",
-        "Bluish tint to lips, face, or fingernails (cyanosis)",
-        "Coughing up blood or pink-tinged sputum"
+        "Sudden or severe shortness of breath, or breathing difficulty at rest",
+        "Bluish or gray color of the lips, face, or fingernails",
+        "Coughing up blood",
+        "Severe chest pain, or chest pain with breathlessness",
+        "Fainting, confusion, or rapidly worsening breathing",
+        "Sudden breathing difficulty after surgery, immobility, or a long trip"
       ],
       "seek_immediate_care_if": [
-        "You experience sudden chest pain or pressure, especially if spreading to the arm, jaw, or back",
-        "You have severe shortness of breath, feel faint, or develop blue lips",
-        "A rapid, irregular, or fluttering heartbeat occurs suddenly along with sweating, nausea, or profound weakness"
+        "Breathing difficulty comes on suddenly or becomes severe",
+        "Your lips or face turn blue or gray, or you cough up blood",
+        "You faint, become confused, or have severe chest pain with breathlessness"
       ],
       "schedule_care_if": [
-        "You experience occasional mild shortness of breath during normal daily activities",
-        "You have persistent coughing, wheezing, or blood pressure readings that are consistently elevated",
-        "You experience occasional heart palpitations or skipping beats that do not may contribute to dizziness or pain"
+        "A cough, wheeze, breathlessness, or chest tightness lasts more than a few weeks or keeps returning",
+        "You have unexplained respiratory symptoms, or new symptoms with a smoking history",
+        "You have a known lung condition and your usual symptoms are changing"
       ],
-      "self_care_allowed_if": "Slow diaphragmatic breathing and relaxation techniques can help soothe mild, stress-induced chest tightness or hyperventilation.",
-      "do_not_ignore": "Chest or breathing discomfort requires immediate medical attention to rule out life-threatening cardiac or pulmonary emergencies.",
+      "self_care_allowed_if": "Self-care is limited for lung symptoms. Persistent, unexplained, or worsening breathing problems need medical evaluation rather than home management.",
+      "do_not_ignore": "Breathlessness, a persistent cough, or coughing up blood can signal serious lung disease and should be assessed.",
       "disclaimer": "This app is for education and self-reflection only. It does not diagnose, treat, prevent, or cure disease. Seek professional medical care for diagnosis, treatment, medication decisions, or urgent symptoms."
     }
   },
@@ -2088,25 +2061,27 @@
     "id": "pneumonia",
     "medical_safety": {
       "critical_alerts": [
-        "Chest pain, pressure, squeezing, or fullness",
-        "Pain radiating to the arm, shoulder, neck, jaw, or back",
-        "Severe shortness of breath or difficulty breathing",
-        "Fainting, dizziness, or lightheadedness",
-        "Bluish tint to lips, face, or fingernails (cyanosis)",
-        "Coughing up blood or pink-tinged sputum"
+        "Trouble breathing, rapid breathing, or shortness of breath at rest",
+        "Bluish or gray color of the lips, face, or fingernails",
+        "Confusion, unusual sleepiness, or difficulty staying awake",
+        "Chest pain that is severe or worsening",
+        "Inability to keep fluids down, or signs of dehydration such as a dry mouth or little urine",
+        "Fever that is very high or not improving, especially with a worsening cough",
+        "Coughing up blood"
       ],
       "seek_immediate_care_if": [
-        "You experience sudden chest pain or pressure, especially if spreading to the arm, jaw, or back",
-        "You have severe shortness of breath, feel faint, or develop blue lips",
-        "A rapid, irregular, or fluttering heartbeat occurs suddenly along with sweating, nausea, or profound weakness"
+        "You have trouble breathing, feel faint, or your lips or face turn blue or gray",
+        "You are confused, unusually drowsy, or hard to wake",
+        "You cannot keep fluids down, or you are becoming dehydrated",
+        "Your symptoms worsen quickly, or you have severe chest pain"
       ],
       "schedule_care_if": [
-        "You experience occasional mild shortness of breath during normal daily activities",
-        "You have persistent coughing, wheezing, or blood pressure readings that are consistently elevated",
-        "You experience occasional heart palpitations or skipping beats that do not may contribute to dizziness or pain"
+        "A cough, fever, or breathlessness is not improving or is getting worse",
+        "You are in a higher-risk group: older adults, young children, pregnancy, immune compromise, chronic lung, heart, kidney, or liver disease, or recent hospitalization",
+        "Symptoms return after improving, or you recover more slowly than expected"
       ],
-      "self_care_allowed_if": "Slow diaphragmatic breathing and relaxation techniques can help soothe mild, stress-induced chest tightness or hyperventilation.",
-      "do_not_ignore": "Chest or breathing discomfort requires immediate medical attention to rule out life-threatening cardiac or pulmonary emergencies.",
+      "self_care_allowed_if": "Rest, fluids, and any treatment prescribed by a clinician can support recovery, but pneumonia needs medical assessment. Do not rely on self-care alone for suspected pneumonia.",
+      "do_not_ignore": "Pneumonia can worsen quickly, especially in older adults and people with other health conditions. Seek care rather than waiting it out.",
       "disclaimer": "This app is for education and self-reflection only. It does not diagnose, treat, prevent, or cure disease. Seek professional medical care for diagnosis, treatment, medication decisions, or urgent symptoms."
     }
   },

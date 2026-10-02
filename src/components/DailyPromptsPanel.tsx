@@ -5,6 +5,10 @@ import {
   saveReflectionLogs,
   clearReflectionLogs,
   getReflectionOwnerKey,
+  loadReflectionDraft,
+  saveReflectionDraft,
+  clearReflectionDraft,
+  type DailyReflectionDraft,
 } from '../lib/storage/reflectionStorage';
 import { resolveListOwner } from '../lib/storage/ownerScopedStorage';
 import type { StorageOwner } from '../lib/storage/ownerScopedStorage';
@@ -478,7 +482,9 @@ function getBodyZoneIcon(zone: string): string {
 
 export default function DailyPromptsPanel() {
   const [currentPrompt, setCurrentPrompt] = useState<SomaticPrompt>(() => getRandomFrom(SOMATIC_REFLECTION_PROMPTS));
+  const [isPromptReady, setIsPromptReady] = useState(false);
   const [entryText, setEntryText] = useState("");
+  const [draftStatus, setDraftStatus] = useState<'idle' | 'saved' | 'unavailable'>('idle');
   const [doctorResponse, setDoctorResponse] = useState("");
   const [isInspecting, setIsInspecting] = useState(false);
   const [reflections, setReflections] = useState<ReflectionLog[]>([]);
@@ -526,6 +532,20 @@ export default function DailyPromptsPanel() {
     }
   }, [auth.authResolved, owner]);
 
+  useEffect(() => {
+    setIsPromptReady(false);
+    if (!owner || ownerKeyRef.current !== getReflectionOwnerKey(owner)) return;
+    const restoredDraft = loadReflectionDraft(owner, currentPrompt.title);
+    if (restoredDraft.status === 'loaded') {
+      setEntryText(restoredDraft.draft.entry);
+      setDraftStatus('saved');
+    } else {
+      setEntryText('');
+      setDraftStatus(restoredDraft.status === 'unavailable' || restoredDraft.status === 'invalid-data' ? 'unavailable' : 'idle');
+    }
+    setIsPromptReady(true);
+  }, [owner, currentPrompt.title]);
+
   // Persist only for the current explicit owner and only after that owner's
   // data has actually been loaded for this key. This prevents the previous
   // owner's in-memory array from being written into a newly switched owner.
@@ -537,6 +557,23 @@ export default function DailyPromptsPanel() {
 
   const promptCountLabel = useMemo(() => `${SOMATIC_REFLECTION_PROMPTS.length} reflection prompts loaded`, []);
 
+  useEffect(() => {
+    if (!isPromptReady || !owner || !entryText) return;
+    const draft: DailyReflectionDraft = {
+      promptTitle: currentPrompt.title,
+      prompt: currentPrompt.prompt,
+      category: currentPrompt.category,
+      bodyZone: currentPrompt.bodyZone,
+      entry: entryText,
+      updatedAt: Date.now(),
+    };
+    const timer = window.setTimeout(() => {
+      const status = saveReflectionDraft(draft, owner);
+      setDraftStatus(status === 'saved' ? 'saved' : 'unavailable');
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [owner, currentPrompt, entryText, isPromptReady]);
+
   const getNewPrompt = () => {
     let next = getRandomFrom(SOMATIC_REFLECTION_PROMPTS);
     if (SOMATIC_REFLECTION_PROMPTS.length > 1) {
@@ -544,7 +581,22 @@ export default function DailyPromptsPanel() {
         next = getRandomFrom(SOMATIC_REFLECTION_PROMPTS);
       }
     }
+    // Flush the debounce on prompt switch so rapid navigation cannot lose text.
+    if (owner && entryText) {
+      const status = saveReflectionDraft({
+        promptTitle: currentPrompt.title,
+        prompt: currentPrompt.prompt,
+        category: currentPrompt.category,
+        bodyZone: currentPrompt.bodyZone,
+        entry: entryText,
+        updatedAt: Date.now(),
+      }, owner);
+      setDraftStatus(status === 'saved' ? 'saved' : 'unavailable');
+    }
+    setIsPromptReady(false);
     setCurrentPrompt(next);
+    setEntryText('');
+    setDraftStatus('idle');
     setDoctorResponse("");
   };
 
@@ -578,6 +630,9 @@ export default function DailyPromptsPanel() {
 
       setDoctorResponse(response);
       setReflections((prev) => [log, ...prev].slice(0, 25));
+      clearReflectionDraft(startOwner, currentPrompt.title);
+      setDraftStatus('idle');
+      setEntryText('');
       setIsInspecting(false);
     }, 550);
   };
@@ -655,28 +710,34 @@ export default function DailyPromptsPanel() {
 
             <textarea
               value={entryText}
-              onChange={(e) => setEntryText(e.target.value)}
+              onChange={(e) => { setEntryText(e.target.value); setDraftStatus('idle'); }}
+              aria-label="Your response to today's reflection prompt"
               placeholder="Write the honest version here..."
-              className="min-h-[180px] w-full resize-none rounded-[1.4rem] border border-white/10 bg-black/45 p-4 text-sm leading-7 text-white placeholder:text-slate-600 outline-none transition-all focus:border-indigo-400/40 focus:shadow-[0_0_28px_rgba(99,102,241,0.14)]"
+              className="min-h-[180px] w-full resize-y rounded-[1.4rem] border border-white/10 bg-black/45 p-4 text-sm leading-7 text-white placeholder:text-slate-600 outline-none transition-all focus:border-indigo-400/40 focus:shadow-[0_0_28px_rgba(99,102,241,0.14)]"
             />
+            <p role="status" aria-live="polite" className="min-h-5 text-xs text-slate-500">
+              {draftStatus === 'saved' ? 'Draft saved on this device.' : draftStatus === 'unavailable' ? 'Draft could not be saved in this browser.' : entryText ? 'Saving draft…' : 'Your response stays a draft until you submit it.'}
+            </p>
 
             <div className="flex flex-col sm:flex-row gap-3">
-              <button
-                type="button"
-                onClick={submitReflection}
-                disabled={!entryText.trim() || isInspecting}
-                className="flex-1 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 px-5 py-3 text-[11px] font-mono font-black uppercase tracking-widest text-white shadow-[0_0_25px_rgba(99,102,241,0.24)] transition-all hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-              >
+          <button
+            type="button"
+            onClick={submitReflection}
+            disabled={!entryText.trim() || isInspecting}
+            className="min-h-11 flex-1 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 px-5 py-3 text-[11px] font-mono font-black uppercase tracking-widest text-white shadow-[0_0_25px_rgba(99,102,241,0.24)] transition-all hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          >
                 {isInspecting ? "Dr. Sarcasticus is inspecting..." : "Submit to Doctor"}
               </button>
 
               <button
                 type="button"
                 onClick={() => {
+                  if (owner) clearReflectionDraft(owner, currentPrompt.title);
                   setEntryText("");
+                  setDraftStatus('idle');
                   setDoctorResponse("");
                 }}
-                className="rounded-2xl border border-white/10 bg-white/[0.035] px-5 py-3 text-[11px] font-mono font-black uppercase tracking-widest text-slate-400 transition-all hover:text-white hover:border-white/20 cursor-pointer"
+                className="min-h-11 rounded-2xl border border-white/10 bg-white/[0.035] px-5 py-3 text-[11px] font-mono font-black uppercase tracking-widest text-slate-400 transition-all hover:text-white hover:border-white/20 cursor-pointer"
               >
                 Clear
               </button>
@@ -690,7 +751,7 @@ export default function DailyPromptsPanel() {
             <div className="relative z-10 space-y-3">
               <div className="flex items-center justify-between border-b border-amber-400/10 pb-3">
                 <span className="text-[11px] font-mono uppercase tracking-[0.18em] text-amber-300 font-black">
-                  Dr. Sarcasticus’ Diagnosis
+                  Reflective response · not a diagnosis
                 </span>
                 <span className="text-[9px] font-mono uppercase tracking-widest text-amber-500/70">
                   Entry-aware
@@ -703,7 +764,7 @@ export default function DailyPromptsPanel() {
                 </p>
               ) : (
                 <p className="text-sm leading-7 text-slate-400">
-                  Submit a reflection and the doctor will respond to what you actually wrote, instead of assigning you random posture sins like a tiny judgmental chiropractor.
+                  Submit your response to save one reflection record. No analysis is sent to AI.
                 </p>
               )}
             </div>

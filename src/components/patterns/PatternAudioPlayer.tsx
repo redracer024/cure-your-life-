@@ -44,33 +44,35 @@ export const PatternAudioPlayer: React.FC<PatternAudioPlayerProps> = ({
       setDuration(audio.duration || 0);
       if (audio.duration) setCurrentTime(0);
     };
-
-    audio.addEventListener('timeupdate', updateTime);
-    audio.addEventListener('loadedmetadata', updateDuration);
-    audio.addEventListener('ended', () => {
+    const handleEnded = () => {
       setIsPlaying(false);
       setCurrentTime(0);
-    });
-    audio.addEventListener('error', () => {
+    };
+    const handleError = () => {
       setAudioError(true);
       setIsPlaying(false);
-    });
-
+    };
     const checkPreviewLimit = () => {
-      if (!premium.isPremium && currentTime >= 30) {
+      if (!premium.isPremium && audio.currentTime >= 30) {
         audio.pause();
         setIsPlaying(false);
         setShowPaywall(true);
       }
     };
+
+    audio.addEventListener('timeupdate', updateTime);
+    audio.addEventListener('loadedmetadata', updateDuration);
+    audio.addEventListener('ended', handleEnded);
+    audio.addEventListener('error', handleError);
     audio.addEventListener('timeupdate', checkPreviewLimit);
 
     return () => {
       audio.pause();
       audio.removeEventListener('timeupdate', updateTime);
       audio.removeEventListener('loadedmetadata', updateDuration);
+      audio.removeEventListener('ended', handleEnded);
+      audio.removeEventListener('error', handleError);
       audio.removeEventListener('timeupdate', checkPreviewLimit);
-      audio.removeEventListener('error', () => {});
       audio.src = '';
     };
   }, [currentIndex, safeSrc, premium.isPremium, hasValidAudio]);
@@ -93,20 +95,21 @@ export const PatternAudioPlayer: React.FC<PatternAudioPlayerProps> = ({
       audio.pause();
     } else {
       audio.currentTime = currentTime;
-      audio.play().catch(e => console.error('Audio play failed:', e));
+      audio.play().catch((error: unknown) => {
+        console.error('Audio play failed:', error);
+        setIsPlaying(false);
+      });
     }
     setIsPlaying(!isPlaying);
     setIsExpanded(true);
   };
 
-  const handleSeek = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleSeek = (newTime: number) => {
     const audio = audioRef.current;
     if (!audio || !duration) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const percent = (e.clientX - rect.left) / rect.width;
-    const newTime = percent * duration;
-    audio.currentTime = newTime;
-    setCurrentTime(newTime);
+    const boundedTime = Math.max(0, Math.min(duration, newTime));
+    audio.currentTime = boundedTime;
+    setCurrentTime(boundedTime);
   };
 
   const handleClose = () => {
@@ -190,7 +193,7 @@ export const PatternAudioPlayer: React.FC<PatternAudioPlayerProps> = ({
       initial={{ y: 100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       exit={{ y: 100, opacity: 0 }}
-      className="fixed bottom-0 left-0 right-0 z-50 p-4"
+      className="fixed bottom-0 left-0 right-0 z-50 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]"
     >
       <div
         className="rounded-xl border border-white/10 bg-black/80 backdrop-blur-sm shadow-2xl"
@@ -212,11 +215,11 @@ export const PatternAudioPlayer: React.FC<PatternAudioPlayerProps> = ({
           </div>
         ) : (
           <>
-            <div className="p-3 flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3 p-3">
               {audioOverviews.length > 1 && (
                 <button
                   onClick={prevTrack}
-                  className="w-8 h-8 rounded-full flex items-center justify-center border border-white/5 hover:bg-white/5 transition-colors shrink-0"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/5 transition-colors hover:bg-white/5"
                   aria-label="Previous track"
                 >
                   <ChevronLeft className="w-4 h-4 text-slate-400" />
@@ -225,7 +228,7 @@ export const PatternAudioPlayer: React.FC<PatternAudioPlayerProps> = ({
 
               <button
                 onClick={togglePlay}
-                className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
                 style={{ background: color + '20', color }}
                 aria-label={isPlaying ? 'Pause' : 'Play'}
               >
@@ -235,14 +238,14 @@ export const PatternAudioPlayer: React.FC<PatternAudioPlayerProps> = ({
               {audioOverviews.length > 1 && (
                 <button
                   onClick={nextTrack}
-                  className="w-8 h-8 rounded-full flex items-center justify-center border border-white/5 hover:bg-white/5 transition-colors shrink-0"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/5 transition-colors hover:bg-white/5"
                   aria-label="Next track"
                 >
                   <ChevronRight className="w-4 h-4 text-slate-400" />
                 </button>
               )}
 
-              <div className="flex-1 min-w-0">
+              <div className="min-w-[6rem] flex-1">
                 <div className="text-[10px] font-mono text-slate-400 uppercase tracking-widest truncate">
                   {currentAudio.title || patternName} — Audio Overview
                 </div>
@@ -254,25 +257,26 @@ export const PatternAudioPlayer: React.FC<PatternAudioPlayerProps> = ({
 
               <button
                 onClick={handleClose}
-                className="w-8 h-8 rounded-full flex items-center justify-center border border-white/5 hover:bg-white/5 transition-colors shrink-0"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/5 transition-colors hover:bg-white/5"
                 aria-label="Close audio player"
               >
                 <X className="w-4 h-4 text-slate-400" />
               </button>
             </div>
 
-            <div
-              className="h-1 bg-white/5 cursor-pointer mx-3 mb-2 rounded-full"
-              onClick={handleSeek}
-            >
-              <div
-                className="h-full rounded-full transition-all"
-                style={{
-                  width: duration > 0 ? `${(currentTime / duration) * 100}%` : '0%',
-                  background: color,
-                }}
-              />
-            </div>
+            <input
+              type="range"
+              min={0}
+              max={duration || 0}
+              step={1}
+              value={Math.min(currentTime, duration || 0)}
+              onChange={(event) => handleSeek(Number(event.currentTarget.value))}
+              disabled={!duration}
+              aria-label={`Seek ${currentAudio.title || patternName} audio overview`}
+              aria-valuetext={`${formatTime(currentTime)} of ${formatTime(duration)}`}
+              className="mx-3 mb-2 h-11 w-[calc(100%-1.5rem)] cursor-pointer disabled:cursor-not-allowed"
+              style={{ accentColor: color }}
+            />
           </>
         )}
       </div>

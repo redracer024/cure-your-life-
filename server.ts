@@ -7,6 +7,7 @@ import {
   isProductionServingMode,
 } from "./serverEnv";
 import { GoogleGenAI, Type } from "@google/genai";
+import { validateAnalysisRequest, validateAnalysisResponse } from "./src/lib/server/analyzeSymptomValidation";
 import { createClient } from "@supabase/supabase-js";
 import Stripe from "stripe";
 import dotenv from "dotenv";
@@ -27,6 +28,7 @@ import {
   ANALYSIS_CONTRACT_VERSION,
   BODYSIGNAL_ANALYSIS_SYSTEM_INSTRUCTION,
 } from "./src/lib/analysis/symptomAnalysisContract";
+import { registerMessageLabRoute } from "./src/lib/server/messageLabRoute";
 
 dotenv.config();
 
@@ -1162,6 +1164,19 @@ const analysisRateLimiter = new InMemoryRateLimiter({
   windowMs: ANALYSIS_RATE_LIMIT_WINDOW_MS,
 });
 
+// Message Lab: explicit, user-triggered text analysis. The route handler is
+// isolated for integration testing at the real HTTP boundary with mocked AI.
+const MESSAGE_ANALYSIS_LIMIT = 60;
+const messageAnalysisLimiter = new InMemoryRateLimiter({ max: MESSAGE_ANALYSIS_LIMIT, windowMs: ANALYSIS_RATE_LIMIT_WINDOW_MS });
+registerMessageLabRoute(app, {
+  getPremiumStatus: async (request) => {
+    const premium = await getPremiumStatus(request);
+    return { isPremium: premium.isPremium, userId: premium.userId };
+  },
+  consumeRateLimit: (request, userId) => messageAnalysisLimiter.consume(getRateLimitKey(request, userId)),
+  generateContent: ai ? async (request) => ai!.models.generateContent(request) : undefined,
+});
+
 // Custom symptom analysis API endpoint. This is now server-gated for premium access.
 app.post("/api/analyze-symptom", requireJsonContentType, async (req: express.Request, res: express.Response) => {
   try {
@@ -1185,11 +1200,11 @@ app.post("/api/analyze-symptom", requireJsonContentType, async (req: express.Req
       return analysisRateDecision;
     }
 
-    const { symptom, habits } = req.body;
-
-    if (!symptom) {
-      return res.status(400).json({ error: "Symptom description is required." });
+    const requestValidation = validateAnalysisRequest(req.body);
+    if (requestValidation.ok === false) {
+      return res.status(400).json({ error: requestValidation.error });
     }
+    const { symptom, habits } = requestValidation.value;
 
     if (!ai) {
       return res.status(400).json({
@@ -1364,8 +1379,17 @@ User's self-reported lifestyle habits/context: "${habits || 'Not provided'}"`;
       throw new Error("Empty response from AI model.");
     }
 
-    const parsed = JSON.parse(text);
-    return res.json(parsed);
+    // Model output is untrusted: JSON.parse success is not validation. Only a
+    // fully validated, freshly rebuilt response object reaches the client.
+    const responseValidation = validateAnalysisResponse(text);
+    if (responseValidation.ok === false) {
+      console.error("AI analysis response failed validation:", responseValidation.error);
+      return res.status(502).json({
+        error: "The analysis could not be validated and was discarded. Please try again.",
+      });
+    }
+
+    return res.json(responseValidation.value);
 
   } catch (error: any) {
     console.error("Error analyzing symptom:", error);
@@ -1400,6 +1424,7 @@ export function resetRateLimiters(): void {
   reconcileRateLimiter.reset();
   accountDeleteRateLimiter.reset();
   analysisRateLimiter.reset();
+  messageAnalysisLimiter.reset();
 }
 
 // Serve static assets in production; Vite dev middleware ONLY for an explicit

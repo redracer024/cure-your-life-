@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "algorithm": "sha256/attachment-items-v1",
+  "assessmentVersion": "attachment-assessment-v3",
+  "itemCount": 54,
+  "items": [
+    {
+      "id": "anx-ambiguous-distance",
+      "fingerprint": "e3fedf8fe455c74037fa963d24a4bb5e67ed70f9d3ee68e469e5b0381ec62635"
+    },
+    {
+      "id": "anx-availability",
+      "fingerprint": "eebbd7659a069461ab0c41db79953c5d4a01de5be414e986a1e21628b63fe754"
+    },
+    {
+      "id": "anx-followup",
+      "fingerprint": "722c394ae137fcbd409c07993b515f38f730f6e97f2ca85eff55c5c922aaf254"
+    },
+    {
+      "id": "anx-loss-closeness",
+      "fingerprint": "9fa5a183af72b4d781effc9314163f1f96147b0688b5c4b14f32316c7a858856"
+    },
+    {
+      "id": "anx-mattering",
+      "fingerprint": "3a4c076a68871c0703c632d55009ecc9263a405f9689be9f66de4d043ee7ebca"
+    },
+    {
+      "id": "anx-ordinary-separation",
+      "fingerprint": "cb1d932aa864feabea3788818c8c0953db5cb551fdd6a1860a6beadbc8b9f5ea"
+    },
+    {
+      "id": "anx-preoccupation",
+      "fingerprint": "9690b48736241bf29c9dab900c338e2cec0f2244faf0c3bd414ad142308025b7"
+    },
+    {
+      "id": "anx-reassurance",
+      "fingerprint": "e67c9b6bac72d539f756428f7508f2d3846c35a81da32178bfce2b78923c8428"
+    },
+    {
+      "id": "anx-rejection-concern",
+      "fingerprint": "fd694f880293d976862550c2d16e5d1201a85e26046daa4639516162853da53f"
+    },
+    {
+      "id": "avo-autonomy",
+      "fingerprint": "5d395830634793171a5e68e6c0ee94709ba4057aa9c6d15169b88814ee53004d"
+    },
+    {
+      "id": "avo-closeness-intensity",
+      "fingerprint": "837100f11292ad68a091035a59a586e20481140fa84c9a069d16dfedbceef148"
+    },
+    {
+      "id": "avo-dependence",
+      "fingerprint": "1228d1bcb7d43277ff97c45a2a3f48aa98e202cc2f6002df3d1f1d4e6be08cc0"
+    },
+    {
+      "id": "avo-disclose-needs",
+      "fingerprint": "9032899973db8a8c8932504ef1076580809699532ad9bba2713c7e69d643107b"
+    },
+    {
+      "id": "avo-receiving-care",
+      "fingerprint": "cbf739ad6d210d919ab2971c469e6dffa6210ef7443906e7836a02de171140e7"
+    },
+    {
+      "id": "avo-reengage",
+      "fingerprint": "8832294782b4e3f9c3a3c2ea7ca65d4851d0881a197d5a43e291ee0a96fe1023"
+    },
+    {
+      "id": "avo-self-reliance",
+      "fingerprint": "b5753424548823cbadc7a732ec2e2e4c1351483d04132d75b0a5a1da4e2e5dd6"
+    },
+    {
+      "id": "avo-vulnerability",
+      "fingerprint": "408ebe2473ee57b7daaa0294ae8254a59a4ee748f2487d20796b60acd0763a39"
+    },
+    {
+      "id": "avo-vulnerable-disclosure",
+      "fingerprint": "77c750823888eb84608d6bc4b5bc6416f1a6fb31e493439dd887ebbc2cdc21ad"
+    },
+    {
+      "id": "ctx-current-factors",
+      "fingerprint": "4a6182c5c30086343c5d9f3c22781b795109df0583349c93ae8d87bb372b33fc"
+    },
+    {
+      "id": "ctx-state-description",
+      "fingerprint": "bb26bce8fa2b11ad6d2247cb865490e04d31155ef25b1bc1daea4ff2e3df94b7"
+    },
+    {
+      "id": "cur-anx-ambiguous",
+      "fingerprint": "813e03a947ba974fbe5ff8a48862287ccd20b1d03d387baa352d14488b8ccb38"
+    },
+    {
+      "id": "cur-anx-availability",
+      "fingerprint": "e02790a5940e59b5e34363a2cc7e6582d312f53c6613e95f4fce46bb05a56195"
+    },
+    {
+      "id": "cur-anx-distance",
+      "fingerprint": "e1cecf4c8375dd50ac1fb1f7eed3e181ecae97a17cc740164236541fd497da88"
+    },
+    {
+      "id": "cur-anx-reassurance",
+      "fingerprint": "f9792366d4b87440609520bd32f221efeca32564538849250fad0b9ce5e97dd0"
+    },
+    {
+      "id": "cur-anx-rejection",
+      "fingerprint": "7a033011c6e0590917678fb54706717d4802f851723b80406f2a63e047742996"
+    },
+    {
+      "id": "cur-avo-care",
+      "fingerprint": "0d762efbe88888c2bc819dc89963d23a4082062f5ad0bea4870cced6b4725635"
+    },
+    {
+      "id": "cur-avo-dependence",
+      "fingerprint": "ba96ddc1520b98da480528a658dc3a49f9068c261b31e3f96f237460207968ba"
+    },
+    {
+      "id": "cur-avo-distance",
+      "fingerprint": "b1499950649c71055d00d95339349559c9f2e41ba996ed4260b9ea659e33d393"
+    },
+    {
+      "id": "cur-avo-needs",
+      "fingerprint": "286fba1fe42529745e6e20d051d5b2b64d5646dc5b2e22342cb802daafed5c5d"
+    },
+    {
+      "id": "cur-avo-vulnerability",
+      "fingerprint": "2d4ded9d94ac64e083b99ded562e7c41173873b89441c47d3d7561982ee55542"
+    },
+    {
+      "id": "recent-instability",
+      "fingerprint": "2c2c094e0f0e2af67f277fb82bd38b21ab47e27bac370e7071d2fe585418a601"
+    },
+    {
+      "id": "recent-movement",
+      "fingerprint": "6f2ada273c9bd5bd3f66dfafc1df930381bdb66bdb3c3b0a2bff311c0f2d045d"
+    },
+    {
+      "id": "recent-repair",
+      "fingerprint": "0e9f10b66b52e6abfa58d7000daed2767bce9a344537708ce7b9b04601b5189d"
+    },
+    {
+      "id": "recent-return-path",
+      "fingerprint": "add20cbb4b1157bd1a131810fc2ed09f8ef779b89de616fbd45a7a2d7562db27"
+    },
+    {
+      "id": "recent-safety",
+      "fingerprint": "0d9871bf89c16d49e95ea63f7d33d4340331b6c6d87c74192a9d0386ef678946"
+    },
+    {
+      "id": "recent-substance-state",
+      "fingerprint": "4bb37de5596f4d71533208c07a241331897d42017a44f227b42e3250df240869"
+    },
+    {
+      "id": "sec-autonomy-1",
+      "fingerprint": "b26e78d62a707e31ce40d7c227ccf861ef65ccdcc615166d39c39cafa00b0560"
+    },
+    {
+      "id": "sec-autonomy-2",
+      "fingerprint": "47770401e96e2c8913658d76638ad1d24a7d5aa5023750a5749c44f99b016197"
+    },
+    {
+      "id": "sec-reassurance-1",
+      "fingerprint": "79427789c92b461ca608a1a7ef37c10ac9e3ae0ab79a962c1fb245a8a176f572"
+    },
+    {
+      "id": "sec-reassurance-2",
+      "fingerprint": "a871e607213df76d4b20dee49210cc2b690b384273241a215d69a77dd9308ca8"
+    },
+    {
+      "id": "sec-receiving-care-1",
+      "fingerprint": "f3f7952506f3a89b5abe8001711a68d07fb1fad73d63463b048e6fe586329631"
+    },
+    {
+      "id": "sec-receiving-care-2",
+      "fingerprint": "fdf6c23777bd6896265fb06b46f066eb9ae251e589ea6c07fec7fd7a362b938d"
+    },
+    {
+      "id": "sec-reengagement-1",
+      "fingerprint": "6ad7caeb35d8107d1125a71b4626f5a1e4e2ee62339bb4a5a6e6562f0d57b89b"
+    },
+    {
+      "id": "sec-reengagement-2",
+      "fingerprint": "ddbe53d7c0b417799c19e79f28cf917b84fb970f440321ccd536d30367b6bc60"
+    },
+    {
+      "id": "sec-repair-1",
+      "fingerprint": "36bc0b3c9af89dcd5f48f94dc4525a12915f77bb87d88f6e5a81fc41faf5a506"
+    },
+    {
+      "id": "sec-repair-2",
+      "fingerprint": "f8961c481b9955fa56abb19759b2816801ff1e45598df204fc2f4f87b8ad6dfe"
+    },
+    {
+      "id": "sec-responsive-support-1",
+      "fingerprint": "75a4f8d8ed008d195d71fcb24190ede27a806d6b98dc46e2ec5ebba865474eef"
+    },
+    {
+      "id": "sec-responsive-support-2",
+      "fingerprint": "72dd075051c3dab88547557f4460aae249384a57c17c8ba93424cb1445e6e4f5"
+    },
+    {
+      "id": "sec-separateness-1",
+      "fingerprint": "451262a9843c939ac8995488aae0d0d14e80dc35ef492965bdb36afaf04c9396"
+    },
+    {
+      "id": "sec-separateness-2",
+      "fingerprint": "4b548922089946278b7921db463cb7f32327682e43fc1581f09d8fbc03d8bcca"
+    },
+    {
+      "id": "sec-space-1",
+      "fingerprint": "5acd356b761e8a93a905d28c26032935f401f1f3d996d97ab1c175636f6fe771"
+    },
+    {
+      "id": "sec-space-2",
+      "fingerprint": "65c99ef18913164225cbc16817ecaaab0d362cdecb4e819571bd8653dd3a9bbb"
+    },
+    {
+      "id": "sec-support-seeking-1",
+      "fingerprint": "53220fd33738dfecff7ca45bc6e8b9b673534f7a24f27fc3eca85a53985db38e"
+    },
+    {
+      "id": "sec-support-seeking-2",
+      "fingerprint": "b59d637efca8373f8152205b636485378db26e9b3b175a456310fb3f8734bdbd"
+    }
+  ]
+}

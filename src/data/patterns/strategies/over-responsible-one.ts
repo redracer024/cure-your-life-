@@ -89,13 +89,6 @@ export const overResponsibleOnePattern: PatternEntry =   {
           'What part of this reaction can I influence, and what part belongs to the other person?',
           'Would support still be useful without trying to remove the feeling completely?',
         ],
-        relatedPatternIds: [
-          'over-responsible-one',
-          'entangled-one',
-          'martyr',
-          'rescuer',
-          'silenced-one',
-        ],
         relatedResponseIds: [
           'reassurance-seeking',
           'protective-derailment',
@@ -145,13 +138,6 @@ export const overResponsibleOnePattern: PatternEntry =   {
           'Did I cause harm, create inconvenience, or merely disappoint someone?',
           'Would thanks, clarification, or direct acknowledgment be more accurate?',
           'What reaction am I trying to prevent with this apology?',
-        ],
-        relatedPatternIds: [
-          'over-responsible-one',
-          'shame-bearer',
-          'silenced-one',
-          'entangled-one',
-          'invisible-one',
         ],
         relatedResponseIds: [
           'self-erasure',
@@ -203,13 +189,6 @@ export const overResponsibleOnePattern: PatternEntry =   {
           'Was responsibility shared, disputed, coerced, or still unknown?',
           'What legal, workplace, or safety consequence could follow from this admission?',
         ],
-        relatedPatternIds: [
-          'over-responsible-one',
-          'martyr',
-          'silenced-one',
-          'entangled-one',
-          'shame-bearer',
-        ],
         relatedResponseIds: [
           'defensive-response',
           'self-erasure',
@@ -259,13 +238,6 @@ export const overResponsibleOnePattern: PatternEntry =   {
           'What issue remains unresolved beneath the calm?',
           'Who asked me to mediate, and what authority do I have?',
           'Does this intervention protect safety or mainly protect appearances?',
-        ],
-        relatedPatternIds: [
-          'over-responsible-one',
-          'entangled-one',
-          'martyr',
-          'controller',
-          'silenced-one',
         ],
         relatedResponseIds: [
           'protective-derailment',
@@ -317,13 +289,6 @@ export const overResponsibleOnePattern: PatternEntry =   {
           'Where am I repeating that role now?',
           'What responsibility remains genuinely mine today?',
         ],
-        relatedPatternIds: [
-          'over-responsible-one',
-          'overloaded-one',
-          'martyr',
-          'unheld-one',
-          'rescuer',
-        ],
         relatedResponseIds: [
           'self-erasure',
           'protective-derailment',
@@ -372,13 +337,6 @@ export const overResponsibleOnePattern: PatternEntry =   {
           'What consequence occurs if I do not absorb it?',
           'Is this temporary coverage or an undeclared permanent role?',
           'What authority, resources, or agreement should accompany the responsibility?',
-        ],
-        relatedPatternIds: [
-          'over-responsible-one',
-          'overloaded-one',
-          'martyr',
-          'controller',
-          'rescuer',
         ],
         relatedResponseIds: [
           'self-erasure',
@@ -430,13 +388,6 @@ export const overResponsibleOnePattern: PatternEntry =   {
           'Is the obstacle to rest practical, structural, or moral judgment?',
           'What standard am I applying to myself that I would not apply to another responsible person?',
         ],
-        relatedPatternIds: [
-          'over-responsible-one',
-          'martyr',
-          'overloaded-one',
-          'perfectionist',
-          'rescuer',
-        ],
         relatedResponseIds: [
           'self-erasure',
           'emotional-numbing',
@@ -486,13 +437,6 @@ export const overResponsibleOnePattern: PatternEntry =   {
           'What legitimate impact does it have on others?',
           'Is the reaction providing new information or applying pressure?',
           'Could the limit be clarified or adjusted without abandoning its purpose?',
-        ],
-        relatedPatternIds: [
-          'over-responsible-one',
-          'silenced-one',
-          'shame-bearer',
-          'entangled-one',
-          'controller',
         ],
         relatedResponseIds: [
           'reassurance-seeking',
@@ -544,13 +488,6 @@ export const overResponsibleOnePattern: PatternEntry =   {
           'Can the meaning be clarified safely and directly?',
           'What action is justified even while the cause remains unknown?',
         ],
-        relatedPatternIds: [
-          'over-responsible-one',
-          'hypervigilant-one',
-          'entangled-one',
-          'shame-bearer',
-          'unheld-one',
-        ],
         relatedResponseIds: [
           'reassurance-seeking',
           'critical-evaluation',
@@ -601,13 +538,6 @@ export const overResponsibleOnePattern: PatternEntry =   {
           'What duty applied to my role?',
           'What lesson can be retained without inventing impossible foresight?',
         ],
-        relatedPatternIds: [
-          'over-responsible-one',
-          'hypervigilant-one',
-          'controller',
-          'perfectionist',
-          'shame-bearer',
-        ],
         relatedResponseIds: [
           'critical-evaluation',
           'protective-derailment',
@@ -656,13 +586,6 @@ export const overResponsibleOnePattern: PatternEntry =   {
           'What repair directly benefits the affected person or improves safety?',
           'Which part of my response exceeds the actual damage or duty?',
           'Am I making a promise that can realistically be kept?',
-        ],
-        relatedPatternIds: [
-          'over-responsible-one',
-          'shame-bearer',
-          'martyr',
-          'perfectionist',
-          'controller',
         ],
         relatedResponseIds: [
           'over-explaining',
@@ -715,13 +638,6 @@ export const overResponsibleOnePattern: PatternEntry =   {
           'Is continued contact wanted by the people involved?',
           'What would remain important even if family unity were not possible?',
         ],
-        relatedPatternIds: [
-          'over-responsible-one',
-          'martyr',
-          'overloaded-one',
-          'entangled-one',
-          'rescuer',
-        ],
         relatedResponseIds: [
           'self-erasure',
           'protective-derailment',
@@ -771,13 +687,6 @@ export const overResponsibleOnePattern: PatternEntry =   {
           'Which consequences am I choosing to absorb, and why?',
           'What risk would occur if I stopped?',
           'What legal, financial, caregiving, or safety support could reduce the burden?',
-        ],
-        relatedPatternIds: [
-          'over-responsible-one',
-          'martyr',
-          'rescuer',
-          'overloaded-one',
-          'entangled-one',
         ],
         relatedResponseIds: [
           'self-erasure',
@@ -829,13 +738,6 @@ export const overResponsibleOnePattern: PatternEntry =   {
           'What responsibility remains possible now?',
           'What personal deprivation would materially help the people affected?',
         ],
-        relatedPatternIds: [
-          'over-responsible-one',
-          'grief-bearer',
-          'shame-bearer',
-          'unheld-one',
-          'hypervigilant-one',
-        ],
         relatedResponseIds: [
           'self-erasure',
           'emotional-numbing',
@@ -885,13 +787,6 @@ export const overResponsibleOnePattern: PatternEntry =   {
           'What duty or harm remains unresolved?',
           'What evidence would be sufficient for a proportionate conclusion?',
           'What legal, relational, or no-contact boundary applies now?',
-        ],
-        relatedPatternIds: [
-          'over-responsible-one',
-          'shame-bearer',
-          'silenced-one',
-          'entangled-one',
-          'hypervigilant-one',
         ],
         relatedResponseIds: [
           'reassurance-seeking',
@@ -1050,6 +945,7 @@ export const overResponsibleOnePattern: PatternEntry =   {
       'It is not anxiety, obsessive-compulsive disorder, scrupulosity, post-traumatic stress disorder, codependency, depression, or any other diagnosis.',
       'It is not proof of abuse, parentification, trauma, manipulation, or moral innocence.',
       'It is not all apologizing, all conflict repair, all concern for others, or all responsibility for preventable harm.',
+      'It is not proof that family duty, collective responsibility, hospitality, or indirect communication are unhealthy. Responsibility becomes a pattern when guilt or fear expands a person\'s sense of obligation beyond what is actually theirs to carry.',
       'It is not a permanent identity.',
     ],
     dayInTheLife: [
@@ -1083,18 +979,18 @@ export const overResponsibleOnePattern: PatternEntry =   {
       'I am the one learning to repair my part without adopting everyone else\u2019s.',
     ],
     relationshipLenses: [
-      { context: 'dating', title: 'Dating', description: 'The person may apologize for needs, pace, privacy, space, preferences, or refusal. A partner\u2019s disappointment may lead to weakened boundaries or staying longer than desired. Guilt after leaving does not establish that leaving was wrong.' },
-      { context: 'partnership', title: 'Long-Term Partnership', description: 'The person may manage moods, take blame for conflict, explain extensively, or assume responsibility for a partner\u2019s happiness, anger, drinking, withdrawal, or choices. Repair should be specific and shared according to actual conduct.' },
-      { context: 'friendships', title: 'Friendships', description: 'The person may apologize for declining invitations, taking space, missing messages, or being unable to solve a friend\u2019s loneliness or disappointment. Friendship does not require permanent availability or unilateral responsibility for group harmony.' },
-      { context: 'parenting', title: 'Parenting', description: 'Parents have real duties involving safety, care, supervision, repair, and development. They cannot prevent every emotion, frustration, disappointment, or age-appropriate consequence. Children should not be used to reassure adults, settle adult guilt, or manage family conflict.' },
-      { context: 'work', title: 'Work', description: 'The person may accept blame for coworkers, work beyond role, over-explain mistakes, or treat supervisor disappointment as proof of professional failure. Documentation, assigned duties, shared decisions, law, policy, and actual conduct should guide accountability.' },
-      { context: 'conflict', title: 'Conflict', description: 'The person may apologize simply to stop escalation or accept responsibility for another person\u2019s aggression. In coercive or abusive situations, false equivalence is dangerous. Threats, violence, blocked exits, stalking, intoxication, or weapons require safety action rather than mutual-blame exercises.' },
-      { context: 'receiving', title: 'Receiving Care', description: 'Help may trigger guilt, immediate repayment, minimization, or fear of burdening others. Voluntary care can be received without creating limitless debt or surrendering future boundaries.' },
-      { context: 'substance', title: 'Alcohol, Substances, and Responsibility', description: 'The person may feel responsible for another adult\u2019s drinking, relapse, blackout, aggression, treatment, broken promise, or recovery. Support may matter, but one partner cannot control another adult\u2019s use. Intoxication does not excuse harm, blackouts do not erase impact, and protecting children or leaving danger may be responsible.' },
+      { context: 'dating', title: 'Dating', description: 'Apologies often arrive before anything has gone wrong: for needing time, for privacy, for a preference, for declining something, for leaving when leaving was right. A partner\'s disappointment may lead to weakened boundaries or staying longer than intended, and the guilt afterwards gets read as evidence that the decision was wrong. It is not, and that distinction matters. The other person may experience someone agreeable who then quietly resents the arrangement, or someone who apologizes so much that the apologizing becomes the topic. The need underneath is to be allowed a limit without it counting as a moral failure. The direct alternative is stating a preference and letting the disappointment exist. Repair: \'I apologized for a boundary. I do not actually take it back.\'' },
+      { context: 'partnership', title: 'Long-Term Partnership', description: 'The person may manage a partner\'s moods, take blame for conflicts, over-explain, and assume responsibility for that partner\'s happiness, anger, drinking, withdrawal, or choices. The partner may come to expect this, which is how the imbalance becomes invisible to both of them. Repair should be specific and shared according to what each person actually did, rather than split evenly for the sake of peace. The underlying need is to be accountable for real things only, and to be loved without serving as the household\'s emotional load-bearing wall. A direct alternative is an actual responsibility audit: what belongs to whom. Repair: \'I apologized for something that was not mine. Let us separate what each of us actually did.\'' },
+      { context: 'friendships', title: 'Friendships', description: 'The person may apologize for declining invitations, taking space, missing messages, or being unable to fix a friend\'s loneliness or disappointment. Friends may not notice, because apologizing looks like politeness, and may not realize how much unpaid emotional management is happening. Friendship does not require permanent availability or unilateral responsibility for group harmony. Underneath, the need is friendship without a job attached to it. The more direct alternative is declining something plainly, with no apology and no compensating explanation. Repair: \'I have been treating your moods as my responsibility. I would rather be your friend than your caretaker.\'' },
+      { context: 'parenting', title: 'Parenting', description: 'Parents have real duties involving safety, care, supervision, repair, and development. They cannot prevent every emotion, frustration, disappointment, or age-appropriate consequence, and trying to usually produces children who have had less practice handling any of them. Children may also be used to reassure adults, settle adult guilt, or manage family conflict, which costs them bandwidth that belongs to their own lives. The need underneath is a parent who can tolerate a child being upset without treating it as harm they caused. The direct alternative is doing the duty and then letting the feeling be the child\'s. Repair: \'I tried to fix your disappointment. That was mine. You are allowed to be unhappy with the answer.\'' },
+      { context: 'work', title: 'Work', description: 'The person may accept blame for coworkers, work beyond their role, over-explain mistakes, and treat a supervisor\'s disappointment as proof of professional failure. Teams often absorb this quietly, and it can read as conscientiousness right up until it produces burnout. Documentation, assigned duties, shared decisions, policy, and actual conduct should guide accountability rather than the emotional temperature of the room. The underlying need is accountability proportionate to actual responsibility. A direct alternative is writing down who owned what before accepting blame for it. Repair: \'I took responsibility for something that was not mine to carry. Here is what I actually owned.\'' },
+      { context: 'conflict', title: 'Conflict', description: 'The person may apologize simply to stop escalation, accept responsibility for another person\'s aggression, and treat any conflict as evidence that they have failed morally. In coercive or abusive situations, false equivalence is dangerous: threats, violence, blocked exits, stalking, intoxication, or weapons require safety action rather than mutual-blame exercises. Underneath, the need is to be able to have a conflict without it meaning they are bad. The more direct alternative is naming what each person actually did, and leaving the room when the process stops being safe. Repair: \'I apologized for your behavior as well as mine. I only own mine.\'' },
+      { context: 'receiving', title: 'Receiving Care', description: 'Help may trigger guilt, immediate repayment, minimization, or fear of burdening others. The other person may find their care converted instantly into a debt and stop offering it. Voluntary care can be received without creating limitless debt or surrendering future boundaries, which is worth testing rather than assuming. The need underneath is to be supported without a bill attached. The direct alternative is accepting one offer and resisting the urge to settle up. Repair: \'I repaid you within the hour. That was guilt, not gratitude. Thank you, actually.\'' },
+      { context: 'substance', title: 'Alcohol, Substances, and Responsibility', description: 'Another person\'s drinking or drug use can make responsibility feel endless. The person may feel responsible for relapse, blackouts, broken promises, treatment attendance, bills, transportation, household stability, or whether the other person finally changes.\n\nCare and guilt are not the same thing as control. Feeling guilty does not prove that a consequence belongs to you. Families often adapt around substance use because life still has to function, and some accommodation may be necessary for safety. The question is which responsibilities are truly yours and which have quietly migrated onto your shoulders.\n\nSupport can include treatment help, harm reduction, family support, legal advice, transportation when safe, and clear limits on what you will personally cover. It cannot make one adult responsible for another adult\'s sobriety.\n\nIf children, violence, impaired driving, overdose risk, or medical danger are involved, immediate safety comes first.' },
     ],
     nervousSystemProfile: {
-      defaultResponse: 'A common response may involve attention shifting rapidly toward another person\u2019s reaction, accusation, distress, silence, disappointment, or wellbeing.',
-      threatScan: 'Some people notice themselves reviewing words, tone, timing, choices, agreements, and possible mistakes to determine whether they caused harm or failed a duty.',
+      defaultResponse: 'A common response may involve attention shifting rapidly toward another person’s reaction, accusation, distress, silence, disappointment, or wellbeing. Before any deliberate assessment, the person may already be apologizing, explaining, offering repair, or revising a boundary to steady someone else’s mood. From the inside this can feel like conscientiousness, or like the only way to make amends for harm that may or may not be real. From the outside it may look like guilt or over-apology. The response tends to guard against the fear of having caused harm or failed a duty, and it often begins before the facts of the situation have been examined.',
+      threatScan: 'Some people notice themselves reviewing words, tone, timing, choices, agreements, and possible mistakes to determine whether they caused harm or failed a duty. What counts as danger is not only real wrongdoing but the possibility of having hurt someone, along with any sign of displeasure that could signal it. Ambiguous cues can then read as accusation: silence looks like injury, a sigh looks like blame, and a changed mood looks like something they did. The scan can miss the difference between influence and control, and it can miss another person’s own part. Under stress it generalizes until every reaction feels like a verdict on them.',
       activationSigns: [
         'Rapid apologizing, explaining, confessing, or offering repair.',
         'Repeated checking of whether another person is upset.',
@@ -1124,19 +1020,19 @@ export const overResponsibleOnePattern: PatternEntry =   {
       ],
     },
     wisdomPerspectives: [
-      { id: 'buddhism', label: 'Buddhism', question: 'What attachment may be shaping responsibility here?', content: 'A Buddhist lens may examine attachment to certainty, innocence, approval, control, or the wish to prevent all suffering. Compassion and accountability can remain present without assuming ownership of every reaction or outcome.', reflection: 'What are you trying to make certain through guilt? What accurate action remains available without complete certainty?' },
-      { id: 'stoicism', label: 'Stoicism', question: 'What belongs to your choices, and what belongs outside them?', content: 'A Stoic perspective distinguishes one\u2019s conduct, duties, promises, and responses from another person\u2019s decisions, interpretations, reactions, and future choices. Influence may create responsibility for a contribution without creating control over the whole outcome.', reflection: 'What did you choose? What did you influence? What outcome were you never able to guarantee?' },
-      { id: 'somatic', label: 'Somatic Perspective', question: 'What changes when responsibility is assumed?', content: 'Some people notice shifts in attention, speech, posture, breathing, movement, or decision-making when guilt or accusation appears. These observations do not establish one cause or history. They may help identify the moment when accurate accountability turns into automatic blame-taking.', reflection: 'What changes first when you assume fault? What facts should be examined before apology or repair?' },
-      { id: 'chakra', label: 'Chakra and Yogic Tradition', question: 'How might grounding, agency, care, and expression be explored symbolically?', content: 'Within chakra traditions, the root center is symbolically associated with grounding, the solar plexus with agency, the heart with care, and the throat with expression. As a reflective framework, these images may help someone consider whether responsibility is grounded in facts, whether agency is accurately divided, whether care has become ownership, and whether apology is replacing honest expression. They are metaphors, not claims about energy states or physical symptoms.', reflection: 'What facts ground this responsibility? What apology, limit, or truth needs precise expression?' },
-      { id: 'symbolic', label: 'Symbolic Perspective', question: 'Which entries truly belong in the ledger?', content: 'The Over-Responsible One carries a ledger containing every sigh, argument, mistake, disappointment, relapse, and unfinished duty. Some entries genuinely belong there. Others were entered by fear, accusation, hindsight, or another person\u2019s refusal to carry their part. The task is not burning the ledger. It is auditing it accurately.', reflection: 'Which responsibility is supported by evidence? Which entry belongs in someone else\u2019s account?' },
-      { id: 'mythology', label: 'Mythology', question: 'How should responsibility be judged when duty, command, choice, and consequence conflict?', content: 'In Greek mythology, Orestes kills his mother after Apollo commands him to avenge his father. He is then pursued by the Furies until the competing claims of duty, guilt, justice, and responsibility are formally examined. The story does not declare him simply innocent or guilty. It illustrates why moral responsibility sometimes requires careful judgment rather than endless self-punishment.', reflection: 'What competing duties, pressures, choices, and consequences need to be examined before assigning full responsibility?' },
+      { id: 'buddhism', label: 'Buddhism', question: 'What attachment may be shaping responsibility here?', content: 'A Buddhist lens may examine attachment to certainty, innocence, approval, control, or the wish to prevent all suffering. The Over-Responsible One may grasp at the idea that if every harm were foreseen and prevented, no one would ever be hurt and no blame could ever land. That grasping produces constant guilt, because suffering cannot be prevented from one person’s side. Compassion and accountability can remain present without assuming ownership of every reaction or outcome. The tradition points toward acting well and letting go of the impossible guarantee, so that care is not constantly measured against a standard no one could meet.', reflection: 'What are you trying to make certain through guilt? What accurate action remains available without complete certainty?' },
+      { id: 'stoicism', label: 'Stoicism', question: 'What belongs to your choices, and what belongs outside them?', content: 'A Stoic perspective distinguishes one’s conduct, duties, promises, and responses from another person’s decisions, interpretations, reactions, and future choices. Influence may create responsibility for a contribution without creating control over the whole outcome, and confusing the two is where guilt grows without limit. What belongs to the person is what they chose and did, and what repair follows. What does not is someone else’s feelings or behavior, however much care is directed at them. The practice is to take exact responsibility for one’s own part and to return the rest to its actual owner.', reflection: 'What did you choose? What did you influence? What outcome were you never able to guarantee?' },
+      { id: 'somatic', label: 'Somatic Perspective', question: 'What changes when responsibility is assumed?', content: 'Some people notice shifts in attention, speech, posture, breathing, movement, or decision-making when guilt or accusation appears—a tightening, a hurry to explain, a body already leaning into apology. These observations do not establish one cause or a history, and the sensation is not evidence of fault. They may help identify the moment when accurate accountability turns into automatic blame-taking, which is often before any thought has formed. The useful pause is small: noticing the physical readiness to confess, and checking the facts before following it into repair that may not be owed.', reflection: 'What changes first when you assume fault? What facts should be examined before apology or repair?' },
+      { id: 'chakra', label: 'Chakra and Yogic Tradition', question: 'How might grounding, agency, care, and expression be explored symbolically?', content: 'Read symbolically through the chakra traditions, the root center relates to grounding, the solar plexus to will and agency, the heart to care, and the throat to honest expression. Used carefully and without any claim about the body, the imagery can invite a question the Over-Responsible One may find useful: whether care has detached from grounding, whether agency is divided accurately between people, and whether an apology has replaced a truth that still needs saying.', reflection: 'What facts ground this responsibility? What apology, limit, or truth needs precise expression?' },
+      { id: 'symbolic', label: 'Symbolic Perspective', question: 'Which entries truly belong in the ledger?', content: 'The Over-Responsible One carries a ledger containing every sigh, argument, mistake, disappointment, relapse, and unfinished duty. Some entries genuinely belong there. Others were entered by fear, accusation, hindsight, or another person’s refusal to carry their part. The task is not burning the ledger, which would abandon real accountability. It is auditing it accurately: reading each line, asking whether it names something actually done, and moving the rest to where responsibility truly lives. Over time the ledger stops being a record of worth and becomes ordinary bookkeeping.', reflection: 'Which responsibility is supported by evidence? Which entry belongs in someone else\u2019s account?' },
+      { id: 'mythology', label: 'Mythology', question: 'How should responsibility be judged when duty, command, choice, and consequence conflict?', content: 'In Greek mythology, Orestes kills his mother after Apollo commands him to avenge his father, and is then pursued by the Furies until the competing claims of duty, guilt, justice, and responsibility are formally examined. The story does not declare him simply innocent or guilty. It illustrates why moral responsibility sometimes requires careful judgment rather than endless self-punishment, and why a person cannot always resolve a conflict by taking all of the blame. Atlas offers the second image: a figure who simply holds up what was assigned, never asking whether it was his to carry or how it might be shared.', reflection: 'What competing duties, pressures, choices, and consequences need to be examined before assigning full responsibility?' },
     ],
     recoveryRoadmap: [
-      { stage: 1, title: 'Name the Responsibility Claim', goal: 'Identify what the person believes is their fault, duty, burden, or obligation.', description: 'The claim should be stated precisely rather than as a general sense of being bad or responsible for everything.', practice: 'Complete: "I believe I am responsible for ____ because ____."' },
-      { stage: 2, title: 'Separate Responsibility, Influence, and Control', goal: 'Determine what was chosen, influenced, shared, outside control, or another person\u2019s responsibility.', description: 'Influence can matter without creating ownership of the entire outcome. Shared situations may require divided responsibility rather than one person carrying all of it.', practice: 'Create four columns: my control, my influence, shared factors, and outside my control.' },
-      { stage: 3, title: 'Practice Accurate Accountability', goal: 'Acknowledge actual harm, apologize specifically, repair proportionately, and change behavior without taking false blame.', description: 'Accurate accountability identifies the action and repair. It does not require global confession, limitless punishment, or promises of impossible control.', practice: 'Use: "I did ____. The impact was ____. My repair is ____. My future change is ____."' },
-      { stage: 4, title: 'Tolerate Disappointment and Boundaries', goal: 'Allow others to have feelings, preferences, or negative reactions without automatically treating them as proof of wrongdoing.', description: 'A boundary may be lawful, ethical, necessary, and still disappointing to another person. Their reaction deserves consideration without becoming the sole moral test.', practice: 'Hold one reasonable boundary and evaluate it using facts, values, duties, safety, and proportionality rather than approval alone.' },
-      { stage: 5, title: 'Return What Is Not Yours', goal: 'Stop carrying another person\u2019s choices, emotions, recovery, consequences, or responsibilities while continuing appropriate care and duty.', description: 'Returning responsibility does not require indifference, abandonment, or refusal of genuine caregiving. It means ending ownership where one\u2019s role, control, and actual conduct end.', practice: 'Write one responsibility that belongs elsewhere and identify the support, boundary, referral, or non-action that accurately reflects your role.' },
+      { stage: 1, title: 'Name the Responsibility Claim', goal: 'Identify what the person believes is their fault, duty, burden, or obligation.',        description: 'The claim should be stated precisely rather than as a general sense of being bad or responsible for everything. Precision makes it possible to test, because a vague guilt cannot be examined and a specific one can. A worked example: \'I believe I am responsible for my partner’s mood because I did not notice they were upset\' can then be checked against what was actually knowable and what was actually theirs.', practice: 'Complete: "I believe I am responsible for ____ because ____."' },
+      { stage: 2, title: 'Separate Responsibility, Influence, and Control', goal: 'Determine what was chosen, influenced, shared, outside control, or another person\u2019s responsibility.',        description: 'Influence can matter without creating ownership of the entire outcome, and shared situations may require divided responsibility rather than one person carrying all of it. Sorting contributions is usually clarifying rather than evasive. A worked example: I chose to speak sharply (my control), that contributed to a tense evening (my influence), we were both tired and stressed (shared), and how they spoke to me afterward was theirs.', practice: 'Create four columns: my control, my influence, shared factors, and outside my control.' },
+      { stage: 3, title: 'Practice Accurate Accountability', goal: 'Acknowledge actual harm, apologize specifically, repair proportionately, and change behavior without taking false blame.',        description: 'Accurate accountability identifies the action and the repair. It does not require global confession, limitless punishment, or promises of impossible control, which is what tends to substitute suffering for change. A worked example: \'I did snap at you. The impact was that you felt dismissed. My repair is a real apology and changing how I raise it. My future change is pausing first.\'', practice: 'Use: "I did ____. The impact was ____. My repair is ____. My future change is ____."' },
+      { stage: 4, title: 'Tolerate Disappointment and Boundaries', goal: 'Allow others to have feelings, preferences, or negative reactions without automatically treating them as proof of wrongdoing.',        description: 'A boundary may be lawful, ethical, necessary, and still disappointing to another person. Their reaction deserves consideration without becoming the sole moral test, because guilt treats any disappointment as proof of wrongdoing. Evaluating a decision on facts, values, duties, safety, and proportionality returns it to its proper basis. A worked example: declining a request and letting the other person be disappointed without reopening the decision purely to end their distress.', practice: 'Hold one reasonable boundary and evaluate it using facts, values, duties, safety, and proportionality rather than approval alone.' },
+      { stage: 5, title: 'Return What Is Not Yours', goal: 'Stop carrying another person\u2019s choices, emotions, recovery, consequences, or responsibilities while continuing appropriate care and duty.',        description: 'Returning responsibility does not require indifference, abandonment, or refusal of genuine caregiving. It means ending ownership where one’s role, control, and actual conduct end. Care can continue while the carried burden of another adult’s choices, recovery, or emotions is set down. A worked example: offering to help someone find treatment, while not managing whether they go, and not treating a relapse as a personal failure. Recurrence under stress is common; the practice is to return what is not yours a little faster each time.', practice: 'Write one responsibility that belongs elsewhere and identify the support, boundary, referral, or non-action that accurately reflects your role.' },
     ],
     originalQuotes: [
       'Guilt is information, not a verdict.',

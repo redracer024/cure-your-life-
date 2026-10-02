@@ -1,6 +1,11 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Mobile Shell', () => {
+  async function dismissDisclosure(page: import('@playwright/test').Page) {
+    const acknowledge = page.locator('[data-disclosure-ack]');
+    if (await acknowledge.isVisible().catch(() => false)) await acknowledge.click();
+  }
+
   test('homepage loads without horizontal overflow at 375x812', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
@@ -33,20 +38,17 @@ test.describe('Mobile Shell', () => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    const header = page.locator('nav');
-    await expect(header).toBeVisible();
-
-    const mobileNav = page.locator('.md\\:hidden').first();
-    if (await mobileNav.count() > 0) {
-      await expect(mobileNav).toBeVisible();
-    }
+    await dismissDisclosure(page);
+    await expect(page.getByRole('navigation', { name: 'Primary navigation' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Section navigation' })).toBeVisible();
   });
 
   test('auth section does not overflow on mobile', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    const authToggle = page.locator('button:has-text("SIGN IN / CREATE")').first();
+    await dismissDisclosure(page);
+    const authToggle = page.getByRole('button', { name: 'Sign in', exact: true }).first();
     await expect(authToggle).toBeVisible();
 
     const overflowX = await page.evaluate(() => {
@@ -71,50 +73,61 @@ test.describe('Mobile Shell', () => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    const signInButton = page.locator('button:has-text("SIGN IN / CREATE")').first();
+    await dismissDisclosure(page);
+    const signInButton = page.getByRole('button', { name: 'Sign in', exact: true }).first();
     await expect(signInButton).toBeVisible();
 
-    const emailInput = page.locator('input[type="email"]').first();
-    await expect(emailInput).not.toBeVisible();
+    const authForm = page.locator('#compact-auth-form');
+    await expect(authForm).toHaveClass(/max-h-0/);
   });
 
   test('tapping SIGN IN / CREATE reveals auth form fields', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    const signInButton = page.locator('button:has-text("SIGN IN / CREATE")').first();
+    await dismissDisclosure(page);
+    const signInButton = page.getByRole('button', { name: 'Sign in', exact: true }).first();
     await expect(signInButton).toBeVisible();
 
-    const emailInput = page.locator('input[type="email"]').first();
-    await expect(emailInput).not.toBeVisible();
+    const authForm = page.locator('#compact-auth-form');
+    await expect(authForm).toHaveClass(/max-h-0/);
 
     await signInButton.click();
 
-    await expect(page.locator('input[type="email"]').first()).toBeVisible();
-    await expect(page.locator('input[type="password"]').first()).toBeVisible();
-    await expect(page.locator('button:has-text("Login / Create")').first()).toBeVisible();
+    await expect(page.locator('#compact-auth-form input[type="email"]')).toBeVisible();
+    await expect(page.locator('#compact-auth-form input[type="password"]')).toBeVisible();
+    await expect(page.locator('#compact-auth-form button[type="submit"]')).toBeVisible();
+  });
+
+  test('sign-in submit control is present when the form is open', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    await dismissDisclosure(page);
+    await page.getByRole('button', { name: 'Sign in', exact: true }).first().click();
+    const submit = page.locator('#compact-auth-form button[type="submit"]');
+    await expect(submit).toBeVisible();
+    await expect(submit).toContainText('Sign in');
   });
 
   test('HIDE LOGIN collapses the auth form again', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    const signInButton = page.locator('button:has-text("SIGN IN / CREATE")').first();
+    await dismissDisclosure(page);
+    const signInButton = page.getByRole('button', { name: 'Sign in', exact: true }).first();
     await expect(signInButton).toBeVisible();
 
     await signInButton.click();
-
-    const hideButton = page.locator('button:has-text("HIDE LOGIN")').first();
-    await expect(hideButton).toBeVisible();
-
-    await hideButton.click();
-
-    await expect(page.locator('input[type="email"]').first()).not.toBeVisible();
+    const authForm = page.locator('#compact-auth-form');
+    await expect(authForm).toHaveClass(/max-h-96/);
+    await signInButton.click();
+    await expect(authForm).toHaveClass(/max-h-0/);
   });
 
   test('footer links remain visible and tappable on mobile', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
+    await dismissDisclosure(page);
 
     const footer = page.locator('footer').first();
     await expect(footer).toBeVisible();
@@ -130,6 +143,7 @@ test.describe('Mobile Shell', () => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
+    await dismissDisclosure(page);
     const footerButton = page.locator('footer button').first();
     await expect(footerButton).toBeVisible();
 
@@ -144,82 +158,32 @@ test.describe('Mobile Shell', () => {
     await page.setViewportSize({ width: 640, height: 900 });
     await page.waitForLoadState('networkidle');
 
-    await expect(page.locator('input[type="email"]').first()).toBeVisible();
-    await expect(page.locator('input[type="password"]').first()).toBeVisible();
-    await expect(page.locator('button:has-text("Login / Create")').first()).toBeVisible();
-
-    const mobileToggle = page.locator('button:has-text("SIGN IN / CREATE")').first();
-    if (await mobileToggle.count() > 0) {
-      await expect(mobileToggle).not.toBeVisible();
-    }
+    await dismissDisclosure(page);
+    const authToggle = page.getByRole('button', { name: 'Sign in', exact: true }).first();
+    await expect(authToggle).toBeVisible();
+    const authForm = page.locator('#compact-auth-form');
+    await expect(authForm).toHaveClass(/max-h-0/);
+    await authToggle.click();
+    await expect(authForm).toHaveClass(/max-h-96/);
+    await expect(authForm.locator('input[type="email"]')).toBeVisible();
+    await expect(authForm.locator('input[type="password"]')).toBeVisible();
   });
 
-  test('SplitRevealHeading has correct semantics and keyboard behavior', async ({ page }) => {
+  test('primary navigation has accessible names and keyboard activation', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
+    await dismissDisclosure(page);
 
-    const headingControl = page.locator('[role="button"][aria-expanded]').first();
-    await expect(headingControl).toBeVisible();
-
-    const semanticHeadings = headingControl.locator('h1, h2, h3, h4, h5, h6');
-    await expect(semanticHeadings).toHaveCount(0);
-
-    const component = page.locator('[data-testid="split-reveal"]').first();
-    const componentHeadings = component.locator('h1, h2, h3, h4, h5, h6');
-    await expect(componentHeadings).toHaveCount(1);
-
-    const accessibleHeading = page.getByRole('heading', { name: 'BodySignal' });
-    await expect(accessibleHeading).toHaveCount(1);
-    await expect(accessibleHeading).toHaveJSProperty('tagName', 'H1');
-
-    const srOnlyHeading = page.locator('h1.sr-only');
-    await expect(srOnlyHeading).toHaveCount(1);
-    await expect(srOnlyHeading).toHaveText('BodySignal');
-    await expect(headingControl.locator('.sr-only')).toHaveCount(0);
-
-    const visualCopies = headingControl.locator('span[aria-hidden="true"]');
-    await expect(visualCopies).toHaveCount(5); // base + top + bottom + chromatic shadow + cut accent
-
-    const labelledBy = await headingControl.getAttribute('aria-labelledby');
-    expect(labelledBy).toBeTruthy();
-    const labelledHeading = page.locator(`[id="${labelledBy}"]`);
-    await expect(labelledHeading).toHaveCount(1);
-    await expect(labelledHeading).toHaveText('BodySignal');
-    await expect(headingControl).toHaveAttribute('aria-labelledby', labelledBy!);
-
-    const describedBy = await headingControl.getAttribute('aria-describedby');
-    expect(describedBy).toBeTruthy();
-    const description = page.locator(`[id="${describedBy}"]`);
-    await expect(description).toHaveCount(1);
-    await expect(description).toHaveText('Explore the whole pattern.');
-    await expect(headingControl).toHaveAttribute('aria-describedby', describedBy!);
-
-    // aria-labelledby points to the component's single semantic heading
-    await expect(labelledHeading).toHaveJSProperty('tagName', 'H1');
-
-    // aria-expanded reflects persistent pinned state, not temporary hover/focus
-    await headingControl.focus();
-    await expect(headingControl).toHaveAttribute('aria-expanded', 'false');
-
-    // Enter toggles pinned/open state
-    await headingControl.press('Enter');
-    await expect(headingControl).toHaveAttribute('aria-expanded', 'true');
-    await expect(headingControl).toHaveAttribute('data-pinned', 'true');
-
-    // Space toggles pinned/open state and prevents scroll
-    const scrollYBeforeSpace = await page.evaluate(() => window.scrollY);
-    await headingControl.press('Space');
-    await expect(headingControl).toHaveAttribute('aria-expanded', 'false');
-    await expect(headingControl).toHaveAttribute('data-pinned', 'false');
-    const scrollYAfterSpace = await page.evaluate(() => window.scrollY);
-    expect(scrollYAfterSpace).toBe(scrollYBeforeSpace);
-
-    const allControls = page.locator('[data-testid="split-reveal"] [role="button"][aria-expanded]');
-    const describedByIds = await allControls.evaluateAll(nodes => nodes.map(n => n.getAttribute('aria-describedby')).filter(Boolean) as string[]);
-    expect(new Set(describedByIds).size).toBe(describedByIds.length);
+    const attachment = page.getByRole('navigation', { name: 'Section navigation' }).getByRole('button', { name: 'Attachment' });
+    await expect(attachment).toBeVisible();
+    await attachment.focus();
+    await expect(attachment).toBeFocused();
+    await attachment.press('Enter');
+    await expect(page.getByRole('tabpanel', { name: 'OVERVIEW' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   });
 
-  test('SplitRevealHeading toggles via touch on mobile', async ({ page }) => {
+  test('Attachment navigation responds to touch on mobile', async ({ page }) => {
     test.info().annotations.push({ type: 'touch-only', description: 'Requires hasTouch context' });
     const hasTouch = test.info().project.use.hasTouch;
     if (!hasTouch) {
@@ -230,32 +194,11 @@ test.describe('Mobile Shell', () => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    const headingControl = page.locator('[role="button"][aria-expanded]').first();
-    await expect(headingControl).toBeVisible();
-
-    await headingControl.tap();
-    await expect(headingControl).toHaveAttribute('aria-expanded', 'true');
-    await expect(headingControl).toHaveAttribute('data-pinned', 'true');
-    await expect(headingControl).toHaveAttribute('data-revealed', 'true');
-
-    // Second tap closes the reveal
-    await headingControl.tap();
-    await expect(headingControl).toHaveAttribute('data-pinned', 'false');
-    await expect(headingControl).toHaveAttribute('aria-expanded', 'false');
-    await headingControl.evaluate((el: HTMLElement) => el.blur());
-    await expect(headingControl).toHaveAttribute('data-revealed', 'false');
-
-    // Verify toggle behavior at the existing 375x812 mobile viewport
-    await page.setViewportSize({ width: 375, height: 812 });
-    await headingControl.tap();
-    await expect(headingControl).toHaveAttribute('data-pinned', 'true');
-    await expect(headingControl).toHaveAttribute('aria-expanded', 'true');
-    await expect(headingControl).toHaveAttribute('data-revealed', 'true');
-
-    await headingControl.tap();
-    await expect(headingControl).toHaveAttribute('data-pinned', 'false');
-    await expect(headingControl).toHaveAttribute('aria-expanded', 'false');
-    await headingControl.evaluate((el: HTMLElement) => el.blur());
-    await expect(headingControl).toHaveAttribute('data-revealed', 'false');
+    await dismissDisclosure(page);
+    const attachment = page.getByRole('navigation', { name: 'Section navigation' }).getByRole('button', { name: 'Attachment' });
+    await expect(attachment).toBeVisible();
+    await attachment.tap();
+    await expect(page.getByRole('tabpanel', { name: 'OVERVIEW' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   });
 });

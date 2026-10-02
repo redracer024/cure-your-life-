@@ -87,12 +87,6 @@ export const unheldOnePattern: PatternEntry =   {
           'What amount of contact is proportionate to the situation and our agreements?',
           'What clear question could replace repeated attempts to reduce uncertainty?',
         ],
-        relatedPatternIds: [
-          'unheld-one',
-          'entangled-one',
-          'hypervigilant-one',
-          'shame-bearer',
-        ],
         relatedResponseIds: [
           'reassurance-seeking',
           'emotional-escalation',
@@ -143,12 +137,6 @@ export const unheldOnePattern: PatternEntry =   {
           'Do the other person’s actions support or contradict their words?',
           'What agreement or observable behavior would provide more useful information than another promise?',
         ],
-        relatedPatternIds: [
-          'unheld-one',
-          'entangled-one',
-          'shame-bearer',
-          'over-responsible-one',
-        ],
         relatedResponseIds: [
           'reassurance-seeking',
           'approval-seeking',
@@ -198,12 +186,6 @@ export const unheldOnePattern: PatternEntry =   {
           'What agreement or boundary is relevant here?',
           'What evidence supports concern, and what evidence remains unknown?',
           'What direct question could provide information without accusation or surveillance?',
-        ],
-        relatedPatternIds: [
-          'unheld-one',
-          'entangled-one',
-          'hypervigilant-one',
-          'shame-bearer',
         ],
         relatedResponseIds: [
           'critical-evaluation',
@@ -256,12 +238,6 @@ export const unheldOnePattern: PatternEntry =   {
           'How would I interpret the same words or withdrawal from the other person?',
           'What direct request could replace the test while preserving my right to leave?',
         ],
-        relatedPatternIds: [
-          'unheld-one',
-          'entangled-one',
-          'avoidant-one',
-          'anger-shield',
-        ],
         relatedResponseIds: [
           'protective-derailment',
           'emotional-escalation',
@@ -313,12 +289,6 @@ export const unheldOnePattern: PatternEntry =   {
           'Is the conversation moving toward information, agreement, repair, or only continued engagement?',
           'What direct request for contact, attention, or reassurance is beneath the escalation?',
         ],
-        relatedPatternIds: [
-          'unheld-one',
-          'entangled-one',
-          'anger-shield',
-          'hypervigilant-one',
-        ],
         relatedResponseIds: [
           'emotional-escalation',
           'defensive-response',
@@ -369,12 +339,6 @@ export const unheldOnePattern: PatternEntry =   {
           'What evidence would confirm or weaken my current interpretation?',
           'Is the monitoring leading to a clear decision, request, boundary, or safety action?',
           'What information could be gathered through consent and direct communication rather than surveillance?',
-        ],
-        relatedPatternIds: [
-          'unheld-one',
-          'hypervigilant-one',
-          'entangled-one',
-          'controller',
         ],
         relatedResponseIds: [
           'critical-evaluation',
@@ -535,17 +499,17 @@ export const unheldOnePattern: PatternEntry =   {
       'I am the one no one has ever held.',
     ],
     relationshipLenses: [
-      { context: 'dating', title: 'Dating', description: 'The Unheld One approaches dating with suspicion. They have learned that wanting someone leads to rejection or disappointment. They may keep their partner at arm\'s length—never fully sharing their life, their struggles, or their hope. They may test their partner by pulling away, watching to see if they will be pursued. The testing confirms their fear: the partner eventually stops pursuing. This is exactly what the Unheld One expected.' },
-      { context: 'partnership', title: 'Long-Term Partnership', description: 'The Unheld One can be in a long-term relationship without ever fully being in it. They hold back. The partner may feel they are living with a closed door. The Unheld One may be able to give care, but receiving it is nearly impossible. They may secretly long to be held, but the moment they are, they flinch. Their partner cannot reach them. The loneliness in a partnership is more painful than being alone.' },
-      { context: 'friendships', title: 'Friendships', description: 'They have friends—but the friendships are uneven. They listen but never share. They help but never ask. They attend events but never feel truly present. Their friends may not know that the Unheld One is suffering, because the Unheld One has never let them in. Over time, the friendships may drift. The Unheld One watches this happen, telling themselves it was inevitable. It is a self-fulfilling prophecy.' },
-      { context: 'parenting', title: 'Parenting', description: 'The Unheld One parent may be reluctant to ask for help with their children. They carry the load alone—even when overwhelmed. They may also struggle to be emotionally available for their children because they cannot access their own need. Their children may learn the same pattern: that wanting is a burden, that you cannot rely on others. The Unheld One\'s love is real, but it is strained through the lens of "I cannot need you."' },
-      { context: 'work', title: 'Work', description: 'They are excellent at their job because they have to be. They cannot afford to fail. They do the work of two people, because they can\'t trust anyone else to handle it. They may be seen as a lone wolf—competent but unreachable. They may burn out and not tell anyone. They may leave a job without explanation because they didn\'t know how to ask for help.' },
-      { context: 'conflict', title: 'Conflict', description: 'In conflict, the Unheld One may withdraw. They may not fight—they may simply leave. They don\'t expect resolution because they don\'t expect anyone to stay. They may go silent, because conflict feels like the end of connection. They are not afraid of arguing; they are afraid of the disappointment that follows. They protect themselves by exiting before they can be rejected.' },
-      { context: 'receiving', title: 'Receiving Care', description: 'Receiving care is terrifying. It triggers the fear that they will become dependent and then be abandoned. They may refuse help in polite ways: "I\'m fine," "You don\'t have to," "I\'ve got it." If someone persists, they may feel intense anxiety. They cannot trust that the care will last. They cannot relax into it. They feel they must stay ready for the moment the caring stops.' },
+      { context: 'dating', title: 'Dating', description: 'Dating activates the whole pattern quickly. There is a strong pull toward closeness alongside a low expectation of being kept. The Unheld One may show up intensely at first, then retreat to watch what happens, reading a slow reply as the beginning of the end and a warm reply as something that cannot last. The other person experiences a kind of whiplash: pursued on Monday, tested by Thursday, and often unsure which version is real. The loop is self-sealing, because testing that comes from fear looks like instability to someone who was simply getting to know them. The need underneath is legitimate and ordinary, which is to matter to someone without auditioning for it. The direct alternative is describing what is happening instead of staging a test: \'I got anxious when you went quiet. It is not about you, and I would rather ask than guess.\' Repair means naming a retreat after it happens, not excusing it.' },
+      { context: 'partnership', title: 'Long-Term Partnership', description: 'Long-term partnership can hold the pattern rather than dissolve it. The Unheld One may be physically present and emotionally braced, able to give care and remarkably poor at receiving it. Their partner may experience a door that is warm on one side and closed on the other, and may slowly stop knocking. The pattern\'s own logic then appears to confirm itself: reassurance gets dismissed as temporary, distance gets read as proof, and the loneliness of not asking is added to the loneliness of not being met. Both people can contribute to that, and neither is usually doing it on purpose. The underlying need is to be held without having to earn it or monitor it. A direct alternative is stating a need plainly and letting it be met imperfectly: sometimes \'I would like to hear that you are glad I am here.\' Repair: \'I went quiet and called it independence. That was fear, not the distance I actually wanted.\'' },
+      { context: 'friendships', title: 'Friendships', description: 'Friendships tend to run numerous and shallow rather than few and deep. The Unheld One listens carefully, helps generously, and shares very little, so friends may describe them as private or easygoing without realizing how much is withheld. Over time, people drift toward those who let them in. The Unheld One may watch the drift and conclude it was inevitable, which is a conclusion that shapes the outcome rather than predicting it. Underneath, the need is to be known, not merely liked. The more direct alternative is offering one real piece of interior life to someone trustworthy, and tolerating the exposure that follows. Repair often starts with honesty about the withdrawal itself: \'I disappear when things get hard. It is not about you, and I am trying to stop.\'' },
+      { context: 'parenting', title: 'Parenting', description: 'A parent with this pattern may carry everything alone, refuse practical help, and be genuinely unable to name what they need, including from a partner. Children may receive love that is real and strained through the belief that wanting is a burden. They may learn the same lesson: that you do not rely on people, that help is a debt, that needing is dangerous. The parent may also struggle to be emotionally available in the specific way children need, because their own needs went unexpressed for long enough to be hard to locate. The need underneath is support that does not have to be earned. The direct alternative is modeling the very thing being taught, letting a child see an adult ask for and receive help. Repair: \'I said I did not need anything. I do sometimes, and I am learning to say so.\'' },
+      { context: 'work', title: 'Work', description: 'Work can look like competence without connection: dependable, self-sufficient, doing the work of two because trusting anyone else feels like a risk worth avoiding. Colleagues may read it as a lone-wolf style or as disinterest in the team. They may never learn that the Unheld One is struggling, because the struggling is never mentioned. The cost compounds quietly: burnout carried in private, opportunities never requested, and departures that arrive without explanation. The underlying need is not solitude. It is reliability that has been tested and held. A direct alternative is small and specific: ask one colleague for one concrete thing, and let the answer be ordinary rather than a verdict. Repair: \'I left without saying anything because asking felt worse. That was not about the team.\'' },
+      { context: 'conflict', title: 'Conflict', description: 'In conflict the pattern usually exits rather than engages. The Unheld One may withdraw, go flat, or simply leave, often without stating a return. They may not expect resolution, because they do not expect anyone to stay long enough for one. Silence here is not necessarily manipulation. It is frequently a pre-emptive retreat from a rejection believed to be coming. The other person experiences abandonment inside an argument, which can read as indifference and sometimes ends the relationship more decisively than the fight would have. Underneath, the need is conflict that does not also mean loss. The more direct alternative is a stated pause with a return time: \'I am overwhelmed and need to stop. I am not leaving the conversation, and I will come back tonight.\' Repair is returning when promised, which is the whole practice.' },
+      { context: 'receiving', title: 'Receiving Care', description: 'Receiving care can be close to unbearable. It raises the prospect of depending on someone, and depending has been the setup for loss. The refusal is usually polite, in the form of I am fine, you do not have to, I have got it, and often repeated firmly enough that people stop trying. If someone persists, the anxiety may rise rather than settle, because the help cannot be trusted to last and some part of the attention stays braced for the moment it stops. The need underneath is care that does not need to be earned or monitored. The direct alternative is accepting one specific offer without repaying it, and noticing what actually happens. Repair: \'I brushed off your help out of habit. I would like to try saying yes.\'' },
     ],
     nervousSystemProfile: {
-      defaultResponse: 'A common pattern may involve hyper-independence—a state of being always prepared to operate alone. Some people feel they must handle everything without support.',
-      threatScan: 'The threat-scan may be trained on signs that others may be pulling away, letting them down, or proving unreliable. Some people notice they are hypervigilant about being let down, reading subtle cues that confirm this threat.',
+      defaultResponse: 'A common pattern may involve hyper-independence—a readiness to operate alone, staying braced for disappointment before it arrives. Some people describe handling everything themselves without noticing they never asked, or retreating from closeness right after it was most wanted. From the inside this can feel like competence, or like the only sensible way to prevent being let down. From the outside it may look like strength or like distance. The response tends to guard against the pain of unmet need, arriving before any conscious decision about whether support is actually available.',
+      threatScan: 'The threat-scan may be trained on signs that others are pulling away, letting them down, or proving unreliable. Some people notice they read subtle cues—a slower reply, a changed tone, a cancelled plan—as confirmation, sometimes before any real evidence exists. What counts as danger is not hostility so much as the possibility of depending on someone who will not stay. The scan can miss the ordinary reliability actually present, and the person\'s own withdrawal, which quietly shapes the outcome it fears. Under stress it generalizes until every closeness seems to carry a countdown.',
       activationSigns: [
         'Tight chest—the heart is shielded, guarded, protected.',
         'Shallow breath—breathing signals a readiness to brace, not to settle.',
@@ -572,12 +536,12 @@ export const unheldOnePattern: PatternEntry =   {
       ],
     },
     wisdomPerspectives: [
-      { id: 'buddhism', label: 'Buddhism', question: 'What attachment creates suffering here?', content: 'The Unheld One is attached to self-reliance as a shield against disappointment. They cling to the belief that they cannot need anyone. But this attachment is a prison. The fear of being let down controls them more than any external event. Buddhism points out that the belief in a self that must be "independent" is a delusion—all beings are interdependent. Suffering comes from resisting this truth.', reflection: 'What would it mean to allow yourself to be held, even for a moment? What is the fear beneath the resistance?' },
-      { id: 'stoicism', label: 'Stoicism', question: 'What is truly within your control?', content: 'Stoicism teaches that we cannot control others\' actions, but we can control our own responses. The Unheld One has decided that they cannot control others, so they will control everything themselves. But this is a misunderstanding. The Stoic practice is to distinguish between what is up to us—our choices, our actions—and what is not. We can ask for help; we cannot control the response.', reflection: 'What would it mean to ask for what you need and release the outcome? What is the cost of refusing to take that risk?' },
-      { id: 'somatic', label: 'Somatic Perspective', question: 'What is the body preparing for when it refuses to receive?', content: 'The body may be preparing for disappointment. It has learned that reaching out results in pain—not always, but often enough. The body holds a posture of readiness: a bracing against the possibility of being let down. The chest tightens. The shoulders pull forward. The breath stays shallow. This is a protective posture, but it is also a prison. The body cannot receive love in a posture of bracing.', reflection: 'What would it feel like to soften your chest? What would it be like to let your guard down, even for a moment?' },
-      { id: 'chakra', label: 'Chakra and Yogic Tradition', question: 'Where might receiving feel difficult from the perspective of chakra traditions?', content: 'Within chakra traditions, the heart center is symbolically associated with giving and receiving, the throat with asking, and the root with safety and grounding. As a reflective framework, the Unheld One may find receiving more difficult than giving, or asking for support harder than offering it. These images are not claims about energy states—they are metaphors that can help someone ask where their capacity to accept support may be asking for attention.', reflection: 'What would it feel like to open your heart to receive? What would it be like to trust that you can be held without losing yourself?' },
-      { id: 'symbolic', label: 'Symbolic Perspective', question: 'If this pattern were a story, what role would you be playing?', content: 'The Unheld One is the figure at the edge of the fire—watching the warmth, but staying cold. They are the one who stands in the doorway, one foot out, never fully coming in. They are the lost child who grew up, but still waits for someone to come and find them. The role is lonely, but it is also a story about waiting—waiting for proof that it is safe to belong.', reflection: 'What would it take for you to walk all the way into the room? What would you risk losing—and what might you gain?' },
-      { id: 'mythology', label: 'Mythology', question: 'Which myth captures the isolation of the one who cannot be held?', content: 'The Unheld One is the figure of Penelope, weaving and unweaving by night, waiting for a return that may never come—but Penelope had hope. The Unheld One has given up hope. They are the one who pushes away the very thing they most desire. The myth repeats until someone decides to stop pushing and see what happens.', reflection: 'What would happen if you stopped pushing? What would it be like to let yourself be held, even just to see what it feels like?' },
+      { id: 'buddhism', label: 'Buddhism', question: 'What attachment creates suffering here?', content: 'Buddhism examines how clinging to a particular self-image produces suffering. Here the image is the one who needs no one—self-reliance held not as a preference but as a shield. Clinging to it can feel like strength while it also closes the door on being held. The tradition also questions the belief in a separate, self-sufficient self, since all beings arise in dependence on others. Aversion plays a part too, in the recoiling from need and from the vulnerability of asking. The invitation is not to collapse into dependence but to loosen the grip on a story that equates needing with danger.', reflection: 'What would it mean to allow yourself to be held, even for a moment? What is the fear beneath the resistance?' },
+      { id: 'stoicism', label: 'Stoicism', question: 'What is truly within your control?', content: 'Stoicism distinguishes what is up to us from what is not. The Unheld One sometimes overcorrects: having learned that others cannot be controlled, they try instead to control everything themselves, which is its own kind of grasping. What is up to us is whether we ask, how we act, and what we choose to trust. What is not is whether the other person stays, answers, or comes through. Asking for support and releasing the outcome is the harder practice precisely because the outcome is where the fear lives. The virtue is in the honest act, not in guaranteeing the result.', reflection: 'What would it mean to ask for what you need and release the outcome? What is the cost of refusing to take that risk?' },
+      { id: 'somatic', label: 'Somatic Perspective', question: 'What is the body preparing for when it refuses to receive?', content: 'Some people describe bracing before connection: a tight chest, shoulders drawn forward, shallow breath, a readiness to be disappointed. These may be protective postures shaped by experience, though they do not prove any particular cause or history. A body prepared to be let down can find it hard to settle enough to receive, because receiving requires a kind of yielding the posture resists. Somatic reflection here is not about forcing openness. It is about noticing the brace, and occasionally testing whether it can soften a fraction while support is actually present.', reflection: 'What would it feel like to soften your chest? What would it be like to let your guard down, even for a moment?' },
+      { id: 'chakra', label: 'Chakra and Yogic Tradition', question: 'Where might receiving feel difficult from the perspective of chakra traditions?', content: 'Read symbolically through the chakra traditions, the heart center is associated with giving and receiving, the throat with asking, and the root with the safety that makes need bearable. The imagery is a reflective lens, not a claim about the body or energy. It can invite the question of whether dependence has come to feel harder than solitude, and whether a life could still leave room for being held—a way of asking why receiving may feel riskier than giving.', reflection: 'What would it feel like to open your heart to receive? What would it be like to trust that you can be held without losing yourself?' },
+      { id: 'symbolic', label: 'Symbolic Perspective', question: 'If this pattern were a story, what role would you be playing?', content: 'The Unheld One is the figure at the edge of the fire: aware of the warmth, staying cold, one foot in the doorway and one out. They are the lost child who grew up but still waits for someone to come and find them. The role is lonely, and it is also a story about waiting—waiting for proof that it is safe to belong. The image holds a tension worth noticing: staying at the edge protects against being left, and also guarantees a certain loneliness. Walking all the way in is the risk the story keeps postponing.', reflection: 'What would it take for you to walk all the way into the room? What would you risk losing—and what might you gain?' },
+      { id: 'mythology', label: 'Mythology', question: 'Which myth captures the isolation of the one who cannot be held?', content: 'Penelope weaves and unweaves by night, holding a household together while waiting for a return that may never come—though she keeps a kind of hope the Unheld One has set down. Another figure is Philoctetes, left behind on an island because his wound was inconvenient, then needed again. Both carry the ache of the one who is set aside and must decide whether to trust a return. These stories are not diagnoses; they are mirrors. What they keep asking is whether the exile will remain self-imposed, and what it would take to stop pushing away the very thing that is wanted.', reflection: 'What would happen if you stopped pushing? What would it be like to let yourself be held, even just to see what it feels like?' },
     ],
     recoveryRoadmap: [
       { stage: 1, title: 'Notice the Isolation', goal: 'Recognize that you are alone by choice, not by circumstance.', description: 'The Unheld One may believe they are alone because they have been abandoned. The first stage is seeing that they are also choosing to remain alone—even when others are present. They must notice the moment they reject an offer of help, the moment they pull back from connection. This is not shame—it is awareness.', practice: 'The Withdrawal Notice: when you catch yourself rejecting help or pulling away, pause and simply notice. Don\'t judge it. Just see it.' },

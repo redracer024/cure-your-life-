@@ -52,7 +52,7 @@
         {
           "title": "Trigger Loop",
           "short": "Stress, food, sleep, and hormones can interact.",
-          "detail": "Stress does not make IBS imaginary. It can amplify motility, sensitivity, pain, urgency, and the loop of symptoms causing more anxiety.\n\nChronic emotional suppression and hypervigilance dysregulate the enteric nervous system—the \"second brain\" that controls the gut. The ENS communicates directly\nwith the brain via the vagus nerve. When the brain is in a state of chronic stress and hypervigilance, the ENS receives conflicting signals. It doesn't know whether to\nspeed up or slow down. So it does both. Erratically.\nThe result: alternating diarrhea and constipation. Bloating. Pain. The sensation of never being able to trust your own "
+          "detail": "Stress does not make IBS imaginary. It can amplify motility, sensitivity, pain, urgency, and the loop of symptoms causing more anxiety."
         }
       ],
       "interpretations": {
@@ -138,15 +138,16 @@
           "title": "The Enteric Chaos Loop",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic emotional suppression and hypervigilance dysregulate the enteric nervous system—the \"second brain\" that controls the gut. The ENS communicates directly\nwith the brain via the vagus nerve. When the brain is in a state of chronic stress and hypervigilance, the ENS receives conflicting signals. It doesn't know whether to\nspeed up or slow down. So it does both. Erratically.\nThe result: alternating diarrhea and constipation. Bloating. Pain. The sensation of never being able to trust your own gut. You are now in a loop: anxiety creates gut\nchaos, gut chaos creates more anxiety, more anxiety creates more gut chaos. The IBS is not a mystery. It is the body's way of saying \"I cannot process what you're\nfeeding me—emotionally or physically.\""
+            "Chronic emotional suppression and hypervigilance dysregulate the enteric nervous system—the \"second brain\" that controls the gut. The ENS communicates directly\nwith the brain via the vagus nerve. When the brain is in a state of chronic stress and hypervigilance, the ENS receives conflicting signals. It doesn't know whether to\nspeed up or slow down. So it does both. Erratically.\nThe result: alternating diarrhea and constipation. Bloating. Pain. The sensation of never being able to trust your own gut. You are now in a loop: anxiety creates gut\nchaos, gut chaos creates more anxiety, more anxiety creates more gut chaos. The IBS is not a mystery. It is the body's way of saying \"I cannot process what you're\nfeeding me—emotionally or physically.\"",
+            "This is a reflective, symbolic lens, not a proven claim that an emotion is the direct origin of the condition."
           ]
         },
         {
           "layer": 4,
-          "title": "Clinical Cascade (Central Sensitization → ENS Dysregulation → Motility Dysfunction)",
+          "title": "Clinical Factors in IBS",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic stress and emotional dysregulation sensitize the brain-gut axis, lowering the threshold for pain and motility changes. The enteric nervous system becomes\nhyperreactive to stress, food, and environmental triggers. The American College of Gastroenterology confirms that stress is a primary trigger for IBS symptoms, with\n80% of patients reporting symptom onset during high-stress periods. The gut is not broken. The gut is reacting exactly as it was trained to react."
+            "IBS is a disorder of gut-brain interaction involving abdominal pain with changes in bowel habits, visceral hypersensitivity, motility changes, stress sensitivity, food triggers, and altered gut signaling."
           ]
         }
       ],
@@ -223,33 +224,6 @@
         ]
       }
     },
-    "biologyPath": [
-      {
-        "title": "Subconscious Alarm",
-        "description": "Your mind registers a threat—usually related to loss of control or fear of instability.",
-        "expandedDetails": "The amygdala activates a defense posture, diverting focus from internal homeostasis to external threat monitoring."
-      },
-      {
-        "title": "Vagal Shutdown",
-        "description": "The vagus nerve drops its parasympathetic 'rest & digest' signaling to the GI tract.",
-        "expandedDetails": "Blood flow is shunted away from the abdominal organs to feed the limbs for survival, halting normal enzymatic digestion."
-      },
-      {
-        "title": "CRF Release",
-        "description": "Stress hormones trigger local inflammation directly inside the intestinal lining.",
-        "expandedDetails": "Corticotropin-releasing factor activates mucosal mast cells, which release cytokines that irritate the enteric nervous system."
-      },
-      {
-        "title": "Smooth Muscle Spasm",
-        "description": "Intestinal smooth muscles contract irregularly, leading to cramps and transit errors.",
-        "expandedDetails": "The rhythmic contractions of peristalsis are replaced by hyper-reactive spasming, either stalling transit completely or rushing it through."
-      },
-      {
-        "title": "Visceral Flare",
-        "description": "Nerves in your gut become hyper-sensitive, translating normal gas into extreme pain.",
-        "expandedDetails": "Localized hypersensitivity may contribute to a feedback loop, telling your brain that your digestive tract is in a state of terminal collapse."
-      }
-    ],
     "medical_safety": {
       "critical_alerts": [
         "Blood in stool or black/tarry stool",
@@ -322,7 +296,7 @@
         {
           "title": "Symptom Loop",
           "short": "Fear and focus can make the burn louder.",
-          "detail": "Stress does not mean reflux is imaginary. Stress can change sensitivity, breathing, tension, and perception of discomfort, making symptoms feel more intense or harder to ignore.\n\nChronic emotional suppression creates sustained tension in the diaphragm and the lower esophageal sphincter (LES)—the muscular valve that keeps stomach acid\nwhere it belongs. The diaphragm is intimately connected to the emotional body. When you hold your breath (to avoid speaking), brace your core (to avoid expressing),\nor clench your throat (to avoid screaming), you disrupt the LES.\nThe acid rises. The tissue burns. The body registers the burn as a threat. The threat activates the sympathetic n"
+          "detail": "Stress does not mean reflux is imaginary. Stress can change sensitivity, breathing, tension, and perception of discomfort, making symptoms feel more intense or harder to ignore."
         }
       ],
       "interpretations": {
@@ -409,15 +383,16 @@
           "title": "The Esophageal Tension Loop",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic emotional suppression creates sustained tension in the diaphragm and the lower esophageal sphincter (LES)—the muscular valve that keeps stomach acid\nwhere it belongs. The diaphragm is intimately connected to the emotional body. When you hold your breath (to avoid speaking), brace your core (to avoid expressing),\nor clench your throat (to avoid screaming), you disrupt the LES.\nThe acid rises. The tissue burns. The body registers the burn as a threat. The threat activates the sympathetic nervous system. The sympathetic system elevates acid\nproduction. The acid rises higher. You are now in a loop: suppression creates reflux, reflux creates fear, fear creates suppression, suppression creates more reflux.\nThe burn is the cycle made manifest."
+            "Chronic emotional suppression creates sustained tension in the diaphragm and the lower esophageal sphincter (LES)—the muscular valve that keeps stomach acid\nwhere it belongs. The diaphragm is intimately connected to the emotional body. When you hold your breath (to avoid speaking), brace your core (to avoid expressing),\nor clench your throat (to avoid screaming), you disrupt the LES.\nThe acid rises. The tissue burns. The body registers the burn as a threat. The threat activates the sympathetic nervous system. The sympathetic system elevates acid\nproduction. The acid rises higher. You are now in a loop: suppression creates reflux, reflux creates fear, fear creates suppression, suppression creates more reflux.\nThe burn is the cycle made manifest.",
+            "This is a reflective, symbolic lens, not a proven claim that an emotion is the direct origin of the condition."
           ]
         },
         {
           "layer": 4,
-          "title": "Clinical Cascade (Vagal Withdrawal → LES Dysfunction → Acid Hypersecretion)",
+          "title": "Clinical Factors in Acid Reflux & GERD",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic stress and emotional suppression blunt vagal tone, disrupting the coordination between the diaphragm and the lower esophageal sphincter. The LES fails to\nmaintain adequate pressure, allowing gastric contents to reflux into the esophagus. Simultaneously, stress-induced cortisol elevates gastric acid secretion via\nhistamine and gastrin pathways.\nThe result: heartburn, regurgitation, and the sensation of a throat on fire. The American College of Gastroenterology confirms that stress is a primary trigger for GERD\nsymptoms, with 70% of patients reporting symptom onset during periods of high emotional demand. The fire is not just acid. The fire is the truth you refused to speak."
+            "Acid reflux and GERD involve stomach contents moving upward into the esophagus, often related to lower esophageal sphincter function, pressure, meal timing, irritation, and symptom sensitivity."
           ]
         }
       ],
@@ -569,7 +544,7 @@
         {
           "title": "Smooth Muscle Spasm",
           "short": "The gut wall tightens.",
-          "detail": "The intestinal wall contains smooth muscle. When contractions become excessive or poorly coordinated, the result can feel like twisting, knotting, squeezing, or sharp cramps.\n\nThe gut has its own nervous system—the enteric nervous system (ENS)—sometimes called the \"second brain.\" It contains 100 million neurons and produces 90% of\nthe body's serotonin. It is wired directly to the emotional brain via the vagus nerve. When you suppress emotions, the ENS doesn't know the difference between\nemotional indigestion and food poisoning. It goes into high alert.\nChronic emotional suppression dysregulates the ENS. Motility becomes erratic. The smooth muscle of the intestinal wal"
+          "detail": "The intestinal wall contains smooth muscle. When contractions become excessive or poorly coordinated, the result can feel like twisting, knotting, squeezing, or sharp cramps."
         }
       ],
       "interpretations": {
@@ -655,15 +630,16 @@
           "title": "The Enteric Nervous System Riot",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "The gut has its own nervous system—the enteric nervous system (ENS)—sometimes called the \"second brain.\" It contains 100 million neurons and produces 90% of\nthe body's serotonin. It is wired directly to the emotional brain via the vagus nerve. When you suppress emotions, the ENS doesn't know the difference between\nemotional indigestion and food poisoning. It goes into high alert.\nChronic emotional suppression dysregulates the ENS. Motility becomes erratic. The smooth muscle of the intestinal wall contracts chaotically. This is cramping. The\ntightness is not about food. The tightness is about the truth that never got out. The gut is not digesting what you ate. The gut is digesting what you swallowed. And\nwhat you swallowed was poison."
+            "The gut has its own nervous system—the enteric nervous system (ENS)—sometimes called the \"second brain.\" It contains 100 million neurons and produces 90% of\nthe body's serotonin. It is wired directly to the emotional brain via the vagus nerve. When you suppress emotions, the ENS doesn't know the difference between\nemotional indigestion and food poisoning. It goes into high alert.\nChronic emotional suppression dysregulates the ENS. Motility becomes erratic. The smooth muscle of the intestinal wall contracts chaotically. This is cramping. The\ntightness is not about food. The tightness is about the truth that never got out. The gut is not digesting what you ate. The gut is digesting what you swallowed. And\nwhat you swallowed was poison.",
+            "This is a reflective, symbolic lens, not a proven claim that an emotion is the direct origin of the condition."
           ]
         },
         {
           "layer": 4,
-          "title": "Clinical Cascade (Vagal Dysregulation → ENS Hyperreactivity → Smooth Muscle Spasm)",
+          "title": "Clinical Factors in Abdominal Cramps",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic stress and emotional suppression dysregulate the autonomic nervous system, particularly the balance between sympathetic (fight or flight) and\nparasympathetic (rest and digest) tone. The vagus nerve, which normally modulates gut function, becomes blunted. Without adequate parasympathetic input, the\nenteric nervous system becomes hyperreactive. Smooth muscle contractions become uncoordinated and excessive.\nThe result is abdominal cramping—often accompanied by bloating, gas, diarrhea, or constipation. The Mayo Clinic confirms that stress and suppressed emotion are\nprimary triggers for irritable bowel syndrome and functional abdominal pain. The GI tract is not a meat pipe. It is a neural organ. And it has been taking emotional\ndamage for years."
+            "Abdominal cramps can involve gut-brain axis activation, enteric nervous system sensitivity, irregular motility, gas pressure, constipation, diarrhea, and smooth muscle spasm."
           ]
         }
       ],
@@ -812,7 +788,7 @@
         {
           "title": "Itch-Scratch Loop",
           "short": "The more you scratch, the louder it gets.",
-          "detail": "Itching drives scratching. Scratching inflames the skin. Inflamed skin itches more. The loop is stupid, effective, and deeply committed to ruining your evening.\n\nChronic emotional holding creates sustained tension in the anal sphincter—the muscle that controls release. The sphincter is intimately connected to the\nparasympathetic nervous system (which governs rest, digestion, and elimination). When you're chronically in sympathetic overdrive (fight, flight, or freeze), the\nsphincter stays in a semi-clenched state.\nThis tension disrupts normal moisture balance, creates micro-tears, and allows irritants to build up. The skin becomes inflamed. The inflammati"
+          "detail": "Itching drives scratching. Scratching inflames the skin. Inflamed skin itches more. The loop is stupid, effective, and deeply committed to ruining your evening."
         }
       ],
       "interpretations": {
@@ -899,15 +875,16 @@
           "title": "The Tension-Itch-Inflammation Loop",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic emotional holding creates sustained tension in the anal sphincter—the muscle that controls release. The sphincter is intimately connected to the\nparasympathetic nervous system (which governs rest, digestion, and elimination). When you're chronically in sympathetic overdrive (fight, flight, or freeze), the\nsphincter stays in a semi-clenched state.\nThis tension disrupts normal moisture balance, creates micro-tears, and allows irritants to build up. The skin becomes inflamed. The inflammation creates the itch. The\nitch creates scratching. The scratching creates more inflammation. You are now in a loop of self-irritation, literally scratching at the very thing that needs to be let go.\nThe anus, in some traditions, is considered the \"root chakra\" connection to safety and survival. The itching is the root chakra screaming \"I don't feel safe enough to let\ngo.\" The relief you seek is not in a cream. The relief is in release."
+            "Chronic emotional holding creates sustained tension in the anal sphincter—the muscle that controls release. The sphincter is intimately connected to the\nparasympathetic nervous system (which governs rest, digestion, and elimination). When you're chronically in sympathetic overdrive (fight, flight, or freeze), the\nsphincter stays in a semi-clenched state.\nThis tension disrupts normal moisture balance, creates micro-tears, and allows irritants to build up. The skin becomes inflamed. The inflammation creates the itch. The\nitch creates scratching. The scratching creates more inflammation. You are now in a loop of self-irritation, literally scratching at the very thing that needs to be let go.\nThe anus, in some traditions, is considered the \"root chakra\" connection to safety and survival. The itching is the root chakra screaming \"I don't feel safe enough to let\ngo.\" The relief you seek is not in a cream. The relief is in release.",
+            "This is a reflective, symbolic lens, not a proven claim that an emotion is the direct origin of the condition."
           ]
         },
         {
           "layer": 4,
-          "title": "Clinical Cascade (Chronic Holding → Sphincter Tension → Skin Irritation → Inflammatory Itch)",
+          "title": "Clinical Factors in Anal Itching",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic sympathetic activation tenses the anal sphincter, disrupting normal bowel movements and creating friction. Stress-induced pH changes in the stool can irritate\nsensitive perianal skin. Anxiety often leads to over-wiping or aggressive hygiene, further damaging the skin barrier. The American Academy of Dermatology confirms\nthat stress and anxiety are significant triggers for pruritus ani, with 60% of patients reporting symptom onset during high-stress periods.\nThe itching is not a skin condition. It is the physical sensation of not being able to let go."
+            "Anal itching can involve perianal skin irritation, moisture, friction, over-wiping, stool residue, hemorrhoids, fissures, dermatitis, yeast or fungal irritation, pinworms, psoriasis, or infection."
           ]
         }
       ],
@@ -1055,7 +1032,7 @@
         {
           "title": "Escalation Risk",
           "short": "Some constipation is urgent.",
-          "detail": "Severe pain, vomiting, swelling, inability to pass gas, blood, black stool, or sudden major change can point to more serious causes.\n\nChronic sympathetic activation (fight or flight) inhibits the parasympathetic nervous system (rest, digest, eliminate). The colon is a parasympathetic organ. When you're\nchronically in sympathetic overdrive—always bracing, always pushing, always \"on\"—the colon stops moving. Peristalsis slows. Stool dries out. The feeling of needing\n\n7/21/26, 14:38\n\n\fGmail - (no subject)\n\nto go becomes the feeling of not being able to go.\nYou push. Nothing. You push harder. Nothing. The harder you push, the more "
+          "detail": "Severe pain, vomiting, swelling, inability to pass gas, blood, black stool, or sudden major change can point to more serious causes."
         }
       ],
       "interpretations": {
@@ -1142,15 +1119,16 @@
           "tag": "Somatic Mechanics",
           "paragraphs": [
             "Chronic sympathetic activation (fight or flight) inhibits the parasympathetic nervous system (rest, digest, eliminate). The colon is a parasympathetic organ. When you're\nchronically in sympathetic overdrive—always bracing, always pushing, always \"on\"—the colon stops moving. Peristalsis slows. Stool dries out. The feeling of needing",
-            "to go becomes the feeling of not being able to go.\nYou push. Nothing. You push harder. Nothing. The harder you push, the more you clench. The more you clench, the harder it is to release. You are now in a loop of\neffort and frustration that mirrors your emotional life: the harder you try to control, the less you can let go."
+            "to go becomes the feeling of not being able to go.\nYou push. Nothing. You push harder. Nothing. The harder you push, the more you clench. The more you clench, the harder it is to release. You are now in a loop of\neffort and frustration that mirrors your emotional life: the harder you try to control, the less you can let go.",
+            "This is a reflective, symbolic lens, not a proven claim that an emotion is the direct origin of the condition."
           ]
         },
         {
           "layer": 4,
-          "title": "Clinical Cascade (Sympathetic Dominance → Motility Suppression → Fecal Impaction)",
+          "title": "Clinical Factors in Constipation",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic stress and emotional suppression dysregulate the autonomic nervous system, shifting the balance toward sympathetic dominance. The colon loses its ability\nto perform coordinated peristaltic waves. Stool remains in the colon too long, water is reabsorbed, and stool becomes hard and dry. The American Gastroenterological\nAssociation confirms that stress is a primary trigger for chronic constipation, with 60% of patients reporting symptom onset during high-stress periods."
+            "Constipation can involve slowed motility, hard or dry stool, inadequate fiber or fluid, medication effects, pelvic floor dysfunction, low activity, IBS-C, endocrine issues, neurologic causes, or bowel obstruction in severe cases."
           ]
         }
       ],
@@ -1307,7 +1285,7 @@
         {
           "title": "Dehydration Risk",
           "short": "Fluid loss can become the danger.",
-          "detail": "The symptom may be embarrassing, but the real risk is dehydration, electrolyte imbalance, or missing a more serious cause.\n\nChronic sympathetic activation (fight or flight) inhibits the parasympathetic nervous system (rest, digest, eliminate). The colon is a parasympathetic organ. When you're\nchronically in sympathetic overdrive—always bracing, always pushing, always \"on\"—the colon loses its ability to coordinate peristalsis. Instead of slow, rhythmic\nwaves, the colon contracts violently and chaotically. The result: diarrhea.\nThe diarrhea is not a bug. The diarrhea is a feature. It is the body's way of trying to expe"
+          "detail": "The symptom may be embarrassing, but the real risk is dehydration, electrolyte imbalance, or missing a more serious cause."
         }
       ],
       "interpretations": {
@@ -1394,15 +1372,16 @@
           "title": "The Sympathetic Override",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic sympathetic activation (fight or flight) inhibits the parasympathetic nervous system (rest, digest, eliminate). The colon is a parasympathetic organ. When you're\nchronically in sympathetic overdrive—always bracing, always pushing, always \"on\"—the colon loses its ability to coordinate peristalsis. Instead of slow, rhythmic\nwaves, the colon contracts violently and chaotically. The result: diarrhea.\nThe diarrhea is not a bug. The diarrhea is a feature. It is the body's way of trying to expel something it cannot process. The body is not broken. The body is trying to\nsurvive. The body is saying \"I cannot hold this. I need to get rid of it. Now.\""
+            "Chronic sympathetic activation (fight or flight) inhibits the parasympathetic nervous system (rest, digest, eliminate). The colon is a parasympathetic organ. When you're\nchronically in sympathetic overdrive—always bracing, always pushing, always \"on\"—the colon loses its ability to coordinate peristalsis. Instead of slow, rhythmic\nwaves, the colon contracts violently and chaotically. The result: diarrhea.\nThe diarrhea is not a bug. The diarrhea is a feature. It is the body's way of trying to expel something it cannot process. The body is not broken. The body is trying to\nsurvive. The body is saying \"I cannot hold this. I need to get rid of it. Now.\"",
+            "This is a reflective, symbolic lens, not a proven claim that an emotion is the direct origin of the condition."
           ]
         },
         {
           "layer": 4,
-          "title": "Clinical Cascade (Sympathetic Overdrive → Enteric Dysregulation → Rapid Transit)",
+          "title": "Clinical Factors in Diarrhea",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic stress and emotional overwhelm dysregulate the enteric nervous system, disrupting the normal coordination of peristalsis. The colon contracts rapidly and\nirregularly, propelling stool through the gut before water can be absorbed. The American Gastroenterological Association confirms that stress is a primary trigger for\ndiarrhea-predominant IBS, with 70% of patients reporting symptom onset during high-stress periods."
+            "Diarrhea can involve rapid intestinal transit, increased fluid in the stool, infection, food intolerance, inflammation, medication effects, anxiety, stress, or enteric nervous system dysregulation."
           ]
         }
       ],
@@ -1552,7 +1531,7 @@
         {
           "title": "Trigger Pattern",
           "short": "Food, stress, and habits matter.",
-          "detail": "Food intolerance, IBS, constipation, stress tension, eating quickly, chewing gum, and carbonated drinks can all contribute.\n\nChronic emotional suppression creates sustained tension in the diaphragm and the abdominal wall. This tension disrupts normal peristalsis, causing gas to become\ntrapped in pockets of the intestine. The trapped gas stretches the intestinal wall, creating pain. The pain triggers anxiety. The anxiety triggers more tension. The\ntension traps more gas.\nYou are now in a loop: suppression creates tension, tension traps gas, gas creates pain, pain creates anxiety, anxiety creates more suppression, suppr"
+          "detail": "Food intolerance, IBS, constipation, stress tension, eating quickly, chewing gum, and carbonated drinks can all contribute."
         }
       ],
       "interpretations": {
@@ -1639,15 +1618,16 @@
           "title": "The Gut-Brain Gas Loop",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic emotional suppression creates sustained tension in the diaphragm and the abdominal wall. This tension disrupts normal peristalsis, causing gas to become\ntrapped in pockets of the intestine. The trapped gas stretches the intestinal wall, creating pain. The pain triggers anxiety. The anxiety triggers more tension. The\ntension traps more gas.\nYou are now in a loop: suppression creates tension, tension traps gas, gas creates pain, pain creates anxiety, anxiety creates more suppression, suppression creates\nmore gas. The gas pain is not a digestive problem. The gas pain is the physical sensation of being unable to release what you're holding."
+            "Chronic emotional suppression creates sustained tension in the diaphragm and the abdominal wall. This tension disrupts normal peristalsis, causing gas to become\ntrapped in pockets of the intestine. The trapped gas stretches the intestinal wall, creating pain. The pain triggers anxiety. The anxiety triggers more tension. The\ntension traps more gas.\nYou are now in a loop: suppression creates tension, tension traps gas, gas creates pain, pain creates anxiety, anxiety creates more suppression, suppression creates\nmore gas. The gas pain is not a digestive problem. The gas pain is the physical sensation of being unable to release what you're holding.",
+            "This is a reflective, symbolic lens, not a proven claim that an emotion is the direct origin of the condition."
           ]
         },
         {
           "layer": 4,
-          "title": "Clinical Cascade (Vagal Dysregulation → Motility Dysfunction → Gas Trapping)",
+          "title": "Clinical Factors in Gas & Bloating",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic stress and emotional suppression dysregulate the autonomic nervous system, disrupting the coordination of peristalsis. Gas becomes trapped in the intestinal\nlumen, stretching the bowel wall and activating mechanoreceptors. The resulting pain is often severe and debilitating. The American Gastroenterological Association\nconfirms that stress and suppressed emotion are primary triggers for functional bloating and gas pain, with 65% of patients reporting symptom onset during high-stress\nperiods."
+            "Gas pain and flatulence can involve swallowed air, fermentation, constipation, slowed or irregular motility, food intolerance, IBS, stress-related tension, or other digestive causes."
           ]
         }
       ],
@@ -1855,15 +1835,16 @@
           "title": "The Esophageal Tension Loop",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic emotional suppression creates sustained tension in the diaphragm and the lower esophageal sphincter (LES)—the muscular valve that keeps stomach acid\nwhere it belongs. The diaphragm is intimately connected to the emotional body. When you hold your breath (to avoid speaking), brace your core (to avoid expressing),\nor clench your throat (to avoid screaming), you disrupt the LES.\nThe acid rises. The tissue burns. The body registers the burn as a threat. The threat activates the sympathetic nervous system. The sympathetic system elevates acid\nproduction. The acid rises higher. You are now in a loop: suppression creates reflux, reflux creates fear, fear creates suppression, suppression creates more reflux.\nThe burn is the cycle made manifest. The fire is your own unexpressed life."
+            "Chronic emotional suppression creates sustained tension in the diaphragm and the lower esophageal sphincter (LES)—the muscular valve that keeps stomach acid\nwhere it belongs. The diaphragm is intimately connected to the emotional body. When you hold your breath (to avoid speaking), brace your core (to avoid expressing),\nor clench your throat (to avoid screaming), you disrupt the LES.\nThe acid rises. The tissue burns. The body registers the burn as a threat. The threat activates the sympathetic nervous system. The sympathetic system elevates acid\nproduction. The acid rises higher. You are now in a loop: suppression creates reflux, reflux creates fear, fear creates suppression, suppression creates more reflux.\nThe burn is the cycle made manifest. The fire is your own unexpressed life.",
+            "This is a reflective, symbolic lens, not a proven claim that an emotion is the direct origin of the condition."
           ]
         },
         {
           "layer": 4,
-          "title": "Clinical Cascade (Vagal Withdrawal → LES Dysfunction → Acid Hypersecretion)",
+          "title": "Clinical Factors in Heartburn",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic stress and emotional suppression blunt vagal tone, disrupting the coordination between the diaphragm and the lower esophageal sphincter. The LES fails to\nmaintain adequate pressure, allowing gastric contents to reflux into the esophagus. Simultaneously, stress-induced cortisol elevates gastric acid secretion via\nhistamine and gastrin pathways.\nThe result: heartburn, regurgitation, and the sensation of a throat on fire. The American College of Gastroenterology confirms that stress is a primary trigger for GERD\nsymptoms, with 70% of patients reporting symptom onset during periods of high emotional demand. The fire is not just acid. The fire is the truth you refused to speak."
+            "Heartburn and GERD involve stomach contents moving upward into the esophagus, often related to lower esophageal sphincter function, pressure, meal timing, irritation, trigger foods, medications, pregnancy, hiatal hernia, or symptom sensitivity."
           ]
         }
       ]
@@ -1968,7 +1949,7 @@
         {
           "title": "Strain-Clench Loop",
           "short": "Pain can create more tension.",
-          "detail": "Pain may cause clenching, and clenching may worsen difficulty releasing. The loop is not bright, but it is committed.\n\nChronic emotional holding creates sustained tension in the anal sphincter—the muscle that controls release. The sphincter is intimately connected to the\nparasympathetic nervous system (which governs rest, digestion, and elimination). When you're chronically in sympathetic overdrive (fight, flight, or freeze), the\nsphincter stays in a semi-clenched state.\nThis tension disrupts normal elimination. You strain. You push. You try to force it. The more you strain, the more the anal veins engorge. The "
+          "detail": "Pain may cause clenching, and clenching may worsen difficulty releasing. The loop is not bright, but it is committed."
         }
       ],
       "interpretations": {
@@ -2053,15 +2034,16 @@
           "title": "The Tension-Strain Loop",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic emotional holding creates sustained tension in the anal sphincter—the muscle that controls release. The sphincter is intimately connected to the\nparasympathetic nervous system (which governs rest, digestion, and elimination). When you're chronically in sympathetic overdrive (fight, flight, or freeze), the\nsphincter stays in a semi-clenched state.\nThis tension disrupts normal elimination. You strain. You push. You try to force it. The more you strain, the more the anal veins engorge. The more they engorge, the\nmore painful it becomes. The more painful it becomes, the more you clench. You are now in a loop of effort and resistance that mirrors your emotional life: the harder\nyou try to control, the more you damage yourself."
+            "Chronic emotional holding creates sustained tension in the anal sphincter—the muscle that controls release. The sphincter is intimately connected to the\nparasympathetic nervous system (which governs rest, digestion, and elimination). When you're chronically in sympathetic overdrive (fight, flight, or freeze), the\nsphincter stays in a semi-clenched state.\nThis tension disrupts normal elimination. You strain. You push. You try to force it. The more you strain, the more the anal veins engorge. The more they engorge, the\nmore painful it becomes. The more painful it becomes, the more you clench. You are now in a loop of effort and resistance that mirrors your emotional life: the harder\nyou try to control, the more you damage yourself.",
+            "This is a reflective, symbolic lens, not a proven claim that an emotion is the direct origin of the condition."
           ]
         },
         {
           "layer": 4,
-          "title": "Clinical Cascade (Chronic Straining → Venous Engorgement → Hemorrhoidal Prolapse)",
+          "title": "Clinical Factors in Hemorrhoids",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic stress and emotional suppression create sustained pelvic floor tension, disrupting normal bowel function. Straining increases intra-abdominal pressure,\nengorging the hemorrhoidal veins and weakening their supportive tissues. The National Institute of Diabetes and Digestive and Kidney Diseases confirms that chronic\nconstipation and straining are primary risk factors for hemorrhoids, with stress-related constipation accounting for 60% of cases."
+            "Hemorrhoids are swollen blood vessels/tissue cushions around the anus or lower rectum, often associated with straining, constipation, diarrhea, pregnancy, prolonged sitting, heavy lifting, aging, or increased pressure."
           ]
         }
       ],
@@ -2210,7 +2192,7 @@
         {
           "title": "Trapping Risk",
           "short": "Some hernias become urgent.",
-          "detail": "If tissue becomes stuck or blood supply is threatened, the situation can become serious. Severe pain, vomiting, redness, fever, or a trapped tender bulge needs urgent care.\n\nChronic physical and emotional strain creates sustained pressure in the abdominal cavity. The fascia—the connective tissue that holds everything together—becomes\noverstretched and weakened. When you lift, push, or strain—whether physically or emotionally—you force tissue through a weak point. The protrusion is not random.\nThe protrusion is the body saying \"I cannot contain this anymore.\"\nThe harder you push, the more the wall weakens. The more the wall weakens, the more likely you are to herniat"
+          "detail": "If tissue becomes stuck or blood supply is threatened, the situation can become serious. Severe pain, vomiting, redness, fever, or a trapped tender bulge needs urgent care."
         }
       ],
       "interpretations": {
@@ -2297,15 +2279,16 @@
           "title": "The Tension-Hernia Loop",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic physical and emotional strain creates sustained pressure in the abdominal cavity. The fascia—the connective tissue that holds everything together—becomes\noverstretched and weakened. When you lift, push, or strain—whether physically or emotionally—you force tissue through a weak point. The protrusion is not random.\nThe protrusion is the body saying \"I cannot contain this anymore.\"\nThe harder you push, the more the wall weakens. The more the wall weakens, the more likely you are to herniate. You are now in a loop of effort and consequence:\nthe more you refuse to stop, the more your body forces you to."
+            "Chronic physical and emotional strain creates sustained pressure in the abdominal cavity. The fascia—the connective tissue that holds everything together—becomes\noverstretched and weakened. When you lift, push, or strain—whether physically or emotionally—you force tissue through a weak point. The protrusion is not random.\nThe protrusion is the body saying \"I cannot contain this anymore.\"\nThe harder you push, the more the wall weakens. The more the wall weakens, the more likely you are to herniate. You are now in a loop of effort and consequence:\nthe more you refuse to stop, the more your body forces you to.",
+            "This is a reflective, symbolic lens, not a proven claim that an emotion is the direct origin of the condition."
           ]
         },
         {
           "layer": 4,
-          "title": "Clinical Cascade (Chronic Intra-abdominal Pressure → Fascial Weakening → Herniation)",
+          "title": "Clinical Factors in Hernia",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic physical strain, combined with emotional stress that prevents rest and recovery, leads to sustained elevation of intra-abdominal pressure. Over time, this\npressure weakens the fascial layers that contain the abdominal organs. The National Institute of Diabetes and Digestive and Kidney Diseases confirms that chronic\nstraining and heavy lifting are primary risk factors for hernias, with stress-related tension accounting for a significant portion of cases."
+            "A hernia occurs when tissue or part of an organ pushes through a weak spot in muscle or connective tissue, often related to strain, pressure, lifting, coughing, constipation, pregnancy, prior surgery, aging, or congenital weakness."
           ]
         }
       ],
@@ -2454,7 +2437,7 @@
         {
           "title": "Red Flag Screen",
           "short": "Some nausea is serious.",
-          "detail": "Chest pain, severe abdominal pain, dehydration, neurologic symptoms, poisoning, pregnancy concerns, severe headache, or persistent vomiting changes the safety level.\n\nChronic emotional suppression creates sustained tension in the diaphragm and stomach. The stomach, designed to churn and process, becomes overwhelmed.\nInstead of efficient digestion, it rebels. The churning becomes chaotic. The acid rises. The contents threaten to come up.\nThe more you suppress your truth, the more your stomach rebels. The more it rebels, the more you suppress to \"keep it down.\" You are now in a loop: swallow the\ntruth, suppress the rebellion, swallow more, suppress more, nausea"
+          "detail": "Chest pain, severe abdominal pain, dehydration, neurologic symptoms, poisoning, pregnancy concerns, severe headache, or persistent vomiting changes the safety level."
         }
       ],
       "interpretations": {
@@ -2540,16 +2523,16 @@
           "title": "The Rejection-Repression Loop",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic emotional suppression creates sustained tension in the diaphragm and stomach. The stomach, designed to churn and process, becomes overwhelmed.\nInstead of efficient digestion, it rebels. The churning becomes chaotic. The acid rises. The contents threaten to come up.\nThe more you suppress your truth, the more your stomach rebels. The more it rebels, the more you suppress to \"keep it down.\" You are now in a loop: swallow the\ntruth, suppress the rebellion, swallow more, suppress more, nausea rises. The nausea is not a digestive problem. It is the physical manifestation of everything you\nrefused to spit out."
+            "Chronic emotional suppression creates sustained tension in the diaphragm and stomach. The stomach, designed to churn and process, becomes overwhelmed.\nInstead of efficient digestion, it rebels. The churning becomes chaotic. The acid rises. The contents threaten to come up.\nThe more you suppress your truth, the more your stomach rebels. The more it rebels, the more you suppress to \"keep it down.\" You are now in a loop: swallow the\ntruth, suppress the rebellion, swallow more, suppress more, nausea rises. The nausea is not a digestive problem. It is the physical manifestation of everything you\nrefused to spit out.",
+            "This is a reflective, symbolic lens, not a proven claim that an emotion is the direct origin of the condition."
           ]
         },
         {
           "layer": 4,
-          "title": "Clinical Cascade (Vagal Dysregulation → Gastric Dysrhythmia → Nausea)",
+          "title": "Clinical Factors in Nausea",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic stress and emotional suppression dysregulate the autonomic nervous system, disrupting the normal coordination of gastric motility. The stomach may contract\nirregularly or fail to empty properly. The National Institute of Diabetes and Digestive and Kidney Diseases confirms that stress is a primary trigger for functional\nnausea, with 70% of patients reporting symptom onset during high-stress periods.",
-            "Gmail - (no subject)"
+            "Nausea is a warning symptom with many possible causes, including infection, food poisoning, pregnancy, medications, migraine, motion sickness, reflux, gallbladder disease, dehydration, anxiety, pain, neurologic problems, cardiac issues, toxins, or obstruction."
           ]
         }
       ],
@@ -2724,7 +2707,7 @@
         {
           "title": "Complication Check",
           "short": "Some parasite infections can become serious.",
-          "detail": "Depending on species and exposure, complications can involve blocked ducts, nutritional problems, or neurologic symptoms. Evaluation matters because worm vibes are not a diagnostic category.\n\nChronic boundary violations—the refusal to say no, the inability to protect your own energy, the pattern of giving until empty—creates a vulnerability in the digestive\nsystem. The gut, already depleted, becomes susceptible to colonization. The parasite feeds. You become more depleted. The more depleted you become, the more\nvulnerable you are. You are now in a loop: boundary loss creates vulnerability, vulnerability invites feeding, feeding creates more depletion, more depletion creates\nmore vuln"
+          "detail": "Depending on species and exposure, complications can involve blocked ducts, nutritional problems, or neurologic symptoms. Evaluation matters because worm vibes are not a diagnostic category."
         }
       ],
       "interpretations": {
@@ -2810,15 +2793,16 @@
           "title": "The Energy Drain Loop",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic boundary violations—the refusal to say no, the inability to protect your own energy, the pattern of giving until empty—creates a vulnerability in the digestive\nsystem. The gut, already depleted, becomes susceptible to colonization. The parasite feeds. You become more depleted. The more depleted you become, the more\nvulnerable you are. You are now in a loop: boundary loss creates vulnerability, vulnerability invites feeding, feeding creates more depletion, more depletion creates\nmore vulnerability."
+            "Chronic boundary violations—the refusal to say no, the inability to protect your own energy, the pattern of giving until empty—creates a vulnerability in the digestive\nsystem. The gut, already depleted, becomes susceptible to colonization. The parasite feeds. You become more depleted. The more depleted you become, the more\nvulnerable you are. You are now in a loop: boundary loss creates vulnerability, vulnerability invites feeding, feeding creates more depletion, more depletion creates\nmore vulnerability.",
+            "This is a reflective, symbolic lens, not a proven claim that an emotion is the direct origin of the condition."
           ]
         },
         {
           "layer": 4,
-          "title": "Clinical Cascade (Chronic Depletion → Immunosuppression → Parasitic Susceptibility)",
+          "title": "Clinical Factors in Tapeworm",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic stress and emotional depletion suppress the immune system, creating vulnerability to parasitic infection. The gut microbiome, already compromised by\nchronic stress, becomes less able to defend against colonization. The CDC confirms that stress and malnutrition are primary risk factors for parasitic infection, with\n40-60% of cases occurring in individuals with compromised immune systems."
+            "Tapeworm infection is caused by an intestinal parasite and may come from contaminated food, undercooked meat or fish, exposure to eggs/larvae, or sanitation risk. Diagnosis and treatment require medical care."
           ]
         }
       ],
@@ -2966,7 +2950,7 @@
         {
           "title": "Bleeding or Perforation Risk",
           "short": "Some ulcers become urgent.",
-          "detail": "Vomiting blood, black stool, sudden severe pain, fainting, severe weakness, or shock symptoms can signal bleeding or perforation.\n\nChronic boundary violations—the refusal to say no, the inability to protect your own energy, the pattern of swallowing anger—creates sustained gastric hyperacidity.\nThe acid, designed to digest food, begins to digest the stomach itself. The more you swallow, the more acid you produce. The more acid, the more erosion. The more\nerosion, the more pain. The more pain, the more you suppress. You are now in a loop: swallow anger, produce acid, erode tissue, swallow more, produce more acid."
+          "detail": "Vomiting blood, black stool, sudden severe pain, fainting, severe weakness, or shock symptoms can signal bleeding or perforation."
         }
       ],
       "interpretations": {
@@ -3053,15 +3037,16 @@
           "title": "The Acid-Boundary Loop",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic boundary violations—the refusal to say no, the inability to protect your own energy, the pattern of swallowing anger—creates sustained gastric hyperacidity.\nThe acid, designed to digest food, begins to digest the stomach itself. The more you swallow, the more acid you produce. The more acid, the more erosion. The more\nerosion, the more pain. The more pain, the more you suppress. You are now in a loop: swallow anger, produce acid, erode tissue, swallow more, produce more acid."
+            "Chronic boundary violations—the refusal to say no, the inability to protect your own energy, the pattern of swallowing anger—creates sustained gastric hyperacidity.\nThe acid, designed to digest food, begins to digest the stomach itself. The more you swallow, the more acid you produce. The more acid, the more erosion. The more\nerosion, the more pain. The more pain, the more you suppress. You are now in a loop: swallow anger, produce acid, erode tissue, swallow more, produce more acid.",
+            "This is a reflective, symbolic lens, not a proven claim that an emotion is the direct origin of the condition."
           ]
         },
         {
           "layer": 4,
-          "title": "Clinical Cascade (Stress Hyperacidity → Mucosal Erosion → Ulcer Formation)",
+          "title": "Clinical Factors in Ulcers",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic stress and emotional suppression elevate gastric acid secretion via histamine and gastrin pathways. Simultaneously, stress reduces mucosal blood flow and\nmucus production, weakening the stomach's protective barrier. The American College of Gastroenterology confirms that stress is a primary trigger for peptic ulcer\ndisease, with 60-80% of patients reporting symptom onset during high-stress periods."
+            "Peptic ulcers are sores in the stomach or upper small intestine lining. They are commonly associated with H. pylori infection, NSAID use, acid injury, smoking, alcohol, severe physiologic stress, and protective lining breakdown."
           ]
         }
       ],

@@ -114,13 +114,13 @@ test.describe('privacy disclosure and clear control', () => {
   });
 
   test('confirm failure keeps screen with exactly one notice, no raw errors', async ({ page, seed }) => {
-    await page.context().addInitScript(() => {
+    await page.context().addInitScript((key) => {
       const orig = Storage.prototype.removeItem;
-      Storage.prototype.removeItem = function (key) {
-        if (key === 'cure-life-assessment-session') throw new Error('forced remove failure');
-        return orig.call(this, key);
+      Storage.prototype.removeItem = function (this: Storage, item: string) {
+        if (item === key) throw new Error('forced remove failure');
+        return orig.call(this, item);
       };
-    });
+    }, STORAGE_KEY);
     const dialog = await openSeeded(page, seed, 'free-mid');
     await openClearConfirmation(page, dialog);
     await clickDialogButton(dialog, /Clear assessment/);

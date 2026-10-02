@@ -51,13 +51,25 @@
     "id": "balance-loss",
     "name": "Balance, Loss of",
     "category": "General & Energy",
+    "tags": [
+      "loss of balance",
+      "dizziness",
+      "vertigo",
+      "unsteady",
+      "vestibular"
+    ],
+    "riskLevel": "Medical monitoring recommended",
     "emotionalRoot": "Feeling scattered, ungrounded, or trying to move in too many directions at once. Refusing to stand still or center yourself because you are caught up in external chaos.",
     "metaphor": "A spinning top trying to navigate a windy bridge, refusing to slow down and find its center until it literally wobbles off the edge.",
-    "physiologicalDescription": "Sustained stress-induced autonomic dysregulation disrupts vestibular processing and compromises cervical proprioception, leading to transient sensations of instability or dizziness.",
+    "physiologicalDescription": "Loss of balance, dizziness, or vertigo is a symptom, not a diagnosis. Causes can include BPPV, Ménière's disease, vestibular neuritis, labyrinthitis, migraine, stroke/TIA, multiple sclerosis, Parkinson's disease, neuropathy, orthostatic hypotension, arrhythmia, dehydration, anemia, hypoglycemia, medications, anxiety/hyperventilation, neck injury, or cervicogenic dizziness.",
     "sarcasticAdvice": "Superb. Continue running at 110 mph in five different directions while drinking double-espressos instead of water. I'm sure your inner ear will eventually figure out where gravity is on its own.",
     "mindfulnessPrompts": [
       "Where am I trying to run or escape to in my mind instead of standing firmly in this exact moment?",
-      "If I slowed down to an absolute crawl, what parts of my life would suddenly feel stable?"
+      "If I slowed down to an absolute crawl, what parts of my life would suddenly feel stable?",
+      "What kind of dizziness is this: spinning, faintness, or unsteady ground?",
+      "What stroke or heart red flag needs emergency care?",
+      "What support keeps me from falling?",
+      "Where does my life need more stable footing?"
     ],
     "physicalTherapyTip": "Stand on one foot near a wall for safety, focusing your gaze on a single unmoving spot. Hold for 30 seconds to retrain the brain's proprioceptive and vestibular pathways."
   },
@@ -105,7 +117,7 @@
     "riskLevel": "Medical monitoring recommended",
     "emotionalRoot": "Hypervigilance, unprocessed stress, worry, suppressed anger, gut sensitivity, and the feeling that life is hard to process.",
     "metaphor": "Your digestive system is an airport where the control tower keeps alternating between grounding every flight and launching everything at once.",
-    "physiologicalDescription": "Chronic stress and emotional dysregulation sensitize the brain-gut axis, lowering the threshold for pain and motility changes. The enteric nervous system becomes hyperreactive to stress, food, and environmental triggers. The American College of Gastroenterology confirms that stress is a primary trigger for IBS symptoms, with 80% of patients reporting symptom onset during high-stress periods. The gut is not broken. The gut is reacting exactly as it was trained to react.",
+    "physiologicalDescription": "IBS is a disorder of gut-brain interaction involving abdominal pain with changes in bowel habits, visceral hypersensitivity, motility changes, stress sensitivity, food triggers, and altered gut signaling.",
     "sarcasticAdvice": "Your gut is not confused for fun. It is receiving emails from your nervous system marked URGENT in all caps.",
     "mindfulnessPrompts": [
       "What feels indigestible in my life?",
@@ -153,7 +165,7 @@
     "riskLevel": "Medical monitoring recommended",
     "emotionalRoot": "Boundary overload, sensitivity, chronic stress, irritation, overwhelm, and the feeling that too much is getting through the skin of your life.",
     "metaphor": "Your skin is an understaffed embassy with thin walls, a glitchy gate, and border patrol firing at everything because the security budget got wrecked.",
-    "physiologicalDescription": "Chronic psychological stress disrupts the skin barrier by elevating cortisol and suppressing the production of ceramides and filaggrin—proteins essential for skin integrity. Stress also activates mast cells, releasing histamine and inflammatory cytokines (IL-4, IL-13, IL-31) that drive the itch-scratch cycle. The American Academy of Dermatology confirms that stress is a primary trigger for eczema flares, with 80% of patients reporting symptom onset during high-stress periods.",
+    "physiologicalDescription": "Eczema/atopic dermatitis is a chronic inflammatory skin condition involving skin-barrier dysfunction, dryness, itching, immune activation, genetics, irritants, allergens, infection risk, weather, stress, and sometimes food or environmental triggers.",
     "sarcasticAdvice": "Your skin is not being dramatic. It is running border security with a cracked wall and three unpaid interns named Itch, Scratch, and Regret.",
     "mindfulnessPrompts": [
       "What am I letting in that I need to keep out?",
@@ -162,20 +174,6 @@
       "What would it mean to soothe instead of attack?"
     ],
     "physicalTherapyTip": "Support the skin barrier with gentle fragrance-free care, moisturization, trigger tracking, and clinician-guided treatment. Seek care for infection signs, severe flares, sleep disruption, widespread rash, eye involvement, pain, oozing/crusting, fever, or rapidly worsening symptoms."
-  },
-  {
-    "id": "lower-back-pain",
-    "name": "Lower Back Pain",
-    "category": "Back & Shoulders",
-    "emotionalRoot": "Fear of financial stability, lack of material support, or carrying a heavy subconscious dread of survival.",
-    "metaphor": "Feeling like you are 'carrying the financial weight of the world' with zero structural scaffolding to help you.",
-    "physiologicalDescription": "Under chronic survival stress, the sympathetic nervous system triggers sustained contraction of the psoas major and quadratus lumborum muscles. This constriction may alter microcirculation (potentially increasing symptom sensitivity), which can interact with nociceptors and contribute to protective spasms in the surrounding erector spinae group.",
-    "sarcasticAdvice": "Yes, it is definitely a 'root chakra blockage' and has absolutely nothing to do with you sitting like a boiled shrimp in a $40 faux-leather office chair for 12 hours straight without standing up once. Sure, let's blame 'ancestral financial anxiety' instead of your refusal to do a single hamstring stretch since 2019.",
-    "mindfulnessPrompts": [
-      "Where in my life am I confusing 'seeking help' with 'showing weakness'?",
-      "If my financial security was completely guaranteed for the next 10 years, how would my posture change?"
-    ],
-    "physicalTherapyTip": "Perform 3 rounds of 30-second psoas lunge stretches and gentle cat-cow movements. Also, please invest in a seat cushion and set an alarm to stand up every 50 minutes."
   },
   {
     "id": "chronic-neck-stiffness",
@@ -207,7 +205,7 @@
     "category": "Stomach & Gut",
     "emotionalRoot": "Swallowed anger, rumination, unspoken truth, pressure in the chest/throat, and a pattern of keeping down what wants to be expressed.",
     "metaphor": "Your digestive system is a backwards sewer system run by an overworked pump operator named Gary who keeps leaving the valve open.",
-    "physiologicalDescription": "Chronic stress and emotional suppression blunt vagal tone, disrupting the coordination between the diaphragm and the lower esophageal sphincter. The LES fails to maintain adequate pressure, allowing gastric contents to reflux into the esophagus. Simultaneously, stress-induced cortisol elevates gastric acid secretion via histamine and gastrin pathways. The result: heartburn, regurgitation, and the sensation of a throat on fire. The American College of Gastroenterology confirms that stress is a primary trigger for GERD symptoms, with 70% of patients reporting symptom onset during periods of high emotional demand. The fire is not just acid. The fire is the truth you refused to speak.",
+    "physiologicalDescription": "Acid reflux and GERD involve stomach contents moving upward into the esophagus, often related to lower esophageal sphincter function, pressure, meal timing, irritation, and symptom sensitivity.",
     "sarcasticAdvice": "You may not be allergic to tomatoes. You may be allergic to swallowing fire and calling it maturity.",
     "mindfulnessPrompts": [
       "What truth keeps rising because I refuse to speak it?",
@@ -250,20 +248,6 @@
     "riskLevel": "Medical monitoring recommended"
   },
   {
-    "id": "chronic-insomnia",
-    "name": "Chronic Insomnia",
-    "category": "Skin & Sleep",
-    "emotionalRoot": "Lack of trust in the process of life, fear of letting go of control, and carrying unresolved safety issues from the daytime into the dark.",
-    "metaphor": "Believing that if you sleep, the world will collapse because you aren't awake to micro-manage it.",
-    "physiologicalDescription": "Persistent cognitive rumination raises nocturnal cortisol and ACTH levels, preventing the natural core body temperature drop and melatonin secretion required for sleep. This keeps the brain locked in hyper-arousal (excessive beta-wave activity) instead of descending into slow-wave delta sleep.",
-    "sarcasticAdvice": "Oh, absolutely, you have 'spectral disturbances in your bedroom.' It definitely has zero connection to you scrolling TikTok in pitch darkness with 100% blue light blasting directly into your retinas until 2 AM while drinking chamomile tea that was brewed with caffeinated water.",
-    "mindfulnessPrompts": [
-      "What am I afraid will happen if I completely surrender control for 8 hours?",
-      "What unresolved safety or trust issue did I fail to address during the light of day?"
-    ],
-    "physicalTherapyTip": "Implement a strict 'no-screen' rule 60 minutes before bed. Keep your bedroom cold (around 65°F / 18°C) and practice progressive muscle relaxation starting from your toes up to your forehead."
-  },
-  {
     "id": "tmj-jaw-clenching",
     "name": "TMJ & Jaw Clenching",
     "category": "Head & Neck",
@@ -292,8 +276,8 @@
     "name": "Frozen Shoulder & Tension",
     "category": "Back & Shoulders",
     "emotionalRoot": "Carrying other people's responsibilities, taking on the burden of social or familial expectations, and over-extending your capabilities.",
-    "metaphor": "Acting as the family's or company's structural support beam until your own socket literally solidifies and locks in place.",
-    "physiologicalDescription": "Chronic stress elevates sympathetic tone, leading to micro-spasms in the levator scapulae and upper trapezius. Over time, restricted blood flow and lack of variable movement result in myofascial adhesions and chronic inflammation in the glenohumeral joint capsule.",
+    "metaphor": "Acting as the family's or company's structural support beam until your own shoulder socket feels as if it has solidified and locked in place.",
+    "physiologicalDescription": "Shoulder and upper-back tension usually reflects sustained muscle guarding and overuse rather than a single explanation. Posture, repetitive or static tasks, workstation setup, sleep position, and strain can keep the upper trapezius, levator scapulae, and surrounding tissue contracted. Stress and fatigue can contribute by increasing muscle guarding and reducing recovery and movement variety, but they are contributors rather than the origin of shoulder disease. Persistent pain that restricts motion, wakes you at night, or comes with numbness or weakness needs evaluation, because cervical nerve, joint, and other shoulder conditions can present similarly.",
     "sarcasticAdvice": "Yes, you are indeed Atlas holding up the heavens. We are all deeply grateful. Now, could you perhaps delegate a single task, or would you prefer your shoulders to permanently fuse with your earlobes so you can blame your posture on 'cosmic responsibility'?",
     "mindfulnessPrompts": [
       "What percentage of the problems I solved today were actually my responsibility?",
@@ -321,7 +305,7 @@
     "category": "Stomach & Gut",
     "emotionalRoot": "Swallowed anger, unspoken boundaries, rumination, and a body that may tighten around truths it never got to express.",
     "metaphor": "Your digestive system is an understaffed airport security line where every bag is suspicious, the conveyor belt keeps jamming, and emotional luggage has been circling since 2004.",
-    "physiologicalDescription": "Chronic stress and emotional suppression dysregulate the autonomic nervous system, particularly the balance between sympathetic (fight or flight) and parasympathetic (rest and digest) tone. The vagus nerve, which normally modulates gut function, becomes blunted. Without adequate parasympathetic input, the enteric nervous system becomes hyperreactive. Smooth muscle contractions become uncoordinated and excessive. The result may be abdominal cramping—often accompanied by bloating, gas, diarrhea, or constipation. The Mayo Clinic confirms that stress and suppressed emotion are primary triggers for irritable bowel syndrome and functional abdominal pain. The GI tract is not a meat pipe. It may be a neural organ. And it has been taking emotional damage for years.",
+    "physiologicalDescription": "Abdominal cramps can involve gut-brain axis activation, enteric nervous system sensitivity, irregular motility, gas pressure, constipation, diarrhea, and smooth muscle spasm.",
     "sarcasticAdvice": "Your gut may not be dramatic. It may be the only department still willing to report the truth you keep swallowing.",
     "mindfulnessPrompts": [
       "What am I swallowing that I should have said out loud?",
@@ -345,7 +329,7 @@
     "category": "Skin & Sleep",
     "emotionalRoot": "Visibility, shame, suppressed frustration, boundary stress, and the feeling that what is hidden keeps surfacing.",
     "metaphor": "Your face is a wastewater treatment plant where clogged pipes, extra oil, bacteria, hormones, and stress interns keep causing inflammatory explosions.",
-    "physiologicalDescription": "Chronic psychological stress elevates corticotropin-releasing hormone (CRH) in both the brain and the sebaceous glands themselves. CRH stimulates sebocyte androgen production, increasing sebum viscosity and follicular occlusion. Simultaneously, stress upregulates substance P and IL-1α, activating mast cells and amplifying the inflammatory response to Cutibacterium acnes. The NIDDK notes that stress-induced cortisol also disrupts gut-skin axis permeability, while the American Academy of Dermatology confirms that 85% of acne patients report stress as a primary exacerbating factor.",
+    "physiologicalDescription": "Acne is an inflammatory skin condition involving clogged hair follicles, sebum, dead skin cells, Cutibacterium acnes, hormones, genetics, inflammation, medications, skincare products, and sometimes diet or stress triggers.",
     "sarcasticAdvice": "Acne is not proof you are dirty. Scrubbing your face like it owes you money usually makes things worse, because skin enjoys irony.",
     "mindfulnessPrompts": [
       "What part of me is trying to surface?",
@@ -362,31 +346,6 @@
       "skin barrier"
     ],
     "riskLevel": "Moderate"
-  },
-  {
-    "id": "allergy-hayfever",
-    "name": "Allergy & Hay-Fever",
-    "category": "Chest & Breathing",
-    "tags": [
-      "allergies",
-      "hay fever",
-      "histamine",
-      "mast cells",
-      "wei qi",
-      "hypervigilance"
-    ],
-    "riskLevel": "Medical monitoring recommended",
-    "emotionalRoot": "Hypervigilance, weak energetic boundaries, early unsafety, and a body that may treat neutral contact with the world as threat.",
-    "metaphor": "Your immune system is a retired, paranoid mall cop at a garden center, macing rose bushes because pollen had the audacity to exist.",
-    "physiologicalDescription": "Allergies and hay fever involve IgE-mediated immune recognition, mast cell degranulation, histamine release, mucus production, itching, swelling, sneezing, and nervous-system amplification.",
-    "sarcasticAdvice": "You may not be allergic to the world. You may be running an ancient threat-detection program that now treats pollen like it kicked in your door.",
-    "physicalTherapyTip": "For mild symptoms only, sit upright, breathe in through the nose for 4 seconds, exhale for 8 seconds, and use warmth over the upper chest while repeating a safety cue. Use allergy medication and medical care as directed.",
-    "mindfulnessPrompts": [
-      "Where does my body still believe the world is unsafe?",
-      "What neutral situation do I keep treating like danger?",
-      "Who or what taught my system to stay on alert?",
-      "What would it feel like to let my boundary be strong without being hostile?"
-    ]
   },
   {
     "id": "alzheimers-disease",
@@ -442,7 +401,7 @@
     "category": "Stomach & Gut",
     "emotionalRoot": "Holding on, shame, control, unresolved grievance, and difficulty releasing what no longer belongs.",
     "metaphor": "Your exit gate is run by a cranky storage-facility security guard named Gary who has kept the CLOSED FOR INVENTORY sign up since 2013.",
-    "physiologicalDescription": "Chronic sympathetic activation tenses the anal sphincter, disrupting normal bowel movements and creating friction. Stress-induced pH changes in the stool can irritate sensitive perianal skin. Anxiety often leads to over-wiping or aggressive hygiene, further damaging the skin barrier. The American Academy of Dermatology confirms that stress and anxiety are significant triggers for pruritus ani, with 60% of patients reporting symptom onset during high-stress periods. The itching is not a skin condition. It is the physical sensation of not being able to let go.",
+    "physiologicalDescription": "Anal itching can involve perianal skin irritation, moisture, friction, over-wiping, stool residue, hemorrhoids, fissures, dermatitis, yeast or fungal irritation, pinworms, psoriasis, or infection. Irritated or damaged perianal skin itches, and scratching and over-cleaning then keep the skin barrier irritated. Stress and anxiety can influence scratching, wiping, and hygiene habits, but they are not the origin of the itch itself.",
     "sarcasticAdvice": "Before making this spiritual, maybe stop attacking the area with scented wipes like you are pressure-washing a crime scene.",
     "mindfulnessPrompts": [
       "What am I holding onto that is irritating me more than protecting me?",
@@ -490,7 +449,7 @@
     "category": "Metabolic & Endocrine",
     "emotionalRoot": "Extreme fear, self-protection against incoming life experiences, feeling completely overwhelmed by circumstances, and a refusal to 'take in' or digest anything new from the world.",
     "metaphor": "Your internal digestive factory shutting its gates, which may interact with a mind feeling overwhelmed or unable to accept new inputs.",
-    "physiologicalDescription": "Acute stress triggers immediate sympathetic dominance, activating the fight-or-flight response which shunts blood away from the gastrointestinal tract and releases corticotropin-releasing factor (CRF) in the brain, directly suppressing gastric motility and hunger centers.",
+    "physiologicalDescription": "Loss of appetite means reduced desire to eat, and it can arise from many different problems. Common contributors include acute illness or infection, nausea, pain, medication effects, mood changes such as depression or anxiety, gastrointestinal conditions, and endocrine or metabolic disease. Significant systemic illness can also present this way, which is why persistent or unexplained appetite loss deserves medical evaluation. Stress can influence appetite and digestion in some people, but it is not the whole explanation.",
     "sarcasticAdvice": "How delicate. You are 'living on light and pure energy' now. It is definitely not your stomach being so tightly knotted in raw anxiety that the thought of food makes you want to crawl into a hole. Keep ignoring your body's survival fuel needs.",
     "mindfulnessPrompts": [
       "What overwhelming situation or comment am I currently refusing to 'digest' or absorb into my life?",
@@ -523,6 +482,29 @@
     "riskLevel": "Medical monitoring recommended"
   },
   {
+    "id": "osteoarthritis",
+    "name": "Osteoarthritis",
+    "category": "Limbs & Joints",
+    "emotionalRoot": "Pressure, anger, perfectionism, responsibility, feeling trapped, loss of capability, difficulty adapting, and the ache of a body that needs safer movement.",
+    "metaphor": "Your joints are public infrastructure that changed maintenance budgets and now require a different approach — not surrender, just a more realistic plan.",
+    "physiologicalDescription": "Osteoarthritis is a whole-joint disease involving progressive changes to articular cartilage, subchondral bone, osteophytes, synovium, and ligaments. Risk factors include age, prior joint injury, genetics, mechanical load, and obesity. Commonly affected joints include the knees, hips, hands, spine, and feet.",
+    "sarcasticAdvice": "You do not get extra cartilage by proving you can still do what you did ten years ago. The body is not impressed by endurance theater.",
+    "mindfulnessPrompts": [
+      "What are you trying to open that feels stuck?",
+      "How do you move forward when the ground has changed?",
+      "What conditions would make movement easier?"
+    ],
+    "physicalTherapyTip": "Sit or lie in a supported position. Notice where you are bracing. Distinguish support from force. Choose one thing today that can be adapted rather than forced.",
+    "tags": [
+      "osteoarthritis",
+      "OA",
+      "joint pain",
+      "cartilage",
+      "degenerative joint disease"
+    ],
+    "riskLevel": "Medical monitoring recommended"
+  },
+  {
     "id": "asthma",
     "name": "Asthma",
     "category": "Chest & Breathing",
@@ -551,14 +533,23 @@
     "name": "Back Problems (Upper)",
     "category": "Back & Shoulders",
     "emotionalRoot": "Carrying excess responsibility. Taking on other people's burdens or emotional weights, feeling unsupportive of others, or fear of survival and feeling unloved.",
-    "metaphor": "Acting as an atlas holding up the entire heavens, tensing your upper spine as if any relaxation would may contribute to the sky to collapse on your head.",
-    "physiologicalDescription": "Persistent emotional strain and responsibility trigger chronic contraction of the trapezius, levator scapulae, and rhomboid muscles. This continuous tension may alter blood flow, potentially contributing to localized myofascial trigger points.",
+    "metaphor": "Acting as an atlas holding up the entire heavens, tensing your upper spine as if any relaxation would let the sky collapse on your head.",
+    "physiologicalDescription": "Upper-back pain can arise from trapezius, levator scapulae, or rhomboid strain or overuse; forward-head posture; prolonged screen or desk use; cervical radiculopathy; disc or degenerative changes; osteoarthritis; rib or scapular-region problems; injury; or other musculoskeletal conditions. Pain can also sometimes be referred from internal organs or the chest, so side, location, and associated symptoms matter. Left-sided and right-sided differentials include relevant nearby structures where anatomically applicable, but side alone does not confirm an organ source.",
     "sarcasticAdvice": "Splendid work. Continue acting as the self-appointed manager of the entire planet. I'm sure that your upper spine will miraculously loosen up if you take on just three more friends' emotional crises today.",
     "mindfulnessPrompts": [
       "Whose responsibilities or problems am I carrying that are not actually mine to solve?",
       "What would happen if I dropped my shoulders and let other people experience the consequences of their own actions?"
     ],
-    "physicalTherapyTip": "Perform door frame chest opening stretches. Pull your shoulder blades down and back, holding for 20 seconds while doing slow, deep breaths to release the upper back."
+    "physicalTherapyTip": "Perform door frame chest opening stretches. Pull your shoulder blades down and back, holding for 20 seconds while doing slow, deep breaths to release the upper back.",
+    "tags": [
+      "upper back",
+      "back pain",
+      "left side",
+      "right side",
+      "stress tension",
+      "body map"
+    ],
+    "riskLevel": "Medical monitoring recommended"
   },
   {
     "id": "back-middle",
@@ -572,7 +563,16 @@
       "What past memory or old resentment am I carrying around in my thoracic spine like a protective suit of armor?",
       "Where do I feel completely unsupported in my current life, and how can I advocate for myself instead of tensing up?"
     ],
-    "physicalTherapyTip": "Perform the Cat-Cow stretch slowly for 10 rounds, focusing on mobilizing the middle section of the spine. Exhale fully during the rounded Cat phase to stretch the thoracic area."
+    "physicalTherapyTip": "Perform the Cat-Cow stretch slowly for 10 rounds, focusing on mobilizing the middle section of the spine. Exhale fully during the rounded Cat phase to stretch the thoracic area.",
+    "tags": [
+      "middle back",
+      "back pain",
+      "left side",
+      "right side",
+      "stress tension",
+      "body map"
+    ],
+    "riskLevel": "Medical monitoring recommended"
   },
   {
     "id": "back-lower",
@@ -586,7 +586,16 @@
       "Am I projecting a fear of financial ruin onto my lower back, clenching as if I'm physically holding myself up?",
       "If I trusted that my basic survival needs would be met, how would my lower back feel right now?"
     ],
-    "physicalTherapyTip": "Lie on your back and bring your knees to your chest (double knee-to-chest stretch) for 30 seconds to decompress the lumbar spine. Gently activate your transverse abdominis."
+    "physicalTherapyTip": "Lie on your back and bring your knees to your chest (double knee-to-chest stretch) for 30 seconds to decompress the lumbar spine. Gently activate your transverse abdominis.",
+    "tags": [
+      "lower back",
+      "back pain",
+      "left side",
+      "right side",
+      "stress tension",
+      "body map"
+    ],
+    "riskLevel": "Medical monitoring recommended"
   },
   {
     "id": "cancer-general",
@@ -618,7 +627,7 @@
     "category": "Skin & Sleep",
     "emotionalRoot": "Resource depletion, survival mode, fear, identity stress, aging anxiety, and the feeling that vitality is retreating from the surface.",
     "metaphor": "Your hair follicles are an underfunded school district where the budget got cut, the teachers are exhausted, and students keep dropping out.",
-    "physiologicalDescription": "Chronic stress elevates adrenal androgens (DHEA-S and androstenedione) which can be converted to DHT in hair follicles. DHT binds to androgen receptors, triggering the miniaturization process. Simultaneously, stress-induced vasoconstriction reduces blood flow to the scalp, starving follicles of oxygen and nutrients. The Journal of Investigative Dermatology confirms that stress and elevated cortisol are significant risk factors for telogen effluvium and androgenetic alopecia, with 70% of patients reporting symptom onset during high-stress periods.",
+    "physiologicalDescription": "Hair loss can involve androgenetic alopecia, genetics, hormones, aging, telogen effluvium after stress/illness, thyroid disease, iron or nutrient deficiency, autoimmune alopecia areata, medications, scalp disease, traction, or other medical causes.",
     "sarcasticAdvice": "Hair loss is not proof your masculinity filed for divorce. It is biology, genetics, hormones, stress, and scalp drama forming a committee, because apparently that was necessary.",
     "mindfulnessPrompts": [
       "Where do I feel my resources retreating?",
@@ -642,7 +651,7 @@
     "category": "Skin & Sleep",
     "emotionalRoot": "Irritation, pressure, friction, suppressed anger, boundary heat, and the feeling that something has rubbed too long against your skin or patience.",
     "metaphor": "Your skin is a pressure cooker with a stuck valve, and the blister is the tiny steam dome that forms when friction or heat keeps winning.",
-    "physiologicalDescription": "Chronic psychological stress suppresses cell-mediated immunity, allowing latent herpes simplex virus to reactivate in sensory ganglia. Stress also elevates substance P and nerve growth factor, which increase viral shedding. For friction blisters, stress-induced repetitive behaviors (pacing, clenching, rubbing) create microtrauma. The CDC notes that stress may be the #1 reported trigger for herpes recurrence, with 70% of patients citing emotional stress within the week prior.",
+    "physiologicalDescription": "Blisters are fluid-filled pockets in the skin that can come from friction, burns, allergic/contact reactions, viral infections such as herpes or shingles, bacterial infection, autoimmune disease, medication reactions, diabetes-related wounds, or other skin conditions.",
     "sarcasticAdvice": "Do not pop random blisters like bubble wrap with consequences. Skin is not packaging material, tragic as that is for bored humans.",
     "mindfulnessPrompts": [
       "Where is repeated friction wearing me down?",
@@ -738,7 +747,7 @@
     "category": "Skin & Sleep",
     "emotionalRoot": "Festering resentment, unaddressed conflict, boundary wounds, shame, and the feeling that something toxic has been left under the surface too long.",
     "metaphor": "Your skin is a landfill that was closed in 1995 but never capped, and the boil is the underground trash finally blowing out.",
-    "physiologicalDescription": "Chronic stress suppresses Th1-mediated immunity, reducing the skin's ability to contain bacterial colonization. Stress also elevates cortisol, which increases sebum viscosity and follicular occlusion. The resulting bacterial overgrowth triggers a massive neutrophilic response—the \"boil\" is a pocket of dead neutrophils, bacteria, and liquefied tissue. The CDC notes that recurrent furunculosis is strongly associated with psychological stress, with 65% of patients reporting significant stress in the 2 weeks prior to outbreak.",
+    "physiologicalDescription": "Boils, also called furuncles, are painful skin infections involving a hair follicle or deeper skin tissue, often caused by Staphylococcus bacteria. They can fill with pus and may require medical drainage or antibiotics depending on severity.",
     "sarcasticAdvice": "Do not perform bathroom surgery on a boil with a sewing needle and confidence. That is not courage. That is how bacteria get a promotion.",
     "mindfulnessPrompts": [
       "What have I been letting fester?",
@@ -882,7 +891,7 @@
     "category": "Skin & Sleep",
     "emotionalRoot": "Swallowed speech, stress flares, shame, boundary heat, and words that keep burning at the mouth.",
     "metaphor": "Your lips are an emergency broadcast system that starts glitching when stress keeps hammering the test button.",
-    "physiologicalDescription": "Chronic psychological stress suppresses cell-mediated immunity, allowing latent herpes simplex virus to reactivate in sensory ganglia. Stress also elevates substance P and nerve growth factor, which increase viral shedding. The CDC notes that stress may be the #1 reported trigger for herpes recurrence, with 70% of patients citing emotional stress within the week prior.",
+    "physiologicalDescription": "Cold sores are usually caused by herpes simplex virus reactivation, often HSV-1. Outbreaks can involve tingling, burning, painful blisters, crusting, contagious viral shedding, and triggers such as stress, illness, sun exposure, hormonal shifts, or immune changes.",
     "sarcasticAdvice": "Do not share drinks, kiss people, or wander into oral sex during an active outbreak like HSV signed a consent form. It did not.",
     "mindfulnessPrompts": [
       "What am I afraid to say?",
@@ -930,7 +939,7 @@
     "category": "Stomach & Gut",
     "emotionalRoot": "Control, grief, worry, clenching, holding on, and fear of release.",
     "metaphor": "Your colon is an understaffed recycling center where the conveyor belt jammed, the workers walked out, and management keeps scheduling meetings about why nothing is moving.",
-    "physiologicalDescription": "Chronic stress and emotional suppression dysregulate the autonomic nervous system, shifting the balance toward sympathetic dominance. The colon loses its ability to perform coordinated peristaltic waves. Stool remains in the colon too long, water is reabsorbed, and stool becomes hard and dry. The American Gastroenterological Association confirms that stress is a primary trigger for chronic constipation, with 60% of patients reporting symptom onset during high-stress periods.",
+    "physiologicalDescription": "Constipation can involve slowed motility, hard or dry stool, inadequate fiber or fluid, medication effects, pelvic floor dysfunction, low activity, IBS-C, endocrine issues, neurologic causes, or bowel obstruction in severe cases.",
     "sarcasticAdvice": "Before blaming your inner child, maybe drink water and stop treating vegetables like suspicious foreign objects.",
     "mindfulnessPrompts": [
       "What am I holding onto that no longer serves me?",
@@ -1038,7 +1047,7 @@
     "category": "Stomach & Gut",
     "emotionalRoot": "Overwhelm, urgency, fear, depletion, and the sense of being unable to contain what life keeps throwing at you.",
     "metaphor": "Your colon is an exhausted firefighter responding to every emotional leaf-blower as if the whole city is on fire.",
-    "physiologicalDescription": "Chronic stress and emotional overwhelm dysregulate the enteric nervous system, disrupting the normal coordination of peristalsis. The colon contracts rapidly and irregularly, propelling stool through the gut before water can be absorbed. The American Gastroenterological Association confirms that stress is a primary trigger for diarrhea-predominant IBS, with 70% of patients reporting symptom onset during high-stress periods.",
+    "physiologicalDescription": "Diarrhea can involve rapid intestinal transit, increased fluid in the stool, infection, food intolerance, inflammation, medication effects, anxiety, stress, or enteric nervous system dysregulation.",
     "sarcasticAdvice": "Your colon may not be dramatic. It may be an overworked emergency department where every feeling gets triaged as CODE BROWN.",
     "mindfulnessPrompts": [
       "What feels too urgent right now?",
@@ -1110,7 +1119,7 @@
     "category": "Limbs & Joints",
     "emotionalRoot": "Intellect, worry, and overthinking. Trying to force your will onto situations, clenching your grip on life, and carrying constant mental anxiety about being 'in charge'.",
     "metaphor": "Your thumb locking up or throbbing as a physical breaker switch to stop you from trying to manually thumb-wrestle the entire world into submission.",
-    "physiologicalDescription": "Chronic tension and worry drive microvascular constriction and persistent localized muscle bracing in the thenar eminence (base of the thumb), leading to tendon sheathing inflammation (such as De Quervain's tenosynovitis).",
+    "physiologicalDescription": "Thumb and finger pain is usually mechanical or inflammatory rather than emotional. Common contributors include repetitive gripping and device use, tendon irritation such as trigger thumb or De Quervain-type pain, base-of-thumb osteoarthritis, sprains and strains, and nerve compression such as carpal tunnel syndrome. Injury, infection, and inflammatory arthritis are less common but important possibilities. Evaluation matters when pain persists, locks or swells, or comes with numbness or weakness.",
     "sarcasticAdvice": "Superb. Keep scrolling, texting, and manually squeezing everything around you like a vice. I'm sure your thumb joint is aching purely due to 'screen time' and has absolutely nothing to do with your desperate need to physically grip and control every conversation.",
     "mindfulnessPrompts": [
       "What situation am I trying to force my will upon instead of letting it unfold naturally?",
@@ -1138,7 +1147,7 @@
     "category": "Stomach & Gut",
     "emotionalRoot": "Unreleased pressure, swallowed irritation, worry, anger, and a system that may be holding tension in the diaphragm and gut.",
     "metaphor": "Your gut is an overstuffed apartment building with one broken elevator, trapped tenants, and a landlord insisting everything is fine while the walls groan.",
-    "physiologicalDescription": "Chronic stress and emotional suppression dysregulate the autonomic nervous system, disrupting the coordination of peristalsis. Gas becomes trapped in the intestinal lumen, stretching the bowel wall and activating mechanoreceptors. The resulting pain is often severe and debilitating. The American Gastroenterological Association confirms that stress and suppressed emotion are primary triggers for functional bloating and gas pain, with 65% of patients reporting symptom onset during high-stress periods.",
+    "physiologicalDescription": "Gas pain and flatulence can involve swallowed air, fermentation, constipation, slowed or irregular motility, food intolerance, IBS, stress-related tension, or other digestive causes.",
     "sarcasticAdvice": "Gas is not always a spiritual telegram. Sometimes it is beans, carbonation, lactose, constipation, or your gut running a tiny chemical plant with no OSHA supervision.",
     "mindfulnessPrompts": [
       "What pressure am I holding in?",
@@ -1157,12 +1166,20 @@
     "riskLevel": "Medical monitoring recommended"
   },
   {
+    "id": "gout",
+    "name": "Gout",
+    "category": "Limbs & Joints",
+    "emotionalRoot": "Anger, pressure, control, scarcity, holding on, fear of loss, rigidity, responsibility, and feeling stuck — presented as reflective themes, not medical causes.",
+    "metaphor": "A quiet system crossing a threshold where invisible accumulation suddenly becomes impossible to ignore.",
+    "physiologicalDescription": "Gout is a crystal-induced inflammatory arthritis."
+  },
+  {
     "id": "gray-hair",
     "name": "Gray Hair",
     "category": "Skin & Sleep",
     "emotionalRoot": "Depletion, over-giving, visibility fear, aging anxiety, chronic stress, and the feeling that color has been drained from life.",
     "metaphor": "Your follicles are an art studio where the paint budget got cut and the students keep turning in blank canvases.",
-    "physiologicalDescription": "Chronic psychological stress elevates cortisol and depletes antioxidant reserves, increasing oxidative stress. Oxidative stress damages the melanocytes—the cells that produce pigment in hair follicles. The National Institutes of Health confirms that chronic stress is a significant risk factor for premature greying, with elevated cortisol and oxidative stress accelerating melanocyte depletion by up to 30-40%. The colour drains. The essence leaves.",
+    "physiologicalDescription": "Gray or premature gray hair happens when hair follicles produce less pigment. It can involve genetics, aging, oxidative stress, smoking, nutritional deficiencies, thyroid disease, autoimmune conditions, vitiligo, medications, illness, or chronic stress in some cases.",
     "sarcasticAdvice": "Gray hair is not proof your soul expired. It is pigment biology, family history, aging, stress, and maybe labs, because even hair color apparently needs paperwork.",
     "mindfulnessPrompts": [
       "Where do I feel drained of color?",
@@ -1224,7 +1241,7 @@
     "category": "Stomach & Gut",
     "emotionalRoot": "Swallowed anger, rumination, pressure in the chest or throat, and unspoken truth that keeps trying to rise.",
     "metaphor": "Your stomach is a backflow-prone sewer tank and Gary the pump operator keeps leaving the top valve open under pressure.",
-    "physiologicalDescription": "Chronic stress and emotional suppression blunt vagal tone, disrupting the coordination between the diaphragm and the lower esophageal sphincter. The LES fails to maintain adequate pressure, allowing gastric contents to reflux into the esophagus. Simultaneously, stress-induced cortisol elevates gastric acid secretion via histamine and gastrin pathways. The result: heartburn, regurgitation, and the sensation of a throat on fire. The American College of Gastroenterology confirms that stress is a primary trigger for GERD symptoms, with 70% of patients reporting symptom onset during periods of high emotional demand. The fire is not just acid. The fire is the truth you refused to speak.",
+    "physiologicalDescription": "Heartburn and GERD involve stomach contents moving upward into the esophagus, often related to lower esophageal sphincter function, pressure, meal timing, irritation, trigger foods, medications, pregnancy, hiatal hernia, or symptom sensitivity.",
     "sarcasticAdvice": "Do not spiritually analyze pizza at midnight before admitting you ate like a raccoon with a credit card.",
     "mindfulnessPrompts": [
       "What specific situation, contract, or relationship am I currently being forced to swallow that feels deeply toxic or unpalatable?",
@@ -1239,7 +1256,7 @@
     "category": "Stomach & Gut",
     "emotionalRoot": "Holding on, straining, control, grief, fear of release, and forcing exits that need softening instead.",
     "metaphor": "Your exit gate is a nightclub with an exhausted bouncer, a swollen velvet rope, and a line that should have moved years ago.",
-    "physiologicalDescription": "Chronic stress and emotional suppression create sustained pelvic floor tension, disrupting normal bowel function. Straining increases intra-abdominal pressure, engorging the hemorrhoidal veins and weakening their supportive tissues. The National Institute of Diabetes and Digestive and Kidney Diseases confirms that chronic constipation and straining are primary risk factors for hemorrhoids, with stress-related constipation accounting for 60% of cases.",
+    "physiologicalDescription": "Hemorrhoids are swollen blood vessels/tissue cushions around the anus or lower rectum, often associated with straining, constipation, diarrhea, pregnancy, prolonged sitting, heavy lifting, aging, or increased pressure.",
     "sarcasticAdvice": "Stop trying to powerlift a bowel movement. Your anus is not a CrossFit facility.",
     "mindfulnessPrompts": [
       "Where am I forcing something that needs softening?",
@@ -1263,7 +1280,7 @@
     "category": "Stomach & Gut",
     "emotionalRoot": "Over-functioning, carrying too much, refusing help, physical strain, emotional burden, and boundaries that were forced past capacity.",
     "metaphor": "Your abdominal wall is an overstuffed storage unit where management keeps adding boxes while the wall begs for mercy.",
-    "physiologicalDescription": "Chronic physical strain, combined with emotional stress that prevents rest and recovery, leads to sustained elevation of intra-abdominal pressure. Over time, this pressure weakens the fascial layers that contain the abdominal organs. The National Institute of Diabetes and Digestive and Kidney Diseases confirms that chronic straining and heavy lifting are primary risk factors for hernias, with stress-related tension accounting for a significant portion of cases.",
+    "physiologicalDescription": "A hernia occurs when tissue or part of an organ pushes through a weak spot in muscle or connective tissue, often related to strain, pressure, lifting, coughing, constipation, pregnancy, prior surgery, aging, or congenital weakness.",
     "sarcasticAdvice": "Your abdominal wall is not a warehouse for everyone else's problems. It also does not appreciate being used as a forklift certification program.",
     "mindfulnessPrompts": [
       "What am I carrying that was never mine?",
@@ -1287,7 +1304,7 @@
     "category": "Skin & Sleep",
     "emotionalRoot": "Hyperreactivity, boundary overload, overstimulation, invasion stress, and the feeling that the alarm system reacts to everything.",
     "metaphor": "Your skin is a security system set to extreme sensitivity, screaming at dust, detergent, weather, and emotional nonsense alike.",
-    "physiologicalDescription": "Chronic psychological stress sensitizes mast cells, lowering the threshold for degranulation. Stress hormones (CRH, substance P, neurotensin) directly bind to mast cell receptors, triggering histamine and leukotriene release without requiring an allergen. The resulting wheal and flare reaction may be the physical manifestation of a hypersensitive nervous system. The World Allergy Organization confirms that stress may be a primary trigger for chronic urticaria, with 60-80% of patients reporting symptom onset during high-stress periods.",
+    "physiologicalDescription": "Hives/urticaria are raised itchy welts caused by histamine and mast-cell activation. Triggers can include foods, medications, infections, insect stings, heat/cold/pressure, exercise, stress, autoimmune conditions, or unknown causes.",
     "sarcasticAdvice": "If your lips, tongue, throat, or breathing join the party, that is not a journaling opportunity. That is emergency territory.",
     "mindfulnessPrompts": [
       "What is my system reacting to?",
@@ -1359,13 +1376,15 @@
     "category": "Skin & Sleep",
     "emotionalRoot": "Hypervigilance, fear of rest, unfinished stress, threat scanning, grief, anxiety, and a nervous system that does not trust the night.",
     "metaphor": "Your brain is a 24-hour diner where Cortisol keeps making coffee nobody ordered while the dishwasher raccoon judges everyone from the dark.",
-    "physiologicalDescription": "Chronic stress and hypervigilance dysregulate the hypothalamic-pituitary-adrenal (HPA) axis. Cortisol levels remain elevated at night, suppressing melatonin and disrupting the sleep-wake cycle. The National Sleep Foundation confirms that 70% of chronic insomnia cases are driven by stress and hyperarousal, with the brain unable to transition from wakefulness to sleep.",
+    "physiologicalDescription": "Insomnia can involve difficulty falling asleep, staying asleep, early waking, or non-restorative sleep. Causes can include stress, anxiety, depression, trauma, pain, medications, caffeine, alcohol, substance use, sleep apnea, restless legs, thyroid issues, GERD, shift work, circadian disruption, or other medical conditions.",
     "sarcasticAdvice": "Lying in bed furious that you are not asleep is still an activity. Terrible hobby, very popular.",
     "mindfulnessPrompts": [
       "What am I still guarding against?",
       "What unfinished loop keeps asking for attention at night?",
       "What would help my body believe the shift is over?",
-      "What medical or mental-health cause needs checking instead of blaming willpower?"
+      "What medical or mental-health cause needs checking instead of blaming willpower?",
+      "What am I afraid will happen if I completely surrender control for 8 hours?",
+      "What unresolved safety or trust issue did I fail to address during the light of day?"
     ],
     "physicalTherapyTip": "Support sleep with consistent wake time, morning light, caffeine timing, reduced alcohol, wind-down routine, stimulus control, and medical evaluation for chronic insomnia, snoring/apnea, restless legs, dangerous sleepiness, mood crisis, medication effects, pain, or persistent impairment.",
     "tags": [
@@ -1426,7 +1445,7 @@
     "category": "Chest & Breathing",
     "emotionalRoot": "Depression, deep unexpressed grief, sorrow, and a fear of taking in life fully. Feeling like you do not deserve to live life to the fullest or take up space in the world.",
     "metaphor": "Your lung bellows collapsing under the heavy, suffocating blanket of old grief that you refuse to exhale and let go of.",
-    "physiologicalDescription": "Sustained emotional sorrow and depressive states depress deep breathing, restricting alveolar ventilation and altering the balance of autonomic tone, making the lungs highly vulnerable to chronic congestion.",
+    "physiologicalDescription": "Lung problems is a broad category, so what is happening depends on the specific condition. Common contributors include infection, asthma and other airway disease, smoking and environmental exposure, COPD, pulmonary embolism, heart failure, and structural or inflammatory lung disease. Persistent cough, breathlessness, wheezing, chest discomfort, or coughing blood should be medically evaluated. Emotional state is not an established mechanism of lung disease, though stress and mood can change breathing patterns and how symptoms are felt.",
     "sarcasticAdvice": "Magnificent. Keep holding your breath and shallow-breathing like a scared rabbit to make sure you don't take up too much space. I'm sure that carrying the entire world's unexpressed sorrow is a fantastic way to keep your respiratory tissue healthy.",
     "mindfulnessPrompts": [
       "What deep grief or heavy sadness am I carrying in my chest that I have never allowed myself to fully cry out?",
@@ -1459,26 +1478,12 @@
     "riskLevel": "Medical monitoring recommended"
   },
   {
-    "id": "migraine-headache",
-    "name": "Migraine Headache",
-    "category": "Head & Neck",
-    "emotionalRoot": "Resisting the flow of life, extreme perfectionism, intense self-control and suppression of emotions, or punishing yourself for not being flawless in your efforts.",
-    "metaphor": "Your cranial blood vessels staging a violent, throbbing strike to force your over-controlling brain to shut down, go into a dark room, and stop micromanaging everything.",
-    "physiologicalDescription": "Intense perfectionism and sympathetic hyper-arousal trigger a wave of cortical spreading depression, accompanied by trigeminal nerve sensitization and the release of vasoactive neuropeptides, causing throbbing cranial vasodilation.",
-    "sarcasticAdvice": "Superb. By all means, keep trying to force a 100% perfect outcome in every single area of your life. I'm sure that blocking out the sun and vomiting in a dark room is a completely reasonable price to pay for your refusal to delegate or relax.",
-    "mindfulnessPrompts": [
-      "What am I holding on to with such intense, perfectionistic control that my brain has to literally incapacitate me to get me to rest?",
-      "Where in my life am I punishing myself for being a normal, flawed human being?"
-    ],
-    "physicalTherapyTip": "At the first sign of a migraine, withdraw to a dark, quiet room. Apply an ice pack to the back of your neck and suboccipital area, and practice slow, unhurried diaphragmatic breathing."
-  },
-  {
     "id": "nausea",
     "name": "Nausea",
     "category": "Stomach & Gut",
     "emotionalRoot": "Rejection, disgust, overwhelm, swallowed truth, fear, and the sense of being unable to keep something down.",
     "metaphor": "Your stomach is an overworked dishwasher named Gary who keeps being handed rotten plates by a restaurant that refuses to close.",
-    "physiologicalDescription": "Chronic stress and emotional suppression dysregulate the autonomic nervous system, disrupting the normal coordination of gastric motility. The stomach may contract irregularly or fail to empty properly. The National Institute of Diabetes and Digestive and Kidney Diseases confirms that stress is a primary trigger for functional nausea, with 70% of patients reporting symptom onset during high-stress periods. 7/21/26, 14:38 Gmail - (no subject)",
+    "physiologicalDescription": "Nausea is a warning symptom with many possible causes, including infection, food poisoning, pregnancy, medications, migraine, motion sickness, reflux, gallbladder disease, dehydration, anxiety, pain, neurologic problems, cardiac issues, toxins, or obstruction.",
     "sarcasticAdvice": "Before declaring it emotional, check the obvious: pregnancy risk, food poisoning, meds, migraine, alcohol, dehydration, and the suspicious gas station sandwich you trusted like a fool.",
     "mindfulnessPrompts": [
       "What can I not stomach right now?",
@@ -1592,15 +1597,16 @@
     "name": "Somatic Chronic Fatigue",
     "category": "General & Energy",
     "tags": [
-      "HPA axis",
-      "cortisol depletion",
-      "mitochondria",
-      "boundary exhaustion"
+      "chronic fatigue",
+      "fatigue",
+      "sleep",
+      "energy",
+      "medical evaluation"
     ],
     "riskLevel": "Medical monitoring recommended",
     "emotionalRoot": "Deep subconscious resistance to your current life path. Exhaustion from constant internal mental battles and suppressing your true desires.",
     "metaphor": "Your body pulling the main circuit breaker because it is tired of powering a life that you secretly despise.",
-    "physiologicalDescription": "Prolonged high-stress states lead to chronic HPA axis dysregulation, characterized by blunted diurnal cortisol curves (hypocortisolemia). Cellular energy pathways suffer from mitochondrial exhaustion due to persistent, low-grade systemic inflammatory cytokine release.",
+    "physiologicalDescription": "Persistent fatigue is usually multifactorial and is best approached with medical evaluation rather than a single explanation. Common contributors include sleep disorders such as sleep apnea, anemia, thyroid and other endocrine problems, infection, medication effects, mood disorders, heart or lung disease, nutritional deficiencies, chronic pain, and substance use. Stress and overexertion can influence how heavy fatigue feels, but they are not established as the origin of the condition. Fatigue that lasts for weeks, worsens after minimal exertion, or comes with weight loss, fever, night sweats, or severe daytime sleepiness needs medical assessment.",
     "sarcasticAdvice": "By all means, keep taking 30-minute naps while leaving 40 tabs open in your brain. Let's pretend you are physically exhausted because of 'weather changes' and not because you spend 8 hours a day doing work you hate for people you don't even respect.",
     "mindfulnessPrompts": [
       "What truth am I hiding from myself that is draining all of my life force?",
@@ -1675,8 +1681,8 @@
     "name": "Pneumonia",
     "category": "Chest & Breathing",
     "emotionalRoot": "Feeling weary of life, carrying deep, drowning grief and emotional wounds that have never been allowed to heal, and feeling completely suffocated by life's heavy demands.",
-    "metaphor": "Your lungs literally drowning in their own fluid secretions because your spirit feels too tired and weary of life's struggles to keep drawing fresh breath.",
-    "physiologicalDescription": "Severe emotional fatigue and chronic stress suppress alveolar macrophage function and depress the central respiratory drive, allowing fluid accumulation and microbial pathogens to colonize the deep lung tissue.",
+    "metaphor": "As if your lungs were drowning in their own fluid secretions while your spirit feels too tired and weary of life's struggles to keep drawing fresh breath.",
+    "physiologicalDescription": "Pneumonia is an infection and inflammatory response in the air sacs of the lungs, most often bacterial or viral and less often fungal. Aspiration after swallowing problems or reduced airway protection can also introduce infection. Fluid and immune cells collect in the affected air sacs, limiting oxygen exchange and producing cough, fever, breathlessness, and chest discomfort. Age, immune status, smoking, chronic lung or heart disease, and recent respiratory illness can affect risk, and severity varies widely.",
     "sarcasticAdvice": "CRITICAL CHECKPOINT: Always seek immediate medical attention for pneumonia. But once you recover, do ask yourself if your absolute exhaustion and refusal to let yourself rest played a part. Keep running on empty while carrying a lake of unshed tears; I'm sure your alveoli will love the next challenge.",
     "mindfulnessPrompts": [
       "Where am I feeling so incredibly weary of life's struggles that my lungs are literally giving up the fight?",
@@ -1736,17 +1742,9 @@
     "id": "rheumatoid-arthritis",
     "name": "Rheumatoid Arthritis",
     "category": "Limbs & Joints",
-    "emotionalRoot": "Self-attack, inward fire, chronic criticism, immune over-alert, exhaustion, and the need for ceasefire plus serious treatment.",
-    "metaphor": "Your immune system is a confused border patrol firing at your own joint buildings and then wondering why the city is limping.",
-    "physiologicalDescription": "Rheumatoid arthritis is a chronic systemic autoimmune inflammatory disease that can cause symmetrical joint pain, swelling, morning stiffness, fatigue, nodules, deformity, and extra-articular risks including cardiovascular, lung, eye, and infection concerns.",
-    "sarcasticAdvice": "Do not treat RA as spicy arthritis. It is an autoimmune disease, not your joints being dramatic for attention.",
-    "mindfulnessPrompts": [
-      "Where am I attacking myself?",
-      "What does peace inside the body need?",
-      "What flare needs treatment, not toughness?",
-      "What support stops the war?"
-    ],
-    "physicalTherapyTip": "Track swollen/tender joints, symmetry, morning stiffness duration, fatigue, fever, weight loss, nodules, rash, eye/lung symptoms, meds, infections, and flare triggers. Rheumatology care matters.",
+    "emotionalRoot": "Pressure, inhibited anger, over-responsibility, vulnerability, and difficulty adapting to unpredictable capacity — presented as reflective themes, not medical causes.",
+    "metaphor": "Friendly fire in a security system that has lost track of who belongs there.",
+    "physiologicalDescription": "A chronic systemic autoimmune inflammatory disease primarily affecting the synovial lining of joints and capable of causing progressive joint damage and extra-articular disease.",
     "tags": [
       "rheumatoid arthritis",
       "RA",
@@ -1755,6 +1753,14 @@
       "morning stiffness"
     ],
     "riskLevel": "Medical monitoring recommended"
+  },
+  {
+    "id": "psoriatic-arthritis",
+    "name": "Psoriatic Arthritis",
+    "category": "Limbs & Joints",
+    "emotionalRoot": "Contact, boundaries, aggression, vulnerability, self-worth, movement, and feeling unable to act or move freely — presented as reflective themes, not medical causes.",
+    "metaphor": "The body speaking in two languages: one visible through the skin, one hidden in the joints and entheses.",
+    "physiologicalDescription": "Psoriatic arthritis is a chronic, immune-mediated inflammatory disease associated with psoriasis. It is not rheumatoid arthritis, osteoarthritis, or simply psoriasis that somehow \"moved into the joints\"."
   },
   {
     "id": "tetanus",
@@ -1786,7 +1792,7 @@
     "category": "Skin & Sleep",
     "emotionalRoot": "Boundary takeover, colonization, giving up space, stress vulnerability, and needing to reclaim territory.",
     "metaphor": "Your skin is a border checkpoint where fungus planted a tiny flag and started expanding the colony like it pays taxes.",
-    "physiologicalDescription": "Chronic stress suppresses cell-mediated immunity, reducing the skin's ability to resist fungal colonization. The fungus, which exists on the skin of most people without causing infection, takes hold when the immune system is compromised. The Centers for Disease Control and Prevention confirms that stress and immune suppression are primary risk factors for tinea infections, with 40-60% of cases occurring during periods of high stress. scabies 7/21/26, 14:38 Gmail - (no subject) INFLUENCE — The Deeper Context (TCM, Jungian, Metaphysical) The TCM Framework: Kidney-Bladder Depths Invasion In Traditional Chinese Medicine, the Kidney (Shen) stores Jing—the deepest reserves of the body. The Kidney governs the bones, marrow, and the deepest layers of the skin. The emotion of the Kidney is fear—specifically, the fear of being invaded, the fear of not being safe in one's own body, the fear of being consumed from within. When you have been living in chronic fear—the fear of being violated, the fear of being taken advantage of, the fear of not being able to protect yourself—Kidney Qi becomes deficient. The deepest protective layers weaken. The body becomes vulnerable to invasion from the depths. Symbolically, scabies can represent a body that has been so invaded—so often, so deeply—that it no longer knows how to protect its deepest layers. The Jungian Shadow: The Buried Betrayal Archetype You have suppressed the archetype of the Protector—the part that knows how to say \"you cannot have me,\" \"you cannot live in me,\" \"you cannot feed on me.\" Somewhere early, you learned that your body was not yours. That your boundaries were not respected. That people could take from you without asking. Your shadow self—the one who wants to protect its depths—has been locked in the basement. But the body does not forget. The scabies mite burrows into the deepest layers of the skin. It lays eggs. It multiplies. It lives in you. It is the physical manifestation of the pattern of being used, taken, and colonized. It is the body's way of saying \"someone has been living in you. Someone has been feeding on you. Someone has been taking without asking. And you didn't stop them.\" shingles INFLUENCE — The Deeper Context (TCM, Jungian, Metaphysical) The TCM Framework: Liver-Gallbladder Heat Eruption In Traditional Chinese Medicine, the Liver (Gan) and Gallbladder (Dan) govern the smooth flow of Qi and the storage and release of bile. The emotion of the Liver is anger—specifically, frustrated, stuck, unexpressed rage. The emotion of the Gallbladder is indecision and resentment. The Liver and Gallbladder channels run along the sides of the body, where shingles commonly appears. When you have been suppressing anger and frustration for years—when you have been unable to express what is burning inside—Liver Qi stagnates. Stagnant Qi creates heat. This heat rises and erupts along the Liver and Gallbladder channels. The shingles rash, appearing along a specific dermatomal pathway, is the physical manifestation of that heat eruption. The blisters are the fire you couldn't speak. The Jungian Shadow: The Buried Fury Archetype You have suppressed the archetype of the One Who Burns—the part that knows how to express anger, how to let fire out safely. Somewhere early, you learned that your anger was dangerous. That expressing it meant losing love. That being fiery meant being abandoned. So you buried it. You buried it deep in your nervous system. You buried it in your nerve ganglia. And the virus, an old companion, reactivated to help you release what you refused to express. warts INFLUENCE — The Deeper Context (TCM, Jungian, Metaphysical) The TCM Framework: Spleen-Liver Stagnation In Traditional Chinese Medicine, the Spleen (Pi) governs the transformation and transportation of nutrients and fluids. The Liver (Gan) governs the smooth flow of Qi. The emotion of the Spleen is worry—the endless loop of \"what if,\" \"should have,\" \"if only.\" The emotion of the Liver is anger—specifically, frustrated, stuck, unexpressed rage. When you worry constantly and suppress anger, Spleen Qi becomes deficient. Dampness accumulates. Dampness combines with Liver heat to create stagnation. The stagnation creates growths. The wart is the physical manifestation of stuck energy—something that has been held for too long, something that has taken root in a weak spot. It's the body's way of saying \"there's a pattern here that isn't moving.\" The Jungian Shadow: The Stubborn Self You have suppressed the archetype of the Fluid One—the part that knows how to adapt, how to release, how to change. Somewhere early, you learned that stubbornness was strength. That letting go was weakness. That persistence was survival. Your shadow self—the one who wants to be fluid, to let go, to trust—has been locked in the basement. But the body does not forget. The wart is the physical manifestation of stubbornness. It's the body's way of saying \"you've been refusing to let go. Now your skin is refusing to let go too.\" 7/21/26, 14:38 Gmail - (no subject) -rls INFLUENCE — The Deeper Context (TCM, Jungian, Metaphysical) The TCM Framework: Kidney-Bladder Overdrive In Traditional Chinese Medicine, the Kidneys (Shen) govern the bones, marrow, and the lower body. The Bladder (Pangguang) governs the lower extremities. The emotion of the Kidney is fear—specifically, the fear of not being supported, the fear of falling, the fear of not being held. When you live in chronic fear, the Kidney Qi becomes deficient. The lower body becomes restless, constantly seeking grounding that isn't there. The Jungian Shadow: The Fleeing Self You have suppressed the archetype of the Grounded One—the part that knows how to be still, to trust the earth, to rest. Somewhere early, you learned that staying still meant being caught. That resting meant being vulnerable. That safety meant motion. Your shadow self—the one who wants to land, to settle, to trust—has been locked in the basement. The restless legs are the physical manifestation of that exile. -Excessive Appetite (Hyperphagia) INFLUENCE — The Deeper Context (TCM, Jungian, Metaphysical) The TCM Framework: Spleen-Stomach Heat In Traditional Chinese Medicine, the Spleen (Pi) and Stomach (Wei) govern the transformation and transportation of nutrients and fluids. The emotion of the Spleen is worry—the endless loop of \"what if,\" \"should have,\" \"if only.\" The emotion of the Stomach is rumination—the inability to stop processing what's already gone. When you worry constantly, Spleen Qi becomes deficient. Dampness accumulates. The Stomach, instead of being satisfied, becomes overheated. Heat creates a false hunger—a gnawing sensation that isn't about food, but about unprocessed worry. The excessive appetite is the physical manifestation of a mind that can't stop processing what's already done. The Jungian Shadow: The Insatiable Self You have suppressed the archetype of the Satisfied One—the part that knows how to feel full, how to be enough, how to stop reaching. Somewhere early, you learned that being satisfied meant being vulnerable. That needing nothing meant being alone. That reaching was safety. Your shadow self—the one who wants to be full, to be satisfied, to be enough—has been locked in the basement. The excessive appetite is the physical manifestation of that exile. -Loss of Appetite (Anorexia) INFLUENCE — The Deeper Context (TCM, Jungian, Metaphysical) The TCM Framework: Spleen-Stomach Qi Sinking In Traditional Chinese Medicine, the Spleen (Pi) and Stomach (Wei) govern the transformation and transportation of nutrients and fluids. The emotion of the Spleen is worry—the endless loop of \"what if,\" \"should have,\" \"if only.\" The emotion of the Stomach is rumination—the inability to stop processing what's already gone. When you worry constantly and ruminate on what's past, the Spleen Qi sinks. The Stomach loses its ability to receive. The body cannot lift its energy. The result is a lack of appetite—a turning away from the very thing that would sustain you. The loss of appetite is the physical manifestation of a mind that cannot stop processing what's already done. The Jungian Shadow: The Turned-Away Self You have suppressed the archetype of the Receptive One—the part that knows how to receive, how to be open, how to take in nourishment. Somewhere early, you learned that receiving was dangerous. That being open meant being hurt. That needing meant being weak. Your shadow self—the one who wants to be filled, to be nourished, to be satisfied—has been locked in the basement. The loss of appetite is the physical manifestation of that exile. -High Cholesterol (Hyperlipidemia) INFLUENCE — The Deeper Context (TCM, Jungian, Metaphysical) The TCM Framework: Spleen-Liver Dampness In Traditional Chinese Medicine, the Spleen (Pi) governs the transformation and transportation of nutrients and fluids. The Liver (Gan) governs the smooth flow of Qi. The emotion of the Spleen is worry—the endless loop of \"what if,\" \"should have,\" \"if only.\" The emotion of the Liver is anger—specifically, frustrated, stuck, unexpressed rage. When you worry constantly and suppress anger, Spleen Qi becomes deficient. Dampness accumulates. Dampness combines with Liver stagnation to create \"turbid phlegm\"—a thick, viscous substance that clogs the vessels. The high cholesterol is the physical manifestation of that turbid phlegm. It's the body's way of saying \"there's been a lot of worry and anger here, and it hasn't gone anywhere.\" The Jungian Shadow: The Accumulator You have suppressed the archetype of the Release—the part that knows how to let go, how to flow, how to cleanse. Somewhere early, you learned that holding on was survival. That release meant losing. That letting go meant death. Your shadow self—the one who wants to trust the flow, to release, to be light—has been locked in the basement. The cholesterol is the physical manifestation of that exile. --\\ Diabetes (Type 2) & Metabolic Stress INFLUENCE — The Deeper Context (TCM, Jungian, Metaphysical) The TCM Framework: Spleen-Pancreas Heat Depletion In Traditional Chinese Medicine, the Spleen (Pi) and Pancreas (the biological relative of the Spleen) govern the transformation and transportation of nutrients and fluids. The emotion of the Spleen is worry—the endless loop of \"what if,\" \"should have,\" \"if only.\" The Pancreas's role in processing sweetness is an extension of the Spleen's function. When you worry constantly and over-function, Spleen Qi becomes deficient. The ability to transform sweetness into energy (Qi) is lost. Instead, the sweetness becomes dampness—a thick, sticky substance that clogs the vessels. The diabetes is the physical manifestation of a system that's been pushed to process far more than it can handle, with far less genuine nourishment than it needs. The Jungian Shadow: The Consumed Self You have suppressed the archetype of the Receptive One—the part that knows how to receive nourishment, how to say \"enough,\" how to set boundaries around 7/21/26, 14:38 Gmail - (no subject) intake. Somewhere early, you learned that receiving was dangerous. That saying \"no\" to what was offered meant losing love. That boundaries meant rejection. Your shadow self—the one who wants to be nourished with sweetness, not force-fed with obligation—has been locked in the basement. The diabetes is the physical manifestation of that exile. -Impotence (Erectile Dysfunction) INFLUENCE — The Deeper Context (TCM, Jungian, Metaphysical) The TCM Framework: Kidney-Essence Depletion In Traditional Chinese Medicine, the Kidney (Shen) stores Jing—the deep essence that governs growth, reproduction, and vitality. The Kidney governs the lower body, the bones, the marrow, and the sexual function. The emotion of the Kidney is fear—specifically, the fear of inadequacy, the fear of not being enough, the fear of being seen. When you live in chronic fear—the fear of failure, the fear of not measuring up—Kidney Jing becomes depleted. The essence that powers sexual function is drained. The result is impotence—a physical manifestation of a deep depletion of life force. The body cannot rise because the well is dry. The Jungian Shadow: The Hidden Self You have suppressed the archetype of the Expressive One—the part that knows how to be present, how to be seen, how to take up space. Somewhere early, you learned that being seen was dangerous. That taking up space meant being attacked. That presence meant vulnerability. Your shadow self—the one who wants to show up, to be seen, to be present—has been locked in the basement. The impotence is the physical manifestation of that exile. Menopause Problems INFLUENCE — The Deeper Context (TCM, Jungian, Metaphysical) The TCM Framework: Kidney Essence Depletion In Traditional Chinese Medicine, the Kidney (Shen) stores Jing—the deep essence that governs growth, reproduction, and aging. The Kidney is the root of yin and yang in the body. The emotion of the Kidney is fear—specifically, the fear of change, the fear of losing identity, the fear of the unknown. Menopause represents a natural transition in the balance of yin and yang. As Kidney Jing declines, yin (cooling, nourishing) and yang (warming, active) become imbalanced. The heat of the hot flashes is a yang uprising—the fire that can't be cooled by depleted yin. The body is not broken. The body is recalibrating. The Jungian Shadow: The Crone Archetype You have suppressed the archetype of the Wise Woman—the part that knows what comes after fertility, the one who holds wisdom, who sees clearly, who knows that the end of one chapter is the beginning of another. Somewhere early, you learned that aging was loss. That becoming older meant becoming irrelevant. That the wisdom of the Crone was not valued. Your shadow self—the one who is becoming the Crone, the wise woman, the elder—has been locked in the basement. The menopause is the physical manifestation of that exile. --Overweight (General) INFLUENCE — The Deeper Context (TCM, Jungian, Metaphysical) The TCM Framework: Spleen Dampness & Liver Stagnation In Traditional Chinese Medicine, the Spleen (Pi) governs the transformation and transportation of nutrients and fluids. The Liver (Gan) governs the smooth flow of Qi. The emotion of the Spleen is worry—the endless loop of \"what if,\" \"should have,\" \"if only.\" The emotion of the Liver is anger—specifically, frustrated, stuck, unexpressed rage. When you worry constantly and suppress anger, Spleen Qi becomes deficient. The body fails to transform fluid and nutrients properly. Dampness accumulates. Dampness congeals into fat. The weight is the physical manifestation of that dampness—the residue of unresolved emotion. It's the body's way of saying \"there's been a lot of worry and anger here, and it hasn't gone anywhere.\" The Jungian Shadow: The Accumulator You have suppressed the archetype of the Releaser—the part that knows how to let go, how to be light, how to flow. Somewhere early, you learned that accumulation was safety. That letting go was danger. That holding on was survival. Your shadow self—the one who wants to be light, to release, to flow—has been locked in the basement. The weight is the physical manifestation of that exile. Sterility (Infertility) INFLUENCE — The Deeper Context (TCM, Jungian, Metaphysical) The TCM Framework: Kidney Essence & Uterus-Chong Meridian In Traditional Chinese Medicine, the Kidney (Shen) stores Jing—the deep essence that governs growth, reproduction, and fertility. The Chong Mai (Penetrating Vessel) and Ren Mai (Conception Vessel) are the energy channels that nourish the uterus and support pregnancy. The emotion of the Kidney is fear—specifically, the fear of not being able to create, the fear of failure, the fear of the future. When you live in chronic fear and depletion, Kidney Jing becomes deficient. The Chong and Ren vessels become blocked. The body cannot support conception. The infertility is the physical manifestation of that depletion and blockage. The Jungian Shadow: The Unborn Self You have suppressed the archetype of the Creator—the part that knows how to birth new life, new ideas, new possibilities. Somewhere early, you learned that creation was dangerous. That bringing something new into the world meant being seen, being judged, being responsible. Your shadow self—the one who wants to create, to give birth, to bring something new—has been locked in the basement. The infertility is not a failure. The infertility is the physical manifestation of the exile of the creator within you. -- 7/21/26, 14:38 Gmail - (no subject) 7/21/26, 14:38",
+    "physiologicalDescription": "Ringworm, or tinea corporis, is a contagious fungal skin infection that often causes a ring-shaped, scaly, itchy rash. It spreads through skin contact, animals, contaminated objects, or shared surfaces and usually needs antifungal treatment.",
     "sarcasticAdvice": "Ringworm is not a worm. It is fungus with branding issues, which is somehow worse because it still needs antifungal treatment.",
     "mindfulnessPrompts": [
       "Where have I let something take over my space?",
@@ -1925,12 +1931,28 @@
     "riskLevel": "Medical monitoring recommended"
   },
   {
+    "id": "septic-arthritis",
+    "name": "Septic Arthritis",
+    "category": "Limbs & Joints",
+    "emotionalRoot": "Pressure, rigidity, vulnerability, boundaries, and feeling invaded or unsafe — presented only as reflective themes around the experience of illness, not causes of infection.",
+    "metaphor": "A protected joint space breached by a real biological threat, followed by the work of rebuilding safety after the alarm.",
+    "physiologicalDescription": "Septic arthritis is an infection inside a joint."
+  },
+  {
+    "id": "post-traumatic-arthritis",
+    "name": "Post-Traumatic Arthritis",
+    "category": "Limbs & Joints",
+    "emotionalRoot": "Fear of reinjury, body mistrust, protective guarding, grief over lost function, and difficulty adapting to changed capacity — presented as consequences and reflective themes, not causes of structural degeneration.",
+    "metaphor": "An old impact that changed the joint's mechanics, leaving a scarred hinge and a protective guard that may outlive the original emergency.",
+    "physiologicalDescription": "Post-traumatic arthritis is joint degeneration that develops after a previous physical injury."
+  },
+  {
     "id": "shingles",
     "name": "Shingles",
     "category": "Skin & Sleep",
     "emotionalRoot": "Waiting for the other shoe to drop. High-level, chronic fear, tension, and acute emotional distress that has been suppressed for months, creating a burning, raw hypersensitivity to your current life situation.",
     "metaphor": "Your nerve endings lighting themselves on fire to match the intense, burning anxiety and terror you are feeling about your immediate future.",
-    "physiologicalDescription": "Stress-induced downregulation of cellular immunity allows the latent Varicella-Zoster virus residing in the dorsal root ganglia to reactivate, traveling down sensory nerves to may contribute to painful, unilateral vesicular skin eruptions.",
+    "physiologicalDescription": "Shingles is a painful, usually one-sided vesicular rash that reflects reactivation of the latent varicella-zoster virus, which stays dormant in sensory nerve ganglia after chickenpox. Reactivation becomes more likely with older age, weakened immune function, certain medications, and illness or stress that affects immune control. Tingling, burning, or pain often comes before the blisters appear, and the rash usually follows a dermatomal pattern. Antiviral treatment works best when started early, so a new or spreading rash, eye involvement, or severe pain warrants prompt medical care.",
     "sarcasticAdvice": "Splendid. Let's spend another six months living in a state of absolute, hyper-vigilant terror about what might go wrong, and wonder why your nerve pathways are literally setting themselves on fire. I'm sure more worrying is the cure.",
     "mindfulnessPrompts": [
       "What burning fear, anger, or acute stress am I keeping tightly under wraps?",
@@ -2059,7 +2081,7 @@
     "category": "Stomach & Gut",
     "emotionalRoot": "Dread, fear of the new, or feeling completely unable to digest, assimilate, or process incoming life events. Carrying deep, simmering anger at having to swallow situations you find intolerable.",
     "metaphor": "Your digestive engine grinding to a halt or burning itself up because you are trying to force-swallow and assimilate a toxic reality your soul absolutely rejects.",
-    "physiologicalDescription": "Stress-induced sympathetic activation shifts blood flow away from the gut, alters mucosal barrier permeability ('leaky gut'), and disrupts the enteric nervous system, leading to chronic cramping, bloating, and dysbiosis.",
+    "physiologicalDescription": "This is a broad category, and digestive symptoms can arise from many different problems. Contributors include infection, reflux, food intolerance, medication effects, functional gut disorders such as IBS, inflammatory conditions, motility problems, and, depending on symptoms, gallbladder or pancreatic disease. Stress and emotions can influence gut-brain signaling, motility, and how strongly symptoms are felt, but they are not the origin of gastrointestinal disease. Persistent, worsening, or alarm symptoms such as bleeding, black or tarry stools, vomiting blood, unexplained weight loss, difficulty swallowing, or severe pain need prompt medical evaluation.",
     "sarcasticAdvice": "Outstanding. Keep consuming stressful news feeds, toxic relationship dynamics, and high-pressure work assignments while expecting your stomach to digest them perfectly. I'm sure that your gut problems have absolutely nothing to do with what you are swallowing.",
     "mindfulnessPrompts": [
       "What situation, relationship, or news am I forcing myself to 'digest' that feels completely unpalatable?",
@@ -2121,7 +2143,7 @@
     "category": "Stomach & Gut",
     "emotionalRoot": "Being drained, over-giving, poor boundaries, resource leakage, and the feeling that something is feeding on your effort without returning anything.",
     "metaphor": "Your intestines are an apartment building where a freeloading tenant moved into unit 4B, eats your groceries, and somehow still complains about the plumbing.",
-    "physiologicalDescription": "Chronic stress and emotional depletion suppress the immune system, creating vulnerability to parasitic infection. The gut microbiome, already compromised by chronic stress, becomes less able to defend against colonization. The CDC confirms that stress and malnutrition are primary risk factors for parasitic infection, with 40-60% of cases occurring in individuals with compromised immune systems.",
+    "physiologicalDescription": "Tapeworm infection is caused by an intestinal parasite and may come from contaminated food, undercooked meat or fish, exposure to eggs/larvae, or sanitation risk. Diagnosis and treatment require medical care.",
     "sarcasticAdvice": "Do not try to evict an actual parasite with affirmations and peppermint tea. That is not medicine. That is giving the worm a scented apartment.",
     "mindfulnessPrompts": [
       "Who or what has been feeding on my energy without giving anything back?",
@@ -2145,7 +2167,7 @@
     "category": "General & Energy",
     "emotionalRoot": "Accumulation, protection, responsibility, unmet needs, shame, and central protection and metabolic risk.",
     "metaphor": "Your belly is a central storage room where visceral fat, insulin resistance, cortisol, inflammation, hormones, sleep debt, food pattern, and protection can all pile boxes.",
-    "physiologicalDescription": "Chronic stress and emotional suppression elevate cortisol, which promotes visceral fat accumulation—the deep abdominal fat that wraps around organs. Cortisol increases insulin resistance, making it harder for cells to take up glucose. The body stores the excess as fat. The CDC confirms that chronic stress may be a primary risk factor for central obesity, with cortisol-mediated fat storage accounting for 40-60% of cases.",
+    "physiologicalDescription": "Weight distribution around the belly can reflect genetics, sex hormones, age, muscle mass, total body fat, visceral/subcutaneous fat, insulin resistance, medications, sleep, stress, menopause/pregnancy history, activity, pain, disability, and medical conditions. Spot reduction is not how fat loss works, because biology enjoys disappointing marketing departments.",
     "sarcasticAdvice": "Do not shame one body area like it personally betrayed civilization. Also do not pretend labs, sleep, medications, hormones, and food structure are imaginary.",
     "mindfulnessPrompts": [
       "What am I carrying in my belly?",
@@ -2408,7 +2430,7 @@
     "category": "Stomach & Gut",
     "emotionalRoot": "Swallowed anger, corrosive stress, rumination, boundary erosion, and the feeling that something keeps eating at you.",
     "metaphor": "Your stomach is a chemical plant where Gary the janitor keeps patching acid-burned pipes while management refuses to shut the valve.",
-    "physiologicalDescription": "Chronic stress and emotional suppression elevate gastric acid secretion via histamine and gastrin pathways. Simultaneously, stress reduces mucosal blood flow and mucus production, weakening the stomach's protective barrier. The American College of Gastroenterology confirms that stress is a primary trigger for peptic ulcer disease, with 60-80% of patients reporting symptom onset during high-stress periods.",
+    "physiologicalDescription": "Peptic ulcers are sores in the stomach or upper small intestine lining. They are commonly associated with H. pylori infection, NSAID use, acid injury, smoking, alcohol, severe physiologic stress, and protective lining breakdown.",
     "sarcasticAdvice": "Do not try to out-breathe black stool or vomiting blood. That is not resilience. That is how people become cautionary pamphlets.",
     "mindfulnessPrompts": [
       "What keeps eating at me?",
@@ -2566,54 +2588,6 @@
     ]
   },
   {
-    "id": "impacted-wisdom-tooth",
-    "name": "Impacted Wisdom Tooth",
-    "category": "Head & Neck",
-    "tags": [
-      "impacted wisdom tooth",
-      "wisdom teeth",
-      "third molar",
-      "pericoronitis",
-      "oral surgery"
-    ],
-    "riskLevel": "Medical monitoring recommended",
-    "emotionalRoot": "Blocked emergence, pressure, buried wisdom, delayed action, fear of surfacing, and the practical need to let a dentist look at the trapped tooth instead of negotiating with jaw pain.",
-    "metaphor": "Your jaw is a traffic-choked intersection, and one wisdom tooth is a trapped car wedged sideways while everyone behind it honks into your skull.",
-    "physiologicalDescription": "An impacted wisdom tooth is a third molar that fails to fully erupt because it is blocked by gum tissue, bone, tooth angle, or lack of space. It may be asymptomatic or cause pain, swelling, pericoronitis, infection, decay, cysts, damage to nearby teeth, headaches, bad breath, or difficulty opening the mouth.",
-    "sarcasticAdvice": "Do not wait until your jaw becomes a swollen side quest. Dental infections have terrible manners and worse timing.",
-    "physicalTherapyTip": "Track jaw pain, gum swelling, bad taste/breath, fever, pus, difficulty opening mouth, trouble swallowing/breathing, headache, adjacent tooth pain, recurrent infections, and whether X-rays have been done.",
-    "mindfulnessPrompts": [
-      "What pressure is trying to emerge?",
-      "What dental symptom needs urgent care?",
-      "What have I delayed because I hoped it would solve itself?",
-      "What needs a clear path instead of more force?"
-    ]
-  },
-  {
-    "id": "loss-of-balance",
-    "name": "Loss of Balance",
-    "category": "Head & Neck",
-    "tags": [
-      "loss of balance",
-      "dizziness",
-      "vertigo",
-      "unsteady",
-      "vestibular"
-    ],
-    "riskLevel": "Medical monitoring recommended",
-    "emotionalRoot": "Instability, fear of falling, shaken ground, uncertainty, disorientation, and the need to find support before moving.",
-    "metaphor": "Your body is a leaning tower whose foundation keeps shifting while the architect insists the floor is probably fine.",
-    "physiologicalDescription": "Loss of balance, dizziness, or vertigo is a symptom, not a diagnosis. Causes can include BPPV, Ménière's disease, vestibular neuritis, labyrinthitis, migraine, stroke/TIA, multiple sclerosis, Parkinson's disease, neuropathy, orthostatic hypotension, arrhythmia, dehydration, anemia, hypoglycemia, medications, anxiety/hyperventilation, neck injury, or cervicogenic dizziness.",
-    "sarcasticAdvice": "Do not walk around proving you're tough while the room is spinning. Sit down before gravity writes the medical report.",
-    "physicalTherapyTip": "Track spinning vs faintness vs unsteadiness, onset, duration, triggers, falls, hearing changes, headache, double vision, weakness, numbness, speech trouble, chest pain, palpitations, medications, hydration, blood sugar, and neck injury.",
-    "mindfulnessPrompts": [
-      "What kind of dizziness is this: spinning, faintness, or unsteady ground?",
-      "What stroke or heart red flag needs emergency care?",
-      "What support keeps me from falling?",
-      "Where does my life need more stable footing?"
-    ]
-  },
-  {
     "id": "breast-cancer",
     "name": "Breast Cancer",
     "category": "Chest & Breathing",
@@ -2758,150 +2732,6 @@
     ]
   },
   {
-    "id": "lower-back-pain-left-side",
-    "name": "Lower Back Pain — Left Side",
-    "category": "Back & Shoulders",
-    "tags": [
-      "lower back",
-      "back pain",
-      "left side",
-      "stress tension",
-      "body map"
-    ],
-    "riskLevel": "Medical monitoring recommended",
-    "emotionalRoot": "Carried grief, emotional burden, unsupported receiving, and the weight of other people's needs.",
-    "metaphor": "Your lower back is a wheelbarrow overloaded on the left side, grinding because everything got dumped onto one wheel.",
-    "physiologicalDescription": "Left lower back pain may come from muscle strain, ligament sprain, disc problems, sciatica, sacroiliac dysfunction, pelvic floor tension, or referred pain from the left kidney, colon, pancreas, ovary/fallopian tube, or other structures.",
-    "sarcasticAdvice": "Decode the pattern after checking the red flags. The spine is not a poetry slam with nerves attached for decoration.",
-    "physicalTherapyTip": "Track location, onset, trauma, lifting/twisting, posture, radiating pain, numbness/weakness, bowel/bladder changes, fever, weight loss, urinary symptoms, abdominal pain, chest symptoms, and what worsens or relieves it.",
-    "mindfulnessPrompts": [
-      "Is there trauma, weakness, numbness, fever, bowel/bladder change, chest pain, or organ-type pain?",
-      "What load am I carrying physically?",
-      "What load am I carrying emotionally?",
-      "What one thing can be set down, delegated, treated, or moved differently?"
-    ]
-  },
-  {
-    "id": "lower-back-pain-right-side",
-    "name": "Lower Back Pain — Right Side",
-    "category": "Back & Shoulders",
-    "tags": [
-      "lower back",
-      "back pain",
-      "right side",
-      "stress tension",
-      "body map"
-    ],
-    "riskLevel": "Medical monitoring recommended",
-    "emotionalRoot": "Blocked action, forward movement conflict, fear of taking the next step, and obligation pulling against motion.",
-    "metaphor": "Your lower back is a car with the right pedal stuck, trying to move forward while the mechanism jams.",
-    "physiologicalDescription": "Right lower back pain may come from muscle strain, ligament sprain, disc problems, sciatica, sacroiliac dysfunction, pelvic floor tension, or referred pain from the right kidney, liver, gallbladder, ovary/fallopian tube, or other structures.",
-    "sarcasticAdvice": "Decode the pattern after checking the red flags. The spine is not a poetry slam with nerves attached for decoration.",
-    "physicalTherapyTip": "Track location, onset, trauma, lifting/twisting, posture, radiating pain, numbness/weakness, bowel/bladder changes, fever, weight loss, urinary symptoms, abdominal pain, chest symptoms, and what worsens or relieves it.",
-    "mindfulnessPrompts": [
-      "Is there trauma, weakness, numbness, fever, bowel/bladder change, chest pain, or organ-type pain?",
-      "What load am I carrying physically?",
-      "What load am I carrying emotionally?",
-      "What one thing can be set down, delegated, treated, or moved differently?"
-    ]
-  },
-  {
-    "id": "middle-back-pain-left-side",
-    "name": "Middle Back Pain — Left Side",
-    "category": "Back & Shoulders",
-    "tags": [
-      "middle back",
-      "back pain",
-      "left side",
-      "stress tension",
-      "body map"
-    ],
-    "riskLevel": "Medical monitoring recommended",
-    "emotionalRoot": "Grief, loss, held sorrow, emotional processing, and the heaviness of what was never mourned.",
-    "metaphor": "Your middle back is a bridge with the left lane closed, traffic backed up behind grief that never got a proper exit ramp.",
-    "physiologicalDescription": "Left middle back pain may come from muscle strain, posture, rib dysfunction, disc issues, osteoarthritis, shingles, rib fracture, or referred pain from the pancreas, stomach, left kidney, left lung, spleen, or other structures.",
-    "sarcasticAdvice": "Decode the pattern after checking the red flags. The spine is not a poetry slam with nerves attached for decoration.",
-    "physicalTherapyTip": "Track location, onset, trauma, lifting/twisting, posture, radiating pain, numbness/weakness, bowel/bladder changes, fever, weight loss, urinary symptoms, abdominal pain, chest symptoms, and what worsens or relieves it.",
-    "mindfulnessPrompts": [
-      "Is there trauma, weakness, numbness, fever, bowel/bladder change, chest pain, or organ-type pain?",
-      "What load am I carrying physically?",
-      "What load am I carrying emotionally?",
-      "What one thing can be set down, delegated, treated, or moved differently?"
-    ]
-  },
-  {
-    "id": "middle-back-pain-right-side",
-    "name": "Middle Back Pain — Right Side",
-    "category": "Back & Shoulders",
-    "tags": [
-      "middle back",
-      "back pain",
-      "right side",
-      "stress tension",
-      "body map"
-    ],
-    "riskLevel": "Medical monitoring recommended",
-    "emotionalRoot": "Duty, responsibility, expectation, over-carrying, and roles that may not belong to you.",
-    "metaphor": "Your middle back is a suitcase packed with everyone else's obligations until the zipper starts negotiating with God.",
-    "physiologicalDescription": "Right middle back pain may come from muscle strain, posture, rib dysfunction, disc issues, osteoarthritis, spinal stenosis, or referred pain from the gallbladder, liver, right kidney, right lung, or other structures.",
-    "sarcasticAdvice": "Decode the pattern after checking the red flags. The spine is not a poetry slam with nerves attached for decoration.",
-    "physicalTherapyTip": "Track location, onset, trauma, lifting/twisting, posture, radiating pain, numbness/weakness, bowel/bladder changes, fever, weight loss, urinary symptoms, abdominal pain, chest symptoms, and what worsens or relieves it.",
-    "mindfulnessPrompts": [
-      "Is there trauma, weakness, numbness, fever, bowel/bladder change, chest pain, or organ-type pain?",
-      "What load am I carrying physically?",
-      "What load am I carrying emotionally?",
-      "What one thing can be set down, delegated, treated, or moved differently?"
-    ]
-  },
-  {
-    "id": "upper-back-pain-left-side",
-    "name": "Upper Back Pain — Left Side",
-    "category": "Back & Shoulders",
-    "tags": [
-      "upper back",
-      "back pain",
-      "left side",
-      "stress tension",
-      "body map"
-    ],
-    "riskLevel": "Medical monitoring recommended",
-    "emotionalRoot": "Emotional burden, sorrow, caretaking, grief, and the weight of everyone else's feelings.",
-    "metaphor": "Your upper back is a backpack overloaded on the left strap, digging into the shoulder because apparently you volunteered to carry the world.",
-    "physiologicalDescription": "Left upper back pain may come from muscle strain, forward head posture, tech neck, cervical radiculopathy, disc issues, osteoarthritis, stress tension, or referred cardiac pain such as angina, especially when paired with chest symptoms.",
-    "sarcasticAdvice": "Decode the pattern after checking the red flags. The spine is not a poetry slam with nerves attached for decoration.",
-    "physicalTherapyTip": "Track location, onset, trauma, lifting/twisting, posture, radiating pain, numbness/weakness, bowel/bladder changes, fever, weight loss, urinary symptoms, abdominal pain, chest symptoms, and what worsens or relieves it.",
-    "mindfulnessPrompts": [
-      "Is there trauma, weakness, numbness, fever, bowel/bladder change, chest pain, or organ-type pain?",
-      "What load am I carrying physically?",
-      "What load am I carrying emotionally?",
-      "What one thing can be set down, delegated, treated, or moved differently?"
-    ]
-  },
-  {
-    "id": "upper-back-pain-right-side",
-    "name": "Upper Back Pain — Right Side",
-    "category": "Back & Shoulders",
-    "tags": [
-      "upper back",
-      "back pain",
-      "right side",
-      "stress tension",
-      "body map"
-    ],
-    "riskLevel": "Medical monitoring recommended",
-    "emotionalRoot": "Blocked expression, action resistance, responsibility, and the strain of trying to do while braced.",
-    "metaphor": "Your upper back is a machine with a rusty right gear, grinding every time action, expression, or movement tries to happen.",
-    "physiologicalDescription": "Right upper back pain may come from muscle strain, forward head posture, tech neck, cervical radiculopathy, disc issues, osteoarthritis, stress tension, or referred pain from the gallbladder, liver, right lung, or other structures.",
-    "sarcasticAdvice": "Decode the pattern after checking the red flags. The spine is not a poetry slam with nerves attached for decoration.",
-    "physicalTherapyTip": "Track location, onset, trauma, lifting/twisting, posture, radiating pain, numbness/weakness, bowel/bladder changes, fever, weight loss, urinary symptoms, abdominal pain, chest symptoms, and what worsens or relieves it.",
-    "mindfulnessPrompts": [
-      "Is there trauma, weakness, numbness, fever, bowel/bladder change, chest pain, or organ-type pain?",
-      "What load am I carrying physically?",
-      "What load am I carrying emotionally?",
-      "What one thing can be set down, delegated, treated, or moved differently?"
-    ]
-  },
-  {
     "id": "warts",
     "name": "Warts",
     "category": "Skin & Sleep",
@@ -2929,13 +2759,25 @@
     "id": "wisdom-tooth-impacted",
     "name": "Wisdom Tooth Impacted",
     "category": "Head & Neck",
+    "tags": [
+      "impacted wisdom tooth",
+      "wisdom teeth",
+      "third molar",
+      "pericoronitis",
+      "oral surgery"
+    ],
+    "riskLevel": "Medical monitoring recommended",
     "emotionalRoot": "Not giving yourself mental space to create a firm foundation. Feeling crowded, pressured, or rushed by life demands before you have matured or felt ready. Suppressing the urge to 'bite' into your destiny because of an overcrowded schedule.",
     "metaphor": "Your deepest, oldest teeth getting jammed in the basement of your jaw because you have filled your life with so much mental clutter and urgent noise that there is literally no room left for your wisdom to emerge.",
-    "physiologicalDescription": "Chronic mechanical jaw clenching and masseter hypertonicity, driven by high-stress autonomic arousal, constrict the temporal bone and mandibular spaces during developmental or eruptive phases, contributing to space limitations and impacted positioning.",
+    "physiologicalDescription": "An impacted wisdom tooth is a third molar that fails to fully erupt because it is blocked by gum tissue, bone, tooth angle, or lack of space. It may be asymptomatic or cause pain, swelling, pericoronitis, infection, decay, cysts, damage to nearby teeth, headaches, bad breath, or difficulty opening the mouth.",
     "sarcasticAdvice": "Marvelous. Keep filling every single second of your day with podcasts, emails, and high-pressure work assignments. I'm sure that jamming your third molars sideways into your jawbone is a brilliant way to demonstrate how 'fully booked' your mental capacity is.",
     "mindfulnessPrompts": [
       "Where am I crowding out my own deep wisdom, silence, and natural development in favor of urgent, external noise?",
-      "Am I ready to create spaciousness in my life, allowing my authentic growth to emerge without pressure?"
+      "Am I ready to create spaciousness in my life, allowing my authentic growth to emerge without pressure?",
+      "What pressure is trying to emerge?",
+      "What dental symptom needs urgent care?",
+      "What have I delayed because I hoped it would solve itself?",
+      "What needs a clear path instead of more force?"
     ],
     "physicalTherapyTip": "Gently stretch your temporomandibular joint by opening your mouth slowly while keeping your tongue on the roof of your mouth. Apply warm compresses to the jaw angle to release masseter tension."
   },
@@ -2945,7 +2787,7 @@
     "category": "Skin & Sleep",
     "emotionalRoot": "Fixed identity, old markers, permanence, fear of change, and places where life feels stamped into the skin.",
     "metaphor": "Your skin is a museum exhibit with permanent markers, but some exhibits need a dermatologist before the curator starts writing poetry about them.",
-    "physiologicalDescription": "While the precise biological mechanism linking stress to mole formation is not fully established, the broader relationship between chronic Qi and Blood stagnation and cellular accumulation is recognized in TCM. The skin reflects the internal environment. Stagnation—emotional, energetic, circulatory—manifests as fixed marks. The mole may be the physical proof of that stagnation.",
+    "physiologicalDescription": "Moles, or nevi, are clusters of pigment-producing cells. Many are benign, but changing, irregular, bleeding, itching, painful, new, or unusual moles need medical/dermatology evaluation to rule out melanoma or other skin cancer.",
     "sarcasticAdvice": "Do not psychoanalyze a changing mole while ignoring the ABCDE checklist. Melanoma is not impressed by your archetypes.",
     "mindfulnessPrompts": [
       "What feels fixed in me?",

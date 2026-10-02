@@ -1,188 +1,58 @@
-import React, { useState } from 'react';
-import { useCurrentSignal } from '../../context/CurrentSignalContext';
-import { isMeaningfulSignal, isSignalReadyToExplore, deriveResumeSummary } from '../../lib/signalFlowHelpers';
+import React from 'react';
+import { Activity, ArrowRight, BookOpen, HeartHandshake, MessageCircle, ShieldCheck, Sparkles, Wind } from 'lucide-react';
+import { HomeUnifiedSearch } from './HomeUnifiedSearch';
+import type { UnifiedSearchResult } from '../../lib/search/unifiedSearch';
+import { PRODUCT_NAME, PRODUCT_TAGLINE } from '../../lib/brand';
 import type { TabType } from '../../hooks/useDictionaryNavigation';
-import { LogSignalFlow } from '../signals/LogSignalFlow';
 
 interface BodySignalDashboardProps {
   onNavigateToTab: (tab: TabType) => void;
-  onExploreSignal: () => void;
+  onOpenDecoder: () => void;
+  onSearch: (result: UnifiedSearchResult) => void;
 }
 
-export function BodySignalDashboard({ onNavigateToTab, onExploreSignal }: BodySignalDashboardProps) {
-  const { currentSignal, clearSignal } = useCurrentSignal();
-  const [inFlow, setInFlow] = useState(false);
-  const [confirmingNew, setConfirmingNew] = useState(false);
+const PRIMARY_MODES: Array<{ title: string; description: string; tab: TabType; accent: string }> = [
+  { title: 'Explore', description: 'Learn about symptoms, patterns, attachment, and the body.', tab: 'dictionary', accent: 'indigo' },
+  { title: 'Help Me Right Now', description: 'Pause, understand a message, or find a tool for this moment.', tab: 'relationshipLab', accent: 'cyan' },
+  { title: 'Relationship Lab', description: 'Check a message and reach relationship-focused tools.', tab: 'relationshipLab', accent: 'violet' },
+  { title: 'My BodySignal', description: 'Return to your journal and saved Journey on this device.', tab: 'myBodySignal', accent: 'emerald' },
+];
 
-  const hasSignal = isMeaningfulSignal(currentSignal);
-  const readyToExplore = isSignalReadyToExplore(currentSignal);
-
-  const handleStartNew = () => {
-    if (hasSignal) {
-      setConfirmingNew(true);
-    } else {
-      clearSignal();
-      setInFlow(true);
-    }
-  };
-
-  const handleConfirmNew = () => {
-    clearSignal();
-    setConfirmingNew(false);
-    setInFlow(true);
-  };
-
-  const handleResumeSignal = () => {
-    setInFlow(true);
-  };
-
-  const handleFlowExplore = () => {
-    setInFlow(false);
-    onExploreSignal();
-  };
-
-  const handleFlowSaveForLater = () => {
-    setInFlow(false);
-  };
-
-  const handleFlowCancel = () => {
-    setInFlow(false);
-  };
-
-  if (inFlow) {
-    return (
-      <main className="flex-1 min-h-0 flex flex-col p-6 md:p-12 overflow-y-auto w-full">
-        <LogSignalFlow
-          onExplore={handleFlowExplore}
-          onSaveForLater={handleFlowSaveForLater}
-          onCancel={handleFlowCancel}
-        />
-      </main>
-    );
-  }
-
-  return (
-    <main className="flex-1 min-h-0 flex flex-col p-6 md:p-12 overflow-y-auto w-full">
-      <div className="max-w-3xl mx-auto w-full space-y-10">
-        <div className="space-y-5 text-center md:text-left">
-          <h1 className="text-4xl md:text-6xl font-black uppercase tracking-tighter leading-[0.95] font-display">
-            How is your body getting your attention today?
-          </h1>
-          <p className="text-base md:text-lg text-slate-400 max-w-2xl font-light leading-relaxed mx-auto md:mx-0">
-            Start with what you notice. We’ll help you separate medical context, mind-body influences, reflection, and traditional lenses without pretending they’re the same thing.
-          </p>
-          <div className="flex justify-center md:justify-start">
-            <button
-              type="button"
-              onClick={() => setInFlow(true)}
-              className="px-8 py-4 bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-bold uppercase text-sm tracking-widest rounded-2xl cursor-pointer transition-all shadow-[0_0_25px_rgba(99,102,241,0.3)] hover:shadow-[0_0_35px_rgba(99,102,241,0.45)] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60"
-            >
-              Log a Signal
-            </button>
-          </div>
+export function BodySignalDashboard({ onNavigateToTab, onOpenDecoder, onSearch }: BodySignalDashboardProps) {
+  return <main className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 md:p-10">
+    <div className="mx-auto w-full max-w-6xl space-y-6 md:space-y-8">
+      <header className="signal-hero relative overflow-hidden rounded-[2rem] border border-white/10 p-5 sm:p-7 md:p-10">
+        <div className="signal-hero-grid" aria-hidden="true" />
+        <div className="relative z-10 space-y-4">
+          <p className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-cyan-300">{PRODUCT_NAME} · {PRODUCT_TAGLINE}</p>
+          <h1 className="max-w-3xl text-3xl font-black uppercase leading-tight tracking-tight text-white sm:text-4xl md:text-6xl">Why did you open BodySignal right now?</h1>
+          <p className="max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">Look something up, get help with a moment, explore relationship communication, or return to your own notes.</p>
+          <div className="flex flex-col gap-2 pt-1 sm:flex-row"><label className="sr-only" htmlFor="home-global-search">Search BodySignal</label><HomeUnifiedSearch onSelect={onSearch}/></div>
+          <p className="flex items-center gap-2 text-xs text-slate-400"><ShieldCheck size={15} className="text-emerald-300"/>Browsing does not require an account or AI analysis.</p>
         </div>
+      </header>
 
-        {hasSignal && currentSignal && (
-          <div className="glass-panel p-6 md:p-8 rounded-3xl space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-mono text-indigo-400 uppercase tracking-widest font-black">Current Signal</h2>
-              <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider">
-                {currentSignal.status}
-              </span>
-            </div>
-            <p className="text-lg font-medium text-white leading-snug">{currentSignal.symptomText}</p>
-            <p className="text-sm text-slate-400 font-light leading-relaxed">
-              {deriveResumeSummary(currentSignal)}
-            </p>
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
-              {readyToExplore ? (
-                <button
-                  type="button"
-                  onClick={onExploreSignal}
-                  className="flex-1 px-5 py-3 rounded-xl border border-indigo-500/30 bg-indigo-950/30 hover:bg-indigo-900/40 text-indigo-200 text-xs font-mono font-black uppercase tracking-widest transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60"
-                >
-                  Explore This Signal
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleResumeSignal}
-                  className="flex-1 px-5 py-3 rounded-xl border border-indigo-500/30 bg-indigo-950/30 hover:bg-indigo-900/40 text-indigo-200 text-xs font-mono font-black uppercase tracking-widest transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60"
-                >
-                  Continue Signal
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={handleStartNew}
-                className="px-5 py-3 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-slate-300 text-xs font-mono font-black uppercase tracking-widest transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
-              >
-                Start a New Signal
-              </button>
-            </div>
-          </div>
-        )}
+      <section aria-labelledby="home-modes-heading" className="space-y-3"><div><p className="text-xs font-mono uppercase tracking-widest text-slate-500">Choose a way in</p><h2 id="home-modes-heading" className="mt-1 text-xl font-bold text-white">What would help?</h2></div><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{PRIMARY_MODES.map((mode) => <button key={mode.title} type="button" onClick={() => onNavigateToTab(mode.tab)} className="group flex min-h-32 flex-col items-start justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.035] p-4 text-left transition-colors hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 sm:min-h-36 sm:p-5"><span><strong className="block text-base font-black uppercase tracking-wide text-white sm:text-lg">{mode.title}</strong><span className="mt-2 block text-sm leading-relaxed text-slate-400">{mode.description}</span></span><span className="inline-flex min-h-10 items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-200">Open <ArrowRight size={15}/></span></button>)}</div></section>
 
-        <div>
-          <button
-            type="button"
-            onClick={() => onNavigateToTab('dictionary')}
-            className="w-full p-5 rounded-2xl border border-white/10 bg-black/30 hover:bg-black/50 hover:border-indigo-400/30 text-left transition-all cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60"
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-black uppercase tracking-tight text-white group-hover:text-indigo-300 transition-colors font-display">
-                  Browse the BodySignal Dictionary
-                </h3>
-                <p className="text-xs text-slate-500 font-sans font-light mt-1">
-                  Explore somatic regions, symptoms, and patterns without the guided flow.
-                </p>
-              </div>
-              <div className="w-8 h-8 rounded-full flex items-center justify-center bg-white/5 border border-white/5 text-slate-500 group-hover:text-white group-hover:border-indigo-400/40 group-hover:translate-x-1 transition-all shrink-0">
-                <span aria-hidden="true">→</span>
-              </div>
-            </div>
-          </button>
-        </div>
+      <section aria-labelledby="help-now-heading" className="space-y-3 rounded-2xl border border-cyan-300/15 bg-cyan-300/[0.025] p-4 sm:p-5"><div><p className="text-xs font-mono uppercase tracking-widest text-cyan-300">Help Me Right Now</p><h2 id="help-now-heading" className="mt-1 text-lg font-bold text-white">Choose what is happening</h2></div><div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{[
+        ['I’m triggered or overwhelmed', () => onNavigateToTab('regulation'), Wind],
+        ['I’m in a conflict', () => onNavigateToTab('relationshipLab'), HeartHandshake],
+        ['I need to send a message', () => onNavigateToTab('messageLab'), MessageCircle],
+        ['I received a confusing message', () => onNavigateToTab('messageLab'), MessageCircle],
+        ['I’m having a symptom flare', onOpenDecoder, Activity],
+        ['I keep repeating a pattern', () => onNavigateToTab('attachment'), Sparkles],
+        ['I want to reflect on one event', () => onNavigateToTab('eventReflection'), BookOpen],
+        ['I need to write without sending', () => onNavigateToTab('speakToVoid'), BookOpen],
+      ].map(([label, action, Icon]) => { const Action = action as () => void; const IconComponent = Icon as typeof Activity; return <button key={label as string} type="button" onClick={Action} className="flex min-h-12 items-center gap-3 rounded-xl border border-white/10 bg-black/25 px-3 py-3 text-left text-sm text-slate-200 hover:border-cyan-200/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"><IconComponent size={17} aria-hidden="true" className="shrink-0 text-cyan-200"/><span>{label as string}</span></button>; })}</div></section>
 
-        <p className="text-xs text-slate-600 text-center md:text-left max-w-xl mx-auto md:mx-0 leading-relaxed">
-          Your working Signal stays on this device unless you explicitly choose an AI feature.
-        </p>
-      </div>
+      <section className="grid gap-4 lg:grid-cols-2">
+        <div className="space-y-3 rounded-2xl border border-violet-300/15 bg-violet-300/[0.025] p-4 sm:p-5"><div><p className="text-xs font-mono uppercase tracking-widest text-violet-300">Relationship Lab</p><h2 className="mt-1 text-lg font-bold text-white">Communication and patterns</h2></div><div className="grid gap-2 sm:grid-cols-2"><button type="button" onClick={() => onNavigateToTab('messageLab')} className="min-h-12 rounded-xl border border-white/10 px-3 text-left text-sm text-slate-200 focus-visible:ring-2 focus-visible:ring-violet-300">Check outgoing message</button><button type="button" onClick={() => onNavigateToTab('messageLab')} className="min-h-12 rounded-xl border border-white/10 px-3 text-left text-sm text-slate-200 focus-visible:ring-2 focus-visible:ring-violet-300">Understand incoming message</button><button type="button" onClick={() => onNavigateToTab('attachment')} className="min-h-12 rounded-xl border border-white/10 px-3 text-left text-sm text-slate-200 focus-visible:ring-2 focus-visible:ring-violet-300">Attachment Dynamics &amp; Pairings</button><button type="button" onClick={() => onNavigateToTab('eventReflection')} className="min-h-12 rounded-xl border border-white/10 px-3 text-left text-sm text-slate-200 focus-visible:ring-2 focus-visible:ring-violet-300">Event Reflection</button><button type="button" onClick={() => onNavigateToTab('attachment')} className="min-h-12 rounded-xl border border-white/10 px-3 text-left text-sm text-slate-200 focus-visible:ring-2 focus-visible:ring-violet-300">Attachment Journey</button></div><p className="text-xs leading-relaxed text-slate-500">Relationship Timeline is planned; other tools open their current MVPs.</p></div>
+        <div className="space-y-3 rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.025] p-4 sm:p-5"><div><p className="text-xs font-mono uppercase tracking-widest text-emerald-300">My BodySignal</p><h2 className="mt-1 text-lg font-bold text-white">Your saved work</h2></div><p className="text-sm leading-relaxed text-slate-300">Open your Somatic Journal for entries and saved reflections, or Attachment Journey for assessment snapshots. Nothing is shown here unless you have saved it.</p><div className="flex flex-wrap gap-2"><button type="button" onClick={() => onNavigateToTab('journal')} className="min-h-11 rounded-xl border border-white/10 px-4 text-xs font-bold text-emerald-100 focus-visible:ring-2 focus-visible:ring-emerald-300">Open journal</button><button type="button" onClick={() => onNavigateToTab('attachment')} className="min-h-11 rounded-xl border border-white/10 px-4 text-xs font-bold text-emerald-100 focus-visible:ring-2 focus-visible:ring-emerald-300">Open Attachment Journey</button></div></div>
+      </section>
 
-      {confirmingNew && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="new-signal-dialog-title"
-        >
-          <div className="glass-panel-heavy p-6 md:p-8 rounded-3xl max-w-md w-full space-y-4">
-            <h3 id="new-signal-dialog-title" className="text-lg font-black text-white font-display">
-              Start a new signal?
-            </h3>
-            <p className="text-sm text-slate-300 font-light leading-relaxed">
-              Your current signal will be cleared. This cannot be undone.
-            </p>
-            <div className="flex gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setConfirmingNew(false)}
-                className="flex-1 px-4 py-3 rounded-xl border border-white/10 bg-white/[0.03] text-slate-300 text-xs font-mono font-black uppercase tracking-widest transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmNew}
-                className="flex-1 px-4 py-3 rounded-xl border border-red-500/30 bg-red-950/30 text-red-200 text-xs font-mono font-black uppercase tracking-widest transition-all cursor-pointer hover:bg-red-900/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400/60"
-              >
-                Clear & Start New
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </main>
-  );
+      <section aria-labelledby="quick-tools-heading" className="space-y-3"><div><p className="text-xs font-mono uppercase tracking-widest text-slate-500">Quick Tools</p><h2 id="quick-tools-heading" className="mt-1 text-lg font-bold text-white">A useful next step</h2></div><div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5"><button type="button" onClick={() => onNavigateToTab('messageLab')} className="min-h-12 rounded-xl bg-cyan-800/35 px-3 text-left text-sm text-cyan-100 focus-visible:ring-2 focus-visible:ring-cyan-300">Check a message</button><button type="button" onClick={() => onNavigateToTab('regulation')} className="min-h-12 rounded-xl bg-indigo-800/25 px-3 text-left text-sm text-indigo-100 focus-visible:ring-2 focus-visible:ring-indigo-300">Calm my body</button><button type="button" onClick={() => onNavigateToTab('safeScripts')} className="min-h-12 rounded-xl bg-violet-800/25 px-3 text-left text-sm text-violet-100 focus-visible:ring-2 focus-visible:ring-violet-300">Use a script</button><button type="button" onClick={() => onNavigateToTab('speakToVoid')} className="min-h-12 rounded-xl bg-violet-800/25 px-3 text-left text-sm text-violet-100 focus-visible:ring-2 focus-visible:ring-violet-300">Speak to the Void</button><button type="button" onClick={() => onNavigateToTab('journal')} className="min-h-12 rounded-xl bg-indigo-800/25 px-3 text-left text-sm text-indigo-100 focus-visible:ring-2 focus-visible:ring-indigo-300">Journal what happened</button></div></section>
+
+      <section aria-labelledby="explore-heading" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 p-4 sm:p-5"><div><p className="text-xs font-mono uppercase tracking-widest text-indigo-300">Explore</p><h2 id="explore-heading" className="mt-1 text-lg font-bold text-white">Go deeper when you’re ready</h2></div><div className="flex flex-wrap gap-2">{[['Medical Dictionary','dictionary'],['Pattern Dictionary','patterns'],['Attachment Dynamics','attachment'],['Perspectives','lenses']].map(([label, tab]) => <button type="button" key={tab} onClick={() => onNavigateToTab(tab as TabType)} className="min-h-11 rounded-xl border border-white/10 px-3 text-xs text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">{label}</button>)}</div></section>
+    </div>
+  </main>;
 }

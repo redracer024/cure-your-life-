@@ -83,11 +83,35 @@ for (const record of fiveLayerRecords) {
   }
 }
 
-// 6. Verify no positional truncation in panel source
-console.log('\nPanel source inspection:');
+// 6. Verify semantic labeling correctness
+console.log('\nSemantic labeling verification:');
 const panelSource = readFileSync(join(process.cwd(), 'src/components/ailments/panels/AilmentInfluencePanel.tsx'), 'utf8');
-assert(panelSource.includes('slice(2, 4)'), 'panel source still uses slice(2, 4) for second group');
-assert(panelSource.includes('slice(4)'), 'panel source includes slice(4) for additional layers beyond 4');
+
+// No renderer-generated framework labels from position alone
+assert(!panelSource.includes('TCM Framework'), 'panel source does not contain renderer-generated "TCM Framework"');
+assert(!panelSource.includes('Jungian Shadow'), 'panel source does not contain renderer-generated "Jungian Shadow"');
+assert(!panelSource.includes('TCM BREATH / QI HIERARCHY'), 'panel source does not contain "TCM BREATH / QI HIERARCHY"');
+assert(!panelSource.includes('The Deeper Context'), 'panel source does not contain "The Deeper Context"');
+assert(!panelSource.includes('Mind & Symbolism'), 'panel source does not contain "Mind & Symbolism"');
+assert(!panelSource.includes('Somatic Mechanics'), 'panel source does not contain "Somatic Mechanics"');
+
+// Neutral headings and authored-first rendering
+assert(panelSource.includes('Influence Layers'), 'panel uses neutral "Influence Layers" heading');
+assert(panelSource.includes('Additional Influence Layers'), 'panel preserves "Additional Influence Layers" for 5th+ layers');
+assert(panelSource.includes("layer.title || `Layer ${"), 'panel falls back to neutral layer numbering when title is absent');
+assert(panelSource.includes('slice(4)'), 'panel source still uses slice(4) for additional layers beyond 4');
+
+// Verify psoriasis 2-layer record preserves authored titles
+const psoriasis = allRecords.get('psoriasis');
+if (psoriasis?.structuredContent?.influenceLayers?.length === 2) {
+  const enrichedPsoriasis = getEnrichedAilment(psoriasis as Ailment);
+  const psoriasisLayers = enrichedPsoriasis.structuredContent?.influenceLayers;
+  assert(Array.isArray(psoriasisLayers) && psoriasisLayers.length === 2, 'psoriasis retains 2 layers after enrichment');
+  assert(psoriasisLayers[0]?.title === 'TCM Framework', 'psoriasis layer 1 preserves authored title "TCM Framework"');
+  assert(psoriasisLayers[1]?.title === 'Jungian Shadow', 'psoriasis layer 2 preserves authored title "Jungian Shadow"');
+} else {
+  fail('psoriasis 2-layer record not found for authored-title verification');
+}
 
 console.log(failures === 0 ? '\nALL PASSED' : `\n${failures} FAILURE(S)`);
 process.exit(failures === 0 ? 0 : 1);

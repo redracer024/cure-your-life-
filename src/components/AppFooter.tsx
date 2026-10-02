@@ -13,7 +13,7 @@ export const AppFooter: React.FC = () => {
   };
 
   return (
-    <footer className="border-t border-white/10 bg-black/60 py-3 md:py-4 px-4 md:px-10 text-[10px] text-slate-500 font-mono">
+    <footer className="shrink-0 border-t border-white/10 bg-black/60 py-3 md:py-4 px-4 md:px-10 text-[10px] text-slate-500 font-mono">
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <span>© {new Date().getFullYear()} {PRODUCT_NAME}</span>

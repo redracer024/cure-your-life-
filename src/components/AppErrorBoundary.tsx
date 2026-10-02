@@ -1,7 +1,7 @@
-import { useState, useCallback, type ReactNode, type ErrorInfo } from 'react';
+import React, { type ReactNode, type ErrorInfo } from 'react';
 import { PRODUCT_NAME } from '../lib/brand';
 
-interface ErrorBoundaryProps {
+export interface ErrorBoundaryProps {
   children: ReactNode;
   fallback?: ReactNode;
   onError?: (error: Error) => void;
@@ -12,25 +12,45 @@ interface ErrorBoundaryState {
   error: Error | null;
 }
 
-export function AppErrorBoundary({ children, fallback, onError }: ErrorBoundaryProps) {
-  const [state, setState] = useState<ErrorBoundaryState>({ hasError: false, error: null });
+interface ComponentLike {
+  props: ErrorBoundaryProps;
+  state: ErrorBoundaryState;
+  setState(state: ErrorBoundaryState): void;
+  componentDidCatch(error: Error, info: ErrorInfo): void;
+  render(): ReactNode;
+}
 
-  const resetErrorBoundary = useCallback(() => {
-    setState({ hasError: false, error: null });
-  }, []);
+const ErrorBoundaryBase = React.Component as unknown as new (
+  props: ErrorBoundaryProps,
+) => ComponentLike;
 
-  const handleReload = useCallback(() => {
-    window.location.reload();
-  }, []);
+class ErrorBoundary extends ErrorBoundaryBase {
+  state: ErrorBoundaryState = { hasError: false, error: null };
 
-  if (state.hasError) {
-    if (fallback) {
-      return <>{fallback}</>;
-    }
-    return renderFallback(state.error, resetErrorBoundary, handleReload);
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    return { hasError: true, error };
   }
 
-  return <>{children}</>;
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    const sanitizedError = sanitizeForDevConsole(error);
+    if (import.meta.env.DEV) {
+      console.error('[AppErrorBoundary]', sanitizedError, info.componentStack);
+    }
+    this.props.onError?.(sanitizedError);
+  }
+
+  resetErrorBoundary = () => this.setState({ hasError: false, error: null });
+  reload = () => window.location.reload();
+
+  render() {
+    if (!this.state.hasError) return this.props.children;
+    if (this.props.fallback) return this.props.fallback;
+    return renderFallback(this.state.error, this.resetErrorBoundary, this.reload);
+  }
+}
+
+export function AppErrorBoundary(props: ErrorBoundaryProps) {
+  return <ErrorBoundary {...props} />;
 }
 
 function sanitizeForDevConsole(error: Error): Error {
@@ -51,25 +71,6 @@ function sanitizeForDevConsole(error: Error): Error {
   return sanitized;
 }
 
-export function AppErrorBoundaryInner({ children, onError }: { children: ReactNode; onError?: (error: Error) => void }) {
-  const [error, setError] = useState<Error | null>(null);
-
-  const handleError = useCallback((err: Error, info: ErrorInfo) => {
-    const sanitizedError = sanitizeForDevConsole(err);
-    if (import.meta.env.DEV) {
-      console.error('[AppErrorBoundary]', sanitizedError, info.componentStack);
-    }
-    onError?.(sanitizedError);
-    setError(err);
-  }, [onError]);
-
-  if (error) {
-    return renderFallback(error, () => setError(null), () => window.location.reload());
-  }
-
-  return <>{children}</>;
-}
-
 function renderFallback(error: Error | null, onRetry: () => void, onReload: () => void): ReactNode {
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#07090E]">
@@ -84,6 +85,7 @@ function renderFallback(error: Error | null, onRetry: () => void, onReload: () =
           {PRODUCT_NAME} hit an unexpected problem. Your saved reflections have not
           been intentionally cleared.
         </p>
+        {error && import.meta.env.DEV && <p className="mb-4 break-words text-[10px] text-slate-600" aria-label="Development error message">{sanitizeForDevConsole(error).message}</p>}
         <p className="text-[11px] text-slate-500 mb-6">
           You can try again or reload the application.
         </p>

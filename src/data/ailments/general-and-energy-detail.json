@@ -1,28 +1,250 @@
 [
   {
     "id": "balance-loss",
+    "structuredContent": {
+      "version": 1,
+      "hardware": {
+        "hapticProfile": "Slow swaying pulse, sharp dropping lurch, long pause.",
+        "hapticPattern": [
+          2000,
+          120,
+          300,
+          3000
+        ],
+        "uiBackgroundAccent": "#6B7B8B"
+      },
+      "hero": {
+        "primaryPattern": "Loss of balance can come from inner-ear, neurologic, cardiovascular, metabolic, medication, anxiety, migraine, or neck-related causes; sudden neurologic symptoms need emergency care.",
+        "cascade": [
+          "Ground Shifts",
+          "Signal Conflicts",
+          "Body Sways",
+          "Cause Check"
+        ],
+        "tags": [
+          "#balance",
+          "#vertigo",
+          "#dizziness"
+        ],
+        "safetyPreview": "Sudden severe dizziness with weakness, numbness, face droop, slurred speech, double vision, severe headache, chest pain, fainting, or trouble walking needs emergency care."
+      },
+      "biologyPathway": [
+        {
+          "title": "Balance System",
+          "short": "Ears, eyes, nerves, brain, and blood flow coordinate balance.",
+          "detail": "Balance depends on vestibular input, vision, proprioception, brain processing, muscle response, and adequate circulation."
+        },
+        {
+          "title": "Vertigo vs Lightheadedness",
+          "short": "The feeling type matters.",
+          "detail": "Room-spinning vertigo may point toward vestibular causes; faintness may point toward blood pressure, heart rhythm, dehydration, or metabolic causes."
+        },
+        {
+          "title": "Stroke Screen",
+          "short": "Sudden neurologic symptoms are urgent.",
+          "detail": "Sudden balance loss with weakness, numbness, speech trouble, vision changes, severe headache, or trouble walking can signal stroke."
+        },
+        {
+          "title": "Fall Prevention",
+          "short": "Sit, stabilize, then investigate.",
+          "detail": "Use handrails, avoid driving, sit down during episodes, and get evaluated when symptoms are severe or recurrent."
+        }
+      ],
+      "interpretations": {
+        "clinical": {
+          "label": "Strictly Medical",
+          "title": "Dizziness, Vertigo, Balance Pathways & Emergency Screening",
+          "sections": [
+            {
+              "heading": "Stage 1 — Symptom Category",
+              "body": [
+                "Loss of balance is a symptom, not a single disease.",
+                "It can feel like spinning, faintness, floating, tilting, or unsteady walking. Very generous variety from a system designed by chaos."
+              ]
+            },
+            {
+              "heading": "Stage 2 — Cause Search",
+              "body": [
+                "Common causes include inner-ear disorders, migraine, medication effects, dehydration, anemia, blood pressure changes, heart rhythm issues, neurologic disease, anxiety, and neck-related dizziness.",
+                "Treatment depends on the cause, not the vibe."
+              ]
+            },
+            {
+              "heading": "Stage 3 — Treatment Direction",
+              "body": [
+                "Care may include vestibular rehab, positional maneuvers like Epley for BPPV, medication review, hydration/metabolic care, heart evaluation, neurology/ENT care, or fall-prevention planning.",
+                "The tower needs engineering, not motivational wobbling."
+              ]
+            },
+            {
+              "heading": "Stage 4 — Safety Check",
+              "body": [
+                "Seek emergency care for sudden severe dizziness with weakness, numbness, facial droop, speech trouble, double vision, severe headache, chest pain, fainting, new trouble walking, or confusion.",
+                "Stroke-shaped symptoms do not get a grounding exercise first."
+              ]
+            }
+          ]
+        },
+        "witty": {
+          "label": "Comedic & Witty",
+          "title": "The Leaning Tower",
+          "paragraphs": [
+            "Your body is a tower and the foundation is doing improv.",
+            "The horizon tilts, the floor lies, and the inner ear starts acting like it got its degree from a carnival ride.",
+            "Maybe it is BPPV. Maybe blood pressure. Maybe migraine. Maybe medication. Maybe stroke signs, which is where the jokes leave the building.",
+            "Stabilize the tower, check red flags, and treat the actual cause.",
+            "Stabilize the tower safely or keep pretending the floor moved out of spite. Your choice."
+          ]
+        },
+        "brutal": {
+          "label": "Brutally Honest",
+          "title": "The Unstable Ground Reality Check",
+          "paragraphs": [
+            "You may have a balance problem. You may also have a ground-and-stability pattern.",
+            "Medical first: dizziness and imbalance can be inner-ear, brain, heart, blood pressure, medication, metabolic, migraine, anxiety, or neck-related.",
+            "If weakness, numbness, slurred speech, double vision, chest pain, fainting, or severe sudden headache shows up, emergency care wins.",
+            "Symbolically, ask what ground feels unsafe.",
+            "Stabilize the tower safely or keep pretending the floor moved out of spite. Your choice."
+          ]
+        }
+      },
+      "influenceLayers": [
+        {
+          "layer": 1,
+          "title": "Kidney-Heart Imbalance",
+          "tag": "Grounding",
+          "paragraphs": [
+            "In TCM imagery, Kidney and Heart can relate to steadiness, fear, and unsettled spirit.",
+            "Medically, dizziness still gets triaged by symptoms and risk."
+          ]
+        },
+        {
+          "layer": 2,
+          "title": "Grounded One",
+          "tag": "Stability",
+          "paragraphs": [
+            "The Grounded One trusts support before moving.",
+            "The Unsteady Self needs anchoring, not shame."
+          ]
+        },
+        {
+          "layer": 3,
+          "title": "Leaning Tower",
+          "tag": "Foundation",
+          "paragraphs": [
+            "The tower image captures unstable footing.",
+            "The foundation needs actual inspection."
+          ]
+        },
+        {
+          "layer": 4,
+          "title": "Tilted World",
+          "tag": "Disorientation",
+          "paragraphs": [
+            "Dizziness distorts the world’s reliability.",
+            "A steady handhold is medicine-adjacent sanity."
+          ]
+        },
+        {
+          "layer": 5,
+          "title": "Find Footing",
+          "tag": "Reset",
+          "paragraphs": [
+            "The reset is safety, support, and cause-based care.",
+            "No wandering around heroically falling."
+          ]
+        }
+      ],
+      "reset": {
+        "title": "Foundation Repair & Fall-Safety Reset",
+        "modality": "Autonomic Downregulation",
+        "steps": [
+          "Sit down immediately if dizzy or unsteady.",
+          "Place both feet flat if safe and hold a stable surface.",
+          "Inhale through the nose for 4 seconds if comfortable.",
+          "Exhale slowly for 8 seconds.",
+          "Think: I stabilize first. I check what needs medical care before moving."
+        ]
+      },
+      "naturalSupport": {
+        "title": "Supportive Care",
+        "disclaimer": "Supportive care is not a cure. Loss of Balance may require medical evaluation, diagnosis, and condition-specific treatment.",
+        "items": [
+          {
+            "label": "Fall safety",
+            "detail": "Sit, use handrails, avoid ladders/driving during episodes, and remove trip hazards."
+          },
+          {
+            "label": "Hydration/food review",
+            "detail": "Dehydration, low blood sugar, and anemia can contribute to dizziness."
+          },
+          {
+            "label": "Medication review",
+            "detail": "Some blood pressure, sedating, ear-toxic, or other medications can worsen balance."
+          },
+          {
+            "label": "Vestibular care",
+            "detail": "BPPV and vestibular disorders may respond to maneuvers or vestibular rehab."
+          }
+        ],
+        "avoid": [
+          "Do not ignore sudden dizziness with weakness, numbness, face droop, slurred speech, double vision, severe headache, chest pain, fainting, or confusion.",
+          "Do not drive, climb, or operate machinery while dizzy."
+        ]
+      },
+      "brutalActions": [
+        "Sit down before falling.",
+        "Screen stroke/heart red flags.",
+        "Track exact dizziness type.",
+        "Stabilize one life foundation without pretending gravity is optional."
+      ]
+    },
+    "tones": {
+      "clinical": {
+        "mechanism": "Loss of balance, dizziness, or vertigo is a symptom, not a diagnosis. Causes can include BPPV, Ménière’s disease, vestibular neuritis, labyrinthitis, migraine, stroke/TIA, multiple sclerosis, Parkinson’s disease, neuropathy, orthostatic hypotension, arrhythmia, dehydration, anemia, hypoglycemia, medications, anxiety/hyperventilation, neck injury, or cervicogenic dizziness.",
+        "protocol": [
+          "Track spinning vs faintness vs unsteadiness, onset, duration, triggers, falls, hearing changes, headache, double vision, weakness, numbness, speech trouble, chest pain, palpitations, medications, hydration, blood sugar, and neck injury.",
+          "Use medical evaluation when symptoms are new, severe, progressive, persistent, recurrent, or paired with red flags.",
+          "Symbolic interpretation never replaces diagnosis, screening, emergency care, or treatment."
+        ],
+        "citations": [
+          "Educational reflection only; not a substitute for medical care."
+        ]
+      },
+      "witty": {
+        "metaphorTitle": "The Leaning Tower",
+        "metaphorText": "Your body is a tower and the foundation is doing improv.",
+        "wittyAdvice": "Stabilize the tower safely or keep pretending the floor moved out of spite. Your choice."
+      },
+      "brutal": {
+        "realityCheck": "You may have a balance problem. You may also have a ground-and-stability pattern.",
+        "protocolTitle": "STABILIZE THE TOWER",
+        "protocolSteps": [
+          "Sit safely.",
+          "Check emergency signs.",
+          "Track dizziness type.",
+          "Review meds/hydration.",
+          "Seek ENT/neuro/doctor if persistent."
+        ]
+      }
+    },
     "medical_safety": {
       "critical_alerts": [
-        "Sudden numbness or weakness of the face, arm, or leg (especially on one side)",
-        "Sudden confusion, trouble speaking, or understanding speech",
-        "Sudden trouble seeing in one or both eyes",
-        "Sudden trouble walking, dizziness, loss of balance, or coordination",
-        "Sudden, severe headache with no known cause ('thunderclap' headache)",
-        "New onset of facial droop or facial muscle weakness"
+        "Sudden severe dizziness or loss of balance",
+        "Face droop, arm weakness, numbness, slurred speech, confusion, double vision, or vision loss",
+        "Chest pain, shortness of breath, fainting, irregular heartbeat, or severe weakness",
+        "Severe headache, neck stiffness, head injury, seizure, or new trouble walking",
+        "Repeated falls, inability to stand, or dehydration/low blood sugar concern"
       ],
       "seek_immediate_care_if": [
-        "You experience sudden facial drooping, arm weakness, or slurred speech (the FAST stroke indicators)",
-        "You have a sudden, blindingly severe headache or sudden loss of vision",
-        "You experience a seizure, sudden confusion, or loss of consciousness"
+        "Dizziness is sudden/severe or paired with stroke symptoms, chest pain, fainting, severe headache, head injury, seizure, or inability to walk"
       ],
       "schedule_care_if": [
-        "You have frequent or progressively worsening headaches that interfere with sleep or work",
-        "You experience occasional mild dizziness or subtle changes in coordination or memory",
-        "You have persistent jaw pain or clicking that does not improve with stress reduction"
+        "Dizziness, vertigo, imbalance, falls, hearing changes, medication concerns, or recurrent episodes persist"
       ],
-      "self_care_allowed_if": "Mild, familiar headaches or muscle tension may respond well to rest, hydration, and gentle massage.",
-      "do_not_ignore": "Sudden neurological deficits or severe headaches must be immediately evaluated to rule out stroke, aneurysm, or other brain emergencies.",
-      "disclaimer": "This app is for education and self-reflection only. It does not diagnose, treat, prevent, or cure disease. Seek professional medical care for diagnosis, treatment, medication decisions, or urgent symptoms."
+      "self_care_allowed_if": "Sitting down, hydration, fall prevention, and trigger tracking may support mild known episodes without red flags.",
+      "do_not_ignore": "Dizziness can signal stroke, heart rhythm problems, inner-ear disease, medication effects, or serious illness.",
+      "disclaimer": "This app is for education and self-reflection only. It does not diagnose, treat, prevent, or cure disease."
     }
   },
   {
@@ -1521,17 +1743,45 @@
   },
   {
     "id": "chronic-fatigue",
+    "structuredContent": {
+      "biologyPathway": [
+        {
+          "title": "Persistent Fatigue Signal",
+          "short": "Fatigue that lasts is a signal, not a diagnosis.",
+          "detail": "Fatigue lasting weeks, limiting daily life, or arriving without an obvious explanation deserves medical evaluation rather than a single story about why it is happening."
+        },
+        {
+          "title": "Sleep & Recovery Screen",
+          "short": "Sleep quality and sleep disorders come first.",
+          "detail": "Sleep apnea, chronic sleep loss, restless legs, shift work, and unrefreshing sleep are common, treatable contributors to persistent fatigue."
+        },
+        {
+          "title": "Medical Contributors",
+          "short": "Many conditions can present as fatigue.",
+          "detail": "Anemia, thyroid and other endocrine problems, infection, medication effects, mood disorders, heart or lung disease, nutritional deficiencies, chronic pain, and substance use are common contributors."
+        },
+        {
+          "title": "Exertion & Symptom Pattern",
+          "short": "How fatigue responds to activity matters.",
+          "detail": "Tracking how fatigue changes with exertion, sleep, meals, and stress helps distinguish poor recovery and overexertion from post-exertional worsening that needs further evaluation."
+        },
+        {
+          "title": "Ongoing Evaluation",
+          "short": "Persistent fatigue needs follow-up, not a verdict.",
+          "detail": "If fatigue continues, worsens, or comes with weight loss, fever, night sweats, or severe daytime sleepiness, follow up with a clinician and reassess as symptoms change."
+        }
+      ]
+    },
     "tones": {
       "clinical": {
-        "mechanism": "Dysregulation of the HPA axis induces a state of chronic hypocortisolemia accompanied by elevations in tumor necrosis factor-alpha (TNF-a) and interleukins. This pro-inflammatory milieu downregulates mitochondrial ATP synthase, leading to severe cellular bioenergetic exhaustion.",
+        "mechanism": "Persistent fatigue is usually multifactorial and is best approached with medical evaluation rather than a single explanation. Common contributors include sleep disorders such as sleep apnea, anemia, thyroid and other endocrine problems, infection, medication effects, mood disorders, heart or lung disease, nutritional deficiencies, chronic pain, and substance use. Stress and overexertion can influence how heavy fatigue feels, but they are not established as the origin of the condition. Fatigue that lasts for weeks, worsens after minimal exertion, or comes with weight loss, fever, night sweats, or severe daytime sleepiness needs medical assessment.",
         "protocol": [
           "Implement structured pacing protocols, strictly maintaining a fixed daily energy budget.",
           "Integrate low-impact restorative training (Yoga Nidra, NSDR) to rebuild parasympathetic tone.",
           "Check full thyroid panels and early morning cortisol levels to rule out endocrine pathology."
         ],
         "citations": [
-          "Frontiers in Endocrinology: 'HPA Axis Dysfunction in Chronic Fatigue Syndrome' (2022).",
-          "Mitochondrion Journal: 'Cellular Bioenergetics and Mitochondrial Dysfunction'."
+          "Educational reflection only; not a substitute for medical care."
         ]
       },
       "witty": {
@@ -1541,43 +1791,16 @@
         "wittyAdvice": "Caffeine is not energy. It is an interest-bearing loan taken out against your future nervous system. Your credit is currently maxed out."
       },
       "brutal": {
-        "realityCheck": "You are physically exhausted because you are exhausting to be around. You spend 90% of your energy maintaining a perfect facade of competency while suppressing massive oceans of anger. Your body didn't break down; it staged a mutiny to save your life from your own choices.",
+        "realityCheck": "You may have a chronic fatigue problem. You may also have a boundary-and-depletion pattern. That is not the same thing as your body staging a mutiny. Fatigue that lasts is a medical signal first: sleep apnea, anemia, thyroid and other endocrine problems, infection, medications, mood, heart or lung disease, nutrition, pain, and substance use all belong in the investigation. Running on empty for years and calling it a personality is not a treatment plan.",
         "protocolTitle": "Unplug the Parasitic Drains",
         "protocolSteps": [
           "Identify the one commitment you dread every single week, and cancel it immediately.",
           "Stop drinking caffeine after 11 AM. You are whipping an exhausted horse and wondering why it collapses.",
           "Lie flat on the floor in absolute silence for 20 minutes. No phone, no podcast, no planning.",
-          "Acknowledge that your need to be needed is what is actually murdering your adrenals."
+          "Acknowledge that agreeing to everything has a cost, and name what it is covering for. Then get the medical workup you keep postponing."
         ]
       }
     },
-    "biologyPath": [
-      {
-        "title": "Boundary Failure",
-        "description": "You say 'Yes' to demands that actually make your soul contract, draining structural limits.",
-        "expandedDetails": "Chronic over-giving and lack of healthy boundaries force your body to constantly produce compensatory adrenaline to survive the day."
-      },
-      {
-        "title": "Adrenal Sprint",
-        "description": "Your system floods itself with adrenaline and cortisol to push through the exhaustion.",
-        "expandedDetails": "The body utilizes emergency reserves of glucocorticoids. You feel wired but tired, running on high-friction survival chemicals."
-      },
-      {
-        "title": "HPA Blunting",
-        "description": "The feedback loop of your stress response system degrades from constant activation.",
-        "expandedDetails": "The hypothalamus-pituitary-adrenal axis flattens its baseline rhythm, leaving you with extremely low morning cortisol and zero wakefulness signals."
-      },
-      {
-        "title": "Mitochondrial Drag",
-        "description": "Your cellular powerhouses fail to generate ATP efficiently due to low-grade inflammation.",
-        "expandedDetails": "Low cortisol allows pro-inflammatory cytokines to circulate freely, disrupting mitochondrial membrane potential and rendering normal cellular energy production sluggish."
-      },
-      {
-        "title": "System Shutdown",
-        "description": "Your body throws the emergency breaker, plunging you into deep, heavy fatigue.",
-        "expandedDetails": "Because you refused to rest willingly, your somatic intelligence cuts the power to force compliance. The bed is your only remaining option."
-      }
-    ],
     "medical_safety": {
       "critical_alerts": [
         "Falling asleep or severe sleepiness while driving or operating machinery",
@@ -1606,25 +1829,24 @@
     "id": "stroke",
     "medical_safety": {
       "critical_alerts": [
-        "Sudden numbness or weakness of the face, arm, or leg (especially on one side)",
-        "Sudden confusion, trouble speaking, or understanding speech",
-        "Sudden trouble seeing in one or both eyes",
-        "Sudden trouble walking, dizziness, loss of balance, or coordination",
-        "Sudden, severe headache with no known cause ('thunderclap' headache)",
-        "New onset of facial droop or facial muscle weakness"
+        "Sudden drooping of the face, or numbness or weakness of the face, arm, or leg, especially on one side",
+        "Sudden trouble speaking or understanding speech",
+        "Sudden loss or change of vision in one or both eyes",
+        "Sudden severe dizziness, loss of balance, or trouble walking",
+        "Sudden severe headache with no known cause",
+        "Sudden confusion, or loss of consciousness"
       ],
       "seek_immediate_care_if": [
-        "You experience sudden facial drooping, arm weakness, or slurred speech (the FAST stroke indicators)",
-        "You have a sudden, blindingly severe headache or sudden loss of vision",
-        "You experience a seizure, sudden confusion, or loss of consciousness"
+        "Any sudden face droop, arm weakness, or speech trouble occurs, even briefly - call emergency services immediately",
+        "You have sudden vision loss, sudden severe imbalance, or a sudden worst-ever headache",
+        "You become confused or lose consciousness"
       ],
       "schedule_care_if": [
-        "You have frequent or progressively worsening headaches that interfere with sleep or work",
-        "You experience occasional mild dizziness or subtle changes in coordination or memory",
-        "You have persistent jaw pain or clicking that does not improve with stress reduction"
+        "You have had transient neurologic symptoms that resolved - these still need urgent evaluation",
+        "You have stroke risk factors such as high blood pressure, diabetes, atrial fibrillation, or a prior TIA that need ongoing management"
       ],
-      "self_care_allowed_if": "Mild, familiar headaches or muscle tension may respond well to rest, hydration, and gentle massage.",
-      "do_not_ignore": "Sudden neurological deficits or severe headaches must be immediately evaluated to rule out stroke, aneurysm, or other brain emergencies.",
+      "self_care_allowed_if": "Do not attempt self-care for sudden neurologic symptoms. Call emergency services immediately - time matters in stroke.",
+      "do_not_ignore": "Sudden neurologic symptoms can be a stroke or TIA and are a medical emergency. Do not wait to see if they pass.",
       "disclaimer": "This app is for education and self-reflection only. It does not diagnose, treat, prevent, or cure disease. Seek professional medical care for diagnosis, treatment, medication decisions, or urgent symptoms."
     }
   },
@@ -2185,7 +2407,7 @@
         {
           "title": "Medical Review",
           "short": "Sudden change matters.",
-          "detail": "Fluid retention, heart/kidney/liver disease, thyroid issues, meds, pregnancy, and hormonal changes can change body shape.\n\nChronic emotional suppression creates sustained cortisol elevation. Cortisol tells the body: \"Store energy. You might need it. There's a threat.\" The threat is not real—it\nis the memory of threat. But the body doesn't know the difference. It stores. It holds. It accumulates. The more you suppress, the more cortisol you produce. The more\ncortisol, the more storage. The more storage, the more weight. The more weight, the more shame. The more shame, the more suppression."
+          "detail": "Fluid retention, heart/kidney/liver disease, thyroid issues, meds, pregnancy, and hormonal changes can change body shape.\n\nChronic stress can affect sleep, appetite, eating patterns, activity, and metabolic regulation, but abdominal fat distribution is multifactorial. Genetics, sex hormones, age, total body fat, insulin resistance, medications, sleep, alcohol, activity, menopause or pregnancy history, and medical conditions can all contribute. Cortisol participates in metabolic regulation, but it should not be treated as a single-cause explanation for belly fat."
         }
       ],
       "interpretations": {
@@ -2261,7 +2483,7 @@
           "title": "Jungian Shadow",
           "tag": "Mind & Symbolism",
           "paragraphs": [
-            "You have suppressed the archetype of the Vulnerable One—the part that knows how to be seen, to be felt, to be held. Somewhere early, you learned that being visible\nwas dangerous. That being soft meant being hurt. That being small meant being safe. Your shadow self—the one who wants to be seen, to be held, to take up space\n—has been locked in the basement.\nBut the body does not forget. The body builds a fortress. The fortress is the belly. The belly is the armor. The weight is not laziness. It is protection. It is the physical\nmanifestation of the belief that if you take up less space, you will be safer. The belly is not the enemy. The belly is the body's way of saying \"I need a buffer. I need a\nwall. I need to be protected from the things that hurt me.\""
+            "You have suppressed the archetype of the Vulnerable One—the part that knows how to be seen, to be felt, to be held. Somewhere early, you learned that being visible\nwas dangerous. That being soft meant being hurt. That being small meant being safe. Your shadow self—the one who wants to be seen, to be held, to take up space\n—has been locked in the basement.\nBut the body does not forget. The body builds a fortress. The fortress is the belly. The belly is the armor. The weight is not laziness. It is protection. It is the physical\nmanifestation of the belief that if you take up less space, you will be safer. The belly is not the enemy. The belly is the body's way of saying \"I need a buffer. I need a\nwall. I need to be protected from the things that hurt me.\"\n\nSymbolically, this lens may explore the idea of protection or holding, without treating body fat as proof of a psychological cause."
           ]
         },
         {
@@ -2269,15 +2491,15 @@
           "title": "The Metabolism-Emotion Loop",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic emotional suppression creates sustained cortisol elevation. Cortisol tells the body: \"Store energy. You might need it. There's a threat.\" The threat is not real—it\nis the memory of threat. But the body doesn't know the difference. It stores. It holds. It accumulates. The more you suppress, the more cortisol you produce. The more\ncortisol, the more storage. The more storage, the more weight. The more weight, the more shame. The more shame, the more suppression."
+            "Stress and emotion can influence sleep, appetite, eating patterns, activity, self-care, and the way someone experiences their body. Those pathways can affect health over time, but they do not mean that a particular emotion directly creates abdominal fat. Use this layer to explore patterns and behavior, not to assign a psychological cause to body shape."
           ]
         },
         {
           "layer": 4,
-          "title": "Clinical Cascade (Chronic Cortisol → Insulin Resistance → Visceral Fat Accumulation)",
+          "title": "Clinical Factors in Abdominal Fat Distribution",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic stress and emotional suppression elevate cortisol, which promotes visceral fat accumulation—the deep abdominal fat that wraps around organs. Cortisol\nincreases insulin resistance, making it harder for cells to take up glucose. The body stores the excess as fat. The CDC confirms that chronic stress is a primary risk\nfactor for central obesity, with cortisol-mediated fat storage accounting for 40-60% of cases."
+            "Abdominal fat distribution is influenced by multiple interacting factors, including genetics, age, sex hormones, total body fat, insulin sensitivity, sleep, medications, alcohol, activity, and medical conditions. Chronic stress may influence some of these pathways indirectly, especially through sleep, appetite, behavior, and metabolic regulation, but it is not a stand-alone explanation for visceral fat accumulation."
           ]
         }
       ],

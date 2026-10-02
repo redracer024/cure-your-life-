@@ -89,13 +89,6 @@ export const rescuerPattern: PatternEntry =   {
           'What role should the other person have in choosing or implementing the solution?',
           'Am I solving the stated problem or the problem I assumed?',
         ],
-        relatedPatternIds: [
-          'rescuer',
-          'over-responsible-one',
-          'controller',
-          'perfectionist',
-          'overloaded-one',
-        ],
         relatedResponseIds: [
           'protective-derailment',
           'critical-evaluation',
@@ -147,13 +140,6 @@ export const rescuerPattern: PatternEntry =   {
           'Who has the authority and capacity to take over next?',
           'What support system is missing that keeps returning this role to me?',
         ],
-        relatedPatternIds: [
-          'rescuer',
-          'overloaded-one',
-          'hypervigilant-one',
-          'controller',
-          'over-responsible-one',
-        ],
         relatedResponseIds: [
           'protective-derailment',
           'emotional-escalation',
@@ -203,13 +189,6 @@ export const rescuerPattern: PatternEntry =   {
           'What support, access, teaching, or accommodation would be needed?',
           'Was this division of responsibility explicitly agreed?',
           'Am I filling a real capacity gap or automatically taking over?',
-        ],
-        relatedPatternIds: [
-          'rescuer',
-          'overloaded-one',
-          'controller',
-          'martyr',
-          'over-responsible-one',
         ],
         relatedResponseIds: [
           'self-erasure',
@@ -262,13 +241,6 @@ export const rescuerPattern: PatternEntry =   {
           'Can the person decline this recommendation without relational consequences?',
           'Am I offering an option or managing the outcome?',
         ],
-        relatedPatternIds: [
-          'rescuer',
-          'controller',
-          'over-responsible-one',
-          'perfectionist',
-          'silenced-one',
-        ],
         relatedResponseIds: [
           'critical-evaluation',
           'defensive-response',
@@ -319,13 +291,6 @@ export const rescuerPattern: PatternEntry =   {
           'Is it manageable, proportionate, lawful, and connected to the person\u2019s choice?',
           'Who else could be harmed if I do not intervene?',
           'Can safety be protected without concealing responsibility or absorbing the entire cost?',
-        ],
-        relatedPatternIds: [
-          'rescuer',
-          'over-responsible-one',
-          'martyr',
-          'entangled-one',
-          'overloaded-one',
         ],
         relatedResponseIds: [
           'protective-derailment',
@@ -378,13 +343,6 @@ export const rescuerPattern: PatternEntry =   {
           'What backup is realistically available?',
           'Would shared authority reduce risk or create new risk?',
         ],
-        relatedPatternIds: [
-          'rescuer',
-          'overloaded-one',
-          'martyr',
-          'controller',
-          'over-responsible-one',
-        ],
         relatedResponseIds: [
           'self-erasure',
           'protective-derailment',
@@ -435,13 +393,6 @@ export const rescuerPattern: PatternEntry =   {
           'What does the affected person want where it is safe to ask?',
           'Will this intervention increase safety and agency or replace them?',
         ],
-        relatedPatternIds: [
-          'rescuer',
-          'martyr',
-          'over-responsible-one',
-          'anger-shield',
-          'hypervigilant-one',
-        ],
         relatedResponseIds: [
           'protective-derailment',
           'emotional-escalation',
@@ -491,13 +442,6 @@ export const rescuerPattern: PatternEntry =   {
           'What form of support is wanted right now?',
           'Does the situation require comfort, practical help, space, or professional intervention?',
           'Am I supporting the person or trying to make the emotion disappear?',
-        ],
-        relatedPatternIds: [
-          'rescuer',
-          'over-responsible-one',
-          'entangled-one',
-          'silenced-one',
-          'unheld-one',
         ],
         relatedResponseIds: [
           'protective-derailment',
@@ -550,13 +494,6 @@ export const rescuerPattern: PatternEntry =   {
           'Is this a gift, loan, shared obligation, guarantee, or emergency payment?',
           'What legal or financial exposure am I accepting?',
         ],
-        relatedPatternIds: [
-          'rescuer',
-          'over-responsible-one',
-          'overloaded-one',
-          'martyr',
-          'entangled-one',
-        ],
         relatedResponseIds: [
           'self-erasure',
           'protective-derailment',
@@ -607,13 +544,6 @@ export const rescuerPattern: PatternEntry =   {
           'What does age, development, disability, and past history require?',
           'Am I taking over because help is needed or because the process is slower than I prefer?',
         ],
-        relatedPatternIds: [
-          'rescuer',
-          'over-responsible-one',
-          'hypervigilant-one',
-          'controller',
-          'overloaded-one',
-        ],
         relatedResponseIds: [
           'protective-derailment',
           'critical-evaluation',
@@ -663,13 +593,6 @@ export const rescuerPattern: PatternEntry =   {
           'What responsibility continues after handoff?',
           'What supervision or documentation is needed?',
           'Am I using personal resources because the system lacks an appropriate service?',
-        ],
-        relatedPatternIds: [
-          'rescuer',
-          'overloaded-one',
-          'martyr',
-          'over-responsible-one',
-          'controller',
         ],
         relatedResponseIds: [
           'self-erasure',
@@ -722,13 +645,6 @@ export const rescuerPattern: PatternEntry =   {
           'What immediate safety responsibility belongs to me?',
           'Which recovery outcomes remain outside my control?',
         ],
-        relatedPatternIds: [
-          'rescuer',
-          'over-responsible-one',
-          'entangled-one',
-          'martyr',
-          'hypervigilant-one',
-        ],
         relatedResponseIds: [
           'protective-derailment',
           'reassurance-seeking',
@@ -779,13 +695,6 @@ export const rescuerPattern: PatternEntry =   {
           'Was that expectation clearly communicated and freely agreed?',
           'Could the person decline the expectation and still receive essential help?',
           'Would I still choose to help if no additional closeness or repayment occurred?',
-        ],
-        relatedPatternIds: [
-          'rescuer',
-          'martyr',
-          'entangled-one',
-          'over-responsible-one',
-          'controller',
         ],
         relatedResponseIds: [
           'self-erasure',
@@ -838,13 +747,6 @@ export const rescuerPattern: PatternEntry =   {
           'Can the person disagree or seek other support without punishment?',
           'When and how will the restriction be reviewed?',
         ],
-        relatedPatternIds: [
-          'rescuer',
-          'controller',
-          'entangled-one',
-          'over-responsible-one',
-          'anger-shield',
-        ],
         relatedResponseIds: [
           'defensive-response',
           'protective-derailment',
@@ -895,13 +797,6 @@ export const rescuerPattern: PatternEntry =   {
           'What limit or support need was not clearly addressed?',
           'What explicit agreement was made and was it broken?',
           'How can the real cost be addressed without converting it into unlimited debt?',
-        ],
-        relatedPatternIds: [
-          'rescuer',
-          'martyr',
-          'over-responsible-one',
-          'overloaded-one',
-          'entangled-one',
         ],
         relatedResponseIds: [
           'self-erasure',
@@ -1020,7 +915,7 @@ whereItOftenStarts: [
       'I sometimes focus on another person\u2019s crisis instead of my own needs or decisions.',
     ],
     patternPairings: [
-      { pairedPatternId: 'martyr', pairsWith: 'The Martyr', looksLike: 'The Martyr sacrifices to remain valuable, needed, or morally secure. The Rescuer / White Knight focuses specifically on fixing, saving, protecting, managing, or preventing consequences.' },
+      { pairedPatternId: 'martyr', pairsWith: 'The Martyr', looksLike: 'These patterns often overlap but emphasize different moments. The Martyr is more focused on cumulative sacrifice, depletion, duty, and what has been carried over time. The Rescuer is more focused on the immediate crisis and the urge to fix, protect, prevent, or take over.\n\nA person may recognize both. The distinction is useful only if it helps reveal what is happening in the moment; it is not a diagnosis or a claim about why somebody helps.' },
       { pairedPatternId: 'controller', pairsWith: 'The Controller', looksLike: 'The Controller manages variables, methods, people, and outcomes. The Rescuer / White Knight may control through help, expertise, money, protection, or intervention.' },
       { pairedPatternId: 'overloaded-one', pairsWith: 'The Overloaded One', looksLike: 'The Overloaded One carries excessive responsibility broadly. The Rescuer / White Knight specifically takes responsibility for another person\u2019s problem, crisis, or development.' },
       { pairedPatternId: 'entangled-one', pairsWith: 'The Entangled One', looksLike: 'The Entangled One preserves emotional stability through the bond. The Rescuer / White Knight may preserve the bond by becoming indispensable.' },
@@ -1094,18 +989,18 @@ whereItOftenStarts: [
       'I am the one learning that support can preserve another person\u2019s agency.',
     ],
     relationshipLenses: [
-      { context: 'dating', title: 'Dating', description: 'The person may feel drawn to partners who are struggling, misunderstood, financially unstable, unsafe, newly separated, untreated, or in crisis. The relationship may accelerate through protection and problem-solving before mutual knowledge and compatibility have developed.' },
-      { context: 'partnership', title: 'Long-Term Partnership', description: 'One partner may manage finances, health, transportation, communication, appointments, recovery, household tasks, or emotional stability. The arrangement may begin as necessary support but become unequal when one person cannot step back and the other is no longer expected to participate.' },
-      { context: 'friendships', title: 'Friendships', description: 'The person may become the permanent crisis contact, loan source, mediator, advocate, driver, planner, or advice provider. Friendship can become organized around problems rather than shared interest, mutual care, and ordinary companionship.' },
-      { context: 'parenting', title: 'Parenting', description: 'Parents must provide protection, structure, care, and developmentally appropriate help. Over-rescuing occurs when manageable frustration, learning, responsibility, or age-appropriate independence is repeatedly removed. Children should not become responsible for adult emotions, substance use, safety, or conflict.' },
-      { context: 'work', title: 'Work', description: 'The person may fix coworkers\u2019 errors, accept extra work, take over projects, refuse delegation, or become the only person who knows critical systems. In helping professions, clear scope, supervision, workload, consent, and role boundaries protect both the professional and the people served.' },
-      { context: 'conflict', title: 'Conflict', description: 'The person may mediate without consent, take blame to stop tension, cover harmful behavior, rescue both parties, or pressure reconciliation. Abuse, threats, weapons, blocked exits, intoxication, stalking, or violence require safety action rather than mediation.' },
-      { context: 'receiving', title: 'Receiving Care', description: 'Receiving may feel passive, indebted, exposing, or incompatible with the identity of being capable. Help may be minimized, repaid immediately, redirected, or refused before mutuality can develop.' },
-      { context: 'substance', title: 'Alcohol, Substances, and Rescue', description: 'The person may hide keys during immediate danger, drive someone home, protect children, call emergency help, pay debts, cover missed work, clean damage, lie to others, manage treatment, monitor sobriety, or repeatedly prevent consequences. Emergency action may be necessary. Permanent rescue management cannot control another adult\u2019s use, and intoxication does not excuse harm. Repeated danger may require treatment, separation, legal support, safety planning, or emergency assistance.' },
+      { context: 'dating', title: 'Dating', description: 'The person may be drawn to partners who are struggling, misunderstood, financially unstable, untreated, or newly out of something. The relationship can accelerate through protection and problem-solving before mutual knowledge or compatibility has developed. The other person may feel chosen for their difficulties rather than for themselves, and may also come to depend on being managed. The need underneath is closeness and usefulness, which are not the same thing. The direct alternative is noticing when the attraction is mostly about the other person\'s need, and slowing down anyway. Repair: \'I moved in to fix things before I knew you. That was as much about me as about you.\'' },
+      { context: 'partnership', title: 'Long-Term Partnership', description: 'One partner may manage finances, health, transportation, appointments, recovery, household tasks, and emotional stability. The arrangement may begin as necessary support and then become unequal, because one person cannot step back and the other is no longer expected to participate. The person being helped may end up with less agency than they started with, which is rarely what either of them intended. The underlying need is to be needed and to be close. A direct alternative is defining what support is genuinely required and what the other adult can carry. Repair: \'I took over more than you asked for. Here is what I am handing back.\'' },
+      { context: 'friendships', title: 'Friendships', description: 'The person may become the permanent crisis contact, loan source, mediator, advocate, driver, planner, and advice provider. Friendship organizes itself around problems rather than shared interest, mutual care, and ordinary company. Friends may notice that time together only happens when one of them has a crisis, and may feel used, or may quietly rely on it. Underneath, the need is companionship rather than a caseload. The more direct alternative is spending time with someone without solving anything. Repair: \'I only know how to be useful to you. I would like to just be your friend sometimes.\'' },
+      { context: 'parenting', title: 'Parenting', description: 'Parents must provide protection, structure, care, and developmentally appropriate help. Over-rescuing appears when manageable frustration, learning, responsibility, or age-appropriate independence gets repeatedly removed. A child may then struggle to initiate, tolerate difficulty, or repair their own mistakes, and may learn to expect an adult at every difficult moment. The need underneath is to protect a child without preventing them from growing. The direct alternative is allowing a child to sit with a problem they can survive. Children should not become responsible for adult emotions, substance use, safety, or conflict. Repair: \'I stepped in before you needed me to. I will wait longer next time.\'' },
+      { context: 'work', title: 'Work', description: 'The person may fix coworkers\' errors, accept extra work, take over projects, refuse delegation, and become the only one who knows how critical systems work. Organizations often reward this right up until the person leaves or burns out. Colleagues may be spared consequences they needed to experience, which keeps the same failures recurring. In helping professions, clear scope, supervision, workload, consent, and role boundaries protect both the professional and the people served. The underlying need is usefulness that is recognized. A direct alternative is documenting and escalating rather than absorbing. Repair: \'I took that over from you. I should have told you what I saw and let you handle it.\'' },
+      { context: 'conflict', title: 'Conflict', description: 'The person may mediate without consent, take blame to stop tension, cover harmful behavior, rescue both parties, or pressure a reconciliation that one person does not want. The result is often a surface peace that protects whoever did the harm. Abuse, threats, weapons, blocked exits, intoxication, stalking, or violence require safety action rather than mediation. Underneath, the need is a relationship that feels intact. The more direct alternative is refusing to broker a peace that is not real. Repair: \'I tried to fix that because the tension was unbearable for me. That was mine to manage, not yours.\'' },
+      { context: 'receiving', title: 'Receiving Care', description: 'Receiving can feel strangely inactive to someone accustomed to fixing things. Help may be minimized, redirected, repaid immediately, or refused before the person has time to notice whether they actually wanted it.\n\nBeing cared for can also challenge an identity built around competence and usefulness. Accepting help may stir discomfort about owing someone, losing control, or being seen as less capable. Those reactions do not mean receiving is wrong; they are information about what the helper role has come to mean.\n\nA useful practice is intentionally small: accept one concrete act of help and resist immediately turning around to rescue, repay, organize, or improve something for the other person. Repair might sound like: "You offered help and I redirected it back to you. I\'d like to try actually receiving it."' },
+      { context: 'substance', title: 'Alcohol, Substances, and Rescue', description: 'Substance-related crises give the Rescuer plenty to do: drive someone home, find money, clean damage, make calls, arrange treatment, cover work, manage appointments, monitor sobriety, or repeatedly prevent consequences. Some intervention is absolutely appropriate when immediate safety is at stake.\n\nThe Rescuer pattern becomes relevant when urgency itself starts deciding every move. Stepping in can relieve the helper\'s anxiety and create a powerful sense of being needed, even when the intervention does little to change another adult\'s substance use. This does not make the help selfish or fake. It means the crisis can reinforce the role.\n\nSupport does not have to mean taking ownership of recovery. Treatment support, harm reduction, limits on what you will cover, outside family support, legal help, or safety planning can support someone without making one person the entire emergency department.\n\nWhere children, impaired driving, violence, overdose risk, or medical danger are involved, immediate protection comes first. Detox and withdrawal decisions belong with medical professionals.' },
     ],
     nervousSystemProfile: {
-      defaultResponse: 'A common response may involve attention shifting rapidly toward another person\u2019s distress, risk, unmet need, or possible consequence.',
-      threatScan: 'Some people notice themselves looking for problems to solve, responsibilities to assume, consequences to prevent, resources to arrange, or ways to become useful.',
+      defaultResponse: 'A common response may involve attention shifting rapidly toward another person’s distress, risk, unmet need, or possible consequence. Before any deliberate decision, the person may already be forming a plan, reaching for the phone, or arranging a solution no one requested. From the inside this can feel like care or responsibility, or like the only way to prevent a bad outcome that seems to be gathering. From the outside it may look like generosity, or like help that arrives before it was asked for. The response tends to guard against helplessness and the discomfort of watching someone struggle, and it often starts before consent has been checked.',
+      threatScan: 'Some people notice themselves looking for problems to solve, responsibilities to assume, consequences to prevent, resources to arrange, or ways to become useful. What counts as danger is often another person’s struggle, hesitation, or failure, along with the helpless feeling of standing by while something goes wrong. Ambiguous cues can read as crisis: a pause looks like paralysis, a difficulty looks like a need for rescue, and a competent adult’s choice looks like a mistake to correct. The scan can miss the other person’s capacity, and their actual preference about being helped. Under stress it generalizes until every need in the room feels like an assignment.',
       activationSigns: [
         'Rapid generation of advice, plans, contacts, and solutions.',
         'An urge to call, drive, pay, organize, persuade, protect, or intervene.',
@@ -1135,19 +1030,19 @@ whereItOftenStarts: [
       ],
     },
     wisdomPerspectives: [
-      { id: 'buddhism', label: 'Buddhism', question: 'What attachment may be shaping the help being offered?', content: 'A Buddhist lens may examine attachment to being needed, controlling outcomes, preventing suffering, or preserving a particular identity as the helper. Compassion can remain active without requiring ownership of another person\u2019s path.', reflection: 'Can care remain present without controlling the outcome? What expectation is attached to the help?' },
-      { id: 'stoicism', label: 'Stoicism', question: 'What responsibility belongs within your control?', content: 'The Rescuer / White Knight may attempt to control another person\u2019s decisions, recovery, safety, gratitude, or future through intervention. A Stoic perspective returns attention to one\u2019s own offer, limit, conduct, emergency duty, and decision to remain or leave.', reflection: 'What support belongs to you? What choice, consequence, or response belongs to the other person?' },
-      { id: 'somatic', label: 'Somatic Perspective', question: 'What changes as the urge to intervene appears?', content: 'Some people notice shifts in attention, speech, posture, movement, or planning when another person is distressed. These observations do not establish one cause or history. They may help create a moment to assess consent, safety, responsibility, and capacity before acting.', reflection: 'What changes first when you feel compelled to help? Does the situation require emergency action, an offer, listening, or no intervention?' },
-      { id: 'chakra', label: 'Chakra and Yogic Tradition', question: 'How might agency, care, expression, and grounding be explored symbolically?', content: 'Within chakra traditions, the root center is symbolically associated with grounding, the solar plexus with agency, the heart with connection, and the throat with expression. As a reflective framework, these images may help someone consider whether care respects another person\u2019s agency, whether limits are expressed clearly, and whether helping is grounded in consent rather than urgency. They are metaphors, not claims about energy states or physical symptoms.', reflection: 'What would care look like if both people\u2019s agency remained intact? What limit or offer needs clear expression?' },
-      { id: 'symbolic', label: 'Symbolic Perspective', question: 'When does the armor protect, and when does it prevent mutuality?', content: 'The White Knight wears armor and rides toward danger. The armor can protect during genuine emergencies. It can also become an identity that leaves no room for uncertainty, receiving, vulnerability, or another person\u2019s competence. The task is not destroying the armor. It is knowing when protection is required and when the helmet can be lifted.', reflection: 'What danger requires protection? What relationship requires presence rather than rescue?' },
-      { id: 'mythology', label: 'Mythology', question: 'What happens when a gift also binds the giver?', content: 'Prometheus gives fire to humanity and suffers severe consequences for the act. The story can be read as an image of generosity, defiance, sacrifice, and the cost of assuming responsibility for what others receive. It does not prove that helping is wrong. It asks whether the gift, the cost, and the responsibility have been chosen clearly.', reflection: 'What are you giving, what does it cost, and who remains responsible for how the gift is used?' },
+      { id: 'buddhism', label: 'Buddhism', question: 'What attachment may be shaping the help being offered?', content: 'A Buddhist lens may examine attachment to being needed, controlling outcomes, preventing suffering, or preserving a particular identity as the helper. Compassion is not the problem; the tradition prizes it. Suffering may increase when care requires ownership of another person’s path, or when the helper’s sense of worth depends on the other person remaining in difficulty. Craving for usefulness and aversion to helplessness both feed the reaching. The practice is to let compassion remain active while releasing the outcome, so help can be offered fully without another person’s recovery being treated as the helper’s achievement or failure.', reflection: 'Can care remain present without controlling the outcome? What expectation is attached to the help?' },
+      { id: 'stoicism', label: 'Stoicism', question: 'What responsibility belongs within your control?', content: 'The Rescuer / White Knight may attempt to control another person’s decisions, recovery, safety, gratitude, or future through intervention. A Stoic perspective returns attention to one’s own offer, limit, conduct, emergency duty, and decision to remain or leave. What belongs to us is what we offer, how carefully, and within what capacity. What does not belong to us is whether another competent adult accepts it, changes, or feels grateful. The reserve clause allows help to be given with full effort and an open hand. The practice is to offer without requiring the result, and to stop where responsibility for the outcome would no longer be ours.', reflection: 'What support belongs to you? What choice, consequence, or response belongs to the other person?' },
+      { id: 'somatic', label: 'Somatic Perspective', question: 'What changes as the urge to intervene appears?', content: 'Some people notice shifts in attention, speech, posture, movement, or planning when another person is distressed—a leaning forward, a quickening, a body already mobilizing before any thought about consent. These observations do not establish one cause or a history, and the urge itself is not a fault. They may help create a moment to assess consent, safety, responsibility, and capacity before acting, which is usually the difference between support and takeover. The aim is not to suppress the impulse to help but to give it a brief gate, so a choice can be made about whether help is wanted and in what form.', reflection: 'What changes first when you feel compelled to help? Does the situation require emergency action, an offer, listening, or no intervention?' },
+      { id: 'chakra', label: 'Chakra and Yogic Tradition', question: 'How might agency, care, expression, and grounding be explored symbolically?', content: 'In the chakra traditions, read symbolically, the heart center is associated with compassion and connection, the solar plexus with agency, the throat with the clear expression of limits, and the root with grounding. For the Rescuer, the imagery can ask whether care keeps both people’s agency intact, whether limits are spoken before they are silently absorbed, and whether helping is grounded in consent rather than urgency. The map is meaning-making, not physiology, and it is offered here in that spirit.', reflection: 'What would care look like if both people\u2019s agency remained intact? What limit or offer needs clear expression?' },
+      { id: 'symbolic', label: 'Symbolic Perspective', question: 'When does the armor protect, and when does it prevent mutuality?', content: 'The White Knight wears armor and rides toward danger. The armor can protect during genuine emergencies, and it can also become an identity that leaves no room for uncertainty, receiving, vulnerability, or another person’s competence. The task is not destroying the armor, which would leave real emergencies unanswerable. It is knowing when protection is required and when the helmet can be lifted. The image holds the dignity of the role and its trap: a knight who must always be needed cannot rest, cannot be helped, and slowly stops being a person and becomes only a function.', reflection: 'What danger requires protection? What relationship requires presence rather than rescue?' },
+      { id: 'mythology', label: 'Mythology', question: 'What happens when a gift also binds the giver?', content: 'Prometheus gives fire to humanity and suffers severe consequences for the act. The story can be read as an image of generosity, defiance, sacrifice, and the cost of assuming responsibility for what others receive. It does not prove that helping is wrong; the gift was real, and so was its value. It asks whether the gift, the cost, and the responsibility have been chosen clearly. A second figure is the wounded healer, Chiron, whose own wound never healed and who could not cure himself. Both images ask who remains responsible for how the gift is used, and what the giver has quietly agreed to carry.', reflection: 'What are you giving, what does it cost, and who remains responsible for how the gift is used?' },
     ],
     recoveryRoadmap: [
-      { stage: 1, title: 'Name the Rescue Impulse', goal: 'Identify the person, problem, consequence, emotion, or crisis creating the urge to intervene.', description: 'The impulse becomes easier to evaluate when the exact problem and desired outcome are named.', practice: 'Complete: "I want to intervene because ____. I fear that if I do not, ____."' },
-      { stage: 2, title: 'Clarify Responsibility and Consent', goal: 'Determine who owns the decision, whether help was requested, and what responsibilities cannot be transferred.', description: 'Responsibility may be shared, professional, parental, legal, emergency-based, or primarily another competent adult\u2019s. Consent and actual dependency matter.', practice: 'Write: "My responsibility," "Their responsibility," "Shared responsibility," and "Emergency responsibility."' },
-      { stage: 3, title: 'Offer Support Without Takeover', goal: 'Provide limited, specific, consent-based help that preserves the other person\u2019s agency.', description: 'Support asks what is wanted, states what is available, and leaves decisions with the appropriate person whenever safety permits.', practice: 'Ask: "Do you want listening, advice, practical help, or space?" Offer only what is requested and within capacity.' },
-      { stage: 4, title: 'Allow Safe Consequences and Limits', goal: 'Stop repeatedly blocking manageable consequences when doing so preserves harmful behavior, while continuing to protect dependents and respond to emergencies.', description: 'A consequence may support reality and responsibility. Serious preventable injury, abuse, child harm, medical danger, or death should never be treated as a lesson someone must endure.', practice: 'Identify one consequence you repeatedly prevent and ask whether stepping back would be safe, lawful, and appropriate.' },
-      { stage: 5, title: 'Build Identity Beyond Usefulness', goal: 'Develop mutual relationships, receive help, tolerate being unnecessary, and return attention to personal needs, values, work, rest, and life.', description: 'The purpose is not to stop caring. It is to become capable of connection that does not depend on crisis, dependency, or constant usefulness.', practice: 'Receive one form of help without immediate repayment and spend time on one personal goal unrelated to solving another person\u2019s problem.' },
+      { stage: 1, title: 'Name the Rescue Impulse', goal: 'Identify the person, problem, consequence, emotion, or crisis creating the urge to intervene.',        description: 'The impulse becomes easier to evaluate when the exact problem and desired outcome are named. A vague urge to help cannot be examined, and it is precisely where genuine emergencies and ordinary struggles get blurred together. A worked example: \'I want to intervene because my friend seems overwhelmed. I fear that if I do not, they will make a choice I would not make\', which separates a real risk from a difference in preference.', practice: 'Complete: "I want to intervene because ____. I fear that if I do not, ____."' },
+      { stage: 2, title: 'Clarify Responsibility and Consent', goal: 'Determine who owns the decision, whether help was requested, and what responsibilities cannot be transferred.',        description: 'Responsibility may be shared, professional, parental, legal, emergency-based, or primarily another competent adult’s. Consent and actual dependency matter, and sorting the categories keeps genuine duties from being abandoned along with the ones that were never ours. A worked example: a child’s safety is parental responsibility, a landlord’s repair is theirs, and a friend’s decision about their job is theirs to make even when a better option seems obvious.', practice: 'Write: "My responsibility," "Their responsibility," "Shared responsibility," and "Emergency responsibility."' },
+      { stage: 3, title: 'Offer Support Without Takeover', goal: 'Provide limited, specific, consent-based help that preserves the other person\u2019s agency.',        description: 'Support asks what is wanted, states what is available, and leaves decisions with the appropriate person whenever safety permits. This is what preserves agency while still allowing help to be real. A worked example: asking \'do you want listening, advice, practical help, or space?\' and then actually offering only what is requested, even when a fuller solution is visible and tempting.', practice: 'Ask: "Do you want listening, advice, practical help, or space?" Offer only what is requested and within capacity.' },
+      { stage: 4, title: 'Allow Safe Consequences and Limits', goal: 'Stop repeatedly blocking manageable consequences when doing so preserves harmful behavior, while continuing to protect dependents and respond to emergencies.',        description: 'A consequence may support reality and responsibility, while serious preventable injury, abuse, child harm, medical danger, or death should never be treated as a lesson someone must endure. The distinction between a manageable consequence and a real danger is the whole skill. A worked example: letting an adult friend face the outcome of a missed deadline is different from ignoring a credible risk of overdose, violence, or a child left in danger, where safety comes first.', practice: 'Identify one consequence you repeatedly prevent and ask whether stepping back would be safe, lawful, and appropriate.' },
+      { stage: 5, title: 'Build Identity Beyond Usefulness', goal: 'Develop mutual relationships, receive help, tolerate being unnecessary, and return attention to personal needs, values, work, rest, and life.',        description: 'The purpose is not to stop caring. It is to become capable of connection that does not depend on crisis, dependency, or constant usefulness. Relationships in which the person can also receive, need, and rest are the ones that make the pattern less necessary. A worked example: accepting help without repaying it, and spending an afternoon on a personal goal unrelated to solving anyone’s problem. Recurrence under stress is expected; the practice is to check consent and capacity a little sooner each time.', practice: 'Receive one form of help without immediate repayment and spend time on one personal goal unrelated to solving another person\u2019s problem.' },
     ],
     originalQuotes: [
       'Support preserves agency. Rescue quietly transfers it.',

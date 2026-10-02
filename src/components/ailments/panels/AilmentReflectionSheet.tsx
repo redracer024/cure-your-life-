@@ -142,13 +142,13 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-white/[0.04] cursor-pointer"
+        className="flex min-h-11 w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-white/[0.04] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300/70"
       >
-        <span className="flex items-center gap-3 min-w-0">
+        <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:gap-3">
           <ChevronDown
             className={`w-4 h-4 shrink-0 text-slate-400 transition-transform duration-300 ${open ? 'rotate-180' : ''}`}
           />
-          <span className="text-xs font-mono font-black uppercase tracking-widest text-white truncate">
+          <span className="min-w-0 flex-1 text-xs font-mono font-black uppercase tracking-widest text-white break-words">
             {group.label}
           </span>
           <span className="shrink-0 rounded-full border border-white/10 px-2 py-0.5 text-[9px] font-mono text-slate-400">
@@ -166,7 +166,7 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
             transition={{ duration: 0.25, ease: 'easeInOut' }}
             className="overflow-hidden"
           >
-            <div className="space-y-5 border-t border-white/5 p-4">
+            <div className="space-y-5 border-t border-white/5 p-4 motion-reduce:transition-none">
               {sensitive && (
                 <p className="text-[11px] font-sans italic leading-6 text-slate-500">
                   Answer only what feels useful. You can leave any question blank.
@@ -222,25 +222,22 @@ export default function AilmentReflectionSheet({
 
   const setAnswer = useCallback((stableId: string, next: string) => {
     setAnswers((prev) => {
-      const cleaned = next.trim();
-      if (!cleaned) {
+      if (!next.trim()) {
         if (!(stableId in prev)) return prev;
         const nextState = { ...prev };
         delete nextState[stableId];
         return nextState;
       }
-      if (prev[stableId] === cleaned) return prev;
-      return { ...prev, [stableId]: cleaned };
+      if (prev[stableId] === next) return prev;
+      return { ...prev, [stableId]: next };
     });
     setStatus((s) => (s === 'saved' ? 'idle' : s));
   }, []);
 
   const toggleSection = useCallback((key: string) => {
     setOpenSections((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
+      if (prev.has(key)) return new Set();
+      return new Set([key]);
     });
   }, []);
 
@@ -466,7 +463,7 @@ export default function AilmentReflectionSheet({
   }
 
   const isUpdate = existingRecordRef.current !== null;
-  const primaryLabel = isUpdate ? 'Update Reflections' : 'Save Reflections';
+  const primaryLabel = isUpdate ? 'Update Reflections' : 'Complete Session';
 
   let startIndex = 0;
   const sectionStart = new Map<string, number>();
@@ -481,19 +478,18 @@ export default function AilmentReflectionSheet({
   }
 
   return (
-    <div className="space-y-5 rounded-[2rem] border border-indigo-400/15 bg-gradient-to-br from-indigo-950/20 via-black/80 to-[#05070B] p-5 md:p-7 shadow-[0_0_45px_rgba(99,102,241,0.10)] backdrop-blur-xl">
-      <div className="flex items-center gap-2 border-b border-white/10 pb-3">
+    <div className="space-y-5 rounded-[2rem] border border-indigo-400/15 bg-gradient-to-br from-indigo-950/20 via-black/80 to-[#05070B] p-5 md:p-7 shadow-[0_0_45px_rgba(99,102,241,0.10)] backdrop-blur-xl">      <div className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-3">
         <BookOpen className="w-4 h-4 text-indigo-300" />
         <span className="text-xs font-mono font-black uppercase tracking-widest text-indigo-200">
-          Reflection Worksheet
+          Reflection Session
         </span>
-        <span className="ml-auto text-[9px] font-mono uppercase tracking-widest text-slate-500">
+        <span role="status" className="ml-auto text-[9px] font-mono uppercase tracking-widest text-slate-500">
           {answeredCount} of {totalPrompts} answered
         </span>
       </div>
 
       <p className="text-[11px] font-sans leading-6 text-slate-400">
-        These questions are for reflection, not diagnosis. Answer any that feel useful and skip the rest.
+        These questions are for reflection, not diagnosis. Answer any that feel useful and skip the rest. Your answers save as one cohesive session, not separate journal entries.
       </p>
 
       <div className="space-y-4">
@@ -512,7 +508,7 @@ export default function AilmentReflectionSheet({
       </div>
 
       <div className="flex flex-col gap-3 border-t border-white/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-h-[20px] text-[11px] font-sans">
+        <div className="min-h-[20px] text-[11px] font-sans" role="status" aria-live="polite">
           {status === 'saved' && (
             <span className="flex items-center gap-1.5 text-emerald-300">
               <CheckCircle2 className="w-3.5 h-3.5" />
@@ -538,12 +534,13 @@ export default function AilmentReflectionSheet({
 	          )}
 	        </div>
 
-        <button
-          type="button"
-          onClick={handleSave}
-          disabled={status === 'saving' || !isDirty}
-          className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-[11px] font-mono font-black uppercase tracking-widest text-white shadow-lg transition-all hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-        >
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={status === 'saving' || !isDirty}
+            className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-[11px] font-mono font-black uppercase tracking-widest text-white shadow-lg transition-all hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+          >
           {status === 'saving' ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -555,7 +552,8 @@ export default function AilmentReflectionSheet({
               <span>{primaryLabel}</span>
             </>
           )}
-        </button>
+          </button>
+        </div>
       </div>
     </div>
   );

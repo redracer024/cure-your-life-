@@ -1,0 +1,21 @@
+import { deleteMessageLabRecord, listMessageLabRecords, saveMessageLabRecord } from '../src/lib/relationships/messageLabStorage';
+import { MESSAGE_LAB_CONTRACT_VERSION, type MessageLabAnalysis } from '../src/lib/relationships/messageLabContract';
+import type { StorageLike } from '../src/lib/storage/ownerScopedStorage';
+class MemoryStorage implements StorageLike { values=new Map<string,string>(); getItem(k:string){return this.values.get(k)??null;} setItem(k:string,v:string){this.values.set(k,v);} removeItem(k:string){this.values.delete(k);} }
+let failed=0; const assert=(v:unknown,label:string)=>{if(!v){failed++;console.error(`FAIL ${label}`);}else console.log(`ok ${label}`);};
+const storage=new MemoryStorage(); const owner={kind:'user' as const,userId:'msg-owner'}; const other={kind:'user' as const,userId:'msg-other'};
+const analysis:MessageLabAnalysis={contractVersion:MESSAGE_LAB_CONTRACT_VERSION,summary:'A direct request with an impact statement.',observedCommunication:['A request is explicit.'],possibleInterpretations:[],clearOrConstructive:['Names a need.'],communicationChallenges:[],attachmentOrActivationCues:[],pressureOrConflictCues:[],ambiguityOrContradictions:[],safetyContext:{present:false,note:''},cannotDetermine:['Intent is not established.'],rewriteOptions:[]};
+const base={direction:'outgoing' as const,originalMessage:'Could we confirm plans by noon?',context:'Planning logistics',analysis};
+assert(listMessageLabRecords(owner,{},storage).status==='missing','no record exists before explicit save');
+const first=saveMessageLabRecord(owner,{...base,personId:'person_abcdefgh',relationshipType:'partner',createdAt:'2026-01-01T00:00:00.000Z'},storage);
+const second=saveMessageLabRecord(owner,{...base,direction:'incoming',originalMessage:'Let me get back to you.',personId:'person_ijklmnop',createdAt:'2026-02-01T00:00:00.000Z'},storage);
+assert(first.status==='ok'&&second.status==='ok','explicitly save analyses');
+assert(listMessageLabRecords(owner,{},storage).status==='ok'&&listMessageLabRecords(owner,{},storage).value[0].direction==='incoming','chronological newest-first history');
+assert(listMessageLabRecords(owner,{personId:'person_abcdefgh'},storage).status==='ok'&&listMessageLabRecords(owner,{personId:'person_abcdefgh'},storage).value.length===1,'person filtering');
+assert(listMessageLabRecords(owner,{direction:'outgoing'},storage).status==='ok'&&listMessageLabRecords(owner,{direction:'outgoing'},storage).value.length===1,'direction filtering');
+assert(listMessageLabRecords(other,{},storage).status==='missing','owner isolation');
+if(first.status==='ok') assert(saveMessageLabRecord(owner,{...base,id:first.value.id,originalMessage:'Edited original text',selectedRewrite:'Could we decide by noon?'},storage).status==='ok','update saved record while preserving explicit original/rewrite');
+if(first.status==='ok') assert(deleteMessageLabRecord(owner,first.value.id,storage).status==='ok','delete history record');
+const key=[...storage.values.keys()][0]; storage.setItem(key,'not json');
+assert(listMessageLabRecords(owner,{},storage).status==='invalid-data','malformed history fails safely');
+assert(failed===0,`${failed} failures`); if(failed) process.exit(1);

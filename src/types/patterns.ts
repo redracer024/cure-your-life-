@@ -10,7 +10,6 @@ export interface PatternSubPattern {
   currentCost?: string;
   whatItIsNot?: string[];
   reflectionPrompts?: string[];
-  relatedPatternIds?: string[];
   relatedResponseIds?: string[];
   safetyNote?: string;
 }

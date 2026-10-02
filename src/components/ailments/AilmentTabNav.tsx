@@ -57,7 +57,7 @@ export function AilmentTabNav({ innerTab, goToTab, enriched, hexToRgbNormalized 
                             }}
                         >
                             {/* 3D Card Face */}
-                            <div className={`absolute inset-0 rounded-[2rem] border-2 transition-all duration-500 overflow-hidden bg-black/80 backface-hidden ${active
+                            <div className={`absolute inset-0 rounded-[2rem] border-2 transition-all duration-500 overflow-hidden bg-black/0 backface-hidden ${active
                                 ? 'border-white/40 shadow-[0_0_40px_rgba(255,255,255,0.15)]'
                                 : 'border-white/10 group-hover:border-white/25'
                                 }`}

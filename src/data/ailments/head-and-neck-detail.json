@@ -228,33 +228,6 @@
         ]
       }
     },
-    "biologyPath": [
-      {
-        "title": "Mental Strain",
-        "description": "Your conscious mind runs a perpetual calculation loop trying to control future outcomes.",
-        "expandedDetails": "Overthinking triggers mild local sympathetic hypertonus in cranial fascia, signaling threat to the nervous system."
-      },
-      {
-        "title": "Trigeminal Trigger",
-        "description": "The main sensory nerve of your face and skull detects structural and biochemical strain.",
-        "expandedDetails": "The cranial trigeminal pathway fires, sending inflammatory peptide signals to surrounding blood vessels in the meninges."
-      },
-      {
-        "title": "Temporalis Spasm",
-        "description": "The flat muscles at the sides of your head lock up to protect the skull.",
-        "expandedDetails": "Sustained micro-contractions in the temporalis and suboccipital muscles result in trigger points that refer dull pain across the temples."
-      },
-      {
-        "title": "Vessel Constriction",
-        "description": "Cranial blood vessels constrict, limiting vascular clearance and locking in metabolites.",
-        "expandedDetails": "Restricted blood flow may contribute to localized minor muscle ischemia, exacerbating the sensitivity of nociceptors in the scalp."
-      },
-      {
-        "title": "The Vice-Like Band",
-        "description": "A dull, non-pulsating tightness wraps around your forehead like a tight metal helmet.",
-        "expandedDetails": "The classic tension headache is fully established, demanding that you shut off your screens and surrender your mental control grip."
-      }
-    ],
     "medical_safety": {
       "critical_alerts": [
         "Thunderclap or sudden worst headache",
@@ -1516,25 +1489,26 @@
     "id": "headache",
     "medical_safety": {
       "critical_alerts": [
-        "Sudden numbness or weakness of the face, arm, or leg (especially on one side)",
-        "Sudden confusion, trouble speaking, or understanding speech",
-        "Sudden trouble seeing in one or both eyes",
-        "Sudden trouble walking, dizziness, loss of balance, or coordination",
-        "Sudden, severe headache with no known cause ('thunderclap' headache)",
-        "New onset of facial droop or facial muscle weakness"
+        "Sudden, severe headache that reaches its worst within seconds to minutes ('thunderclap')",
+        "Headache with fever and a stiff neck, rash, or confusion",
+        "New weakness, numbness, trouble speaking, or vision change",
+        "Headache after a significant head injury",
+        "New severe headache during pregnancy or after childbirth, or a new headache after age 50",
+        "A major change in an established headache pattern",
+        "Headache with seizure, fainting, or trouble staying awake"
       ],
       "seek_immediate_care_if": [
-        "You experience sudden facial drooping, arm weakness, or slurred speech (the FAST stroke indicators)",
-        "You have a sudden, blindingly severe headache or sudden loss of vision",
-        "You experience a seizure, sudden confusion, or loss of consciousness"
+        "You have a sudden worst-ever headache, or a headache with fever and a stiff neck",
+        "You develop weakness, numbness, speech trouble, or vision loss",
+        "The headache follows a significant head injury, or comes with a seizure or loss of consciousness"
       ],
       "schedule_care_if": [
-        "You have frequent or progressively worsening headaches that interfere with sleep or work",
-        "You experience occasional mild dizziness or subtle changes in coordination or memory",
-        "You have persistent jaw pain or clicking that does not improve with stress reduction"
+        "Headaches are becoming more frequent, more severe, or are disabling",
+        "Your headache pattern changes, or a new headache begins after age 50",
+        "You need pain medication often, or headaches wake you from sleep"
       ],
-      "self_care_allowed_if": "Mild, familiar headaches or muscle tension may respond well to rest, hydration, and gentle massage.",
-      "do_not_ignore": "Sudden neurological deficits or severe headaches must be immediately evaluated to rule out stroke, aneurysm, or other brain emergencies.",
+      "self_care_allowed_if": "Rest, hydration, regular meals and sleep, trigger tracking, and safe use of over-the-counter pain relief may help familiar mild headaches when no red flags are present.",
+      "do_not_ignore": "Sudden, severe, or changing headaches can signal bleeding, infection, or another emergency and need prompt evaluation.",
       "disclaimer": "This app is for education and self-reflection only. It does not diagnose, treat, prevent, or cure disease. Seek professional medical care for diagnosis, treatment, medication decisions, or urgent symptoms."
     }
   },
@@ -4035,7 +4009,7 @@
     }
   },
   {
-    "id": "migraine",
+    "id": "migraines",
     "structuredContent": {
       "version": 1,
       "hardware": {
@@ -4292,7 +4266,7 @@
     }
   },
   {
-    "id": "impacted-wisdom-tooth",
+    "id": "wisdom-tooth-impacted",
     "structuredContent": {
       "version": 1,
       "hardware": {
@@ -4538,254 +4512,6 @@
       ],
       "self_care_allowed_if": "Gentle hygiene and safe pain support may help mild symptoms while arranging dental care.",
       "do_not_ignore": "Impacted wisdom teeth can cause infection, cysts, decay, and damage to adjacent teeth.",
-      "disclaimer": "This app is for education and self-reflection only. It does not diagnose, treat, prevent, or cure disease."
-    }
-  },
-  {
-    "id": "loss-of-balance",
-    "structuredContent": {
-      "version": 1,
-      "hardware": {
-        "hapticProfile": "Slow swaying pulse, sharp dropping lurch, long pause.",
-        "hapticPattern": [
-          2000,
-          120,
-          300,
-          3000
-        ],
-        "uiBackgroundAccent": "#6B7B8B"
-      },
-      "hero": {
-        "primaryPattern": "Loss of balance can come from inner-ear, neurologic, cardiovascular, metabolic, medication, anxiety, migraine, or neck-related causes; sudden neurologic symptoms need emergency care.",
-        "cascade": [
-          "Ground Shifts",
-          "Signal Conflicts",
-          "Body Sways",
-          "Cause Check"
-        ],
-        "tags": [
-          "#balance",
-          "#vertigo",
-          "#dizziness"
-        ],
-        "safetyPreview": "Sudden severe dizziness with weakness, numbness, face droop, slurred speech, double vision, severe headache, chest pain, fainting, or trouble walking needs emergency care."
-      },
-      "biologyPathway": [
-        {
-          "title": "Balance System",
-          "short": "Ears, eyes, nerves, brain, and blood flow coordinate balance.",
-          "detail": "Balance depends on vestibular input, vision, proprioception, brain processing, muscle response, and adequate circulation."
-        },
-        {
-          "title": "Vertigo vs Lightheadedness",
-          "short": "The feeling type matters.",
-          "detail": "Room-spinning vertigo may point toward vestibular causes; faintness may point toward blood pressure, heart rhythm, dehydration, or metabolic causes."
-        },
-        {
-          "title": "Stroke Screen",
-          "short": "Sudden neurologic symptoms are urgent.",
-          "detail": "Sudden balance loss with weakness, numbness, speech trouble, vision changes, severe headache, or trouble walking can signal stroke."
-        },
-        {
-          "title": "Fall Prevention",
-          "short": "Sit, stabilize, then investigate.",
-          "detail": "Use handrails, avoid driving, sit down during episodes, and get evaluated when symptoms are severe or recurrent."
-        }
-      ],
-      "interpretations": {
-        "clinical": {
-          "label": "Strictly Medical",
-          "title": "Dizziness, Vertigo, Balance Pathways & Emergency Screening",
-          "sections": [
-            {
-              "heading": "Stage 1 — Symptom Category",
-              "body": [
-                "Loss of balance is a symptom, not a single disease.",
-                "It can feel like spinning, faintness, floating, tilting, or unsteady walking. Very generous variety from a system designed by chaos."
-              ]
-            },
-            {
-              "heading": "Stage 2 — Cause Search",
-              "body": [
-                "Common causes include inner-ear disorders, migraine, medication effects, dehydration, anemia, blood pressure changes, heart rhythm issues, neurologic disease, anxiety, and neck-related dizziness.",
-                "Treatment depends on the cause, not the vibe."
-              ]
-            },
-            {
-              "heading": "Stage 3 — Treatment Direction",
-              "body": [
-                "Care may include vestibular rehab, positional maneuvers like Epley for BPPV, medication review, hydration/metabolic care, heart evaluation, neurology/ENT care, or fall-prevention planning.",
-                "The tower needs engineering, not motivational wobbling."
-              ]
-            },
-            {
-              "heading": "Stage 4 — Safety Check",
-              "body": [
-                "Seek emergency care for sudden severe dizziness with weakness, numbness, facial droop, speech trouble, double vision, severe headache, chest pain, fainting, new trouble walking, or confusion.",
-                "Stroke-shaped symptoms do not get a grounding exercise first."
-              ]
-            }
-          ]
-        },
-        "witty": {
-          "label": "Comedic & Witty",
-          "title": "The Leaning Tower",
-          "paragraphs": [
-            "Your body is a tower and the foundation is doing improv.",
-            "The horizon tilts, the floor lies, and the inner ear starts acting like it got its degree from a carnival ride.",
-            "Maybe it is BPPV. Maybe blood pressure. Maybe migraine. Maybe medication. Maybe stroke signs, which is where the jokes leave the building.",
-            "Stabilize the tower, check red flags, and treat the actual cause.",
-            "Stabilize the tower safely or keep pretending the floor moved out of spite. Your choice."
-          ]
-        },
-        "brutal": {
-          "label": "Brutally Honest",
-          "title": "The Unstable Ground Reality Check",
-          "paragraphs": [
-            "You may have a balance problem. You may also have a ground-and-stability pattern.",
-            "Medical first: dizziness and imbalance can be inner-ear, brain, heart, blood pressure, medication, metabolic, migraine, anxiety, or neck-related.",
-            "If weakness, numbness, slurred speech, double vision, chest pain, fainting, or severe sudden headache shows up, emergency care wins.",
-            "Symbolically, ask what ground feels unsafe.",
-            "Stabilize the tower safely or keep pretending the floor moved out of spite. Your choice."
-          ]
-        }
-      },
-      "influenceLayers": [
-        {
-          "layer": 1,
-          "title": "Kidney-Heart Imbalance",
-          "tag": "Grounding",
-          "paragraphs": [
-            "In TCM imagery, Kidney and Heart can relate to steadiness, fear, and unsettled spirit.",
-            "Medically, dizziness still gets triaged by symptoms and risk."
-          ]
-        },
-        {
-          "layer": 2,
-          "title": "Grounded One",
-          "tag": "Stability",
-          "paragraphs": [
-            "The Grounded One trusts support before moving.",
-            "The Unsteady Self needs anchoring, not shame."
-          ]
-        },
-        {
-          "layer": 3,
-          "title": "Leaning Tower",
-          "tag": "Foundation",
-          "paragraphs": [
-            "The tower image captures unstable footing.",
-            "The foundation needs actual inspection."
-          ]
-        },
-        {
-          "layer": 4,
-          "title": "Tilted World",
-          "tag": "Disorientation",
-          "paragraphs": [
-            "Dizziness distorts the world’s reliability.",
-            "A steady handhold is medicine-adjacent sanity."
-          ]
-        },
-        {
-          "layer": 5,
-          "title": "Find Footing",
-          "tag": "Reset",
-          "paragraphs": [
-            "The reset is safety, support, and cause-based care.",
-            "No wandering around heroically falling."
-          ]
-        }
-      ],
-      "reset": {
-        "title": "Foundation Repair & Fall-Safety Reset",
-        "modality": "Autonomic Downregulation",
-        "steps": [
-          "Sit down immediately if dizzy or unsteady.",
-          "Place both feet flat if safe and hold a stable surface.",
-          "Inhale through the nose for 4 seconds if comfortable.",
-          "Exhale slowly for 8 seconds.",
-          "Think: I stabilize first. I check what needs medical care before moving."
-        ]
-      },
-      "naturalSupport": {
-        "title": "Supportive Care",
-        "disclaimer": "Supportive care is not a cure. Loss of Balance may require medical evaluation, diagnosis, and condition-specific treatment.",
-        "items": [
-          {
-            "label": "Fall safety",
-            "detail": "Sit, use handrails, avoid ladders/driving during episodes, and remove trip hazards."
-          },
-          {
-            "label": "Hydration/food review",
-            "detail": "Dehydration, low blood sugar, and anemia can contribute to dizziness."
-          },
-          {
-            "label": "Medication review",
-            "detail": "Some blood pressure, sedating, ear-toxic, or other medications can worsen balance."
-          },
-          {
-            "label": "Vestibular care",
-            "detail": "BPPV and vestibular disorders may respond to maneuvers or vestibular rehab."
-          }
-        ],
-        "avoid": [
-          "Do not ignore sudden dizziness with weakness, numbness, face droop, slurred speech, double vision, severe headache, chest pain, fainting, or confusion.",
-          "Do not drive, climb, or operate machinery while dizzy."
-        ]
-      },
-      "brutalActions": [
-        "Sit down before falling.",
-        "Screen stroke/heart red flags.",
-        "Track exact dizziness type.",
-        "Stabilize one life foundation without pretending gravity is optional."
-      ]
-    },
-    "tones": {
-      "clinical": {
-        "mechanism": "Loss of balance, dizziness, or vertigo is a symptom, not a diagnosis. Causes can include BPPV, Ménière’s disease, vestibular neuritis, labyrinthitis, migraine, stroke/TIA, multiple sclerosis, Parkinson’s disease, neuropathy, orthostatic hypotension, arrhythmia, dehydration, anemia, hypoglycemia, medications, anxiety/hyperventilation, neck injury, or cervicogenic dizziness.",
-        "protocol": [
-          "Track spinning vs faintness vs unsteadiness, onset, duration, triggers, falls, hearing changes, headache, double vision, weakness, numbness, speech trouble, chest pain, palpitations, medications, hydration, blood sugar, and neck injury.",
-          "Use medical evaluation when symptoms are new, severe, progressive, persistent, recurrent, or paired with red flags.",
-          "Symbolic interpretation never replaces diagnosis, screening, emergency care, or treatment."
-        ],
-        "citations": [
-          "Educational reflection only; not a substitute for medical care."
-        ]
-      },
-      "witty": {
-        "metaphorTitle": "The Leaning Tower",
-        "metaphorText": "Your body is a tower and the foundation is doing improv.",
-        "wittyAdvice": "Stabilize the tower safely or keep pretending the floor moved out of spite. Your choice."
-      },
-      "brutal": {
-        "realityCheck": "You may have a balance problem. You may also have a ground-and-stability pattern.",
-        "protocolTitle": "STABILIZE THE TOWER",
-        "protocolSteps": [
-          "Sit safely.",
-          "Check emergency signs.",
-          "Track dizziness type.",
-          "Review meds/hydration.",
-          "Seek ENT/neuro/doctor if persistent."
-        ]
-      }
-    },
-    "medical_safety": {
-      "critical_alerts": [
-        "Sudden severe dizziness or loss of balance",
-        "Face droop, arm weakness, numbness, slurred speech, confusion, double vision, or vision loss",
-        "Chest pain, shortness of breath, fainting, irregular heartbeat, or severe weakness",
-        "Severe headache, neck stiffness, head injury, seizure, or new trouble walking",
-        "Repeated falls, inability to stand, or dehydration/low blood sugar concern"
-      ],
-      "seek_immediate_care_if": [
-        "Dizziness is sudden/severe or paired with stroke symptoms, chest pain, fainting, severe headache, head injury, seizure, or inability to walk"
-      ],
-      "schedule_care_if": [
-        "Dizziness, vertigo, imbalance, falls, hearing changes, medication concerns, or recurrent episodes persist"
-      ],
-      "self_care_allowed_if": "Sitting down, hydration, fall prevention, and trigger tracking may support mild known episodes without red flags.",
-      "do_not_ignore": "Dizziness can signal stroke, heart rhythm problems, inner-ear disease, medication effects, or serious illness.",
       "disclaimer": "This app is for education and self-reflection only. It does not diagnose, treat, prevent, or cure disease."
     }
   },

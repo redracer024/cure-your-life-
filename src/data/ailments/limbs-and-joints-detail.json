@@ -511,6 +511,246 @@
     }
   },
   {
+    "id": "osteoarthritis",
+    "structuredContent": {
+      "version": 1,
+      "hardware": {
+        "hapticProfile": "Grinding stiff resistant pulse with gradual settling and pause.",
+        "hapticPattern": [
+          2000,
+          120,
+          500,
+          3000
+        ],
+        "uiBackgroundAccent": "#6B7B7B"
+      },
+      "hero": {
+        "primaryPattern": "Osteoarthritis is a whole-joint degenerative disease involving progressive changes to articular cartilage, subchondral bone, osteophytes, synovium, and ligaments. Risk factors include age, prior joint injury, genetics, mechanical load, and obesity. Commonly affected joints include knees, hips, hands, spine, and feet.",
+        "cascade": [
+          "Cartilage Thins",
+          "Bone Remodels",
+          "Movement Stiffens",
+          "Pain Patterns Shift"
+        ],
+        "tags": [
+          "#osteoarthritis",
+          "#OA",
+          "#joints",
+          "#movement"
+        ],
+        "safetyPreview": "Sudden severe pain, major swelling, redness/warmth, fever, inability to bear weight, locking, buckling, trauma, or calf swelling needs care."
+      },
+      "biologyPathway": [
+        {
+          "title": "Whole-Joint Disease",
+          "short": "OA affects multiple joint structures, not just cartilage.",
+          "detail": "Articular cartilage thins and degrades; subchondral bone remodels and thickens; osteophytes form at joint margins; synovium can inflame; ligaments undergo structural changes over time."
+        },
+        {
+          "title": "Risk Factors",
+          "short": "Age, injury, genetics, load, and obesity can contribute.",
+          "detail": "Common risk factors are age, prior joint injury, genetics, mechanical load, and obesity. Commonly affected joints include knees, hips, hands, spine, and feet."
+        },
+        {
+          "title": "Pain Patterns",
+          "short": "Pain is often activity-related, but patterns can shift.",
+          "detail": "Pain often worsens with use and improves with rest, especially earlier in the condition. Some people experience rest pain or nighttime discomfort. Morning stiffness is usually brief. Crepitus, reduced range of motion, and joint enlargement are common."
+        },
+        {
+          "title": "Imaging-Pain Mismatch",
+          "short": "X-ray severity and pain severity do not always match.",
+          "detail": "A joint can look severely affected on X-ray and cause little pain, or appear relatively normal and be highly symptomatic. This mismatch is important."
+        },
+        {
+          "title": "Nervous System Involvement",
+          "short": "Once pain begins, guarding and sensitization can amplify it.",
+          "detail": "Muscles may tighten, gait may change, movements may be avoided. A feedback loop of pain, fear, guarding, reduced movement, and increased sensitivity can develop. Sleep disruption, mood, and catastrophizing can lower pain thresholds."
+        }
+      ],
+      "interpretations": {
+        "clinical": {
+          "label": "Strictly Medical",
+          "title": "Whole-Joint Degeneration & Pain Cascade",
+          "sections": [
+            {
+              "heading": "Stage 1 — What Osteoarthritis Actually Is",
+              "body": [
+                "Osteoarthritis is a whole-joint disease. It is not simply \"cartilage wearing out.\" It involves progressive changes to multiple joint structures: articular cartilage thins and can degrade; subchondral bone remodels and may thicken; osteophytes (bone spurs) form at joint margins; synovium can become inflamed; and ligaments can undergo structural changes over time.",
+                "The most common risk factors are age, prior joint injury, genetics, and mechanical load. Obesity can contribute through both load and systemic inflammation. Commonly affected joints include the knees, hips, hands, spine, and feet."
+              ]
+            },
+            {
+              "heading": "Stage 2 — Pain Patterns",
+              "body": [
+                "Pain is often activity-related, particularly earlier in the condition — worsening with use and improving with rest. But patterns can shift over time; some people experience rest pain or nighttime discomfort. Morning stiffness is usually brief. Crepitus, reduced range of motion, and joint enlargement are common.",
+                "Imaging severity and pain severity do not always match. A joint can look severely affected on X-ray and cause little pain, or appear relatively normal and be highly symptomatic. This mismatch is important."
+              ]
+            },
+            {
+              "heading": "Stage 3 — Why Pain Is Not Just the X-Ray",
+              "body": [
+                "Once pain begins, the nervous system gets involved. Muscles around the joint may tighten without your noticing. You may shift your weight, change your gait, hold your breath, or avoid certain movements. This guarding is a sensible short-term response. It can become a problem when it persists beyond the original need.",
+                "Pain research describes a feedback loop. Pain leads to fear. Fear leads to guarding and avoidance. Guarding and avoidance lead to reduced movement, stiffness, and deconditioning. Reduced movement can increase sensitivity and reduce function, which leads to more pain — and more fear. The nervous system may learn to brace before you even attempt a movement, because it remembers that the movement hurt last time.",
+                "Sleep disruption lowers pain thresholds. Mood changes how you interpret sensation. Catastrophizing — interpreting pain signals as threat — is associated with worse pain and greater disability. Sensitization can make less mechanical stress sufficient to trigger pain. This changes pain experience and responsiveness, not the underlying diagnosis or structural osteoarthritis itself. The joint may be the same, but the nervous system's response to it has become more reactive."
+              ]
+            },
+            {
+              "heading": "Stage 4 — Psychosomatic & Metaphysical Models",
+              "body": [
+                "Several frameworks offer deeper interpretations of OA pain. These are not interchangeable with rheumatology, but they are part of the whole-person landscape.",
+                "John Sarno, a physician at NYU's Rusk Institute, proposed that many cases of chronic musculoskeletal pain — including pain attributed to osteoarthritis and degenerative joint findings — arise from unconscious emotional conflict rather than structural pathology. He argued that the structural abnormalities seen on imaging are often incidental findings present in many people who are not in pain. Within his TMS model, repressed rage, perfectionism, and what he called \"goodism\" create internal pressure, and the autonomic nervous system produces mild oxygen deprivation in soft tissue, generating pain that distracts from threatening emotions. His therapeutic approach involved education about the theory, journaling about emotional conflicts, and a return to normal activity.",
+                "Marc Sopher, a physician who worked within the Sarno tradition, described a spectrum from purely structural pain to purely psychosomatic pain, with many cases falling somewhere in between. He emphasized conditioned expectation as a pain amplifier.",
+                "Cyndi Dale, an author in the energy-healing tradition, teaches a specific osteoarthritis model. In her system, osteoarthritis arises from stuck emotion — commonly anger — that begins in the third chakra and bonds with inherited or generational limiting beliefs associated with the tenth chakra. The twelfth chakra then routes this energetic pattern into the joints. Dale distinguishes this from rheumatoid arthritis, which she attributes to a different energetic mechanism. Her work is a metaphysical system, not biomedical immunology.",
+                "Alfred Adler's broader concept of \"organ dialect\" — the idea that symptoms can express what cannot be consciously expressed — offers another historical lens. A joint that refuses to move might symbolically represent an aspect of life that feels stuck. But Adler had no specific osteoarthritis doctrine; this is a general psychosomatic frame.",
+                "Across these very different interpretive systems — Sarno's psychosomatic model, Dale's energetic framework, Adler's organ dialect — recurring themes emerge: pressure, anger, perfectionism, responsibility, feeling trapped, loss of capability, difficulty adapting. These recurring themes are not an established medical cause of OA and do not represent agreement among the frameworks. They are themes available for reflection, not a unified root-cause theory."
+              ]
+            },
+            {
+              "heading": "Stage 5 — BodySignal Reflection",
+              "body": [
+                "The BodySignal lenses do not choose among these frameworks. They offer symbolic reflections for the lived experience.",
+                "The Rusty Gate is an image for joint stiffness — not as a diagnosis, but as a question. What are you trying to open that feels stuck? What conditions would make movement easier? What are you guarding that may no longer need guarding?",
+                "The Worn Path describes a route that was once easy to travel and has become uneven. You used to walk it without thought. Now each step requires attention, pacing, and sometimes a different route. The question is not whether the path was once easier. It is: how do you move forward when the ground has changed? You can keep walking the old way and stumble. Or you can learn a new stride — slower, more deliberate, with more support — and still reach where you need to go.",
+                "Osteoarthritis is physical. Its severity, progression, and treatment depend on biology. The emotional, symbolic, and nervous-system layers exist alongside that fact, not instead of it.",
+                "BodySignal also includes optional Traditional Chinese Medicine and Ayurveda perspectives for users who want those frameworks."
+              ]
+            }
+          ]
+        },
+        "witty": {
+          "label": "Comedic & Witty",
+          "title": "The Municipal Joint Authority",
+          "paragraphs": [
+            "Welcome to the Municipal Joint Authority, the public infrastructure department responsible for every bend, hinge, turn, and pivot in your body.",
+            "The authority operates a network of interchanges, bridges, and drawbridges. Major hubs include the Hip-Waist Connector, the Knee-Overpass Complex, the Finger-Hinge District, and the Spine-Rail Corridor. For most of your life, the authority functioned reasonably well. Maintenance was routine. Traffic moved. No one thought about infrastructure because that's the point of infrastructure.",
+            "Then the infrastructure changed. Not dramatically. Not all at once. But over time, the road surfaces altered. The supports remodeled. A couple of hinges developed opinions. Gary from Lubrication, the one guy who actually kept things moving, apparently stopped answering emails around 2017 and nobody replaced him.",
+            "This is osteoarthritis. Not a conspiracy. Just a changing system with a maintenance budget that never caught up.",
+            "The road surface is not what it was. The bridge supports have settled. The gate still opens, but it catches on something now. Sometimes it opens easily. Sometimes it doesn't. The system is not broken. It is different. And it requires a different approach.",
+            "The Psychology Division has an annoying but relevant observation. When the system protests, the body braces. When the body braces, the joint moves less. When it moves less, it gets stiffer. When it gets stiffer, it protests more. This is not a plot. It is just the nervous system learning that certain movements cause discomfort and trying to protect you — like a security guard who once saw a pothole swallow a tire and now treats every crack in the pavement as a potential catastrophe.",
+            "Then there is the Maintenance Supervisor's personality. The supervisor believes that if you just try harder, the infrastructure will comply. If you push through the protest, the joint will eventually cooperate. If you refuse to ask for help, you are proving your strength. This is not management. This is stubbornness wearing a hard hat.",
+            "The real problem is not that the system is broken. It is that the system is different. The bridge does not carry traffic the same way it did twenty years ago. The gate no longer swings on its original hinges. The path is worn. You can yell at the infrastructure, demand it behave like the past, and keep trying to force it open. Or you can adapt. Oil the gate. Find a new route. Use both hands. Let someone else carry something for once.",
+            "The Maintenance Department is finally acknowledging that the system needs a different approach. Not surrender. Just a more realistic plan."
+          ]
+        },
+        "brutal": {
+          "label": "Brutally Honest",
+          "title": "The Infrastructure Reality Check",
+          "paragraphs": [
+            "Let's start with something you already know but may not want to acknowledge. The osteoarthritis is real. It is not a metaphor. It is not a punishment. It is not a message from the universe. You did not cause it by being stubborn, by suppressing anger, or by refusing to adapt. Your personality did not wear down your cartilage. The biology is the biology.",
+            "That said, how you live with it is shaped by something. You can keep pretending that doing everything yourself is strength. You can keep white-knuckling through every limitation. You can refuse help, refuse to adapt, refuse to acknowledge that the body has changed.",
+            "Personality traits — stubbornness, perfectionism, refusing help — did not cause osteoarthritis. But the responses that flow from them can make living with it a hell of a lot harder: repeated overdoing, complete avoidance, deconditioning, unnecessary guarding, refusing support. Those can affect pain, function, confidence, and daily disability.",
+            "You do not get bonus points for suffering quietly. You do not get a medal for refusing to ask for help. You do not earn extra cartilage by proving you can still do what you did ten years ago. The body is not impressed by endurance theater.",
+            "There is a difference between refusing to quit and refusing to adapt. One is strength. The other is a demand that the present be the past.",
+            "You wouldn't take a high-mileage truck with a rebuilt front end, hook it to the same load it hauled fifteen years ago, ignore every new noise, and call that discipline. Yet people do basically that shit to their own bodies. Then they're confused when things get worse.",
+            "Sarno proposed that some pain attributed to osteoarthritis is not from the joint changes but from unconscious emotional conflict. His model is not established orthopedics. But the question it raises is worth examining: what are you holding that you could release, not to cure the OA, but to live with it more freely?",
+            "The BodySignal lenses ask similar questions without pretending they explain joint pathology. The Rusty Gate is a symbol for what feels stuck. Not a diagnosis. An image. What threshold are you trying to open that will not budge? The Worn Path is a question about movement. The path is different now. You can keep trying to walk it the old way and keep stumbling. Or you can learn a new stride. Slower. More deliberate. With more support.",
+            "You do not need to accept suffering. You do not need to accept untreated pain. You do need to accept that the body changes, and that fighting every change is not the same as dignity. Dignity is adapting without abandoning yourself. Flexibility does not mean collapse. Yielding does not mean surrender. You can bend without breaking."
+          ]
+        }
+      },
+      "reset": {
+        "title": "Bend Without Breaking — Clinical Grounding",
+        "modality": "Autonomic Downregulation + Reflective Pacing",
+        "steps": [
+          "Sit or lie in a supported position. Take three easy breaths without forcing depth.",
+          "Notice where you are bracing — jaw, shoulders, hands, abdomen, or around an affected joint. You do not need to force relaxation. Just notice.",
+          "Distinguish support from force. Is there a way to move through the next task that works with your current capacity rather than against it?",
+          "Choose one thing today that can be adapted rather than forced. Name it quietly.",
+          "End with: \"I can meet limitation without surrendering to it, and without fighting it.\""
+        ]
+      },
+      "naturalSupport": {
+        "title": "Supportive Care",
+        "disclaimer": "Supportive care is not a cure. Osteoarthritis may require medical evaluation, diagnosis, and condition-specific treatment.",
+        "items": [
+          {
+            "label": "Diagnosis first",
+            "detail": "OA needs different evaluation and management than inflammatory arthritis, gout, infection, or injury."
+          },
+          {
+            "label": "Gentle movement",
+            "detail": "Range-of-motion and strengthening can support function when safe."
+          },
+          {
+            "label": "Weight/load management",
+            "detail": "Weight management and activity modification can reduce joint load."
+          },
+          {
+            "label": "Heat or cold",
+            "detail": "Heat may reduce stiffness; cold may reduce swelling after activity."
+          },
+          {
+            "label": "Pain pacing",
+            "detail": "Pacing activities and avoiding overdoing can help manage symptoms over time."
+          }
+        ],
+        "avoid": [
+          "Do not ignore sudden severe pain, major swelling, redness/warmth, fever, inability to bear weight, locking, buckling, trauma, or rapidly worsening symptoms.",
+          "Do not treat OA as simply 'wear and tear' without evaluation if symptoms are severe, worsening, or paired with red flags."
+        ]
+      },
+      "brutalActions": [
+        "Get a clear diagnosis.",
+        "Move gently instead of freezing solid.",
+        "Do not ignore red flags.",
+        "Adapt one movement today.",
+        "Bend without breaking."
+      ]
+    },
+    "tones": {
+      "clinical": {
+        "mechanism": "Osteoarthritis is a whole-joint degenerative disease involving progressive changes to articular cartilage, subchondral bone, osteophytes, synovium, and ligaments. Risk factors include age, prior joint injury, genetics, mechanical load, and obesity. Commonly affected joints include knees, hips, hands, spine, and feet.",
+        "protocol": [
+          "Track joint pain pattern, activity relation, morning stiffness duration, crepitus, range of motion, joint enlargement, swelling, redness, warmth, trauma, and function changes.",
+          "Seek care for sudden severe pain, major swelling, redness/warmth, fever, inability to bear weight, locking, buckling, or trauma.",
+          "Do not ignore red flags or treat progressive symptoms as simply 'getting old' without evaluation."
+        ],
+        "citations": [
+          "Educational reflection only; not a substitute for rheumatology or orthopedic care."
+        ]
+      },
+      "witty": {
+        "metaphorTitle": "The Municipal Joint Authority",
+        "metaphorText": "Your joints are public infrastructure with a maintenance budget that never caught up. The system is not broken. It is different. And it requires a different approach.",
+        "wittyAdvice": "Oil the gate, find a new route, use both hands, and stop treating infrastructure protest like a motivational issue."
+      },
+      "brutal": {
+        "realityCheck": "The osteoarthritis is real. It is not a metaphor, punishment, or message from the universe. You did not cause it by being stubborn. But how you live with it is shaped by something.",
+        "protocolTitle": "Bend Without Breaking — Brutal Grounding",
+        "protocolSteps": [
+          "Stop trying to fistfight depreciation for two minutes.",
+          "Notice what you're clenching. Jaw, shoulders, hands, abdomen, around an affected joint. Just notice.",
+          "Identify one thing you are insisting on doing the old way.",
+          "Choose one concrete adaptation. One thing you can do differently today.",
+          "Where could support make sense? A tool. A rest. Another person.",
+          "You don't have to prove you're unchanged. You have to figure out how to keep moving."
+        ]
+      }
+    },
+    "medical_safety": {
+      "critical_alerts": [
+        "Sudden severe pain, major swelling, redness/warmth, fever",
+        "Inability to bear weight, locking, buckling, or trauma",
+        "Rapidly worsening pain or function loss",
+        "Night pain that disrupts sleep without clear cause",
+        "Systemic symptoms with joint pain: fever, chills, unexplained weight loss"
+      ],
+      "seek_immediate_care_if": [
+        "A joint is hot, red, severely painful, swollen, or paired with fever",
+        "Joint pain follows major trauma or you cannot bear weight/use the joint",
+        "Symptoms suggest infection, fracture, or serious inflammatory flare"
+      ],
+      "schedule_care_if": [
+        "Joint pain persists, recurs, limits function, or includes stiffness/swelling",
+        "Morning stiffness, progressive symptoms, or functional decline are present",
+        "You need diagnosis, imaging, labs, rheumatology, orthopedic, or medication planning"
+      ],
+      "self_care_allowed_if": "Gentle movement, heat/cold, rest/activity balance, pacing, and tracking may support mild known osteoarthritis without red flags.",
+      "do_not_ignore": "Osteoarthritis is not simply 'wear and tear.' Progressive pain, swelling, red flags, or worsening function needs evaluation.",
+      "disclaimer": "This app is for education and self-reflection only. It does not diagnose, treat, prevent, or cure disease."
+    }
+  },
+  {
     "id": "carpal-tunnel",
     "structuredContent": {
       "version": 1,
@@ -766,28 +1006,379 @@
     }
   },
   {
+    "id": "gout",
+    "structuredContent": {
+      "version": 1,
+      "interpretations": {
+        "clinical": {
+          "label": "Strictly Medical",
+          "title": "Crystal-Induced Inflammatory Arthritis & Threshold Phenomena",
+          "sections": [
+            {
+              "heading": "Stage 1 — What Gout Actually Is",
+              "body": [
+                "Gout is a crystal-induced inflammatory arthritis.",
+                "It develops when monosodium urate crystals accumulate in and around joints and other tissues. Hyperuricemia, meaning elevated uric acid in the blood, makes crystal formation more likely, but high uric acid alone does not automatically mean someone has gout.",
+                "The classic attack is sudden, intensely painful, red, hot, and swollen. The base of the big toe is famous for it, but ankles, knees, fingers, wrists, and elbows can also be affected.",
+                "Between attacks, a person may feel completely normal. That quiet period is called intercritical gout.",
+                "If urate remains elevated over time, crystals can continue accumulating. Tophi, visible or palpable deposits of urate crystals, may eventually form, and chronic gout can damage joints and contribute to kidney stones or other renal problems.",
+                "A serum uric-acid level can be normal during an acute attack, so one blood test does not rule gout out. When the diagnosis is uncertain, joint-fluid analysis can identify urate crystals and help distinguish gout from other causes of a hot swollen joint.",
+                "That distinction matters because septic arthritis, an infection inside a joint, can look a lot like gout and requires urgent treatment.",
+                "Long-term treatment is not only about surviving the next flare. Urate-lowering therapy may be needed to reduce the underlying crystal burden and prevent future damage."
+              ]
+            },
+            {
+              "heading": "Stage 2 — Pain, Fear, and the Blame Problem",
+              "body": [
+                "A gout flare can hurt so badly that even light contact with the joint feels intolerable.",
+                "That kind of pain teaches the nervous system quickly.",
+                "After one severe attack, a small sensation in the toe can become:",
+                "\"Is it starting again?\"",
+                "A meal becomes suspicious.",
+                "A drink becomes suspicious.",
+                "A long day becomes suspicious.",
+                "The person may begin monitoring food, hydration, alcohol, movement, and every tiny joint sensation with the intensity of someone trying to prevent a bomb from going off.",
+                "Some caution is useful.",
+                "Constant self-surveillance is exhausting.",
+                "Gout also carries an unusually heavy moral stereotype.",
+                "For centuries it was portrayed as the \"disease of kings,\" associated with rich food, alcohol, greed, indulgence, and gluttony.",
+                "Those cultural associations have survived much longer than they deserved to.",
+                "Diet and alcohol can influence risk and trigger flares, but genetics, kidney urate handling, medications, metabolic factors, hydration, and other biology matter too.",
+                "One dinner did not manufacture years of crystal burden overnight.",
+                "Shame does not improve urate metabolism.",
+                "And food guilt does not dissolve crystals.",
+                "Fear, stress, poor sleep, stigma, and self-blame can change how a person experiences and manages gout.",
+                "They do not create monosodium urate crystals through personality or emotion."
+              ]
+            },
+            {
+              "heading": "Stage 3 — Psychosomatic, Metaphysical, and Conflict-Decoding Models",
+              "body": [
+                "There is very little strong historical psychosomatic literature specific to gout.",
+                "Franz Alexander's rheumatoid-arthritis theory does not belong here.",
+                "John Sarno did not develop a gout-specific TMS model, and crystal-proven gout should not be reinterpreted as a purely mindbody pain syndrome.",
+                "Modern metaphysical practitioners do make gout-specific claims.",
+                "Heather McKean's Mind Change framework links gout with suppressed anger, resentment, guilt, perfectionism, control, authority conflict, carrying other people's burdens, and feeling unable to move forward. Within that framework, the physical crystals are interpreted symbolically as emotional material becoming hardened or \"crystallized.\"",
+                "That is a metaphysical causal interpretation, not biomedical crystal chemistry.",
+                "Another gout-specific spiritual source links gout with stress, intense pressure, heavy responsibility, feeling stuck, and difficulty releasing the past. It also places symbolic emphasis on the kidneys, liver, solar plexus, and stress-response systems.",
+                "Biodecoding provides another distinct gout-specific interpretation.",
+                "One Spanish-language biodecoding source describes gout through themes of bone revaluation, stress involving the body's \"collectors,\" financial insecurity, and the phrase:",
+                "\"I don't want to lose even one drop.\"",
+                "Within that framework, liquid becomes symbolically associated with liquidity or money, so retaining the \"drop\" is interpreted as retaining resources, security, or financial control.",
+                "The same source also describes dominance, impatience, anger, rigidity, and resistance to change.",
+                "These are causal or symbolic claims inside those systems.",
+                "They are not established explanations for urate metabolism or crystal deposition.",
+                "Across these metaphysical systems, recurring themes include:",
+                "anger that has nowhere to go, pressure, control, scarcity, holding on, fear of loss, rigidity, responsibility, and feeling stuck.",
+                "Those themes may be useful for reflection.",
+                "They are not proof that someone emotionally caused their gout."
+              ]
+            },
+            {
+              "heading": "Stage 4 — BodySignal Reflection",
+              "body": [
+                "**The Threshold**",
+                "Gout has an unusually literal threshold built into its biology.",
+                "For a long time, nothing may appear to be happening.",
+                "Uric acid circulates.",
+                "The person feels fine.",
+                "Life continues.",
+                "Then conditions cross a line where crystals can form or existing deposits provoke an inflammatory response.",
+                "Suddenly the quiet system becomes very loud.",
+                "That makes **The Threshold** useful as a reflection image.",
+                "Not because emotional pressure creates urate crystals.",
+                "Because human lives also contain thresholds.",
+                "There are limits we notice.",
+                "And limits we ignore until something forces the issue.",
+                "The question is not:",
+                "\"What emotional buildup caused my gout?\"",
+                "A better question is:",
+                "\"Where in my life do I only respond once something becomes unbearable?\"",
+                "",
+                "**The Crystal Line**",
+                "Gout also gives us a second image grounded directly in its physical reality.",
+                "Something dissolved and invisible can cross a concentration threshold and become solid.",
+                "What was previously unnoticed becomes sharp, tangible, and impossible to ignore.",
+                "That does not mean anger \"turned into crystals.\"",
+                "It raises a reflective question:",
+                "What in your life tends to remain invisible until it becomes impossible to ignore?",
+                "A need?",
+                "A limit?",
+                "Exhaustion?",
+                "Money pressure?",
+                "Resentment?",
+                "Pain?",
+                "The metaphor is not the diagnosis.",
+                "It is simply a way of asking whether you tend to notice important signals early or only once they become loud.",
+                "",
+                "**The Silence Between**",
+                "Gout can disappear from awareness between attacks.",
+                "No pain.",
+                "No swelling.",
+                "No emergency.",
+                "That quiet can feel like the problem is gone.",
+                "But absence of pain does not necessarily mean absence of the underlying process.",
+                "The same thing happens outside medicine.",
+                "A problem can stop shouting without actually being resolved.",
+                "The reflection is not to become hypervigilant.",
+                "It is to learn the difference between peace and postponement.",
+                "*BodySignal also includes optional Ayurveda and Traditional Chinese Medicine perspectives for users who want those frameworks*."
+              ]
+            }
+          ]
+        },
+        "witty": {
+          "label": "Comedic & Witty",
+          "title": "Urate Logistics",
+          "paragraphs": [
+            "Welcome to Urate Logistics.",
+            "It is a warehouse operation.",
+            "Production creates uric acid.",
+            "Shipping is supposed to move enough of it out.",
+            "Simple business model.",
+            "Unfortunately, Shipping and Receiving have apparently been managed by the same exhausted guy named Gary since 1997.",
+            "Gary has a system.",
+            "The system is:",
+            "\"Put it over there.\"",
+            "For years, this works surprisingly well.",
+            "Boxes arrive.",
+            "Boxes leave.",
+            "Some extra inventory sits around.",
+            "Nobody panics.",
+            "Then somebody notices the warehouse has quietly exceeded capacity.",
+            "\"What are those?\"",
+            "\"Boxes.\"",
+            "\"Why are they pointy?\"",
+            "\"They weren't pointy before.\"",
+            "Fantastic.",
+            "Apparently excess inventory has started organizing itself into microscopic crystals.",
+            "Management responds appropriately by sending in the immune system.",
+            "Unfortunately, the immune system has the conflict-resolution skills of a drunk SWAT team.",
+            "\"FOREIGN OBJECT!\"",
+            "\"It is literally our own warehouse inventory.\"",
+            "\"DOESN'T MATTER. DEPLOY INFLAMMATION.\"",
+            "Now the big toe is red, swollen, hot, and furious because apparently the entire corporate failure had to happen in the smallest possible location.",
+            "The toe would like to file a complaint.",
+            "The bedsheet touches it.",
+            "The toe files seventeen complaints.",
+            "Someone walks past the bedroom.",
+            "The toe somehow considers this provocative.",
+            "Then the flare ends.",
+            "Management holds a meeting.",
+            "\"Excellent. Problem solved.\"",
+            "Gary quietly places another box on the shelf.",
+            "This is where gout gets sneaky.",
+            "The warehouse can look peaceful while the inventory problem is still sitting there.",
+            "No sirens.",
+            "No swollen toe.",
+            "No reason to think about urate.",
+            "Until the next quarterly surprise.",
+            "And then comes the public-relations department.",
+            "They have one explanation:",
+            "\"You ate steak.\"",
+            "Helpful.",
+            "Apparently genetics, kidneys, medications, metabolism, years of accumulation, and the basic chemistry of urate can all go home because Susan saw you eat shrimp Saturday.",
+            "A meal can matter.",
+            "Alcohol can matter.",
+            "Hydration can matter.",
+            "But one plate of food did not personally construct an underground crystal empire overnight.",
+            "That is **The Threshold**.",
+            "The warehouse can absorb increasing inventory until suddenly it cannot.",
+            "That is **The Crystal Line**.",
+            "Something invisible crosses a physical boundary and becomes solid enough to cause chaos.",
+            "And that is **The Silence Between**.",
+            "Just because Gary stopped setting off the alarm does not mean Gary fixed inventory control.",
+            "The goal is not to spend your life terrified of every sandwich.",
+            "The goal is to manage the warehouse before the toe has to declare a state of emergency."
+          ]
+        },
+        "brutal": {
+          "label": "Brutally Honest",
+          "title": "The Character Indictment Trap",
+          "paragraphs": [
+            "Gout already hurts enough without turning it into a character indictment.",
+            "You do not need to spend the flare conducting a criminal investigation into the cheeseburger you ate Thursday.",
+            "Food matters.",
+            "Alcohol can matter.",
+            "Weight can matter.",
+            "Hydration matters.",
+            "Kidney function matters.",
+            "Medication matters.",
+            "Genetics matters.",
+            "Metabolism matters.",
+            "The human body, annoyingly, continues to be more complicated than one guilty dinner.",
+            "The \"disease of kings\" stereotype has done an impressive amount of damage for something that belongs in a medieval cartoon.",
+            "Gout is not divine punishment for enjoying steak.",
+            "It is not proof that you are greedy.",
+            "It is not proof that you lack discipline.",
+            "And you did not acquire a defective personality because your big toe currently feels like it was packed with broken glass.",
+            "Metaphysical systems may tell you to explore anger, control, resentment, scarcity, pressure, or difficulty letting go.",
+            "Fine.",
+            "Explore them.",
+            "Maybe there is something useful there.",
+            "But do not turn reflection into another fucking accusation.",
+            "If you are angry, work with the anger.",
+            "If you are controlling everything because life feels unsafe, look at that.",
+            "If you are carrying responsibilities that should belong to three other people, deal with that too.",
+            "None of those things changes the fact that gout involves urate crystals.",
+            "You are allowed to have emotional patterns and a metabolic disease at the same time without making one morally responsible for the other.",
+            "Then there is the between-flare stupidity.",
+            "The toe stops hurting.",
+            "Suddenly the whole situation becomes ancient history.",
+            "Medication starts looking optional.",
+            "Hydration gets forgotten.",
+            "Follow-up becomes something Future You can deal with.",
+            "Future You would like current You to stop volunteering them for emergency toe duty.",
+            "Feeling fine between attacks is not proof the underlying crystal problem disappeared.",
+            "And waiting for pain to become unbearable before responding to something is a habit worth examining far beyond gout.",
+            "That is **The Threshold**.",
+            "You don't have to wait until everything is on fire before you admit there is a problem.",
+            "That is **The Crystal Line**.",
+            "Something can be invisible and still be accumulating.",
+            "And that is **The Silence Between**.",
+            "Quiet is not always the same thing as resolved.",
+            "So stop using guilt as treatment.",
+            "Stop apologizing for food.",
+            "Stop treating every flare like evidence that you failed some invisible health morality exam.",
+            "And stop pretending repeated gout attacks are just annoying episodes that disappear once the swelling goes down.",
+            "Your body is giving you information.",
+            "Use it.",
+            "Do not sentence yourself with it."
+          ]
+        }
+      },
+      "reset": {
+        "title": "Below the Threshold",
+        "modality": "Pressure + Response Check",
+        "steps": [
+          "Sit somewhere supported.",
+          "Notice what feels urgent right now.",
+          "Then ask: \"What have I been waiting to become unbearable before I respond to it?\"",
+          "Do not search for a hidden emotional cause of gout.",
+          "Look for one ordinary area of life where you may be waiting too long to act.",
+          "Pain. Rest. Money. Stress. A boundary. A conversation. A medical need.",
+          "Choose one small response you can make before the problem crosses another threshold.",
+          "I can respond before something has to become unbearable."
+        ]
+      },
+      "tones": {
+        "clinical": {
+          "mechanism": "Gout is a crystal-induced inflammatory arthritis.",
+          "protocol": [
+            "Sit somewhere supported.",
+            "Notice what feels urgent right now.",
+            "Then ask: \"What have I been waiting to become unbearable before I respond to it?\"",
+            "Do not search for a hidden emotional cause of gout.",
+            "Look for one ordinary area of life where you may be waiting too long to act.",
+            "Pain. Rest. Money. Stress. A boundary. A conversation. A medical need.",
+            "Choose one small response you can make before the problem crosses another threshold.",
+            "I can respond before something has to become unbearable."
+          ],
+          "citations": [
+            "Educational reflection only; not a substitute for medical care."
+          ]
+        },
+        "witty": {
+          "metaphorTitle": "Urate Logistics",
+          "metaphorText": "Welcome to Urate Logistics.\n\nIt is a warehouse operation.\n\nProduction creates uric acid.\n\nShipping is supposed to move enough of it out.\n\nSimple business model.\n\nUnfortunately, Shipping and Receiving have apparently been managed by the same exhausted guy named Gary since 1997.\n\nGary has a system.\n\nThe system is:\n\n\"Put it over there.\"\n\nFor years, this works surprisingly well.\n\nBoxes arrive.\n\nBoxes leave.\n\nSome extra inventory sits around.\n\nNobody panics.\n\nThen somebody notices the warehouse has quietly exceeded capacity.\n\n\"What are those?\"\n\n\"Boxes.\"\n\n\"Why are they pointy?\"\n\n\"They weren't pointy before.\"\n\nFantastic.\n\nApparently excess inventory has started organizing itself into microscopic crystals.\n\nManagement responds appropriately by sending in the immune system.\n\nUnfortunately, the immune system has the conflict-resolution skills of a drunk SWAT team.\n\n\"FOREIGN OBJECT!\"\n\n\"It is literally our own warehouse inventory.\"\n\n\"DOESN'T MATTER. DEPLOY INFLAMMATION.\"\n\nNow the big toe is red, swollen, hot, and furious because apparently the entire corporate failure had to happen in the smallest possible location.\n\nThe toe would like to file a complaint.\n\nThe bedsheet touches it.\n\nThe toe files seventeen complaints.\n\nSomeone walks past the bedroom.\n\nThe toe somehow considers this provocative.\n\nThen the flare ends.\n\nManagement holds a meeting.\n\n\"Excellent. Problem solved.\"\n\nGary quietly places another box on the shelf.\n\nThis is where gout gets sneaky.\n\nThe warehouse can look peaceful while the inventory problem is still sitting there.\n\nNo sirens.\n\nNo swollen toe.\n\nNo reason to think about urate.\n\nUntil the next quarterly surprise.\n\nAnd then comes the public-relations department.\n\nThey have one explanation:\n\n\"You ate steak.\"\n\nHelpful.\n\nApparently genetics, kidneys, medications, metabolism, years of accumulation, and the basic chemistry of urate can all go home because Susan saw you eat shrimp Saturday.\n\nA meal can matter.\n\nAlcohol can matter.\n\nHydration can matter.\n\nBut one plate of food did not personally construct an underground crystal empire overnight.\n\nThat is **The Threshold**.\n\nThe warehouse can absorb increasing inventory until suddenly it cannot.\n\nThat is **The Crystal Line**.\n\nSomething invisible crosses a physical boundary and becomes solid enough to cause chaos.\n\nAnd that is **The Silence Between**.\n\nJust because Gary stopped setting off the alarm does not mean Gary fixed inventory control.\n\nThe goal is not to spend your life terrified of every sandwich.\n\nThe goal is to manage the warehouse before the toe has to declare a state of emergency.",
+          "wittyAdvice": "You are not rebuilding the warehouse tonight. You are just finally checking inventory."
+        },
+        "brutal": {
+          "realityCheck": "Gout already hurts enough without turning it into a character indictment.\n\nYou do not need to spend the flare conducting a criminal investigation into the cheeseburger you ate Thursday.\n\nFood matters.\n\nAlcohol can matter.\n\nWeight can matter.\n\nHydration matters.\n\nKidney function matters.\n\nMedication matters.\n\nGenetics matters.\n\nMetabolism matters.\n\nThe human body, annoyingly, continues to be more complicated than one guilty dinner.\n\nThe \"disease of kings\" stereotype has done an impressive amount of damage for something that belongs in a medieval cartoon.\n\nGout is not divine punishment for enjoying steak.\n\nIt is not proof that you are greedy.\n\nIt is not proof that you lack discipline.\n\nAnd you did not acquire a defective personality because your big toe currently feels like it was packed with broken glass.\n\nMetaphysical systems may tell you to explore anger, control, resentment, scarcity, pressure, or difficulty letting go.\n\nFine.\n\nExplore them.\n\nMaybe there is something useful there.\n\nBut do not turn reflection into another fucking accusation.\n\nIf you are angry, work with the anger.\n\nIf you are controlling everything because life feels unsafe, look at that.\n\nIf you are carrying responsibilities that should belong to three other people, deal with that too.\n\nNone of those things changes the fact that gout involves urate crystals.\n\nYou are allowed to have emotional patterns and a metabolic disease at the same time without making one morally responsible for the other.\n\nThen there is the between-flare stupidity.\n\nThe toe stops hurting.\n\nSuddenly the whole situation becomes ancient history.\n\nMedication starts looking optional.\n\nHydration gets forgotten.\n\nFollow-up becomes something Future You can deal with.\n\nFuture You would like current You to stop volunteering them for emergency toe duty.\n\nFeeling fine between attacks is not proof the underlying crystal problem disappeared.\n\nAnd waiting for pain to become unbearable before responding to something is a habit worth examining far beyond gout.\n\nThat is **The Threshold**.\n\nYou don't have to wait until everything is on fire before you admit there is a problem.\n\nThat is **The Crystal Line**.\n\nSomething can be invisible and still be accumulating.\n\nAnd that is **The Silence Between**.\n\nQuiet is not always the same thing as resolved.\n\nSo stop using guilt as treatment.\n\nStop apologizing for food.\n\nStop treating every flare like evidence that you failed some invisible health morality exam.\n\nAnd stop pretending repeated gout attacks are just annoying episodes that disappear once the swelling goes down.\n\nYour body is giving you information.\n\nUse it.\n\nDo not sentence yourself with it.",
+          "protocolTitle": "Stop Waiting for the Fire",
+          "protocolSteps": [
+            "For two minutes, stop putting yourself on trial.",
+            "Ask: \"What am I blaming myself for?\"",
+            "Now separate blame from useful information.",
+            "What actually needs attention?",
+            "Medication? Hydration? A medical appointment? Alcohol? Diet? Stress? Rest? A problem you keep postponing?",
+            "Choose one action.",
+            "Not ten.",
+            "One.",
+            "Do it before the next crisis makes the decision for you.",
+            "You do not need more guilt.",
+            "You need a response."
+          ]
+        }
+      },
+      "medical_safety": {
+        "critical_alerts": [
+          "Sudden hot swollen joint can also be septic arthritis.",
+          "Fever/systemic illness with a hot swollen joint requires urgent evaluation.",
+          "First severe acute attack should be medically evaluated.",
+          "Joint aspiration may be needed to identify crystals and rule out infection.",
+          "Normal serum uric acid during a flare does not rule out gout.",
+          "Chronic untreated gout can damage joints.",
+          "Tophi indicate advanced urate deposition.",
+          "Kidney disease and uric acid stones matter.",
+          "Long-term urate-lowering therapy may be needed."
+        ],
+        "seek_immediate_care_if": [
+          "Sudden hot swollen joint with fever or feeling ill.",
+          "Joint pain accompanied by signs of infection.",
+          "Unable to move joint due to severe pain and swelling."
+        ],
+        "schedule_care_if": [
+          "Recurrent joint pain or swelling.",
+          "Persistent joint discomfort after an attack.",
+          "Family history of gout.",
+          "History of kidney stones.",
+          "Abnormal kidney function tests.",
+          "Long-term management to prevent joint damage."
+        ],
+        "self_care_allowed_if": "Supportive care can be used alongside medical diagnosis and treatment.",
+        "do_not_ignore": "Gout requires proper medical evaluation and treatment to prevent joint damage and complications.",
+        "disclaimer": "This app is for education and self-reflection only. It does not diagnose, treat, prevent, or cure disease."
+      }
+    },
+    "medical_safety": {
+      "critical_alerts": [
+        "A first-ever attack of a hot, swollen, extremely painful joint - infection can look the same",
+        "Fever, chills, or feeling systemically unwell with a hot, swollen joint",
+        "A joint that you cannot bear weight on or use at all",
+        "Rapidly worsening swelling, redness, or pain in one joint",
+        "A hot, swollen joint in someone with a weakened immune system, diabetes, or a prosthetic joint",
+        "Joint symptoms after a recent joint injection, procedure, or surgery"
+      ],
+      "seek_immediate_care_if": [
+        "A hot, swollen, painful joint comes with fever or chills",
+        "You cannot use or bear weight on the joint, or symptoms worsen quickly",
+        "This is your first attack of this kind, or you are immunocompromised or have a joint replacement"
+      ],
+      "schedule_care_if": [
+        "You have known gout and attacks are becoming more frequent or lasting longer",
+        "You need review of urate-lowering therapy, diet, or other medications",
+        "Joint pain persists between attacks, or you develop lumps near joints"
+      ],
+      "self_care_allowed_if": "A known gout flare may be managed with rest, ice, and medication previously prescribed by your clinician, but a first attack, fever, or a joint you cannot use needs urgent assessment for infection.",
+      "do_not_ignore": "A hot, swollen joint is not always gout. Infection (septic arthritis) can look similar and needs urgent treatment.",
+      "disclaimer": "This app is for education and self-reflection only. It does not diagnose, treat, prevent, or cure disease. Seek professional medical care for diagnosis, treatment, medication decisions, or urgent symptoms."
+    }
+  },
+  {
     "id": "finger-thumb",
     "medical_safety": {
       "critical_alerts": [
-        "Sudden, severe, or excruciating pain with no obvious cause",
-        "Pain that begins after a major physical injury or trauma",
-        "Pain accompanied by fever, chills, night sweats, or unexplained weight loss",
-        "Pain with new neurological deficits like weakness, numbness, or loss of coordination",
-        "Pain that steadily worsens despite rest, splinting, or gentle care",
-        "New pain in a patient with a personal history of cancer"
+        "A thumb injury with severe pain, deformity, or an inability to move the thumb",
+        "Severe swelling, or redness and warmth with fever or chills (possible infection)",
+        "New or worsening numbness, tingling, or weakness in the thumb or hand",
+        "A thumb or finger that locks, catches, or cannot be straightened",
+        "The thumb or hand turning pale, blue, cold, or white (circulation concern)",
+        "Rapidly worsening pain, swelling, or loss of hand function",
+        "Pain that persists or gets worse despite resting the hand and avoiding the trigger"
       ],
       "seek_immediate_care_if": [
-        "You experience sudden, unbearable pain or pain following a major injury",
-        "Your pain is accompanied by high fever, confusion, or a cold, pale limb",
-        "You experience sudden weakness, numbness, or loss of bowel or bladder control"
+        "You have a thumb injury with deformity, severe pain, or you cannot move the thumb",
+        "A hot, swollen, red finger or hand comes with fever or chills",
+        "Your thumb or hand turns pale, blue, or cold, or you develop new numbness or weakness"
       ],
       "schedule_care_if": [
-        "Your pain is persistent, gradually worsening, or lasts longer than 2-3 weeks",
-        "You have pain with unexplained weight loss, night sweats, or a history of cancer",
-        "Your joint or muscle pain is accompanied by persistent morning stiffness or visible swelling"
+        "Thumb pain, stiffness, or swelling persists or keeps returning",
+        "Grip, pinch, or everyday hand tasks are becoming difficult",
+        "Pain follows repetitive hand use or a strain and does not settle"
       ],
-      "self_care_allowed_if": "Gentle movement, thermal therapy (ice/heat), and rest are reasonable for managing mild, transient muscular strains or familiar joint stiffness.",
-      "do_not_ignore": "Chronic or severe pain should not be masked with analgesics without a professional diagnosis of the underlying physical cause.",
+      "self_care_allowed_if": "Rest from the aggravating activity, ice, and gentle movement are reasonable for mild, familiar thumb strain or soreness when there is no injury, swelling, fever, or loss of function.",
+      "do_not_ignore": "Thumb pain that persists, keeps returning, or interferes with hand function is worth assessing rather than pushing through.",
       "disclaimer": "This app is for education and self-reflection only. It does not diagnose, treat, prevent, or cure disease. Seek professional medical care for diagnosis, treatment, medication decisions, or urgent symptoms."
     }
   },
@@ -795,25 +1386,25 @@
     "id": "finger-index",
     "medical_safety": {
       "critical_alerts": [
-        "Sudden, severe, or excruciating pain with no obvious cause",
-        "Pain that begins after a major physical injury or trauma",
-        "Pain accompanied by fever, chills, night sweats, or unexplained weight loss",
-        "Pain with new neurological deficits like weakness, numbness, or loss of coordination",
-        "Pain that steadily worsens despite rest, splinting, or gentle care",
-        "New pain in a patient with a personal history of cancer"
+        "A finger injury with severe pain, deformity, or an inability to move the finger",
+        "Severe swelling, or redness and warmth with fever or chills (possible infection)",
+        "New or worsening numbness, tingling, or weakness in the finger or hand",
+        "The finger or hand turning pale, blue, cold, or white (circulation concern)",
+        "Rapidly worsening pain, swelling, or loss of hand function",
+        "Pain that persists or gets worse despite resting the hand and avoiding the trigger"
       ],
       "seek_immediate_care_if": [
-        "You experience sudden, unbearable pain or pain following a major injury",
-        "Your pain is accompanied by high fever, confusion, or a cold, pale limb",
-        "You experience sudden weakness, numbness, or loss of bowel or bladder control"
+        "You have a finger injury with deformity, severe pain, or you cannot move the finger",
+        "A hot, swollen, red finger or hand comes with fever or chills",
+        "Your finger or hand turns pale, blue, or cold, or you develop new numbness or weakness"
       ],
       "schedule_care_if": [
-        "Your pain is persistent, gradually worsening, or lasts longer than 2-3 weeks",
-        "You have pain with unexplained weight loss, night sweats, or a history of cancer",
-        "Your joint or muscle pain is accompanied by persistent morning stiffness or visible swelling"
+        "Finger pain, stiffness, or swelling persists or keeps returning",
+        "Grip, pinch, or everyday hand tasks are becoming difficult",
+        "Pain follows repetitive hand use or a strain and does not settle"
       ],
-      "self_care_allowed_if": "Gentle movement, thermal therapy (ice/heat), and rest are reasonable for managing mild, transient muscular strains or familiar joint stiffness.",
-      "do_not_ignore": "Chronic or severe pain should not be masked with analgesics without a professional diagnosis of the underlying physical cause.",
+      "self_care_allowed_if": "Rest from the aggravating activity, ice, and gentle movement are reasonable for mild, familiar finger strain or soreness when there is no injury, swelling, fever, or loss of function.",
+      "do_not_ignore": "Finger pain that persists, keeps returning, or interferes with hand function is worth assessing rather than pushing through.",
       "disclaimer": "This app is for education and self-reflection only. It does not diagnose, treat, prevent, or cure disease. Seek professional medical care for diagnosis, treatment, medication decisions, or urgent symptoms."
     }
   },
@@ -1133,31 +1724,69 @@
           "title": "Autoimmune Synovitis & Joint Damage Risk",
           "sections": [
             {
-              "heading": "Stage 1 — Systemic Autoimmune Disease",
+              "heading": "Stage 1 — What Rheumatoid Arthritis Actually Is",
               "body": [
-                "RA is not regular wear-and-tear arthritis.",
-                "It is an autoimmune inflammatory disease that can affect joints and the whole body."
+                "Rheumatoid arthritis is a chronic, systemic autoimmune inflammatory disease. It is not osteoarthritis, and it is not simply a matter of joints \"wearing out.\" In RA, the immune system targets the synovium, the membrane lining the joints, creating persistent inflammation that can lead to swelling, pain, stiffness, cartilage damage, bone erosion, deformity, and loss of function over time.",
+                "RA can also affect tissues outside the joints, including the lungs, eyes, heart, blood vessels, skin, and other organs.",
+                "The classic pattern is symmetrical inflammation of small joints such as the hands, wrists, and feet, but symmetry is common rather than mandatory. Prolonged morning stiffness, fatigue, malaise, and systemic symptoms are typical. Bloodwork may show rheumatoid factor or anti-CCP antibodies, but some people have seronegative RA, so a negative test does not automatically rule it out.",
+                "Early treatment matters because disease-modifying medications can reduce inflammation and help prevent irreversible damage.",
+                "This is the medical foundation everything else sits on. Emotional, symbolic, or metaphysical interpretations do not replace it."
               ]
             },
             {
-              "heading": "Stage 2 — Joint Pattern",
+              "heading": "Stage 2 — Pain, Fatigue, and the Nervous System",
               "body": [
-                "RA often causes symmetrical swollen/tender joints, morning stiffness, fatigue, and flares.",
-                "Hands and feet are common targets, because apparently the immune system has terrible manners."
+                "RA pain is not created by psychology, but the nervous system strongly influences how pain is experienced.",
+                "When joints hurt, muscles brace. Movement becomes cautious. The body learns to anticipate pain before it arrives. Guarding may become habitual, and fear of provoking another flare can reduce movement confidence. Over time, less movement can contribute to weakness, stiffness, reduced function, and greater dependence on protective patterns.",
+                "Sensitization can also develop. Repeated inflammatory input from the joints can make the nervous system more reactive, so the same amount of physical input may eventually produce a stronger pain response.",
+                "Sleep disruption can lower pain tolerance further. Depression and anxiety can worsen pain, disability, and coping, while unpredictable flares can create a constant background question: \"Can I trust how I feel today?\"",
+                "Fatigue deserves special attention. RA fatigue is not laziness, weakness, or lack of motivation. It can be part of the systemic inflammatory illness itself. A person can wake exhausted before doing anything wrong.",
+                "These factors change the lived experience of RA. They do not create the autoimmune disease."
               ]
             },
             {
-              "heading": "Stage 3 — Treatment Matters",
+              "heading": "Stage 3 — Psychosomatic and Metaphysical Root-Cause Models",
               "body": [
-                "Early rheumatology evaluation and disease-modifying treatment can help prevent joint damage.",
-                "Medication is not weakness. It is ceasefire logistics."
+                "Historical psychosomatic medicine made much stronger causal claims.",
+                "Franz Alexander developed an RA-specific theory in the mid-20th century. He described what he called a \"chronic inhibited aggressive state,\" involving suppressed anger, difficulty expressing hostility, compulsive control, self-sacrificing caretaking, rebellion against pressure, and conflict between dependence and independence.",
+                "Within Alexander's model, these patterns were not merely emotional consequences of illness; he treated them as part of the disease's causal background.",
+                "Modern rheumatology does not accept personality traits or suppressed anger as established causes of RA, but Alexander's theory remains an important historical psychosomatic interpretation.",
+                "John Sarno is different here. His work is often invoked in chronic pain, but he explicitly distinguished rheumatoid arthritis from TMS and regarded RA as a genuine autoimmune physical disorder rather than merely a mindbody pain syndrome. He allowed that emotional factors might affect illness experience and that TMS-like pain could coexist, but he did not reduce RA itself to repressed rage or mild ischemia.",
+                "Cyndi Dale teaches a much more elaborate energetic explanation.",
+                "In her RA-specific model, an emotional stronghold, especially stuck anger associated with the liver and third chakra, bonds with an inherited or generational belief associated with the tenth chakra.",
+                "The twelfth chakra then acts as a routing point. In RA specifically, Dale describes an external energetic \"viral body\" attached through subtle cords or filaments to a physical site, where the energetic disturbance contributes to what she calls autoimmune dysfunction.",
+                "This is Dale's metaphysical causal model. Her \"viral body\" is not a biomedical virus, the cords are not anatomical structures, inherited energetic beliefs are not genetic mutations, and her energetic autoimmunity should not be confused with biomedical immunology.",
+                "Biodecoding and German New Medicine offer another distinct causal framework.",
+                "Within those systems, rheumatoid arthritis is interpreted through recurring self-devaluation or self-esteem conflicts rather than biomedical autoimmunity.",
+                "Conflict-active periods are described as involving tissue breakdown, while painful swelling and inflammation are interpreted as part of a repair phase.",
+                "Joint location may alter the proposed conflict theme. Hands may be associated with feeling clumsy, incapable, or having failed at something. Knees may be associated with humiliation, obedience, or lack of recognition. Feet may be associated with feeling stuck in the wrong place or unable to leave.",
+                "These are causal claims internal to those systems. They are not established autoimmune science.",
+                "Debbie Shapiro's RA material is more symbolic than mechanistic, linking rheumatoid arthritis with repressed anger and difficulty expressing oneself.",
+                "Norman Cousins is better treated as a historical mind-body recovery story rather than a theory of what causes RA.",
+                "Across these very different systems, recurring themes include suppressed anger, pressure, control, over-responsibility, self-devaluation, difficulty expressing needs, vulnerability, and conflict around dependence versus independence.",
+                "These themes do not establish a medical cause of rheumatoid arthritis and do not represent agreement among the frameworks. They are interpretive material available for reflection."
               ]
             },
             {
-              "heading": "Stage 4 — Safety Check",
+              "heading": "Stage 4 — BodySignal Reflection",
               "body": [
-                "Seek care for fever, severe flare, infection signs, chest pain, shortness of breath, eye symptoms, or medication side effects.",
-                "Inflammatory disease gets medical attention, not a lecture about attitude."
+                "BodySignal does not need to choose one of these systems as \"the answer.\"",
+                "Instead, they can be used as separate lenses.",
+                "**The Friendly Fire** begins with the biological reality of autoimmunity and turns it into a reflective image.",
+                "The body's defense system is designed to protect, yet in RA it attacks tissue it was meant to defend.",
+                "That does not mean self-hatred caused RA.",
+                "It raises a different question: what is it like to live in a body whose protection system has become unreliable? How do you rebuild trust when the body sometimes behaves like both protector and threat?",
+                "The point is not to blame yourself. It is to notice what chronic internal uncertainty does to identity, vigilance, fear, and self-relationship.",
+                "**The Unpredictable Weather** reflects the rhythm of flares.",
+                "Some days are clear. Some days a storm rolls in with little warning.",
+                "A flare is not a moral failure, punishment, or proof that you \"did something wrong.\"",
+                "The more useful question is not:",
+                "\"Why can't I control the weather?\"",
+                "It is:",
+                "\"How do I live well when conditions change?\"",
+                "That may mean planning with flexibility, allowing backup plans, accepting help, or recognizing that today's capacity is not a permanent verdict.",
+                "Rheumatoid arthritis is an autoimmune disease. The psychosomatic, metaphysical, conflict-decoding, and symbolic layers are interpretations around that reality, not substitutes for it.",
+                "*BodySignal also includes optional Traditional Chinese Medicine and Ayurveda perspectives for users who want those frameworks.*"
               ]
             }
           ]
@@ -1166,83 +1795,143 @@
           "label": "Comedic & Witty",
           "title": "The Friendly Fire Incident",
           "paragraphs": [
-            "Your immune system is the border patrol and it has misread the map.",
-            "The joints are your own buildings. The soldiers are firing anyway.",
-            "The commander keeps yelling THREAT while the city council, your hands and knees, begs everyone to stop exploding the infrastructure.",
-            "The ceasefire plan is rheumatology, labs, meds, flare tracking, movement, rest, and infection awareness.",
-            "Breathing helps your nervous system. DMARDs handle the actual military policy.",
-            "Declare ceasefire and get treatment or keep letting friendly fire remodel the joints. Your choice."
+            "Welcome to the Department of Homeland Security, Body Division.",
+            "Its original job was simple: identify threats, neutralize threats, protect the citizens.",
+            "Solid plan.",
+            "Unfortunately, somewhere in the paperwork, somebody checked the wrong box.",
+            "Now the security department keeps issuing threat alerts about the employees.",
+            "\"Suspicious activity detected in Finger Joint 4.\"",
+            "\"That's Linda from Accounting.\"",
+            "\"Doesn't matter. Deploy Tactical Inflammation.\"",
+            "And suddenly the SWAT team is raiding its own break room.",
+            "That is the absurdity of rheumatoid arthritis.",
+            "The defense system is not asleep. It is not lazy. It is, if anything, far too enthusiastic.",
+            "The alarms go off. The joints swell. The building gets hot. Everyone is tired because apparently maintaining a full-time domestic counterterrorism operation against your own wrists is exhausting.",
+            "Then the emergency alert system develops another charming feature: unpredictability.",
+            "Monday: all systems nominal.",
+            "Tuesday: one knee is staging a constitutional crisis.",
+            "Wednesday: hands unavailable due to \"security activity.\"",
+            "Thursday: inexplicably fine.",
+            "Friday: the entire building has entered lockdown because somebody moved a coffee mug.",
+            "Nobody asked for this schedule.",
+            "The occupants eventually become understandably paranoid.",
+            "\"Should we use the stairs?\"",
+            "\"Last time we used the stairs Security deployed swelling.\"",
+            "\"Okay. Elevator?\"",
+            "\"Elevator made the hip angry.\"",
+            "\"Fantastic. Everyone stand completely still forever.\"",
+            "And now the nervous system joins the meeting.",
+            "Its job is to prevent another disaster, so it starts treating every movement like a suspicious package.",
+            "That is where guarding and fear can creep in.",
+            "A movement hurt before, so the system prepares for it to hurt again.",
+            "Sometimes that protection is useful.",
+            "Sometimes Security has two officers, three barricades, a helicopter, and a bomb squad surrounding a completely ordinary grocery bag.",
+            "Then there is fatigue.",
+            "Fatigue in RA is not the employee being lazy.",
+            "The whole damn building has alarms going off, emergency crews running around, reports being filed, and resources being burned by a system that cannot reliably tell friend from foe.",
+            "You are allowed to be tired.",
+            "Unfortunately, Management may disagree.",
+            "Management says:",
+            "\"You were able to do this yesterday.\"",
+            "Correct. Yesterday had different weather.",
+            "Management says:",
+            "\"You should push through.\"",
+            "Management has never personally experienced a surprise 2:00 PM building-wide lockdown and should probably shut up.",
+            "The goal is not to fire the entire security department.",
+            "You need a security department.",
+            "The goal is also not to spend your life terrified of every alarm.",
+            "You learn the building.",
+            "You learn which days have more capacity.",
+            "You make backup plans.",
+            "You stop treating an accommodation like an admission of defeat.",
+            "You stop expecting a building under unpredictable security alerts to operate exactly like one with nothing happening.",
+            "That is **The Friendly Fire**.",
+            "The system meant to protect is creating collateral damage.",
+            "And that is **The Unpredictable Weather**.",
+            "You cannot command every storm to leave.",
+            "But you can stop blaming the building every time it rains."
           ]
         },
         "brutal": {
           "label": "Brutally Honest",
           "title": "The War Within Reality Check",
           "paragraphs": [
-            "You may have rheumatoid arthritis. You may also have a self-attack pattern.",
-            "Medical first: RA is autoimmune and can damage joints. Get rheumatology care. Track flares. Take meds as prescribed.",
-            "Symbolically, ask where self-criticism became discipline.",
-            "What part of you keeps firing inward?",
-            "Stop the emotional war, yes. Also do not leave autoimmune inflammation untreated like a medieval peasant with Wi-Fi.",
-            "Declare ceasefire and get treatment or keep letting friendly fire remodel the joints. Your choice."
+            "Rheumatoid arthritis is not a character test.",
+            "Your body is not handing out grades for how much shit you can tolerate without complaining.",
+            "The fatigue is not laziness.",
+            "The flare is not weakness.",
+            "Needing help is not failure.",
+            "And pretending none of it affects you does not make you tougher. It mostly makes you exhausted while everyone around you wonders why you insist on doing life on hard mode.",
+            "You did not cause rheumatoid arthritis because you were angry, controlling, perfectionistic, over-responsible, bad at asking for help, or emotionally constipated.",
+            "Historical and metaphysical systems absolutely make versions of those claims.",
+            "Franz Alexander believed suppressed aggression and compulsive control played a causal role.",
+            "Cyndi Dale teaches an energetic model involving anger, inherited beliefs, and an energetic invasion process.",
+            "Biodecoding systems talk about devaluation, criticism, vulnerability, and recurring conflict.",
+            "Those are frameworks you can explore.",
+            "They are not permission to blame yourself for having an autoimmune disease.",
+            "The useful question is not:",
+            "\"What emotional mistake gave me RA?\"",
+            "That question can turn reflection into another fucking job you failed at.",
+            "A better question is:",
+            "\"What patterns make living with RA harder than it already is?\"",
+            "Maybe you treat fatigue like something to defeat.",
+            "So you push.",
+            "Then you crash.",
+            "Then you get pissed at yourself for crashing.",
+            "Then the next time you feel tired, you push harder because apparently the first experiment did not produce enough evidence.",
+            "Maybe you refuse help because somewhere along the way you decided independence means never needing another human being.",
+            "It doesn't.",
+            "That's isolation wearing a motivational poster.",
+            "Maybe you hide the flare because you do not want anyone worrying.",
+            "Maybe you say yes when your body is screaming no.",
+            "Maybe you refuse accommodations because you think using them means the disease won.",
+            "You don't get a medal for pretending your immune system isn't attacking you.",
+            "And there is no trophy ceremony for the person who made every task twice as painful because asking for help felt embarrassing.",
+            "Your body is not a moral test.",
+            "Stop treating it like one.",
+            "A bad day does not mean you are becoming useless.",
+            "A good day does not create an obligation to cram three days of work into six hours because you are terrified the window will close.",
+            "That shit is how people turn temporary capacity into another source of pressure.",
+            "**The Friendly Fire** is not a metaphor for you secretly hating yourself.",
+            "The immune system is genuinely misidentifying tissue as threat.",
+            "The reflection is about what happens psychologically when your own protector becomes unreliable.",
+            "It can make you mistrust your body.",
+            "It can make every sensation feel suspicious.",
+            "It can make planning feel pointless.",
+            "It can make you angry at the one thing you cannot leave.",
+            "Yourself.",
+            "That anger deserves somewhere to go that is not straight back at you.",
+            "Then there is **The Unpredictable Weather**.",
+            "You can prepare for weather.",
+            "You cannot negotiate with it.",
+            "Some days have more capacity.",
+            "Some days have less.",
+            "That's information.",
+            "It is not evidence that yesterday's version of you was better than today's.",
+            "If asking for help feels like losing, you're not protecting independence anymore. You're worshipping it.",
+            "If resting makes you feel guilty, ask yourself who the hell taught you that your value is measured in uninterrupted output.",
+            "If you keep minimizing because \"other people have it worse,\" congratulations: somebody else suffering has still not magically made your joints hurt less.",
+            "You are allowed to respond to the body you actually have.",
+            "Not the body you wish showed up today.",
+            "Not yesterday's body.",
+            "Not the version of yourself you are trying desperately to prove still exists.",
+            "Today's body.",
+            "You do not have to surrender your life to RA.",
+            "But you also do not have to spend your life fighting yourself because RA exists."
           ]
         }
       },
-      "influenceLayers": [
-        {
-          "layer": 1,
-          "title": "Damp-Heat Bi Pattern",
-          "tag": "Inflamed Joints",
-          "paragraphs": [
-            "In TCM imagery, painful swollen joints can be described as obstruction with heat and dampness.",
-            "Medically, RA is autoimmune inflammation and needs proper care."
-          ]
-        },
-        {
-          "layer": 2,
-          "title": "Self-Protector",
-          "tag": "Ceasefire",
-          "paragraphs": [
-            "The Self-Protector stops internal attack.",
-            "Protection includes medication, rest, boundaries, and less self-cruelty."
-          ]
-        },
-        {
-          "layer": 3,
-          "title": "Friendly Fire",
-          "tag": "Immune Confusion",
-          "paragraphs": [
-            "Friendly fire is the image for immune misrecognition.",
-            "The goal is not blame. The goal is ceasefire."
-          ]
-        },
-        {
-          "layer": 4,
-          "title": "Inflamed Boundary",
-          "tag": "Systemic Signal",
-          "paragraphs": [
-            "RA asks where the whole system is inflamed.",
-            "Joints are loud, but the disease is systemic."
-          ]
-        },
-        {
-          "layer": 5,
-          "title": "Disease-Modifying Peace",
-          "tag": "Reset Practice",
-          "paragraphs": [
-            "The reset is medical treatment plus inner ceasefire.",
-            "Both matter. One does not replace the other."
-          ]
-        }
-      ],
       "reset": {
-        "title": "Ceasefire & Immune Grounding Reset",
-        "modality": "Autonomic Downregulation",
+        "title": "Weather Check, Not Character Judgment",
+        "modality": "Nervous-System Grounding + Capacity Check",
         "steps": [
-          "Sit upright with one hand on the heart and one on the lower belly.",
-          "Inhale through the nose for 4 seconds.",
-          "Exhale through the mouth for 8 seconds.",
-          "Whisper: I am not my enemy. I choose care. I choose ceasefire.",
-          "Then choose one practical action: track flare, take meds, rest, contact rheumatology, or check infection signs."
+          "Sit somewhere supported.",
+          "Notice what your body is doing right now, not what you think it should be doing.",
+          "Check three things: What feels inflamed or tired? What are you bracing against? What are you judging yourself for?",
+          "Take three slow, comfortable breaths.",
+          "Now ask: \"What does today actually allow?\"",
+          "Choose one thing to adapt instead of force.",
+          "Today's capacity is information, not a verdict about who I am."
         ]
       },
       "naturalSupport": {
@@ -1280,52 +1969,378 @@
     },
     "tones": {
       "clinical": {
-        "mechanism": "Rheumatoid arthritis is a chronic systemic autoimmune inflammatory disease that can cause symmetrical joint pain, swelling, morning stiffness, fatigue, nodules, deformity, and extra-articular risks including cardiovascular, lung, eye, and infection concerns.",
+        "mechanism": "A chronic systemic autoimmune inflammatory disease primarily affecting the synovial lining of joints and capable of causing progressive joint damage and extra-articular disease.",
         "protocol": [
-          "Track swollen/tender joints, symmetry, morning stiffness duration, fatigue, fever, weight loss, nodules, rash, eye/lung symptoms, meds, infections, and flare triggers. Rheumatology care matters.",
-          "Use symptom tracking and medical evaluation when symptoms are severe, persistent, recurrent, progressive, or paired with red flags.",
-          "Do not replace diagnosis or prescribed treatment with symbolic interpretation."
+          "Notice what your body is doing right now, not what you think it should be doing.",
+          "What feels inflamed or tired?",
+          "What are you bracing against?",
+          "What are you judging yourself for?",
+          "What does today actually allow?",
+          "Choose one thing to adapt instead of force.",
+          "Today's capacity is information, not a verdict about who I am."
         ],
         "citations": [
           "Educational reflection only; not a substitute for medical care."
         ]
       },
       "witty": {
-        "metaphorTitle": "The Friendly Fire Incident",
-        "metaphorText": "The immune border patrol is firing at your own joint buildings because someone lost the map.",
-        "wittyAdvice": "Declare ceasefire with actual RA treatment, not vibes in a helmet."
+        "metaphorTitle": "Department of Homeland Security, Body Division",
+        "metaphorText": "Welcome to the Department of Homeland Security, Body Division.",
+        "wittyAdvice": "The building does not become weaker because it has an emergency procedure. It becomes better managed."
       },
       "brutal": {
-        "realityCheck": "You may have rheumatoid arthritis. You may also have a self-attack pattern.",
-        "protocolTitle": "DECLARE CEASEFIRE",
+        "realityCheck": "Rheumatoid arthritis is not a character test.",
+        "protocolTitle": "Stop Grading the Flare",
         "protocolSteps": [
-          "See rheumatology.",
-          "Track flares.",
-          "Use meds correctly.",
-          "Protect joints.",
-          "Stop self-attack."
+          "For two minutes, stop grading yourself on a body-wide emergency you didn't fucking schedule.",
+          "Notice what you're clenching.",
+          "Notice what you're trying to force.",
+          "Now identify the sentence underneath it.",
+          "\"I should still be able to do this.\"",
+          "\"I don't want anyone helping me.\"",
+          "\"I can't waste today.\"",
+          "\"I'll look weak.\"",
+          "Whatever yours is, notice it.",
+          "Now ask one better question: \"What would make this easier without abandoning what matters?\"",
+          "Choose one thing.",
+          "Take the break.",
+          "Change the plan.",
+          "Use the accommodation.",
+          "Ask somebody.",
+          "Do less now so you can still function later.",
+          "Today's capacity is not your identity.",
+          "You don't need to prove you are unaffected. You need to keep living."
         ]
       }
     },
     "medical_safety": {
       "critical_alerts": [
-        "Hot swollen painful joints with fever or feeling ill",
-        "Severe flare, rapidly worsening swelling, or loss of function",
-        "Chest pain, shortness of breath, cough, eye pain/redness/vision changes",
-        "Infection signs while on immune-modifying medication",
-        "Medication side effects, severe fatigue, weight loss, or systemic symptoms"
+        "RA needs medical diagnosis and treatment.",
+        "Early DMARD treatment matters.",
+        "Severe or rapidly worsening symptoms require medical evaluation.",
+        "A sudden hot, swollen joint with fever may indicate infection.",
+        "Chest pain or breathing difficulty requires urgent evaluation.",
+        "Neurological symptoms involving the neck, weakness, numbness, or coordination issues may require urgent evaluation because RA can affect the cervical spine."
       ],
       "seek_immediate_care_if": [
-        "There is fever with joint swelling, severe infection concern, chest pain, shortness of breath, eye symptoms, or severe medication reaction",
-        "You feel medically unsafe"
+        "Chest pain or breathing difficulty occurs.",
+        "A sudden hot, swollen joint is paired with fever or feeling ill.",
+        "Neurological symptoms involving the neck, weakness, numbness, or coordination issues occur."
       ],
       "schedule_care_if": [
-        "Morning stiffness, symmetrical joint swelling, fatigue, or suspected RA is present",
-        "Flares recur or medications need review"
+        "RA needs medical diagnosis and treatment.",
+        "Early DMARD treatment matters.",
+        "Symptoms are severe or rapidly worsening."
       ],
-      "self_care_allowed_if": "Rest/activity balance, gentle movement, symptom tracking, and stress reduction may support care alongside treatment.",
-      "do_not_ignore": "RA can damage joints and affect whole-body health. Early treatment matters.",
+      "self_care_allowed_if": "Supportive care can be used alongside medical diagnosis and treatment.",
+      "do_not_ignore": "RA needs medical diagnosis and treatment; early DMARD treatment matters.",
       "disclaimer": "This app is for education and self-reflection only. It does not diagnose, treat, prevent, or cure disease."
+    }
+  },
+  {
+    "id": "psoriatic-arthritis",
+    "structuredContent": {
+      "version": 1,
+      "interpretations": {
+        "clinical": {
+          "label": "Strictly Medical",
+          "title": "Immune-Mediated Skin-Joint Disease & Double Burden",
+          "sections": [
+            {
+              "heading": "Stage 1 — What Psoriatic Arthritis Actually Is",
+              "body": [
+                "Psoriatic arthritis is a chronic, immune-mediated inflammatory disease associated with psoriasis. It is not rheumatoid arthritis, osteoarthritis, or simply psoriasis that somehow \"moved into the joints\".",
+                "PsA can affect the joints, the places where tendons and ligaments attach to bone, and the spine. Enthesitis, inflammation where a tendon or ligament attaches to bone, is especially characteristic. Dactylitis can cause an entire finger or toe to swell rather than just one joint. The distal finger and toe joints near the nails are commonly involved, and nail pitting or separation often appears alongside those changes. Some people have only a few asymmetrical joints affected; others develop a pattern that looks more like rheumatoid arthritis. The sacroiliac joints and spine can also become inflamed.",
+                "Most people develop psoriasis before joint symptoms, but not everyone does. Arthritis may appear before obvious skin disease, which is one reason PsA can be missed.",
+                "PsA is systemic. Fatigue, eye inflammation, bowel disease, cardiovascular risk, and metabolic conditions can occur alongside the skin and joint disease.",
+                "Early recognition matters because ongoing inflammation can permanently damage joints and entheses."
+              ]
+            },
+            {
+              "heading": "Stage 2 — The Double Burden",
+              "body": [
+                "Psoriatic arthritis creates an unusual combination: some of the illness can be visible, while some of the hardest parts are invisible.",
+                "Psoriasis may be seen by everyone.",
+                "Joint pain, enthesitis, morning stiffness, exhaustion, sleep loss, or the fear that tomorrow's body may behave completely differently may be seen by almost no one.",
+                "That mismatch matters.",
+                "Chronic inflammation and repeated painful input can make the nervous system more sensitive. A painful heel, swollen digit, or inflamed joint may lead to guarding and altered movement. Once the brain learns that movement has hurt before, it may begin preparing for pain before movement even happens.",
+                "Poor sleep lowers pain tolerance. Fatigue reduces capacity. Anxiety about flares can lead to hypervigilance. Body-image concerns, visible plaques, nail changes, and swollen digits can make social situations more complicated than the medical description \"skin and joint disease\" suggests.",
+                "These factors influence pain, disability, confidence, relationships, and quality of life.",
+                "They do not cause the immune-mediated disease."
+              ]
+            },
+            {
+              "heading": "Stage 3 — Psychosomatic and Metaphysical Models",
+              "body": [
+                "PsA has much less disease-specific psychosomatic literature than rheumatoid arthritis.",
+                "One notable exception is W. Zander's 1975 work on rheumatoid-factor-negative arthritic diseases, including psoriatic arthritis. Zander described recurring psychosyndromes and focused particularly on how aggression was processed. He considered psychological factors in the development of these illnesses \"very probable.\" This belongs to historical psychosomatic medicine and should not be confused with modern immunology.",
+                "Franz Alexander's famous inhibited-aggression model belongs to rheumatoid arthritis, not PsA, and should not be imported here.",
+                "Cyndi Dale's material is more complicated. The available sources support separate metaphysical teachings about psoriasis and arthritis, but not a single explicit PsA doctrine. Her psoriasis material emphasizes energetic protection and boundary themes, while her joint material centers on anger, inherited beliefs, and chakra-based mechanisms. Combining those into a PsA theory would be a synthesis rather than something Dale herself clearly taught as one condition.",
+                "Biodecoding and German New Medicine sources likewise describe skin and joint processes separately. Psoriasis is interpreted through separation or contact conflicts, while joints and entheses are interpreted through self-devaluation or capability conflicts. Some later practitioners combine those into a \"double conflict\" model for PsA, where both patterns are active in the same person or body region. That combined interpretation must remain clearly labeled as an attributed conflict-decoding theory rather than biomedical explanation.",
+                "The recurring themes across these systems include contact, boundaries, aggression, vulnerability, self-worth, movement, and feeling unable to act or move freely.",
+                "They are themes for reflection.",
+                "They are not established causes of PsA."
+              ]
+            },
+            {
+              "heading": "Stage 4 — BodySignal Reflection",
+              "body": [
+                "**The Body in Two Languages**",
+                "PsA can make the body speak in two different channels.",
+                "One is visible.",
+                "The skin may itch, scale, redden, crack, or draw other people's attention.",
+                "The other is often hidden.",
+                "A tendon insertion burns. A finger swells. A hip stiffens. Fatigue turns a normal afternoon into an endurance event.",
+                "The two messages do not always arrive together.",
+                "Sometimes the skin is loud and the joints are quiet.",
+                "Sometimes the skin looks calm while the joints are raising hell.",
+                "The reflection is not that one causes the other symbolically.",
+                "It is that living with both can force you to become fluent in a body that communicates through more than one language.",
+                "What signal tends to get ignored because the other one is louder?",
+                "What changes when you stop requiring visible proof before taking an invisible symptom seriously?",
+                "",
+                "**The Visible and the Hidden**",
+                "PsA can place a person in an odd position.",
+                "Some symptoms are impossible to hide.",
+                "Others are impossible for anyone else to see.",
+                "That creates a strange social burden: being visibly ill in one way while still having to explain that the harder part today may be something nobody can see.",
+                "You are not required to make the invisible visible enough for other people to believe you.",
+                "And you are not required to minimize the visible parts just to make other people comfortable.",
+                "The question is simpler:",
+                "What would it look like to respond to the whole signal instead of only the part other people can see?",
+                "*BodySignal also includes optional Traditional Chinese Medicine and Ayurveda perspectives for users who want those frameworks*."
+              ]
+            }
+          ]
+        },
+        "witty": {
+          "label": "Comedic & Witty",
+          "title": "Building Management",
+          "paragraphs": [
+            "Welcome to Building Management.",
+            "You have one property.",
+            "Unfortunately, the complaint system has two departments and neither one communicates with the other.",
+            "Exterior Maintenance handles the skin.",
+            "Interior Facilities handles joints, tendons, and hinges.",
+            "This would be manageable if either department had a functioning work-order system.",
+            "Instead, Exterior Maintenance sometimes decides the front of the building needs bright red warning banners and several layers of flaky paint.",
+            "Interior Facilities sees this and says:",
+            "\"Interesting. We should probably inflate an entire finger.\"",
+            "That is dactylitis.",
+            "Not one hinge.",
+            "Not one knuckle.",
+            "The whole damn doorframe.",
+            "Then somebody in the Achilles Department files an urgent complaint because apparently walking is now an infrastructure issue.",
+            "Meanwhile the tenant is trying to explain:",
+            "\"No, the building is not falling apart.\"",
+            "\"Yes, the outside looks angry.\"",
+            "\"Yes, the inside also hurts.\"",
+            "\"No, those things are not exactly the same problem.\"",
+            "\"Yes, they belong to the same property.\"",
+            "Management hates complexity.",
+            "Management would prefer one symptom.",
+            "Preferably something visible, simple, and available Tuesday between 9 and 11.",
+            "Psoriatic arthritis did not receive that memo.",
+            "Some days the exterior looks terrible while the joints cooperate.",
+            "Some days the skin looks almost peaceful while your heel feels like somebody installed a nail where the Achilles tendon attaches.",
+            "Some days both departments hold a staff meeting.",
+            "Those are fun.",
+            "Then comes the public-relations problem.",
+            "If the psoriasis is visible, people see it.",
+            "If the joint pain is invisible, people sometimes decide it must not be that bad.",
+            "So now you are managing a building, an internal maintenance crisis, and an unsolicited audience.",
+            "Wonderful.",
+            "The nervous system eventually starts paying very close attention to every work order.",
+            "That makes sense.",
+            "If Door 4 screamed last Tuesday, Security may begin hovering around Door 4 on Wednesday even before anything happens.",
+            "Sometimes protection helps.",
+            "Sometimes the nervous system has three maintenance crews and a city inspector standing around one mildly annoyed hinge.",
+            "The goal is not to pretend the complaints are fake.",
+            "They aren't.",
+            "The goal is learning which department is actually requesting attention today.",
+            "That is **The Body in Two Languages**.",
+            "One system sends messages through the outside walls.",
+            "Another sends them through the hinges and supports.",
+            "And sometimes one channel is much louder than the other.",
+            "You do not have to solve every maintenance request at once.",
+            "You just have to stop pretending a complaint does not exist because it came through the less convenient department."
+          ]
+        },
+        "brutal": {
+          "label": "Brutally Honest",
+          "title": "The Particularly Shitty Arrangement",
+          "paragraphs": [
+            "Psoriatic arthritis gives you a particularly shitty arrangement.",
+            "You can have symptoms people can see and symptoms they cannot.",
+            "And somehow you may still end up minimizing both.",
+            "The skin is visible, so you tell yourself the joint pain is not the real problem.",
+            "The joint pain is worse, so you tell yourself the skin is cosmetic and you should stop caring about it.",
+            "The fatigue is invisible, so you call yourself lazy.",
+            "Your heel hurts, so you limp through the day and call that resilience.",
+            "Your finger swells like a bratwurst and you still think:",
+            "\"I can probably just push through this.\"",
+            "Why?",
+            "There is no prize.",
+            "You do not get a plaque for ignoring the plaques.",
+            "You do not get bonus points for limping until your entire movement pattern changes.",
+            "And hiding pain does not make it less real.",
+            "It mostly makes you lonelier while hurting.",
+            "PsA is not a moral test.",
+            "You did not cause it because you were bad at boundaries.",
+            "You did not emotionally manufacture dactylitis.",
+            "You did not think your way into enthesitis.",
+            "Historical and metaphysical systems may give you themes to explore around anger, contact, vulnerability, self-worth, movement, or feeling trapped.",
+            "Explore them if they actually resonate.",
+            "Do not turn them into another fucking indictment.",
+            "The question is not:",
+            "\"What personality flaw created this?\"",
+            "The useful question is:",
+            "\"What am I making harder because I refuse to respond to what is already here?\"",
+            "Maybe you only respect symptoms when someone else can see them.",
+            "Maybe clear skin makes you feel like you are no longer allowed to have a bad joint day.",
+            "Maybe visible psoriasis makes you so self-conscious that you withdraw before anyone even gets a chance to respond.",
+            "Maybe fatigue arrives and you immediately open court proceedings against yourself.",
+            "\"Lazy.\"",
+            "\"Unproductive.\"",
+            "\"Should be doing more.\"",
+            "Court adjourned.",
+            "The immune system does not give a shit about your productivity spreadsheet.",
+            "Then there is the \"I should be able to do this\" routine.",
+            "Those six words have probably caused more unnecessary human misery than half the world's failed motivational posters.",
+            "Maybe yesterday you could.",
+            "Today is not yesterday.",
+            "PsA fluctuates.",
+            "Capacity fluctuates.",
+            "That is not surrender.",
+            "It is data.",
+            "**The Body in Two Languages** means both channels count.",
+            "The visible one.",
+            "The invisible one.",
+            "You do not have to wait until both are screaming before you respond.",
+            "And **The Visible and the Hidden** means you stop making other people's ability to see your symptoms the requirement for taking yourself seriously.",
+            "You are allowed to use help before you are desperate.",
+            "You are allowed to cancel before you collapse.",
+            "You are allowed to treat pain before you have successfully proven it to a jury of imaginary assholes.",
+            "Your body is not asking for a courtroom.",
+            "It is asking for attention."
+          ]
+        }
+      },
+      "reset": {
+        "title": "Two Channels, One Body",
+        "modality": "Signal Check + Capacity Grounding",
+        "steps": [
+          "Sit somewhere supported.",
+          "Notice both channels without trying to fix either one.",
+          "First ask: \"What is visible today?\"",
+          "Skin. Swelling. Nails. Movement changes.",
+          "Then ask: \"What is hidden today?\"",
+          "Pain. Fatigue. stiffness. fear. frustration.",
+          "Choose the signal that has been easiest to dismiss.",
+          "Ask: \"What would responding to this signal look like without turning it into a judgment about myself?\"",
+          "Choose one realistic adjustment.",
+          "I do not need visible proof to respect what my body is telling me."
+        ]
+      },
+      "tones": {
+        "clinical": {
+          "mechanism": "A chronic, immune-mediated inflammatory disease associated with psoriasis that can affect joints, entheses, tendon sheaths, and the spine, and can cause permanent structural damage if untreated.",
+          "protocol": [
+            "Sit somewhere supported.",
+            "Notice both channels without trying to fix either one.",
+            "First ask: \"What is visible today?\"",
+            "Skin. Swelling. Nails. Movement changes.",
+            "Then ask: \"What is hidden today?\"",
+            "Pain. Fatigue. stiffness. fear. frustration.",
+            "Choose the signal that has been easiest to dismiss.",
+            "Ask: \"What would responding to this signal look like without turning it into a judgment about myself?\"",
+            "Choose one realistic adjustment.",
+            "I do not need visible proof to respect what my body is telling me."
+          ],
+          "citations": [
+            "Educational reflection only; not a substitute for medical care."
+          ]
+        },
+        "witty": {
+          "metaphorTitle": "Building Management",
+          "metaphorText": "Welcome to Building Management.\n\nUnfortunately, the complaint system has two departments and neither one communicates with the other.\n\nExterior Maintenance handles the skin.\n\nInterior Facilities handles joints, tendons, and hinges.\n\nThis would be manageable if either department had a functioning work-order system.\n\nInstead, Exterior Maintenance sometimes decides the front of the building needs bright red warning banners and several layers of flaky paint.\n\nInterior Facilities sees this and says:\n\n\"Interesting. We should probably inflate an entire finger.\"\n\nThat is dactylitis.\n\nNot one hinge.\n\nNot one knuckle.\n\nThe whole damn doorframe.\n\nThen somebody in the Achilles Department files an urgent complaint because apparently walking is now an infrastructure issue.\n\nMeanwhile the tenant is trying to explain:\n\n\"No, the building is not falling apart.\"\n\n\"Yes, the outside looks angry.\"\n\n\"Yes, the inside also hurts.\"\n\n\"No, those things are not exactly the same problem.\"\n\n\"Yes, they belong to the same property.\"\n\nManagement hates complexity.\n\nManagement would prefer one symptom.\n\nPreferably something visible, simple, and available Tuesday between 9 and 11.\n\nPsoriatic arthritis did not receive that memo.\n\nSome days the exterior looks terrible while the joints cooperate.\n\nSome days the skin looks almost peaceful while your heel feels like somebody installed a nail where the Achilles tendon attaches.\n\nSome days both departments hold a staff meeting.\n\nThose are fun.\n\nThen comes the public-relations problem.\n\nIf the psoriasis is visible, people see it.\n\nIf the joint pain is invisible, people sometimes decide it must not be that bad.\n\nSo now you are managing a building, an internal maintenance crisis, and an unsolicited audience.\n\nWonderful.\n\nThe nervous system eventually starts paying very close attention to every work order.\n\nThat makes sense.\n\nIf Door 4 screamed last Tuesday, Security may begin hovering around Door 4 on Wednesday even before anything happens.\n\nSometimes protection helps.\n\nSometimes the nervous system has three maintenance crews and a city inspector standing around one mildly annoyed hinge.\n\nThe goal is not to pretend the complaints are fake.\n\nThey aren't.\n\nThe goal is learning which department is actually requesting attention today.\n\nThat is **The Body in Two Languages**.\n\nOne system sends messages through the outside walls.\n\nAnother sends them through the hinges and supports.\n\nAnd sometimes one channel is much louder than the other.\n\nYou do not have to solve every maintenance request at once.\n\nYou just have to stop pretending a complaint does not exist because it came through the less convenient department.",
+          "wittyAdvice": "You are not rebuilding the building today. You are just finally reading both inboxes."
+        },
+        "brutal": {
+          "realityCheck": "Psoriatic arthritis gives you a particularly shitty arrangement.\n\nYou can have symptoms people can see and symptoms they cannot.\n\nAnd somehow you may still end up minimizing both.\n\nThe skin is visible, so you tell yourself the joint pain is not the real problem.\n\nThe joint pain is worse, so you tell yourself the skin is cosmetic and you should stop caring about it.\n\nThe fatigue is invisible, so you call yourself lazy.\n\nYour heel hurts, so you limp through the day and call that resilience.\n\nYour finger swells like a bratwurst and you still think:\n\"\"I can probably just push through this.\"\"\"\n\nWhy?\n\nThere is no prize.\n\nYou do not get a plaque for ignoring the plaques.\n\nYou do not get bonus points for limping until your entire movement pattern changes.\n\nAnd hiding pain does not make it less real.\n\nIt mostly makes you lonelier while hurting.\n\nPsA is not a moral test.\n\nYou did not cause it because you were bad at boundaries.\n\nYou did not emotionally manufacture dactylitis.\n\nYou did not think your way into enthesitis.\n\nHistorical and metaphysical systems may give you themes to explore around anger, contact, vulnerability, self-worth, movement, or feeling trapped.\n\nExplore them if they actually resonate.\n\nDo not turn them into another fucking indictment.\n\nThe question is not:\n\n\"\"What personality flaw created this?\"\"\"\n\nThe useful question is:\n\n\"\"What am I making harder because I refuse to respond to what is already here?\"\"\"\n\nMaybe you only respect symptoms when someone else can see them.\n\nMaybe clear skin makes you feel like you are no longer allowed to have a bad joint day.\n\nMaybe visible psoriasis makes you so self-conscious that you withdraw before anyone even gets a chance to respond.\n\nMaybe fatigue arrives and you immediately open court proceedings against yourself.\n\n\"Lazy.\"\n\n\"Unproductive.\"\n\n\"Should be doing more.\"\n\nCourt adjourned.\n\nThe immune system does not give a shit about your productivity spreadsheet.\n\nThen there is the \"I should be able to do this\" routine.\n\nThose six words have probably caused more unnecessary human misery than half the world's failed motivational posters.\n\nMaybe yesterday you could.\n\nToday is not yesterday.\n\nPsA fluctuates.\n\nCapacity fluctuates.\n\nThat is not surrender.\n\nIt is data.\n\n**The Body in Two Languages** means both channels count.\n\nThe visible one.\n\nThe invisible one.\n\nYou do not have to wait until both are screaming before you respond.\n\nAnd **The Visible and the Hidden** means you stop making other people's ability to see your symptoms the requirement for taking yourself seriously.\n\nYou are allowed to use help before you are desperate.\n\nYou are allowed to cancel before you collapse.\n\nYou are allowed to treat pain before you have successfully proven it to a jury of imaginary assholes.\n\nYour body is not asking for a courtroom.\n\nIt is asking for attention.\n\n",
+          "protocolTitle": "Stop Requiring Proof",
+          "protocolSteps": [
+            "For two minutes, quit arguing your own case against yourself.",
+            "What hurts that nobody can see?",
+            "What is visible that you keep pretending does not bother you?",
+            "What are you calling laziness that is actually reduced capacity?",
+            "Pick one thing you have been minimizing.",
+            "Now respond to it like it belongs to somebody you actually give a shit about.",
+            "Use the support.",
+            "Change the plan.",
+            "Rest sooner.",
+            "Get the symptom checked.",
+            "Ask for help.",
+            "You do not need to prove the signal is bad enough.",
+            "You need to stop pretending it is not there."
+          ]
+        }
+      },
+      "medical_safety": {
+        "critical_alerts": [
+          "Psoriatic arthritis needs medical diagnosis and treatment.",
+          "Persistent or new joint pain/swelling in someone with psoriasis deserves medical evaluation.",
+          "Dactylitis (swollen entire digit) is a characteristic PsA sign.",
+          "Enthesitis (pain where tendon/ligament attaches to bone) is characteristic.",
+          "Prolonged morning stiffness suggests inflammatory arthritis and needs evaluation.",
+          "Eye pain, redness, or vision changes may indicate uveitis and need prompt evaluation.",
+          "Severe systemic symptoms (fever, weight loss, severe fatigue) require medical evaluation.",
+          "Possible infection needs prompt evaluation.",
+          "Early rheumatology treatment matters because untreated PsA can cause permanent joint damage."
+        ],
+        "seek_immediate_care_if": [
+          "Severe joint pain with fever or feeling ill.",
+          "Sudden hot, swollen joint (especially with fever).",
+          "Eye pain, redness, or sudden vision changes.",
+          "Signs of infection (fever, chills, wound not healing).",
+          "Chest pain or breathing difficulty.",
+          "Neurological symptoms (weakness, numbness, coordination issues)."
+        ],
+        "schedule_care_if": [
+          "Persistent joint pain, swelling, or stiffness.",
+          "Dactylitis or enthesitis symptoms.",
+          "Morning stiffness lasting more than 30-60 minutes.",
+          "Skin flare with joint symptoms.",
+          "Eye symptoms or vision changes.",
+          "Fatigue that doesn't improve with rest."
+        ],
+        "self_care_allowed_if": "Supportive care can be used alongside medical diagnosis and treatment.",
+        "do_not_ignore": "PsA needs medical diagnosis and treatment; early rheumatology treatment matters.",
+        "disclaimer": "This app is for education and self-reflection only. It does not diagnose, treat, prevent, or cure disease."
+      }
+    },
+    "medical_safety": {
+      "critical_alerts": [
+        "A joint that becomes rapidly hot, swollen, or intensely painful",
+        "Fever or feeling systemically unwell with joint symptoms",
+        "Inability to use or bear weight on a joint",
+        "A red, painful eye, eye pain, or vision change",
+        "New weakness, numbness, or other neurologic symptoms",
+        "Severe or worsening symptoms while on immunosuppressive treatment, or signs of serious infection"
+      ],
+      "seek_immediate_care_if": [
+        "A joint becomes hot, swollen, and intensely painful, or you have fever with joint symptoms",
+        "You develop a painful red eye or any change in vision",
+        "You have severe infection symptoms while taking immunosuppressive medication"
+      ],
+      "schedule_care_if": [
+        "Joint pain, swelling, or morning stiffness persists or worsens",
+        "You need review of DMARDs, biologics, or other treatment",
+        "You notice new skin, nail, or eye symptoms alongside joint problems"
+      ],
+      "self_care_allowed_if": "Gentle range-of-motion movement, rest of an acutely inflamed joint, and prescribed treatment can support known psoriatic arthritis between reviews, but new, hot, or rapidly worsening joints need assessment.",
+      "do_not_ignore": "Persistent joint inflammation can cause lasting damage, and eye or systemic symptoms need prompt attention.",
+      "disclaimer": "This app is for education and self-reflection only. It does not diagnose, treat, prevent, or cure disease. Seek professional medical care for diagnosis, treatment, medication decisions, or urgent symptoms."
     }
   },
   {
@@ -2086,6 +3101,942 @@
       ],
       "self_care_allowed_if": "Reducing triggers, gentle movement, stretching, heat/cold, massage, and sleep routine may support mild RLS without red flags.",
       "do_not_ignore": "RLS is not purely emotional or just restlessness. Iron status, medications, neurologic factors, pregnancy, kidney disease, and other causes may matter.",
+      "disclaimer": "This app is for education and self-reflection only. It does not diagnose, treat, prevent, or cure disease."
+    }
+  },
+  {
+    "id": "septic-arthritis",
+    "structuredContent": {
+      "version": 1,
+      "interpretations": {
+        "clinical": {
+          "label": "Strictly Medical",
+          "title": "Infectious Joint Emergency & Recovery Process",
+          "sections": [
+            {
+              "heading": "Stage 1 — What Septic Arthritis Actually Is",
+              "body": [
+                "Septic arthritis is an infection inside a joint.",
+                "It is a medical emergency.",
+                "The infection is usually bacterial, although fungi, mycobacteria, and some viruses can also be involved.",
+                "Staphylococcus aureus is the most common bacterial cause in adults. Gonococcal infection is another important cause, particularly in sexually active younger people.",
+                "The infection can reach a joint through the bloodstream, through direct inoculation from surgery, an injection, or trauma, or by spreading from nearby infected tissue.",
+                "The usual presentation is sudden severe pain in one joint with swelling, warmth, restricted movement, and often redness.",
+                "Fever may occur, but its absence does not rule septic arthritis out.",
+                "A person may be unable to bear weight or tolerate even small movements of the affected joint.",
+                "Diagnosis usually requires joint aspiration.",
+                "Synovial fluid is examined for cell count, Gram stain, culture, and crystals. Blood cultures are often obtained too.",
+                "This matters because gout, pseudogout, rheumatoid arthritis, psoriatic arthritis, trauma, cellulitis, and other inflammatory conditions can look similar.",
+                "Crystals do not rule infection out.",
+                "A person can have gout and septic arthritis in the same joint.",
+                "Treatment usually requires urgent hospital care, antibiotics, and drainage of the infected joint.",
+                "Delay can lead to rapid cartilage destruction, bone damage, permanent loss of joint function, sepsis, and death.",
+                "This is not a condition to watch at home and hope improves."
+              ]
+            },
+            {
+              "heading": "Stage 2 — Pain, Crisis, and Recovery",
+              "body": [
+                "The psychological layer of septic arthritis is not about what caused the infection.",
+                "It is about what happens when the body suddenly becomes a medical emergency.",
+                "The pain can be extreme.",
+                "Movement may feel impossible.",
+                "The muscles around the joint may clamp down protectively because even small motion can hurt badly.",
+                "That guarding is not weakness.",
+                "It is the body protecting an acutely injured and infected joint.",
+                "Then comes the medical crisis itself.",
+                "Emergency evaluation.",
+                "Needles.",
+                "Joint aspiration.",
+                "Blood cultures.",
+                "Hospital admission.",
+                "IV antibiotics.",
+                "Sometimes surgery.",
+                "Sometimes repeated drainage.",
+                "That can be frightening even when everything goes medically well.",
+                "Afterward, the infection may be gone while the nervous system still acts like the alarm is active.",
+                "A new ache may trigger:",
+                "\"Is it back?\"",
+                "A little warmth becomes suspicious.",
+                "A stiff morning becomes something to monitor.",
+                "That kind of hypervigilance can make sense after a serious medical event.",
+                "Recovery may also involve reduced strength, limited movement, physical therapy, fear of reinjury, or permanent joint damage.",
+                "Those experiences deserve attention.",
+                "They do not explain why the infection happened.",
+                "The pathogen caused the infection.",
+                "The psychological work comes afterward: processing the crisis, rebuilding confidence, and learning how to live in a body that may feel less predictable than it did before."
+              ]
+            },
+            {
+              "heading": "Stage 3 — Metaphysical and Conflict-Based Interpretations",
+              "body": [
+                "There is very little source-supported metaphysical material that is actually specific to septic arthritis.",
+                "Historical psychosomatic authors such as Franz Alexander did not develop a meaningful septic-arthritis model.",
+                "John Sarno did not develop one either.",
+                "Generic arthritis traditions sometimes associate joints with flexibility, movement, pressure, low self-worth, humiliation, rigidity, or difficulty adapting to change.",
+                "Generic infection symbolism may involve invasion, contamination, breached boundaries, vulnerability, or overwhelming pressure.",
+                "Those are broad metaphysical themes.",
+                "They should not be combined and presented as though they form an established septic-arthritis doctrine.",
+                "Some German New Medicine and biodecoding frameworks go further.",
+                "Within those systems, joint problems may be interpreted through self-devaluation themes, while microbes are sometimes described as participants in a post-conflict healing phase rather than as primary causes of disease.",
+                "Applied to septic arthritis, that framework may interpret the infection as part of a biological repair process following conflict resolution.",
+                "That claim directly conflicts with established infectious-disease medicine.",
+                "In septic arthritis, bacteria and other pathogens can actively destroy joint tissue and can spread systemically.",
+                "Delaying antibiotics or drainage because an infection is believed to be a harmless healing phase can be dangerous or fatal.",
+                "BodySignal can acknowledge that such a doctrine exists without pretending the frameworks agree.",
+                "They do not.",
+                "Medical reality takes priority here.",
+                "The infection is real.",
+                "The pathogen is real.",
+                "Urgent treatment matters.",
+                "Symbolic reflection, if used at all, belongs after that reality is secure."
+              ]
+            },
+            {
+              "heading": "Stage 4 — BodySignal Reflection",
+              "body": [
+                "**The Breach**",
+                "A healthy joint space is normally protected.",
+                "In septic arthritis, that protected space has been breached by a pathogen.",
+                "That image is literal before it is symbolic.",
+                "The BodySignal reflection is not:",
+                "\"Where were my emotional boundaries weak?\"",
+                "That would turn biology into blame.",
+                "The more useful question is:",
+                "\"What is it like to experience a body emergency where something genuinely crossed a boundary and demanded immediate response?\"",
+                "",
+                "**After the Alarm**",
+                "The medical emergency can end before the nervous system believes it is over.",
+                "The fever is gone.",
+                "The cultures clear.",
+                "The antibiotics end.",
+                "The joint is quieter.",
+                "But part of you may still be listening for the next alarm.",
+                "That does not mean you are irrational.",
+                "It means the body remembers danger.",
+                "The question becomes:",
+                "\"How do I rebuild trust without ignoring genuine warning signs?\"",
+                "That balance matters.",
+                "You do not need to dismiss every sensation.",
+                "You also do not need to live as though every sensation is another infection.",
+                "",
+                "**Recovery After Siege**",
+                "A severe infection can leave damage behind.",
+                "The joint may move differently.",
+                "Strength may take time to return.",
+                "Rehabilitation may be frustrating.",
+                "Some losses may be temporary.",
+                "Some may not be.",
+                "Recovery is not pretending nothing happened.",
+                "It is learning how to live in the body that came through it.",
+                "The question is:",
+                "\"What does rebuilding look like now?\"",
+                "Not before the infection.",
+                "Not before the hospital.",
+                "Now.",
+                "*BodySignal may also include optional Traditional Chinese Medicine and Ayurveda perspectives for users who want those frameworks. These traditional interpretations do not replace antibiotics, drainage, or emergency medical care.*"
+              ]
+            }
+          ]
+        },
+        "witty": {
+          "label": "Comedic & Witty",
+          "title": "Joint Security Department",
+          "paragraphs": [
+            "Welcome to the Joint Security Department.",
+            "Normally, this department is fairly quiet.",
+            "The joint is supposed to be a clean room.",
+            "Restricted access.",
+            "No unauthorized visitors.",
+            "No bacterial house parties.",
+            "Then somebody breaches the perimeter.",
+            "This is not one of those situations where Security overreacted to a harmless employee.",
+            "There is actually somebody in the building.",
+            "For once, the alarm is not being dramatic.",
+            "The immune system looks at the intruder and says:",
+            "\"Confirmed threat.\"",
+            "Then apparently every emergency unit in the county gets called.",
+            "Swelling.",
+            "Heat.",
+            "Pain.",
+            "White blood cells.",
+            "Fever.",
+            "A full tactical response inside one extremely small room.",
+            "The bacteria picked a terrible venue.",
+            "Unfortunately, the joint also picked a terrible place to host a firefight.",
+            "The collateral damage matters.",
+            "Cartilage does not appreciate being the floor of an emergency-response operation.",
+            "This is why septic arthritis is different from the other arthritis departments.",
+            "Nobody is waiting until next quarter to review the incident.",
+            "Nobody is trying a motivational podcast first.",
+            "Nobody is lighting a candle and asking the bacteria what lesson they came to teach.",
+            "The building needs professionals.",
+            "Cultures.",
+            "Antibiotics.",
+            "Drainage.",
+            "Sometimes surgery.",
+            "Then, eventually, the intruders are gone.",
+            "The emergency crews leave.",
+            "And the building goes strangely quiet.",
+            "That is when **After the Alarm** starts.",
+            "Every creak sounds suspicious.",
+            "Every warm feeling gets inspected.",
+            "Every ache gets a background check.",
+            "Reasonable, honestly.",
+            "The place was actually breached.",
+            "But eventually Security has another job:",
+            "learn the difference between evidence of a new intruder and the building making normal recovery noises.",
+            "That is **The Breach**.",
+            "Something real got inside.",
+            "That is **After the Alarm**.\n          The danger may be over before your nervous system believes it.\n\nAnd that is **Recovery After Siege**.\n\nThe goal is not to pretend the emergency never happened.\n\nThe goal is to repair the place without permanently living under lockdown."
+          ]
+        },
+        "brutal": {
+          "label": "Brutally Honest",
+          "title": "The Waiting Game Trap",
+          "paragraphs": [
+            "Septic arthritis is one of the few conditions where \"I'll wait and see\" can be a genuinely terrible fucking plan.",
+            "A hot, swollen, brutally painful joint is not the time to prove how tough you are.",
+            "It is not the time to assume:",
+            "\"It's probably gout.\"",
+            "\"My arthritis acts up sometimes.\"",
+            "\"I'll sleep on it.\"",
+            "No.",
+            "An infected joint can be damaged fast.",
+            "And if the infection spreads, the problem stops being just the joint.",
+            "This is not about panic.",
+            "It is about respecting the stakes.",
+            "If you have severe swelling, heat, fever, chills, feel systemically sick, or cannot move or bear weight on the joint, get evaluated.",
+            "If you had a recent injection, surgery, procedure, skin infection, or you have a prosthetic joint, tell the clinician.",
+            "If you use IV drugs, tell them.",
+            "If there is sexual exposure that could matter, tell them.",
+            "Embarrassment does not help diagnose an infection.",
+            "Hiding information does not protect you.",
+            "It protects the bacteria.",
+            "And if a clinician says you need aspiration, cultures, IV antibiotics, or drainage, this is not the moment to start negotiating with the universe.",
+            "Get the infection treated.",
+            "Then you can reflect.",
+            "Then you can process the fear.",
+            "Then you can deal with what the hospital experience did to your nervous system.",
+            "Then you can explore whether generic themes like pressure, rigidity, boundaries, vulnerability, or feeling invaded mean anything to you personally.",
+            "But do not reverse the order.",
+            "You did not cause a bacterial infection because your emotional boundaries were bad.",
+            "You did not spiritually invite Staph into your synovial fluid.",
+            "You did not manifest pus because you were angry.",
+            "And if a metaphysical framework tells you the microbes are only harmless helpers in a healing phase, understand exactly what that means:",
+            "it conflicts with established infectious-disease medicine.",
+            "In septic arthritis, bacteria can destroy the joint.",
+            "You need the damn antibiotics.",
+            "Afterward, the work changes.",
+            "The infection is gone, but maybe you no longer trust the joint.",
+            "Maybe every ache scares you.",
+            "Maybe the hospital experience still sits in your body.",
+            "Maybe movement feels dangerous.",
+            "That is real too.",
+            "That is **After the Alarm**.\n          The crisis can end while your body is still acting like it hasn't.\n\nAnd that is **Recovery After Siege**.\n\nYou are not weak because recovery takes time.\n\nYou are not failing because the joint does not immediately behave like nothing happened.\n\nSomething did happen.\n\nNow the job is to recover without pretending it didn't."
+          ]
+        }
+      },
+      "reset": {
+        "title": "After the Alarm",
+        "modality": "Safety + Trust Reset",
+        "steps": [
+          "Sit somewhere supported.",
+          "Notice whether your body is responding to a current danger or remembering a past one.",
+          "Ask: \"Is there a real medical warning sign here right now?\"",
+          "If there is sudden severe swelling, warmth, fever, chills, or inability to move or bear weight, seek urgent medical care.",
+          "If the emergency has passed, notice where your body is still bracing.",
+          "Do not force yourself to relax.",
+          "Ask: \"What would help me feel safely supported in this moment?\"",
+          "Choose one response: rest, support the joint, follow the rehabilitation plan, contact your clinician, or simply let the alarm settle.",
+          "The emergency can be over even while my body is still learning that it is safe."
+        ]
+      },
+      "tones": {
+        "clinical": {
+          "mechanism": "Septic arthritis is an infection inside a joint.",
+          "protocol": [
+            "Sit somewhere supported.",
+            "Notice whether your body is responding to a current danger or remembering a past one.",
+            "Ask: \"Is there a real medical warning sign here right now?\"",
+            "If there is sudden severe swelling, warmth, fever, chills, or inability to move or bear weight, seek urgent medical care.",
+            "If the emergency has passed, notice where your body is still bracing.",
+            "Do not force yourself to relax.",
+            "Ask: \"What would help me feel safely supported in this moment?\"",
+            "Choose one response: rest, support the joint, follow the rehabilitation plan, contact your clinician, or simply let the alarm settle.",
+            "The emergency can be over even while my body is still learning that it is safe."
+          ],
+          "citations": [
+            "Educational reflection only; not a substitute for medical care."
+          ]
+        },
+        "witty": {
+          "metaphorTitle": "Joint Security Department",
+          "metaphorText": "Welcome to the Joint Security Department.\n\nNormally, this department is fairly quiet.\n\nThe joint is supposed to be a clean room.\n\nRestricted access.\n\nNo unauthorized visitors.\n\nNo bacterial house parties.\n\nThen somebody breaches the perimeter.\n\nThis is not one of those situations where Security overreacted to a harmless employee.\n\nThere is actually somebody in the building.\n\nFor once, the alarm is not being dramatic.\n\nThe immune system looks at the intruder and says:\n\n\"Confirmed threat.\"\n\nThen apparently every emergency unit in the county gets called.\n\nSwelling.\n\nHeat.\n\nPain.\n\nWhite blood cells.\n\nFever.\n\nA full tactical response inside one extremely small room.\n\nThe bacteria picked a terrible venue.\n\nUnfortunately, the joint also picked a terrible place to host a firefight.\n\nThe collateral damage matters.\n\nCartilage does not appreciate being the floor of an emergency-response operation.\n\nThis is why septic arthritis is different from the other arthritis departments.\n\nNobody is waiting until next quarter to review the incident.\n\nNobody is trying a motivational podcast first.\n\nNobody is lighting a candle and asking the bacteria what lesson they came to teach.\n\nThe building needs professionals.\n\nCultures.\n\nAntibiotics.\n\nDrainage.\n\nSometimes surgery.\n\nThen, eventually, the intruders are gone.\n\nThe emergency crews leave.\n\nAnd the building goes strangely quiet.\n\nThat is when **After the Alarm** starts.\n\nEvery creak sounds suspicious.\n\nEvery warm feeling gets inspected.\n\nEvery ache gets a background check.\n\nReasonable, honestly.\n\nThe place was actually breached.\n\nBut eventually Security has another job:\n\nlearn the difference between evidence of a new intruder and the building making normal recovery noises.\n\nThat is **The Breach**.\n\nSomething real got inside.\n\nThat is **After the Alarm**.\n\nThe danger may be over before your nervous system believes it.\n\nAnd that is **Recovery After Siege**.\n\nThe goal is not to pretend the emergency never happened.\n\nThe goal is to repair the place without permanently living under lockdown.",
+          "wittyAdvice": "Recovery is not ignoring alarms. It is learning which alarms are current."
+        },
+        "brutal": {
+          "realityCheck": "Septic arthritis is one of the few conditions where \"I'll wait and see\" can be a genuinely terrible fucking plan.\n\nA hot, swollen, brutally painful joint is not the time to prove how tough you are.\n\nIt is not the time to assume:\n\n\"It's probably gout.\"\n\n\"My arthritis acts up sometimes.\"\n\n\"I'll sleep on it.\"\n\nNo.\n\nAn infected joint can be damaged fast.\n\nAnd if the infection spreads, the problem stops being just the joint.\n\nThis is not about panic.\n\nIt is about respecting the stakes.\n\nIf you have severe swelling, heat, fever, chills, feel systemically sick, or cannot move or bear weight on the joint, get evaluated.\n\nIf you had a recent injection, surgery, procedure, skin infection, or you have a prosthetic joint, tell the clinician.\n\nIf you use IV drugs, tell them.\n\nIf there is sexual exposure that could matter, tell them.\n\nEmbarrassment does not help diagnose an infection.\n\nHiding information does not protect you.\n\nIt protects the bacteria.\n\nAnd if a clinician says you need aspiration, cultures, IV antibiotics, or drainage, this is not the moment to start negotiating with the universe.\n\nGet the infection treated.\n\nThen you can reflect.\n\nThen you can process the fear.\n\nThen you can deal with what the hospital experience did to your nervous system.\n\nThen you can explore whether generic themes like pressure, rigidity, boundaries, vulnerability, or feeling invaded mean anything to you personally.\n\nBut do not reverse the order.\n\nYou did not cause a bacterial infection because your emotional boundaries were bad.\n\nYou did not spiritually invite Staph into your synovial fluid.\n\nYou did not manifest pus because you were angry.\n\nAnd if a metaphysical framework tells you the microbes are only harmless helpers in a healing phase, understand exactly what that means:\n\nit conflicts with established infectious-disease medicine.\n\nIn septic arthritis, bacteria can destroy the joint.\n\nYou need the damn antibiotics.\n\nAfterward, the work changes.\n\nThe infection is gone, but maybe you no longer trust the joint.\n\nMaybe every ache scares you.\n\nMaybe the hospital experience still sits in your body.\n\nMaybe movement feels dangerous.\n\nThat is real too.\n\nThat is **After the Alarm**.\n\nThe crisis can end while your body is still acting like it hasn't.\n\nAnd that is **Recovery After Siege**.\n\nYou are not weak because recovery takes time.\n\nYou are not failing because the joint does not immediately behave like nothing happened.\n\nSomething did happen.\n\nNow the job is to recover without pretending it didn't.",
+          "protocolTitle": "Facts Before Philosophy",
+          "protocolSteps": [
+            "First question: \"Is there a current medical emergency?\"",
+            "Sudden severe joint pain, swelling, warmth, fever, chills, or inability to move or bear weight means urgent evaluation.",
+            "Do not meditate your way through a suspected joint infection.",
+            "Do not assume it is gout or a routine arthritis flare.",
+            "If the emergency has been treated, ask: \"What is my body still protecting against?\"",
+            "Notice the fear without arguing with it.",
+            "Choose one recovery action.",
+            "Follow the medical plan.",
+            "Do the rehabilitation.",
+            "Ask for help.",
+            "Rest the joint when needed.",
+            "Contact your clinician if something changes.",
+            "Medical reality first. Reflection second."
+          ]
+        }
+      },
+      "medical_safety": {
+        "critical_alerts": [
+          "Septic arthritis is a medical emergency",
+          "Sudden severe joint pain, swelling, warmth, and restricted movement require urgent evaluation",
+          "Fever or chills with a hot swollen joint require urgent evaluation",
+          "Inability to bear weight or move the joint is a red flag",
+          "Recent surgery, injection, or procedure increases risk",
+          "Prosthetic joint increases risk",
+          "Skin infection, immunosuppression, diabetes, IV drug use, chronic kidney/liver disease increase risk",
+          "Gonococcal arthritis is an important consideration in sexually active patients",
+          "Known gout or inflammatory arthritis does not rule out septic arthritis",
+          "Crystals can coexist with infection",
+          "Joint aspiration and blood cultures may be required",
+          "Antibiotics and drainage may be urgently required",
+          "Delay can cause permanent joint destruction, sepsis, and death"
+        ],
+        "seek_immediate_care_if": [
+          "Sudden severe joint pain with fever or chills",
+          "Hot swollen joint with inability to move or bear weight",
+          "Joint pain accompanied by signs of infection",
+          "Recent joint surgery or injection with new pain or swelling",
+          "Known joint prosthesis with new symptoms",
+          "IV drug use with joint pain"
+        ],
+        "schedule_care_if": [
+          "Persistent mild joint discomfort after treatment",
+          "Follow-up monitoring after septic arthritis",
+          "Concern about joint damage after infection",
+          "Need for rehabilitation guidance"
+        ],
+        "self_care_allowed_if": "Supportive care can be used alongside medical diagnosis and treatment.",
+        "do_not_ignore": "Septic arthritis requires urgent medical evaluation and treatment to prevent joint destruction and sepsis.",
+        "disclaimer": "This app is for education and self-reflection only. It does not diagnose, treat, prevent, or cure disease."
+      }
+    },
+    "medical_safety": {
+      "critical_alerts": [
+        "A hot, swollen, intensely painful joint, especially if you cannot move or bear weight on it",
+        "Fever, chills, or feeling systemically unwell with joint symptoms",
+        "Rapid worsening of joint pain, swelling, or redness",
+        "A red, painful joint in someone with a weakened immune system or a prosthetic joint",
+        "Joint symptoms after a recent joint injection, surgery, or procedure",
+        "Inability to use the affected limb"
+      ],
+      "seek_immediate_care_if": [
+        "You have a hot, swollen, painful joint, especially with fever or chills - seek emergency care immediately",
+        "You cannot move or bear weight on the joint, or symptoms are worsening quickly",
+        "The joint was recently injected or operated on, or you are immunocompromised or have a joint replacement"
+      ],
+      "schedule_care_if": [
+        "Joint pain or swelling is persistent or gradually worsening without the features above",
+        "You need follow-up after treatment for a joint infection"
+      ],
+      "self_care_allowed_if": "Do not rely on self-care for a hot, swollen, painful joint. Suspected joint infection needs urgent medical assessment, not home treatment.",
+      "do_not_ignore": "A joint infection (septic arthritis) can damage the joint within days and is a medical emergency.",
+      "disclaimer": "This app is for education and self-reflection only. It does not diagnose, treat, prevent, or cure disease. Seek professional medical care for diagnosis, treatment, medication decisions, or urgent symptoms."
+    }
+  },
+  {
+    "id": "post-traumatic-arthritis",
+    "structuredContent": {
+      "version": 1,
+      "interpretations": {
+        "clinical": {
+          "label": "Strictly Medical",
+          "sections": [
+            {
+              "heading": "Stage 1 — What Post-Traumatic Arthritis Actually Is",
+              "body": [
+                "Post-traumatic arthritis is joint degeneration that develops after a previous physical injury.",
+                "",
+                "It is often considered a form of secondary osteoarthritis, but the history matters: the joint did not simply wear with age. Something happened to it.",
+                "",
+                "A fracture crossed the joint surface.",
+                "",
+                "A ligament tore.",
+                "",
+                "A meniscus was damaged or removed.",
+                "",
+                "A joint dislocated.",
+                "",
+                "Cartilage was injured.",
+                "",
+                "Alignment changed.",
+                "",
+                "Stability changed.",
+                "",
+                "The original injury may have healed well enough for the person to return to life, work, or sports.",
+                "",
+                "Years later, the consequences can show up again.",
+                "",
+                "A damaged joint may distribute force differently than it did before the injury. Small changes in alignment, stability, cartilage quality, or shock absorption can alter how load moves through the joint thousands of times every day.",
+                "",
+                "That can accelerate degeneration.",
+                "",
+                "Common symptoms include pain, stiffness, swelling, reduced range of motion, grinding or catching, and a sense that the joint is unstable or gives way.",
+                "",
+                "The knee, ankle, hip, shoulder, elbow, and wrist can all develop post-traumatic arthritis.",
+                "",
+                "Importantly, this can happen even when the original injury was treated correctly.",
+                "",
+                "Good surgery does not erase the fact that the joint was injured.",
+                "",
+                "Good rehabilitation does not guarantee the joint returns to its exact pre-injury biology.",
+                "",
+                "The injury is old.",
+                "",
+                "The consequences can be current."
+              ]
+            },
+            {
+              "heading": "Stage 2 — Pain, Protection, and the Guard That Stayed",
+              "body": [
+                "Post-traumatic arthritis has two different stories happening at the same time.",
+                "",
+                "One is structural.",
+                "",
+                "The joint really changed.",
+                "",
+                "The other is protective.",
+                "",
+                "The nervous system remembers what happened there.",
+                "",
+                "After a serious injury, guarding makes sense.",
+                "",
+                "You limp.",
+                "",
+                "You brace.",
+                "",
+                "You avoid the movement that caused the pain.",
+                "",
+                "You shift weight away from the injured side.",
+                "",
+                "You stop trusting the joint.",
+                "",
+                "Those responses can protect healing tissue in the short term.",
+                "",
+                "Sometimes the protection stays long after the original emergency is over.",
+                "",
+                "That is where fear of reinjury, or kinesiophobia, can become important.",
+                "",
+                "A person may avoid movement because movement feels dangerous.",
+                "",
+                "They may tense muscles around the joint before anything actually happens.",
+                "",
+                "They may watch every click, pop, wobble, or ache for evidence that the joint is failing again.",
+                "",
+                "That protective pattern can change movement, reduce strength, and overload other tissues.",
+                "",
+                "It can also create a brutal boom-bust cycle.",
+                "",
+                "On a good day:",
+                "",
+                "\"I feel fine. I'm doing everything.\"",
+                "",
+                "Then the joint pays for it.",
+                "",
+                "Pain rises.",
+                "",
+                "Activity drops.",
+                "",
+                "Confidence drops.",
+                "",
+                "Then another good day comes and the whole experiment starts again.",
+                "",
+                "None of this means fear caused the arthritis.",
+                "",
+                "The cartilage and biomechanical changes are real.",
+                "",
+                "It means the pain experience is shaped by both the damaged joint and the nervous system that learned to protect it."
+              ]
+            },
+            {
+              "heading": "Stage 3 — Old Injury, Body Memory, and Meaning",
+              "body": [
+                "The psychological story of post-traumatic arthritis is different from the story of arthritis that appears without a single defining injury.",
+                "",
+                "There was an event.",
+                "",
+                "A fall.",
+                "",
+                "A crash.",
+                "",
+                "A sports injury.",
+                "",
+                "A workplace accident.",
+                "",
+                "A dislocation.",
+                "",
+                "A fracture.",
+                "",
+                "A moment when the body went from reliable to injured.",
+                "",
+                "That event can leave more than structural damage.",
+                "",
+                "It can leave body mistrust.",
+                "",
+                "A movement similar to the original injury may trigger tension before conscious thought catches up.",
+                "",
+                "A certain position may feel dangerous.",
+                "",
+                "A particular sound, sensation, or joint wobble may bring back the memory of what happened.",
+                "",
+                "People may grieve the body they had before the injury.",
+                "",
+                "Athletes may lose part of their identity.",
+                "",
+                "Manual workers may fear losing the work they know.",
+                "",
+                "Someone who once moved without thinking may suddenly negotiate with every stair, squat, or uneven surface.",
+                "",
+                "John Sarno's TMS framework is sometimes brought into this territory.",
+                "",
+                "Sarno argued that chronic pain can persist after an injury has healed and that structural findings do not always explain the full intensity or persistence of pain.",
+                "",
+                "That is an attributed historical mindbody theory.",
+                "",
+                "It does not erase post-traumatic arthritis.",
+                "",
+                "The structural degeneration can be real while nervous-system amplification, fear, guarding, and learned protection also influence the pain experience.",
+                "",
+                "Both things can exist at once.",
+                "",
+                "Some metaphysical systems use generic themes such as old wounds, rigidity, loss of direction, or difficulty moving forward after trauma.",
+                "",
+                "Those may be useful reflection images.",
+                "",
+                "They are not explanations for cartilage degeneration.",
+                "",
+                "The physical injury caused the structural problem.",
+                "",
+                "Meaning comes afterward."
+              ]
+            },
+            {
+              "heading": "Stage 4 — BodySignal Reflection",
+              "body": [
+                "**The Old Impact**",
+                "",
+                "An injury can be over without being irrelevant.",
+                "",
+                "The moment itself may have lasted seconds.",
+                "",
+                "The consequences can unfold for years.",
+                "",
+                "A joint that once absorbed force normally may now carry load differently.",
+                "",
+                "The impact is old.",
+                "",
+                "The adaptation is ongoing.",
+                "",
+                "That makes The Old Impact useful as a reflection image.",
+                "",
+                "Not:",
+                "",
+                "\"What emotional trauma caused my arthritis?\"",
+                "",
+                "The injury caused the injury.",
+                "",
+                "A better question is:",
+                "",
+                "\"What in my life am I still organizing around because of something that happened a long time ago?\"",
+                "",
+                "Sometimes adaptation is necessary.",
+                "",
+                "Sometimes it becomes automatic.",
+                "",
+                "The point is not to erase the past.",
+                "",
+                "It is to notice what the past is still deciding for you.",
+                "",
+                "**The Guard That Stayed**",
+                "",
+                "Protection is intelligent.",
+                "",
+                "After injury, the body guards.",
+                "",
+                "Muscles tighten.",
+                "",
+                "Movement changes.",
+                "",
+                "Confidence shrinks.",
+                "",
+                "That protection may once have been exactly what the body needed.",
+                "",
+                "But a guard that never stands down can eventually become its own limitation.",
+                "",
+                "This does not mean the joint is secretly healthy.",
+                "",
+                "It means structural limitation and protective behavior can coexist.",
+                "",
+                "The reflection is:",
+                "",
+                "\"What am I still protecting as though the original injury is happening right now?\"",
+                "",
+                "The answer may be physical.",
+                "",
+                "It may also be emotional.",
+                "",
+                "The goal is not reckless movement.",
+                "",
+                "It is appropriate protection instead of permanent lockdown.",
+                "",
+                "**The Scarred Hinge**",
+                "",
+                "Imagine a hinge that survived a violent impact.",
+                "",
+                "It still works.",
+                "",
+                "It may work well.",
+                "",
+                "But it does not move exactly like it did before.",
+                "",
+                "It may need different maintenance.",
+                "",
+                "Different loading.",
+                "",
+                "Different expectations.",
+                "",
+                "That is not failure.",
+                "",
+                "It is adaptation to a changed structure.",
+                "",
+                "The question becomes:",
+                "",
+                "\"Am I trying to force my current body to perform like my pre-injury body just to prove I am still the same person?\"",
+                "",
+                "You do not have to become the person you were before the injury.",
+                "",
+                "You have to learn how to use the body you have now.",
+                "",
+                "*BodySignal may also include optional Traditional Chinese Medicine and Ayurveda perspectives for users who want those frameworks.*"
+              ]
+            }
+          ]
+        },
+        "witty": {
+          "label": "Comedic & Witty",
+          "paragraphs": [
+            "Welcome to Joint Infrastructure Maintenance.",
+            "",
+            "There was an incident.",
+            "",
+            "Management has the paperwork somewhere.",
+            "",
+            "Maybe it says:",
+            "",
+            "ACL tear.",
+            "",
+            "Tibial plateau fracture.",
+            "",
+            "Dislocation.",
+            "",
+            "Meniscus damage.",
+            "",
+            "\"Unfortunate interaction between human body and pavement.\"",
+            "",
+            "Whatever happened, the emergency crew showed up.",
+            "",
+            "Repairs were made.",
+            "",
+            "Rehabilitation happened.",
+            "",
+            "Everybody eventually signed the form marked:",
+            "",
+            "GOOD ENOUGH TO RETURN TO SERVICE.",
+            "",
+            "Fantastic.",
+            "",
+            "Ten years later, Maintenance receives a ticket.",
+            "",
+            "\"Door makes grinding noise.\"",
+            "",
+            "Another ticket.",
+            "",
+            "\"Floor seems slightly crooked.\"",
+            "",
+            "Another.",
+            "",
+            "\"Load-bearing system becomes angry after stairs.\"",
+            "",
+            "Management checks the records.",
+            "",
+            "\"Oh, that injury?\"",
+            "",
+            "Yes.",
+            "",
+            "That injury.",
+            "",
+            "Apparently the joint did not understand that the calendar had advanced and it was socially expected to stop caring.",
+            "",
+            "The original repair may have been excellent.",
+            "",
+            "Unfortunately, excellent repair and factory-original condition are not the same thing.",
+            "",
+            "Maybe the alignment changed slightly.",
+            "",
+            "Maybe cartilage took damage during the original impact.",
+            "",
+            "Maybe a ligament no longer controls motion exactly the same way.",
+            "",
+            "Maybe the meniscus that used to distribute load is now operating on reduced staffing.",
+            "",
+            "So the body installs workarounds.",
+            "",
+            "Lean this way.",
+            "",
+            "Tighten that muscle.",
+            "",
+            "Avoid that angle.",
+            "",
+            "Do not trust that landing.",
+            "",
+            "The workaround works.",
+            "",
+            "Then the workaround becomes company policy.",
+            "",
+            "Twenty years later, somebody asks why half the building is leaning left.",
+            "",
+            "\"Historical reasons.\"",
+            "",
+            "This is **The Old Impact**.",
+            "",
+            "The accident report is ancient.",
+            "",
+            "The maintenance tickets are current.",
+            "",
+            "This is **The Guard That Stayed**.",
+            "",
+            "Security was hired during the emergency and apparently never received the memo that permanent lockdown was not the assignment.",
+            "",
+            "And this is **The Scarred Hinge**.",
+            "",
+            "The hinge still works.",
+            "",
+            "It just needs different maintenance than the untouched hinge across the hallway.",
+            "",
+            "None of that means the building is defective.",
+            "",
+            "It means something happened to it.",
+            "",
+            "The goal is not to scream:",
+            "",
+            "\"THIS SHOULD BE NORMAL BY NOW.\"",
+            "",
+            "at the hinge until it becomes ashamed and regenerates cartilage.",
+            "",
+            "The goal is to work with the structure that actually exists."
+          ]
+        },
+        "brutal": {
+          "label": "Brutally Honest",
+          "paragraphs": [
+            "The injury being old does not make the consequences imaginary.",
+            "",
+            "Your knee does not own a calendar.",
+            "",
+            "Your ankle is not sitting there thinking:",
+            "",
+            "\"Damn, that fracture was twelve years ago. I guess I'm legally required to behave normally now.\"",
+            "",
+            "Something happened to the joint.",
+            "",
+            "Maybe it healed beautifully.",
+            "",
+            "Maybe it did not.",
+            "",
+            "Either way, the structure can still be different.",
+            "",
+            "So stop using the age of the injury as evidence that the current problem should not exist.",
+            "",
+            "It exists.",
+            "",
+            "Deal with the body you actually have.",
+            "",
+            "That does not mean surrendering to pain.",
+            "",
+            "It means quitting the stupid war between:",
+            "",
+            "\"I should be able to do this\"",
+            "",
+            "and",
+            "",
+            "\"My joint clearly disagrees.\"",
+            "",
+            "There is no medal for pushing through until the joint is wrecked for three days.",
+            "",
+            "There is also no medal for avoiding every movement because one bad thing happened ten years ago.",
+            "",
+            "Both extremes can screw you.",
+            "",
+            "If fear has you treating the joint like unexploded ordnance, work on rebuilding confidence.",
+            "",
+            "If pride has you treating it like an indestructible machine, learn some restraint.",
+            "",
+            "Use the damn brace if it helps.",
+            "",
+            "Do the rehabilitation.",
+            "",
+            "Build strength.",
+            "",
+            "Modify the movement.",
+            "",
+            "Pace the workload.",
+            "",
+            "Stop calling adaptation weakness.",
+            "",
+            "And stop comparing today's body to the body you had before the injury like Current You is failing an exam administered by Past You.",
+            "",
+            "Past You did not have this joint history.",
+            "",
+            "Current You does.",
+            "",
+            "That changes the assignment.",
+            "",
+            "Sarno-style mindbody theories may be useful if the pain response seems much bigger, more variable, or more persistent than the structural findings alone explain.",
+            "",
+            "Fine.",
+            "",
+            "Explore that.",
+            "",
+            "But do not use mindbody theory to gaslight yourself out of obvious mechanical symptoms.",
+            "",
+            "Locking matters.",
+            "",
+            "Instability matters.",
+            "",
+            "Progressive loss of function matters.",
+            "",
+            "Structural arthritis is still structural arthritis.",
+            "",
+            "Then there is **The Guard That Stayed**.",
+            "",
+            "Maybe your body learned to protect the joint so aggressively that it never completely stopped.",
+            "",
+            "That does not make you weak.",
+            "",
+            "It means your nervous system learned its lesson extremely well.",
+            "",
+            "Now it may need updated information.",
+            "",
+            "And there is **The Scarred Hinge**.",
+            "",
+            "The hinge is different.",
+            "",
+            "Different is not useless.",
+            "",
+            "Different is not failure.",
+            "",
+            "Different means the maintenance plan changed.",
+            "",
+            "The injury already happened.",
+            "",
+            "You do not get to renegotiate that part.",
+            "",
+            "What you do get to decide is whether the rest of your life becomes a permanent argument with it."
+          ]
+        }
+      },
+      "reset": {
+        "title": "The Guard Can Update",
+        "modality": "Movement Trust + Capacity Check",
+        "steps": [
+          "Sit or stand somewhere supported.",
+          "Think of one movement you tend to brace for.",
+          "Do not perform it if it is medically restricted or currently painful.",
+          "Notice what happens in your body when you only imagine the movement.",
+          "Where does the guard show up?",
+          "Jaw? Shoulders? Breath? The muscles around the injured joint?",
+          "Ask: \"Is this protection responding to today's capacity or yesterday's injury?\"",
+          "Choose one safe, realistic movement or rehabilitation action that fits your current plan.",
+          "Do not test the joint to prove anything.",
+          "Let confidence be rebuilt through evidence, not force.",
+          "Protection can update without pretending the injury never happened."
+        ]
+      }
+    },
+    "tones": {
+      "clinical": {
+        "mechanism": "Post-traumatic arthritis is joint degeneration that develops after a previous physical injury.",
+        "protocol": [
+          "Sit or stand somewhere supported.",
+          "Think of one movement you tend to brace for.",
+          "Do not perform it if it is medically restricted or currently painful.",
+          "Notice what happens in your body when you only imagine the movement.",
+          "Where does the guard show up?",
+          "Jaw? Shoulders? Breath? The muscles around the injured joint?",
+          "Ask: \"Is this protection responding to today's capacity or yesterday's injury?\"",
+          "Choose one safe, realistic movement or rehabilitation action that fits your current plan.",
+          "Do not test the joint to prove anything.",
+          "Let confidence be rebuilt through evidence, not force.",
+          "Protection can update without pretending the injury never happened."
+        ],
+        "citations": []
+      },
+      "witty": {
+        "metaphorTitle": "Joint Infrastructure Maintenance",
+        "metaphorText": "Welcome to Joint Infrastructure Maintenance.\n\nThere was an incident.\n\nManagement has the paperwork somewhere.\n\nMaybe it says:\n\nACL tear.\n\nTibial plateau fracture.\n\nDislocation.\n\nMeniscus damage.\n\n\"Unfortunate interaction between human body and pavement.\"\n\nWhatever happened, the emergency crew showed up.\n\nRepairs were made.\n\nRehabilitation happened.\n\nEverybody eventually signed the form marked:\n\nGOOD ENOUGH TO RETURN TO SERVICE.\n\nFantastic.\n\nTen years later, Maintenance receives a ticket.\n\n\"Door makes grinding noise.\"\n\nAnother ticket.\n\n\"Floor seems slightly crooked.\"\n\nAnother.\n\n\"Load-bearing system becomes angry after stairs.\"\n\nManagement checks the records.\n\n\"Oh, that injury?\"\n\nYes.\n\nThat injury.\n\nApparently the joint did not understand that the calendar had advanced and it was socially expected to stop caring.\n\nThe original repair may have been excellent.\n\nUnfortunately, excellent repair and factory-original condition are not the same thing.\n\nMaybe the alignment changed slightly.\n\nMaybe cartilage took damage during the original impact.\n\nMaybe a ligament no longer controls motion exactly the same way.\n\nMaybe the meniscus that used to distribute load is now operating on reduced staffing.\n\nSo the body installs workarounds.\n\nLean this way.\n\nTighten that muscle.\n\nAvoid that angle.\n\nDo not trust that landing.\n\nThe workaround works.\n\nThen the workaround becomes company policy.\n\nTwenty years later, somebody asks why half the building is leaning left.\n\n\"Historical reasons.\"\n\nThis is **The Old Impact**.\n\nThe accident report is ancient.\n\nThe maintenance tickets are current.\n\nThis is **The Guard That Stayed**.\n\nSecurity was hired during the emergency and apparently never received the memo that permanent lockdown was not the assignment.\n\nAnd this is **The Scarred Hinge**.\n\nThe hinge still works.\n\nIt just needs different maintenance than the untouched hinge across the hallway.\n\nNone of that means the building is defective.\n\nIt means something happened to it.\n\nThe goal is not to scream:\n\n\"THIS SHOULD BE NORMAL BY NOW.\"\n\nat the hinge until it becomes ashamed and regenerates cartilage.\n\nThe goal is to work with the structure that actually exists.",
+        "wittyAdvice": "You are not admitting defeat. You are finally maintaining the equipment you actually own."
+      },
+      "brutal": {
+        "realityCheck": "The injury being old does not make the consequences imaginary.\n\nYour knee does not own a calendar.\n\nYour ankle is not sitting there thinking:\n\n\"Damn, that fracture was twelve years ago. I guess I'm legally required to behave normally now.\"\n\nSomething happened to the joint.\n\nMaybe it healed beautifully.\n\nMaybe it did not.\n\nEither way, the structure can still be different.\n\nSo stop using the age of the injury as evidence that the current problem should not exist.\n\nIt exists.\n\nDeal with the body you actually have.\n\nThat does not mean surrendering to pain.\n\nIt means quitting the stupid war between:\n\n\"I should be able to do this\"\n\nand\n\n\"My joint clearly disagrees.\"\n\nThere is no medal for pushing through until the joint is wrecked for three days.\n\nThere is also no medal for avoiding every movement because one bad thing happened ten years ago.\n\nBoth extremes can screw you.\n\nIf fear has you treating the joint like unexploded ordnance, work on rebuilding confidence.\n\nIf pride has you treating it like an indestructible machine, learn some restraint.\n\nUse the damn brace if it helps.\n\nDo the rehabilitation.\n\nBuild strength.\n\nModify the movement.\n\nPace the workload.\n\nStop calling adaptation weakness.\n\nAnd stop comparing today's body to the body you had before the injury like Current You is failing an exam administered by Past You.\n\nPast You did not have this joint history.\n\nCurrent You does.\n\nThat changes the assignment.\n\nSarno-style mindbody theories may be useful if the pain response seems much bigger, more variable, or more persistent than the structural findings alone explain.\n\nFine.\n\nExplore that.\n\nBut do not use mindbody theory to gaslight yourself out of obvious mechanical symptoms.\n\nLocking matters.\n\nInstability matters.\n\nProgressive loss of function matters.\n\nStructural arthritis is still structural arthritis.\n\nThen there is **The Guard That Stayed**.\n\nMaybe your body learned to protect the joint so aggressively that it never completely stopped.\n\nThat does not make you weak.\n\nIt means your nervous system learned its lesson extremely well.\n\nNow it may need updated information.\n\nAnd there is **The Scarred Hinge**.\n\nThe hinge is different.\n\nDifferent is not useless.\n\nDifferent is not failure.\n\nDifferent means the maintenance plan changed.\n\nThe injury already happened.\n\nYou do not get to renegotiate that part.\n\nWhat you do get to decide is whether the rest of your life becomes a permanent argument with it.",
+        "protocolTitle": "Stop Fighting the Calendar",
+        "protocolSteps": [
+          "Ask: \"What am I expecting this joint to do because I think it should be over the injury by now?\"",
+          "Separate the calendar from the actual capacity.",
+          "What can the joint reliably do today?",
+          "What causes a predictable crash?",
+          "What movement are you avoiding out of fear rather than current restriction?",
+          "What support are you refusing because it feels like weakness?",
+          "Choose one useful adjustment.",
+          "Not surrender.",
+          "Not punishment.",
+          "Adjustment.",
+          "Use the support.",
+          "Do the rehab.",
+          "Change the load.",
+          "Build confidence gradually.",
+          "The injury is old. The body you are working with is current."
+        ]
+      }
+    },
+    "medical_safety": {
+      "critical_alerts": [
+        "New major swelling in a previously injured joint requires evaluation.",
+        "Fever or a red, hot joint requires emergency evaluation to rule out infection.",
+        "Numbness, tingling, weakness, coldness, or color change require prompt evaluation."
+      ],
+      "seek_immediate_care_if": [
+        "Inability to bear weight after a new injury requires urgent assessment.",
+        "Fever with a red, hot, swollen joint requires emergency evaluation to rule out infection.",
+        "The joint locks, gives way, or becomes acutely unstable."
+      ],
+      "schedule_care_if": [
+        "Locking or catching may indicate a mechanical problem.",
+        "Instability or giving way may indicate ligament damage or progression.",
+        "Severe worsening should be evaluated.",
+        "Progressive loss of function warrants orthopedic assessment.",
+        "Imaging or orthopedic evaluation may be needed to assess progression and treatment options."
+      ],
+      "self_care_allowed_if": "Pacing, load modification, and a rehabilitation action that fits your current plan may be used alongside medical evaluation.",
+      "do_not_ignore": "Progressive loss of function and severe worsening warrant orthopedic assessment.",
       "disclaimer": "This app is for education and self-reflection only. It does not diagnose, treat, prevent, or cure disease."
     }
   },

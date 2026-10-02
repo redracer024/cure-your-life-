@@ -14,7 +14,7 @@ type DataModule = {
   searchCoreAilments: (query: string) => unknown[];
 };
 
-const EXPECTED_CORE_COUNT = 140;
+const EXPECTED_CORE_COUNT = 133;
 const REQUIRED_IDENTITY_FIELDS = ['id', 'name', 'category'] as const;
 const OPTIONAL_LEGACY_PROSE_FIELDS = [
   'emotionalRoot',

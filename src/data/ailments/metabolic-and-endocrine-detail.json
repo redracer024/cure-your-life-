@@ -233,33 +233,6 @@
         ]
       }
     },
-    "biologyPath": [
-      {
-        "title": "Stress Load",
-        "description": "Your system detects chronic emotional conflict or survival anxiety, starting the alarm.",
-        "expandedDetails": "Under perpetual demands—real or manufactured by overthinking—the amygdala sounds a continuous warning, preventing the nervous system from entering the restorative parasympathetic state."
-      },
-      {
-        "title": "Cortisol Rise",
-        "description": "The HPA axis floods your bloodstream with stress hormones, preparing you to run.",
-        "expandedDetails": "Your stress hormone. It tells the liver to release glucose because your body thinks danger is near. Cortisol also makes cells less receptive to insulin, reserving glucose in the blood for immediate physical defense."
-      },
-      {
-        "title": "Liver Glucose Output",
-        "description": "The liver dumps stored sugar to feed muscles for a fight that never actually happens.",
-        "expandedDetails": "Normally, the liver stores glucose as glycogen. Under stress, it undergoes gluconeogenesis, turning proteins and fats into extra blood sugar, believing you need immediate muscular energy to fight off a saber-toothed predator (which is actually just an email)."
-      },
-      {
-        "title": "Insulin Resistance",
-        "description": "Overwhelmed cells shut their doors to protect themselves from the glucose flood.",
-        "expandedDetails": "As blood sugar remains chronically high, insulin is constantly pumped out to clear it. Overworked cells downregulate their receptors, effectively jamming the 'locks' so insulin can no longer deliver sugar inside. Sugar backs up in the bloodstream."
-      },
-      {
-        "title": "Beta-Cell Overload",
-        "description": "The pancreas burns out trying to produce double the insulin to force the locked doors.",
-        "expandedDetails": "The beta-cells in your pancreas work overtime, screaming to produce more insulin. Over years, this hyper-secretion may contribute to mitochondrial damage, beta-cell exhaustion, and eventually, a decline in total insulin production capability."
-      }
-    ],
     "medical_safety": {
       "critical_alerts": [
         "Confusion, fainting, severe weakness, seizure, or altered mental status",
@@ -544,25 +517,25 @@
     "id": "appetite-loss",
     "medical_safety": {
       "critical_alerts": [
-        "Vomiting blood or material that looks like coffee grounds",
-        "Blood in your stool, or black, tarry, foul-smelling stools",
-        "Severe, sudden, or progressively worsening abdominal pain",
-        "Persistent vomiting and inability to keep any fluids down",
-        "Signs of dehydration, such as extreme thirst, dry mouth, or little to no urine",
-        "Yellowing of the skin or eyes (jaundice)"
+        "You cannot eat or drink, or you are losing weight without trying",
+        "Signs of dehydration such as little urine, a dry mouth, or dizziness on standing",
+        "Persistent vomiting, or blood in vomit or stool",
+        "Severe or worsening abdominal pain",
+        "Fever, night sweats, or other signs of systemic illness",
+        "Confusion, marked weakness, or feeling very unwell"
       ],
       "seek_immediate_care_if": [
-        "You vomit blood, pass black/tarry stools, or have severe, rigid abdominal pain",
-        "You are severely dehydrated from persistent vomiting or diarrhea and cannot tolerate fluids",
-        "You have sudden abdominal pain accompanied by a high fever and abdominal rigidity"
+        "You cannot keep fluids down, or you are becoming dehydrated",
+        "You vomit blood or notice blood in your stool",
+        "You have severe abdominal pain, confusion, or marked weakness"
       ],
       "schedule_care_if": [
-        "You experience unexplained weight loss, persistent diarrhea, or ongoing difficulty swallowing",
-        "Your digestive symptoms last longer than two weeks or steadily worsen",
-        "You develop new, unexplained changes in your bowel patterns or persistent bloating"
+        "A poor appetite lasts more than a week or two, or you are losing weight without trying",
+        "Loss of appetite occurs with pain, nausea, low mood, or a change in bowel habits",
+        "You take medications that may affect appetite, or you have a chronic illness"
       ],
-      "self_care_allowed_if": "A temporary bland diet, staying hydrated, and gentle abdomen massages can help soothe minor, stress-related digestive upset.",
-      "do_not_ignore": "Persistent or severe digestive symptoms should never be ignored as they may indicate bleeding, ulceration, or bowel obstruction.",
+      "self_care_allowed_if": "Small, frequent, appealing meals and good hydration can help with a temporary drop in appetite, but a persistent change or weight loss needs medical evaluation.",
+      "do_not_ignore": "Ongoing loss of appetite or unintended weight loss can be a sign of a treatable medical or mental-health condition.",
       "disclaimer": "This app is for education and self-reflection only. It does not diagnose, treat, prevent, or cure disease. Seek professional medical care for diagnosis, treatment, medication decisions, or urgent symptoms."
     }
   },
@@ -1339,7 +1312,7 @@
     }
   },
   {
-    "id": "weight-body-fat-distribution",
+    "id": "overweight",
     "structuredContent": {
       "version": 1,
       "locationSections": {
@@ -1442,73 +1415,73 @@
         "uiBackgroundAccent": "#6B5B4B"
       },
       "hero": {
-        "primaryPattern": "Weight distribution patterns (belly/hips/thighs/arms) reflect genetics, sex hormones, age, muscle mass, total body fat, visceral/subcutaneous fat, insulin resistance, medications, sleep, stress, menopause/pregnancy history, activity, pain, disability, and medical conditions.",
+        "primaryPattern": "Weight concerns may involve genetics, environment, sleep, stress, meds, hormones, thyroid, PCOS, insulin resistance, pain, disability, mood, trauma, access, and energy balance.",
         "cascade": [
           "Load Builds",
-          "Body Stores",
-          "Risk Context Matters",
+          "Metabolism Adapts",
+          "Risk Shifts",
           "Support Plan"
         ],
         "tags": [
           "#weight",
-          "#bodyfat",
-          "#metabolic"
+          "#metabolic",
+          "#support"
         ],
-        "safetyPreview": "Sudden gain, swelling, shortness of breath, chest pain, rapid unexplained change, eating disorder symptoms, diabetes/thyroid symptoms, or severe distress needs care."
+        "safetyPreview": "Sudden weight gain, swelling, shortness of breath, chest pain, severe fatigue, pregnancy possibility, thyroid symptoms, or rapid unexplained change needs care."
       },
       "biologyPathway": [
         {
-          "title": "Distribution Is Not Random",
-          "short": "Where fat lands follows biology.",
-          "detail": "Genetics, sex hormones, age, muscle mass, total body fat, and metabolic context shape whether fat collects centrally or in the lower body."
+          "title": "Body Weight Regulation",
+          "short": "Weight is regulated by many systems.",
+          "detail": "Appetite, hormones, sleep, stress, medications, activity, pain, genetics, environment, and energy balance all interact."
         },
         {
-          "title": "Risk Context Differs by Region",
-          "short": "Central fat carries higher metabolic risk.",
-          "detail": "Visceral abdominal fat is more strongly tied to cardiovascular and diabetes risk than many other fat patterns; lower-body fat is generally less metabolically harmful."
+          "title": "Metabolic Health",
+          "short": "Risk markers matter.",
+          "detail": "Blood pressure, A1c/glucose, cholesterol, waist circumference, liver health, sleep apnea, and mobility can matter more than a single scale number."
         },
         {
-          "title": "No Spot Reduction",
-          "short": "You cannot choose exactly where fat leaves first.",
-          "detail": "Training builds muscle and function locally, but fat loss patterns follow biology, not intention or influencer promises."
+          "title": "Medication and Hormone Factors",
+          "short": "Some causes are medical.",
+          "detail": "Steroids, antidepressants, antipsychotics, insulin, hormonal changes, PCOS, thyroid disease, menopause, sleep apnea, and pain can contribute."
         },
         {
-          "title": "Many Medical Contributors",
-          "short": "Sudden change matters.",
-          "detail": "Fluid retention, heart/kidney/liver disease, thyroid issues, meds, pregnancy, menopause, and hormonal changes can all change body shape."
+          "title": "Shame Backfires",
+          "short": "Weight stigma worsens care.",
+          "detail": "Shame can increase avoidance, stress eating, isolation, and healthcare delay. Very bold strategy for making things worse."
         }
       ],
       "interpretations": {
         "clinical": {
           "label": "Strictly Medical",
-          "title": "Weight & Body-Fat Distribution",
+          "title": "Weight Regulation & Metabolic Risk Context",
           "sections": [
             {
-              "heading": "Stage 1 — Distribution Is a Clue, Not a Verdict",
+              "heading": "Stage 1 — More Than BMI",
               "body": [
-                "Where weight collects can reflect body composition, hormones, age, genetics, activity, and overall metabolic health.",
-                "It is not a moral scorecard. Weight is biology plus context, not character."
+                "Overweight and obesity are health categories, but BMI is only a screening tool.",
+                "Body composition, waist circumference, metabolic labs, function, symptoms, and individual history matter."
               ]
             },
             {
-              "heading": "Stage 2 — Medical Contributors",
+              "heading": "Stage 2 — Causes and Contributors",
               "body": [
-                "Genetics, environment, food access, sleep, stress, medications, hormones, thyroid disease, PCOS, insulin resistance, pain, disability, mental health, trauma, socioeconomic factors, and energy balance can all matter.",
-                "BMI is only a screening tool and does not tell the whole story; waist circumference and labs add context."
+                "Weight can be influenced by genetics, environment, food access, sleep, stress, medications, hormones, thyroid disease, PCOS, insulin resistance, pain, disability, trauma, mood, and energy balance.",
+                "So yes, it is complex. No, that does not mean hopeless."
               ]
             },
             {
               "heading": "Stage 3 — Health-Focused Plan",
               "body": [
-                "A useful plan may include labs, blood pressure, glucose/A1c, lipids, sleep, movement, food structure, medication review, mental health support, and obesity medicine options when appropriate.",
-                "The goal is sustainable health and function, not punishment cosplay."
+                "Care can include nutrition, movement, sleep, mental health, medication review, labs, treatment for conditions, anti-obesity medications, or surgery when appropriate.",
+                "The goal is health, function, and sustainable change, not punishment cosplay."
               ]
             },
             {
               "heading": "Stage 4 — Safety Check",
               "body": [
-                "Sudden weight gain, swelling, shortness of breath, chest pain, severe fatigue, rapid unexplained change, pregnancy possibility, or eating disorder behaviors need medical care.",
-                "Do not turn fluid retention into a motivational quote."
+                "Sudden weight gain, swelling, shortness of breath, chest pain, severe fatigue, rapid unexplained change, pregnancy possibility, or thyroid symptoms needs medical evaluation.",
+                "A scale can be boring. Sudden fluid gain can be serious."
               ]
             }
           ]
@@ -1517,21 +1490,25 @@
           "label": "Comedic & Witty",
           "title": "The Overstuffed House",
           "paragraphs": [
-            "Your body is a house where each wing stores different boxes: genetics, hormones, meds, sleep debt, pain, food patterns, and emotional junk mail nobody asked for.",
-            "The central room stores metabolic protection and stress. The foundation beams hold responsibility. The forward elevators carry momentum. The storage shelves hold reaching and caring.",
-            "The fix is sorting the house with labs, routines, support, movement, and nutrition, not yelling at one room.",
-            "Clear one box or keep renting storage units for things you never wanted. Your choice."
+            "Your body is a house that has accumulated boxes for years.",
+            "Some boxes are genetics. Some are meds. Some are stress. Some are sleep debt. Some are pain. Some are food patterns. Some are emotional junk mail from 2009.",
+            "The closets are full and the attic is rude.",
+            "The answer is not burning the house down. The answer is sorting boxes with medical help, realistic routines, and less shame from people who think metabolism is a motivational quote.",
+            "One box at a time leaves the house.",
+            "The house deserves maintenance, not contempt."
           ]
         },
         "brutal": {
           "label": "Brutally Honest",
           "title": "The Load Reality Check",
           "paragraphs": [
-            "You may notice where your body stores weight. You may also notice an accumulation-and-load pattern.",
-            "Medical first: distribution involves hormones, genetics, medications, sleep, insulin resistance, pain, disability, activity, and food environment.",
-            "Symbolically, ask what you are carrying in each location.",
+            "You may have a weight concern. You may also have an accumulation-and-load pattern.",
+            "Medical first: weight is affected by biology, environment, meds, sleep, stress, hormones, access, pain, mental health, and energy balance.",
+            "Symbolically, ask what you are carrying.",
+            "What obligation, grief, fear, habit, injury, medication, or survival pattern added boxes to the house?",
             "Shame is useless. Avoidance is expensive. A plan beats self-hatred every time.",
-            "Check the medical causes. Build sustainable routines. Remove one box."
+            "Check the medical causes. Build sustainable routines. Remove one box.",
+            "Clean one room of the house or keep renting storage units for things you never wanted. Your choice."
           ]
         }
       },
@@ -1539,10 +1516,10 @@
         {
           "layer": 1,
           "title": "Spleen Dampness",
-          "tag": "Accumulation",
+          "tag": "Earth Element",
           "paragraphs": [
-            "In TCM imagery, dampness can symbolize heaviness and accumulation.",
-            "Medically, weight distribution still involves biology and health context."
+            "In Chinese medicine imagery, dampness can symbolize heaviness, accumulation, and difficulty transforming input.",
+            "Medically, weight is still biology, environment, and energy regulation."
           ]
         },
         {
@@ -1550,35 +1527,35 @@
           "title": "Liver Stagnation",
           "tag": "Blocked Flow",
           "paragraphs": [
-            "Stagnation imagery asks where movement or expression has stopped.",
-            "Real movement plans still need pain, ability, and safety accounted for."
+            "The Liver image relates to movement and frustration.",
+            "When life feels stuck, the body may feel stuck too."
           ]
         },
         {
           "layer": 3,
           "title": "The Accumulator",
-          "tag": "Storage",
+          "tag": "Shadow Storage",
           "paragraphs": [
-            "The Accumulator keeps boxes because letting go once felt unsafe.",
-            "The Releaser removes one box at a time."
+            "The Accumulator keeps boxes because letting go once felt dangerous.",
+            "The Releaser learns what can leave safely."
           ]
         },
         {
           "layer": 4,
           "title": "Protective Buffer",
-          "tag": "Armor",
+          "tag": "Armor/Insulation",
           "paragraphs": [
-            "Weight can feel symbolically protective.",
-            "That meaning can be explored without pretending it is the only cause."
+            "Weight can symbolically feel like protection or insulation.",
+            "That meaning may be useful, but it is not the only cause."
           ]
         },
         {
           "layer": 5,
-          "title": "One Box Out",
+          "title": "One Box Leaves",
           "tag": "Reset Practice",
           "paragraphs": [
-            "The reset is one sustainable action, not a shame ritual.",
-            "The house gets sorted room by room."
+            "The reset is realistic support, medical review, and one sustainable change.",
+            "No crash diets. No shame rituals. Humanity has suffered enough."
           ]
         }
       ],
@@ -1586,7 +1563,7 @@
         "title": "One Box Out & Metabolic Support Reset",
         "modality": "Autonomic Downregulation",
         "steps": [
-          "Sit upright with one hand on the area you notice most and one hand on the heart.",
+          "Sit upright with one hand on the belly and one on the heart.",
           "Inhale through the nose for 4 seconds.",
           "Exhale through the mouth for 8 seconds.",
           "Whisper: I can release one thing at a time. I support my body without punishment.",
@@ -1595,7 +1572,7 @@
       },
       "naturalSupport": {
         "title": "Supportive Care",
-        "disclaimer": "Supportive care is not a cure. Weight and distribution concerns may need medical evaluation, nutrition support, medication review, mental-health care, or obesity medicine support.",
+        "disclaimer": "Supportive care is not a cure. Weight concerns may need medical evaluation, nutrition support, medication review, mental-health care, or obesity medicine support.",
         "items": [
           {
             "label": "Medical review",
@@ -1610,8 +1587,8 @@
             "detail": "Start with realistic movement that respects pain, disability, and fitness level."
           },
           {
-            "label": "Strength training",
-            "detail": "Build muscle and function even though spot fat loss is a lying little sales goblin."
+            "label": "Support options",
+            "detail": "Ask about anti-obesity medications, bariatric surgery, or specialist care when appropriate."
           }
         ],
         "avoid": [
@@ -1622,13 +1599,13 @@
       "brutalActions": [
         "Check labs and meds.",
         "Pick one sustainable routine.",
-        "Stop letting shame manage the project.",
+        "Stop letting shame be the project manager.",
         "Remove one box from the house today."
       ]
     },
     "tones": {
       "clinical": {
-        "mechanism": "Weight and body-fat distribution reflect genetics, sex hormones, age, muscle mass, total body fat, visceral versus subcutaneous fat, insulin resistance, medications, sleep, stress, menopause/pregnancy history, activity, pain, disability, and medical conditions. Central distribution increases cardiovascular and diabetes risk; lower-body distribution is generally less metabolically harmful. Spot reduction is not how fat loss works.",
+        "mechanism": "Overweight and obesity involve excess body fat or weight that may affect health, but BMI is only a screening tool. Causes and contributors can include genetics, environment, food access, sleep, stress, medications, hormones, thyroid disease, PCOS, insulin resistance, pain, disability, mental health, trauma, socioeconomic factors, and energy balance.",
         "protocol": [
           "Review BMI limitations, waist circumference, labs, blood pressure, sleep, meds, pain, hormones, mood, and function.",
           "Build a health-focused plan with nutrition, movement, sleep, stress support, medication review, and treatment options when appropriate.",
@@ -1644,7 +1621,7 @@
         "wittyAdvice": "Sort one box at a time. Do not burn the house down."
       },
       "brutal": {
-        "realityCheck": "You may notice where your body stores weight. You may also have an accumulation-and-load pattern.",
+        "realityCheck": "You may have a weight concern. You may also have an accumulation-and-load pattern.",
         "protocolTitle": "ONE BOX OUT",
         "protocolSteps": [
           "Check labs.",
@@ -1675,7 +1652,7 @@
         "Weight change is rapid, unexplained, or distressing"
       ],
       "self_care_allowed_if": "Sustainable food structure, movement, sleep support, stress reduction, and tracking can support weight health without red flags.",
-      "do_not_ignore": "Weight is complex and not a moral failure. Distribution patterns and sudden changes need medical evaluation.",
+      "do_not_ignore": "Weight is complex and not a moral failure. Sudden changes and metabolic symptoms need medical evaluation.",
       "disclaimer": "This app is for education and self-reflection only. It does not diagnose, treat, prevent, or cure disease."
     }
   }

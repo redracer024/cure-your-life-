@@ -8,10 +8,24 @@ interface RelationshipLensTabsProps {
   color: string;
 }
 
+/**
+ * Long-form pattern copy may use intentional blank-line separators to mark
+ * paragraphs. Splitting happens here rather than inside the copy, so any text
+ * written as a single block still renders exactly as it did before. Empty
+ * segments (a trailing newline, or two blank lines in a row) are dropped, so no
+ * empty paragraph node is ever rendered.
+ */
+export const splitParagraphs = (text: string): string[] =>
+  text
+    .split(/\n{2,}/)
+    .map(paragraph => paragraph.trim())
+    .filter(paragraph => paragraph.length > 0);
+
 export const RelationshipLensTabs: React.FC<RelationshipLensTabsProps> = ({ lenses, color }) => {
   const [activeTab, setActiveTab] = useState(lenses[0]?.context ?? '');
 
   const active = lenses.find(l => l.context === activeTab);
+  const paragraphs = active ? splitParagraphs(active.description) : [];
 
   return (
     <div className="space-y-3">
@@ -63,9 +77,19 @@ export const RelationshipLensTabs: React.FC<RelationshipLensTabsProps> = ({ lens
               <Users className="w-3.5 h-3.5" style={{ color }} />
               <span className="text-xs font-black text-white font-display">{active.title}</span>
             </div>
-            <p className="text-[11px] text-slate-400 font-sans font-light leading-5">
-              {active.description}
-            </p>
+            {paragraphs.length > 1 ? (
+              <div className="space-y-2.5">
+                {paragraphs.map((paragraph, index) => (
+                  <p key={index} className="text-[11px] text-slate-400 font-sans font-light leading-5">
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+            ) : (
+              <p className="text-[11px] text-slate-400 font-sans font-light leading-5">
+                {active.description}
+              </p>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

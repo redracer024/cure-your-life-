@@ -1,6 +1,7 @@
 import {
   isMeaningfulSignal,
   deriveResumeSummary,
+  deriveSignalMetadataSummary,
   isSignalReadyToExplore,
   getFlowStartingStep,
 } from '../src/lib/signalFlowHelpers';
@@ -102,6 +103,10 @@ assert(summaryPartial.includes('Onset: gradual'), 'summary includes onset');
 
 const summaryUrgent = deriveResumeSummary(urgentSignal);
 assert(summaryUrgent.includes('Chest pressure'), 'summary includes urgent symptom');
+
+const metadataSummary = deriveSignalMetadataSummary(partialSignal);
+assert(!metadataSummary.includes('Tension headache'), 'compact metadata summary excludes symptomText');
+assert(metadataSummary === 'Head & Neck · 6/10 · hours · gradual', 'compact metadata summary is ordered and compact');
 
 // 3. isSignalReadyToExplore
 console.log('\nReady-to-explore detection:');

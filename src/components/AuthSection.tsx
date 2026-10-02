@@ -141,24 +141,30 @@ export const AuthSection: React.FC = () => {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setAuthExpanded((prev) => !prev)}
-              aria-expanded={authExpanded}
+              onClick={() => {
+                auth.setAuthIntent('signin');
+                setAuthExpanded((prev) => (auth.authIntent === 'signin' ? !prev : true));
+              }}
+              aria-expanded={authExpanded && auth.authIntent === 'signin'}
               aria-controls="compact-auth-form"
               className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-[11px] uppercase tracking-widest font-black font-mono transition-colors"
             >
               <LogIn className="w-3.5 h-3.5" />
-              {authExpanded ? 'Close' : 'Sign in'}
+              Sign in
             </button>
-            {!authExpanded && (
-              <button
-                type="button"
-                onClick={() => setAuthExpanded(true)}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black text-[11px] uppercase tracking-widest font-black font-mono transition-colors"
-              >
-                <UserPlus className="w-3.5 h-3.5" />
-                Create account
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => {
+                auth.setAuthIntent('signup');
+                setAuthExpanded(true);
+              }}
+              aria-expanded={authExpanded && auth.authIntent === 'signup'}
+              aria-controls="compact-auth-form"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black text-[11px] uppercase tracking-widest font-black font-mono transition-colors"
+            >
+              <UserPlus className="w-3.5 h-3.5" />
+              Create account
+            </button>
           </div>
         )}
       </div>
@@ -176,6 +182,7 @@ export const AuthSection: React.FC = () => {
             value={auth.authEmail}
             onChange={(e) => auth.setAuthEmail(e.target.value)}
             placeholder="email"
+            aria-label="Email address"
             autoComplete="email"
             className="bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 w-full sm:min-w-[190px]"
           />
@@ -184,7 +191,8 @@ export const AuthSection: React.FC = () => {
             value={auth.authPassword}
             onChange={(e) => auth.setAuthPassword(e.target.value)}
             placeholder="password"
-            autoComplete="current-password"
+            aria-label={auth.authIntent === 'signup' ? 'Create password' : 'Password'}
+            autoComplete={auth.authIntent === 'signup' ? 'new-password' : 'current-password'}
             className="bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 w-full sm:min-w-[160px]"
           />
           <button
@@ -192,8 +200,13 @@ export const AuthSection: React.FC = () => {
             disabled={auth.authLoading || !isSupabaseConfigured}
             className="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black text-[11px] uppercase tracking-widest font-black font-mono disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
-            {auth.authLoading ? 'Working...' : 'Login / Create'}
+            {auth.authLoading ? 'Working...' : auth.authIntent === 'signup' ? 'Create account' : 'Sign in'}
           </button>
+          {auth.authIntent === 'signup' && (
+            <p className="text-[10px] text-slate-400 font-mono self-center">
+              New account. We will email a confirmation link if verification is enabled.
+            </p>
+          )}
         </form>
       </div>
 
@@ -212,6 +225,8 @@ export const AuthSection: React.FC = () => {
               value={auth.recoveryEmail}
               onChange={(e) => auth.setRecoveryEmail(e.target.value)}
               placeholder="email address"
+              aria-label="Email address for password reset"
+              autoComplete="email"
               className="bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 w-full sm:w-60"
             />
             <button
@@ -247,6 +262,8 @@ export const AuthSection: React.FC = () => {
               value={auth.authPassword}
               onChange={(e) => auth.setAuthPassword(e.target.value)}
               placeholder="new password (min 8 characters)"
+              aria-label="New password"
+              autoComplete="new-password"
               minLength={8}
               className="bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50"
             />
@@ -254,6 +271,8 @@ export const AuthSection: React.FC = () => {
               type="password"
               name="confirmPassword"
               placeholder="confirm new password"
+              aria-label="Confirm new password"
+              autoComplete="new-password"
               minLength={8}
               className="bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50"
             />
@@ -279,6 +298,7 @@ export const AuthSection: React.FC = () => {
             value={deleteConfirmText}
             onChange={(event) => setDeleteConfirmText(event.target.value)}
             placeholder="DELETE"
+            aria-label="Type DELETE to confirm account deletion"
             autoComplete="off"
             className="mt-2 w-full sm:w-60 bg-black/50 border border-red-300/30 rounded-xl px-3 py-2 text-xs text-white placeholder:text-red-200/50 focus:outline-none focus:border-red-300/70"
           />

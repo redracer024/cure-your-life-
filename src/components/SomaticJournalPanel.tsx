@@ -44,6 +44,11 @@ import type {
   AilmentReflectionRecord,
 } from '../lib/ailments/reflectionPrompts';
 import { resolveListOwner } from '../lib/storage/ownerScopedStorage';
+import {
+  buildJournalRadarData,
+  getJournalInsight,
+} from '../lib/analysis/journalInsights';
+import { ObservedInterpreted } from './ui/ObservedInterpreted';
 import type { StorageOwner } from '../lib/storage/ownerScopedStorage';
 import {
   buildJournalAnalysisRequest,
@@ -71,13 +76,17 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
   const [activePrompt, setActivePrompt] = useState<JournalPromptData | null>(null);
   const [reflectionResponse, setReflectionResponse] = useState('');
   const [sendJournalToAI, setSendJournalToAI] = useState(false);
+  const [draftSaveStatus, setDraftSaveStatus] = useState<'idle' | 'saved' | 'unavailable'>('idle');
   const [ailmentReflections, setAilmentReflections] = useState<AilmentReflectionRecord[]>([]);
   const [openReflectionSets, setOpenReflectionSets] = useState<Set<string>>(new Set());
+  const [reflectionSearch, setReflectionSearch] = useState('');
 
   const auth = useAuth();
   const ownerRef = useRef<StorageOwner | null>(null);
   const ownerKeyRef = useRef<string | null>(null);
   const ownerEpochRef = useRef(0);
+  const restoredDraftOwnerRef = useRef<string | null>(null);
+  const restoringDraftRef = useRef(false);
 
   // Resolve the explicit owner only once auth ownership is settled.
   const owner = resolveListOwner(auth.authResolved, auth.authUser);
@@ -112,14 +121,82 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
       setEntries(loaded.items as SomaticJournalEntry[]);
       return;
     }
-    // Anonymous owner with no data receives the demo seed, persisted to their
-    // own anonymous namespace. Signed-in owners get an empty journal.
-    if (owner.kind === 'anonymous') {
-      const seeded = [...DEMO_SEED];
-      setEntries(seeded);
-      saveJournalEntries(seeded, owner);
-    }
+    // A new owner starts with an empty journal. Example or demo entries are
+    // never seeded into a user's journal, never persisted, and never counted
+    // as their history.
+    setEntries([]);
   }, [auth.authResolved, owner]);
+
+  useEffect(() => {
+    if (!auth.authResolved || !owner) {
+      restoredDraftOwnerRef.current = null;
+      restoringDraftRef.current = false;
+      setPhysicalSymptom('');
+      setEmotionalState('');
+      setDescriptionOfDay('');
+      setIntensity(5);
+      setReflectionResponse('');
+      setActivePrompt(null);
+      setSendJournalToAI(false);
+      return;
+    }
+    const ownerKey = getJournalOwnerKey(owner);
+    if (restoredDraftOwnerRef.current === ownerKey) return;
+    restoredDraftOwnerRef.current = ownerKey;
+    restoringDraftRef.current = true;
+    setPhysicalSymptom('');
+    setEmotionalState('');
+    setDescriptionOfDay('');
+    setIntensity(5);
+    setReflectionResponse('');
+    setActivePrompt(null);
+    setSendJournalToAI(false);
+
+    try {
+      const raw = window.localStorage.getItem(`${ownerKey}:entry-draft:v1`);
+      if (raw) {
+        const parsed: unknown = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          const draft = parsed as Record<string, unknown>;
+          if (typeof draft.physicalSymptom === 'string') setPhysicalSymptom(draft.physicalSymptom);
+          if (typeof draft.emotionalState === 'string') setEmotionalState(draft.emotionalState);
+          if (typeof draft.descriptionOfDay === 'string') setDescriptionOfDay(draft.descriptionOfDay);
+          if (typeof draft.intensity === 'number' && Number.isFinite(draft.intensity)) setIntensity(Math.max(1, Math.min(10, draft.intensity)));
+          if (typeof draft.reflectionResponse === 'string') setReflectionResponse(draft.reflectionResponse);
+          if (typeof draft.prompt === 'string' && draft.prompt.trim()) {
+            setActivePrompt({ sourceType: 'pattern-journal-prompt', prompt: draft.prompt, sourcePatternId: typeof draft.sourcePatternId === 'string' ? draft.sourcePatternId : '', sourcePatternName: typeof draft.sourcePatternName === 'string' ? draft.sourcePatternName : 'Saved reflection' });
+          }
+          setDraftSaveStatus('saved');
+        }
+      }
+    } catch {
+      setDraftSaveStatus('unavailable');
+    }
+    queueMicrotask(() => { restoringDraftRef.current = false; });
+  }, [auth.authResolved, owner]);
+
+  useEffect(() => {
+    if (!auth.authResolved || !owner || restoringDraftRef.current) return;
+    const ownerKey = getJournalOwnerKey(owner);
+    const hasDraft = physicalSymptom || emotionalState || descriptionOfDay || reflectionResponse || activePrompt;
+    if (!hasDraft) {
+      try { window.localStorage.removeItem(`${ownerKey}:entry-draft:v1`); } catch { setDraftSaveStatus('unavailable'); }
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      try {
+        window.localStorage.setItem(`${ownerKey}:entry-draft:v1`, JSON.stringify({
+          physicalSymptom, emotionalState, descriptionOfDay, intensity, reflectionResponse,
+          prompt: activePrompt?.prompt, sourcePatternId: activePrompt?.sourcePatternId,
+          sourcePatternName: activePrompt?.sourcePatternName, updatedAt: Date.now(),
+        }));
+        setDraftSaveStatus('saved');
+      } catch {
+        setDraftSaveStatus('unavailable');
+      }
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [auth.authResolved, owner, physicalSymptom, emotionalState, descriptionOfDay, intensity, reflectionResponse, activePrompt]);
 
   // Load the generic ailment reflection worksheet sets for the current owner.
   // Kept fully separate from the somatic log list so reflection Q/A never
@@ -166,100 +243,6 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
     "Micro-managing", "Stubborn", "Guilty", "Grieving", "Numb"
   ];
 
-  // Seeded demo journal entries, shown only to an anonymous owner with no
-  // saved data yet. Stored per-owner in the anonymous namespace.
-  const DEMO_SEED: SomaticJournalEntry[] = [
-        {
-          id: "sje-pre-1",
-          date: "Jul 3, 2026, 05:45 PM",
-          physicalSymptom: "Stiff right shoulder and upper trapezius tightness",
-          emotionalState: "Atlas Complex / Over-responsibility",
-          descriptionOfDay: "Had to finish three group project slides completely alone because the team vanished. Answered 40 Slack messages while eating dry toast.",
-          potentialConnection: "Frozen Shoulder / Upper Back - Loaded with family or social obligations, refusal to delegate or ask for help. Carrying other people's emotional or professional weight.",
-          sarcasticReview: "Atlas himself is weeping for you. We are all deeply grateful you are saving the universe one PowerPoint slide at a time. Now, please delegate a single task or prepare to have your ears permanently fuse with your collarbones.",
-          intensity: 4
-        },
-        {
-          id: "sje-pre-2",
-          date: "Jul 2, 2026, 09:12 PM",
-          physicalSymptom: "Persistent jaw ache & popping TMJ",
-          emotionalState: "Suppressed Rage & Forced Politeness",
-          descriptionOfDay: "My partner commented on my housekeeping skills while doing absolutely nothing themselves. I smiled and said 'okay' while clenching my teeth.",
-          potentialConnection: "TMJ Clenching - Biting your tongue to prevent speaking raw, unfiltered truths. Biting down on resentment rather than expressing a healthy boundary.",
-          sarcasticReview: "Fabulous job keeping that smile plastered on. Who needs a functioning jaw joint when you can grind your molars into fine porcelain powder? Your dentist is already picking out their next vacation home using your future crown replacement funds.",
-          intensity: 5
-        },
-        {
-          id: "sje-pre-3",
-          date: "Jul 1, 2026, 01:22 PM",
-          physicalSymptom: "Acid burn rising up my throat / Reflux",
-          emotionalState: "Swallowing Unacceptable Demands",
-          descriptionOfDay: "Boss handed me a massive stack of paperwork due by 5 PM, right as I was heading out for lunch. Said yes immediately.",
-          potentialConnection: "GERD & Acid Reflux - Slowed gastric motility under intense 'fight or flight' strain. Swallowing bitter comments that are literally trying to bubble back up.",
-          sarcasticReview: "That 'corporate growth opportunity' sure has a high acidity level. Meditation on your inner power won't neutralize that stomach acid. Drink actual water and try saying 'No, that is impossible' next time.",
-          intensity: 4
-        },
-        {
-          id: "sje-pre-4",
-          date: "Jun 30, 2026, 11:45 PM",
-          physicalSymptom: "Vice-like band pressure around my forehead",
-          emotionalState: "Intellectual Over-analysis & Hyper-control",
-          descriptionOfDay: "Spent 4 hours trying to interpret a brief three-word email from my boss. Drafted 12 alternative responses.",
-          potentialConnection: "Tension Headaches - Over-intellectualization, trigeminal nerve hyper-sensitivity caused by chronic mental projection and anxiety.",
-          sarcasticReview: "Incredible. I'm sure running those 14 worst-case simulation programs in your head has successfully altered the timeline. Let's keep dehydrating ourselves on double espressos and hope the headache clears right up.",
-          intensity: 5
-        },
-        {
-          id: "sje-pre-5",
-          date: "Jun 29, 2026, 04:30 PM",
-          physicalSymptom: "Itchy red eczema skin patches on forearms",
-          emotionalState: "Breached Boundaries & Feeling Thin-Skinned",
-          descriptionOfDay: "Let my friend borrow my car again even though they returned it empty last time. Felt incredibly used but pretended everything was fine.",
-          potentialConnection: "Eczema Flare - Skin mast cell degranulation triggered by elevated cortisol. Representing physical irritation from personal boundary violations.",
-          sarcasticReview: "Your skin is literally screaming 'DO NOT ENTER' because your mouth refuses to. Keep acting like a free charging station for toxic friends and enjoy the scratching.",
-          intensity: 6
-        },
-        {
-          id: "sje-pre-6",
-          date: "Jun 28, 2026, 08:15 AM",
-          physicalSymptom: "Heavy chest restriction and shallow breathing",
-          emotionalState: "Suppressed Grief / Avoided Sorrow",
-          descriptionOfDay: "Found some old letters from a past friendship that ended abruptly. Instantly felt a heavy wave of sadness but forced myself to ignore it and clean.",
-          potentialConnection: "Chest Constriction - Hyper-tonicity of intercostal muscles due to shallow chest-only panic breathing. Withholding natural emotional releases (crying).",
-          sarcasticReview: "Your lungs are not file cabinets for old emotional bills. Take a full diaphragmatic breath and cry for 30 seconds. It's significantly cheaper than premium chest compress massage sessions.",
-          intensity: 8
-        },
-        {
-          id: "sje-pre-7",
-          date: "Jun 27, 2026, 06:10 PM",
-          physicalSymptom: "Sudden thumping heart palpitations",
-          emotionalState: "Hyper-impatience & Time Anxiety",
-          descriptionOfDay: "Stuck in a minor traffic delay on the highway. Felt like my heart was sprinting. Kept checking the GPS every 20 seconds.",
-          potentialConnection: "Somatic Heart Palpitations - Norepinephrine spike caused by artificial urgency and the perception of losing precious minutes.",
-          sarcasticReview: "Oh absolutely, because honking and checking your phone every 12 seconds alters the physical laws of traffic flow. Take a deep breath, you aren't a high-performance race car.",
-          intensity: 7
-        },
-        {
-          id: "sje-pre-8",
-          date: "Jun 26, 2026, 10:05 AM",
-          physicalSymptom: "Sharp, stabbing muscle spasm in lower back",
-          emotionalState: "Financial Insecurity & Lack of Base Support",
-          descriptionOfDay: "Checked my credit card balance after booking travel flights. Instantly felt a sharp pull above my hip bone.",
-          potentialConnection: "Lower Back Spasms - Psoas muscle contraction triggered by survival stress and perceived threat to material or financial stability.",
-          sarcasticReview: "Yes, it must be an 'unaligned root chakra' and certainly has nothing to do with you sitting slumped like a cooked noodle in a folding chair while panic-calculating compound interest.",
-          intensity: 9
-        },
-        {
-          id: "sje-pre-9",
-          date: "Jun 25, 2026, 03:40 PM",
-          physicalSymptom: "Absolute full-body fatigue & leaden eyelids",
-          emotionalState: "Subconscious Resistance & Exhausted Spirit",
-          descriptionOfDay: "Sat through a six-hour compliance training seminar on spreadsheet protocols. Drank three energy drinks but still felt ready to collapse.",
-          potentialConnection: "Somatic Chronic Fatigue - Brain-gut axis shutting down cellular energy pathways because you are forcing yourself through a soul-crushing routine.",
-          sarcasticReview: "Your nervous system literally pulled the main breaker to save you from spreadsheet boredom. No amount of synthetic caffeine will revive a spirit forced to endure six hours of cell-formatting instructions.",
-          intensity: 8
-        }
-      ];
 
   const handleLogSymptom = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -335,6 +318,8 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
     const updated = [newEntry, ...entries];
     setEntries(updated);
     saveJournalEntries(updated, startOwner);
+    try { window.localStorage.removeItem(`${getJournalOwnerKey(startOwner)}:entry-draft:v1`); } catch { /* saved entry remains safe */ }
+    setDraftSaveStatus('idle');
 
     // Reset inputs
     setPhysicalSymptom('');
@@ -346,7 +331,7 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
   };
 
   const deleteEntry = (id: string) => {
-    if (confirm("Are you sure you want to delete this somatic record? Your physical tissues will remember, but this interface will forget.")) {
+    if (confirm("Delete this journal entry? This also removes it from your charts. This cannot be undone.")) {
       const updated = entries.filter(e => e.id !== id);
       const activeOwner = ownerRef.current;
       if (!activeOwner) {
@@ -372,6 +357,13 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
 
   // Calculate some fun connection insights
   const totalLogs = entries.length;
+  const filteredAilmentReflections = ailmentReflections.filter((rec) => {
+    const query = reflectionSearch.trim().toLowerCase();
+    if (!query) return true;
+    return rec.ailmentTitle.toLowerCase().includes(query) ||
+      Object.values(rec.prompts).some((prompt) => typeof prompt === 'string' && prompt.toLowerCase().includes(query)) ||
+      Object.values(rec.answers).some((answer) => typeof answer === 'string' && answer.toLowerCase().includes(query));
+  });
   const mostCommonEmotion = entries.reduce((acc, current) => {
     acc[current.emotionalState] = (acc[current.emotionalState] || 0) + 1;
     return acc;
@@ -382,208 +374,24 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
     const countB = Number(b[1]) || 0;
     return countB - countA;
   });
-  const primaryCulprit = sortedEmotions.length > 0 ? sortedEmotions[0][0] : "None yet";
+  const mostLoggedEmotion = sortedEmotions.length > 0 ? sortedEmotions[0][0] : "None yet";
 
-  // Helper to categorize any physical symptom text into our 5 core somatic domains
-  const getSymptomCategory = (symptom: string): string => {
-    const sym = symptom.toLowerCase();
-    if (
-      sym.includes('jaw') || 
-      sym.includes('head') || 
-      sym.includes('neck') || 
-      sym.includes('face') || 
-      sym.includes('tmj') || 
-      sym.includes('migraine') || 
-      sym.includes('teeth') || 
-      sym.includes('tooth') || 
-      sym.includes('ear') || 
-      sym.includes('temple') || 
-      sym.includes('clench')
-    ) {
-      return "Head & Neck";
-    }
-    if (
-      sym.includes('shoulder') || 
-      sym.includes('back') || 
-      sym.includes('trapezius') || 
-      sym.includes('scapula') || 
-      sym.includes('spine') || 
-      sym.includes('hip') || 
-      sym.includes('joint') || 
-      sym.includes('arm') || 
-      sym.includes('wrist') || 
-      sym.includes('hand') || 
-      sym.includes('leg') || 
-      sym.includes('knee') || 
-      sym.includes('foot') || 
-      sym.includes('muscle') || 
-      sym.includes('spasm') || 
-      sym.includes('stiff')
-    ) {
-      return "Back & Shoulders";
-    }
-    if (
-      sym.includes('stomach') || 
-      sym.includes('gut') || 
-      sym.includes('digest') || 
-      sym.includes('bowel') || 
-      sym.includes('acid') || 
-      sym.includes('reflux') || 
-      sym.includes('bloat') || 
-      sym.includes('ibs') || 
-      sym.includes('gastro') || 
-      sym.includes('abdomen') || 
-      sym.includes('belly')
-    ) {
-      return "Stomach & Gut";
-    }
-    if (
-      sym.includes('chest') || 
-      sym.includes('heart') || 
-      sym.includes('breath') || 
-      sym.includes('palpit') || 
-      sym.includes('lung') || 
-      sym.includes('rib') || 
-      sym.includes('throat') || 
-      sym.includes('cardiac')
-    ) {
-      return "Chest & Breathing";
-    }
-    
-    // Default fallback
-    return "General & Energy";
-  };
+  // Pure, tested categorization and insight logic (see
+  // src/lib/analysis/journalInsights.ts). Domain labels describe body regions
+  // only; they never assign emotions or causes to body parts.
+  const radarData = buildJournalRadarData(entries).map((domain) => ({
+    subject: domain.subject,
+    description: domain.description,
+    "Log Frequency": domain.frequency,
+    "Average Severity": domain.averageSeverity,
+    "Recent Tension": domain.recentTension,
+    "Baseline Tension": domain.baselineTension,
+  }));
 
-  // Core somatic domains for radar axes
-  const SOMATIC_DOMAINS = [
-    { subject: "Head & Neck", description: "Polite silence, unspoken anger, suppressed complaints" },
-    { subject: "Back & Shoulders", description: "Over-responsibility, Atlas complex, carrying others" },
-    { subject: "Stomach & Gut", description: "Security fears, control habits, micro-management" },
-    { subject: "Chest & Breathing", description: "Time anxiety, ignored sorrow, suppressed panic" },
-    { subject: "General & Energy", description: "Subconscious resistance, soul-crushing routine" }
-  ];
-
-  // Calculate radar data
-  const radarData = SOMATIC_DOMAINS.map(domain => {
-    // Filter entries by this domain's category
-    const domainEntries = entries.filter(e => getSymptomCategory(e.physicalSymptom) === domain.subject);
-    const frequency = domainEntries.length;
-    
-    // Handle intensity (default to 5 if not set or legacy record)
-    const avgIntensity = frequency > 0 
-      ? Number((domainEntries.reduce((sum, e) => sum + (e.intensity !== undefined ? e.intensity : 5), 0) / frequency).toFixed(1))
-      : 0;
-
-    // For Progress Over Time, we split into "Recent" and "Baseline"
-    // Chronologically, the entries state is sorted newest first.
-    // So entries[0..3] are recent (newest 4), and entries[4..] are baseline.
-    const recentLogs = entries.slice(0, 4);
-    const baselineLogs = entries.slice(4);
-
-    const recentDomainEntries = recentLogs.filter(e => getSymptomCategory(e.physicalSymptom) === domain.subject);
-    const baselineDomainEntries = baselineLogs.filter(e => getSymptomCategory(e.physicalSymptom) === domain.subject);
-
-    const recentIntensity = recentDomainEntries.length > 0
-      ? Number((recentDomainEntries.reduce((sum, e) => sum + (e.intensity !== undefined ? e.intensity : 5), 0) / recentDomainEntries.length).toFixed(1))
-      : 0;
-
-    const baselineIntensity = baselineDomainEntries.length > 0
-      ? Number((baselineDomainEntries.reduce((sum, e) => sum + (e.intensity !== undefined ? e.intensity : 5), 0) / baselineDomainEntries.length).toFixed(1))
-      : 0;
-
-    return {
-      subject: domain.subject,
-      description: domain.description,
-      "Log Frequency": frequency,
-      "Average Severity": avgIntensity,
-      "Recent Tension": recentIntensity,
-      "Baseline Tension": baselineIntensity
-    };
-  });
-
-  // Generate insight report based on radar data
-  const getRadarInsights = () => {
-    if (entries.length === 0) {
-      return {
-        title: "Somatic Signal Missing",
-        text: "Please log a physical symptom in the panel to begin charting your tension profile.",
-        tip: "Practice dropping your shoulders and taking a slow diaphragmatic breath right now."
-      };
-    }
-
-    if (radarMode === 'profile') {
-      const activeData = [...radarData].sort((a, b) => b["Average Severity"] - a["Average Severity"]);
-      const topCategory = activeData[0];
-      
-      if (!topCategory || topCategory["Average Severity"] === 0) {
-        return {
-          title: "Calm Biosphere",
-          text: "No high-intensity physical discomfort logged. Your nervous system is in parasympathetic homeostasis.",
-          tip: "Enjoy this momentary balance before another email notification triggers you."
-        };
-      }
-
-      let insightText = "";
-      let tipText = "";
-
-      if (topCategory.subject === "Head & Neck") {
-        insightText = "Your neck, jaw, and teeth are bearing the strain of unspoken truths and polite compliance. You are literally biting down on resentment.";
-        tipText = "Doctor Sarcasticus says: Try uttering a clear, polite 'No' to an unreasonable request and watch your masseter muscle celebrate.";
-      } else if (topCategory.subject === "Back & Shoulders") {
-        insightText = "Classic Atlas pattern. You are physically hoisting expectations and responsibilities that aren't actually your job to solve.";
-        tipText = "Doctor Sarcasticus says: Allow a minor task to remain unsolved today. Letting go of visual perfection does wonders for the trapezius.";
-      } else if (topCategory.subject === "Stomach & Gut") {
-        insightText = "Your gut is responding to security and control fears. Sticking stubbornly to old mental scripts is causing visceral hyper-sensitivity.";
-        tipText = "Doctor Sarcasticus says: Swap that expensive herbal stomach tea for 5 minutes of mindful slow belly breathing. Your vagus nerve is free.";
-      } else if (topCategory.subject === "Chest & Breathing") {
-        insightText = "Time urgency and ignored sorrow have constricted your intercostal breathing. Stethoscopes find no structural flaws, only rushed adrenaline.";
-        tipText = "Doctor Sarcasticus says: Stop rushing. Checking your phone 30 times a minute won't speed up traffic, but it will raise your heart rate.";
-      } else {
-        insightText = "Existential energy depletion. Your body has pulled the main fuse box because you are over-allocating force to an unaligned path.";
-        tipText = "Doctor Sarcasticus says: Unplug your headphones, step away from the screen, and walk in nature for 15 minutes without calculating metrics.";
-      }
-
-      return {
-        title: `Primary Hotspot: ${topCategory.subject}`,
-        text: insightText,
-        tip: tipText
-      };
-    } else {
-      const totalBaseline = radarData.reduce((sum, d) => sum + d["Baseline Tension"], 0);
-      const totalRecent = radarData.reduce((sum, d) => sum + d["Recent Tension"], 0);
-
-      if (entries.length < 5) {
-        return {
-          title: "Calibrating History Map...",
-          text: `You have logged ${entries.length}/5 entries. We need at least 5 logs to establish a reliable baseline comparison profile.`,
-          tip: "Continue logging daily physical complaints to map your progress chronologically."
-        };
-      }
-
-      if (totalRecent < totalBaseline) {
-        const percentImprovement = Math.round(((totalBaseline - totalRecent) / (totalBaseline || 1)) * 100);
-        return {
-          title: "Somatic Release Detected!",
-          text: `Your overall somatic discomfort has shrunk by ${percentImprovement}% compared to your baseline. You are successfully unclenching.`,
-          tip: "Your shoulders are currently further from your ears. Keep practicing somatic release before you turn back into a statue."
-        };
-      } else if (totalRecent > totalBaseline) {
-        return {
-          title: "Reactive Tension Flare",
-          text: "Recent physical discomfort exceeds your historical baseline. A boundary breach or hidden stress is breaking through.",
-          tip: "Ask yourself: Whom or what did I say yes to this week when my body wanted to shout 'absolutely not'?"
-        };
-      } else {
-        return {
-          title: "Static Homeostasis",
-          text: "Your baseline and recent tension are in equilibrium. You are maintaining a stable, albeit tight, level of physical alert.",
-          tip: "Stability is good, but let's see if we can shrink the radar polygon even further by softening your jaw."
-        };
-      }
-    }
-  };
-
-  const currentInsight = getRadarInsights();
+  // Observation vs interpretation: currentInsight.observed reports only what
+  // the user's own entries show; currentInsight.interpreted is one possible
+  // reading to explore, never a diagnosis or a claim about cause.
+  const currentInsight = getJournalInsight(entries, radarMode, buildJournalRadarData(entries));
 
   return (
     <div className="space-y-8 max-w-6xl mx-auto w-full">
@@ -604,9 +412,9 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
             <TrendingUp className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">Primary Emotional Culprit</div>
-            <div className="text-xl font-black text-amber-400 truncate max-w-[200px]" title={primaryCulprit}>
-              {primaryCulprit}
+            <div className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">Most Logged Emotion</div>
+            <div className="text-xl font-black text-amber-400 truncate max-w-[200px]" title={mostLoggedEmotion}>
+              {mostLoggedEmotion}
             </div>
           </div>
         </div>
@@ -618,7 +426,7 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
           <div>
             <div className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">Postural Alert</div>
             <div className="text-xs font-mono text-rose-300 leading-normal">
-              Your shoulders are up. Drop them.
+              A gentle nudge: if your shoulders are up near your ears, consider letting them drop.
             </div>
           </div>
         </div>
@@ -716,7 +524,7 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
                     key={idx}
                     type="button"
                     onClick={() => setEmotionalState(emo)}
-                    className="text-[9px] font-mono bg-white/5 border border-white/5 hover:border-indigo-500/40 text-slate-400 hover:text-white px-2 py-0.5 rounded transition-all"
+                    className="min-h-11 text-[9px] font-mono bg-white/5 border border-white/5 hover:border-indigo-500/40 text-slate-400 hover:text-white px-2 py-2 rounded transition-all"
                   >
                     {emo}
                   </button>
@@ -735,7 +543,8 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
                     key={num}
                     type="button"
                     onClick={() => setIntensity(num)}
-                    className={`h-8 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+                    aria-pressed={intensity === num}
+                    className={`min-h-11 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
                       intensity === num
                         ? 'bg-amber-500 text-black border border-amber-400 shadow-md shadow-amber-500/20'
                         : 'bg-white/5 text-slate-400 hover:bg-white/10 border border-white/5'
@@ -747,7 +556,7 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
               </div>
               <p className="text-[10px] font-mono text-slate-500 flex justify-between px-1">
                 <span>1: Mild Tension</span>
-                <span>10: Structural Emergency</span>
+                <span>10: Very intense</span>
               </p>
             </div>
 
@@ -786,7 +595,7 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
             <button
               type="submit"
               disabled={isAnalyzing || !physicalSymptom.trim() || !emotionalState.trim()}
-              className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold uppercase text-xs tracking-widest py-3 px-4 rounded-xl transition-all shadow-lg disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
+              className="min-h-11 w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold uppercase text-xs tracking-widest py-3 px-4 rounded-xl transition-all shadow-lg disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
             >
               {isAnalyzing ? (
                 <>
@@ -801,6 +610,10 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
               )}
             </button>
           </form>
+
+          <p role="status" aria-live="polite" className="min-h-5 text-xs text-slate-500">
+            {draftSaveStatus === 'saved' ? 'Unsubmitted entry saved on this device.' : draftSaveStatus === 'unavailable' ? 'Unsubmitted entry could not be saved in this browser.' : 'Unsubmitted details are kept as a local draft while you type.'}
+          </p>
 
           <div className="p-4 bg-indigo-500/5 rounded-xl border border-indigo-500/20">
             <div className="flex items-center gap-2 text-indigo-400 font-mono text-[10px] mb-1">
@@ -819,7 +632,7 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
           <div className="bg-zinc-950 p-6 rounded-2xl border border-white/10 space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/5">
               <div>
-                <span className="text-[9px] font-mono text-indigo-400 uppercase tracking-widest block mb-0.5">BIO-FEEDBACK TELEMETRY</span>
+                <span className="text-[9px] font-mono text-indigo-400 uppercase tracking-widest block mb-0.5">Logged Pattern Overview</span>
                 <h3 className="text-sm font-mono text-slate-300 uppercase tracking-widest flex items-center gap-2">
                   <Activity className="w-4 h-4 text-rose-500 animate-pulse" />
                   <span>Somatic Tension Profile</span>
@@ -837,7 +650,7 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  Symptom Hotspots
+                  By body region
                 </button>
                 <button
                   type="button"
@@ -848,7 +661,7 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  Mindfulness Progress
+                  Recent vs earlier
                 </button>
               </div>
             </div>
@@ -934,21 +747,16 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
                 <div className="bg-white/[0.02] border border-white/5 p-4 rounded-xl space-y-2">
                   <div className="flex items-center gap-1.5 text-slate-400 font-mono text-[9px] uppercase tracking-wider">
                     <Brain className="w-3.5 h-3.5 text-indigo-400" />
-                    <span>Diagnostics Decoder</span>
+                    <span>Pattern Reflection</span>
                   </div>
                   <h4 className="text-xs font-bold text-white uppercase font-mono tracking-tight leading-tight">
                     {currentInsight.title}
                   </h4>
-                  <p className="text-[11px] text-slate-400 leading-relaxed font-sans">
-                    {currentInsight.text}
-                  </p>
-                </div>
-
-                <div className="p-4 bg-indigo-500/5 border border-indigo-500/10 rounded-xl space-y-1">
-                  <span className="text-[9px] font-mono text-indigo-300 uppercase tracking-wider block">Bio-Mindfulness Prescription</span>
-                  <p className="text-[11px] text-slate-300 italic font-sans leading-relaxed">
-                    "{currentInsight.tip}"
-                  </p>
+                  <ObservedInterpreted
+                    observed={currentInsight.observed}
+                    interpreted={currentInsight.interpreted}
+                    tip={currentInsight.tip}
+                  />
                 </div>
               </div>
             </div>
@@ -1064,7 +872,7 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
                       <div className="space-y-1">
                         <div className="flex items-center gap-1.5 text-[9px] font-mono text-indigo-400 uppercase tracking-wider">
                           <Brain className="w-3 h-3" />
-                          <span>Somatic Correlation Analysis</span>
+                          <span>One Possible Connection · reflection only</span>
                         </div>
                         <p className="text-xs text-slate-200 leading-relaxed font-sans pl-3 border-l-2 border-indigo-500/50">
                           {entry.potentialConnection}
@@ -1077,7 +885,7 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
                       <div className="p-4 bg-amber-500 text-black rounded-xl space-y-1">
                         <div className="flex items-center gap-1.5 text-[9px] font-mono font-bold uppercase tracking-widest text-black/70">
                           <AlertCircle className="w-3.5 h-3.5" />
-                          <span>Doctor Sarcasticus Verdict</span>
+                          <span>A Dry Aside · not medical advice</span>
                         </div>
                         <p className="text-xs font-semibold leading-relaxed font-sans">
                           {entry.sarcasticReview}
@@ -1095,7 +903,7 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
       {/* Generic Ailment Reflection Worksheet history (one card per ailment set) */}
       {ailmentReflections.length > 0 && (
         <div className="bg-zinc-950 p-5 md:p-6 rounded-2xl border border-white/10 space-y-4">
-          <div className="flex items-center gap-2 pb-2 border-b border-white/10">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-white/10">
             <BookOpen className="w-4 h-4 text-indigo-400" />
             <h4 className="text-xs font-mono text-slate-400 uppercase tracking-widest flex items-center gap-2">
               <span>Ailment Reflections</span>
@@ -1103,10 +911,25 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
                 {ailmentReflections.length}
               </span>
             </h4>
+            <label className="text-xs text-slate-400">
+              <span className="sr-only">Search saved reflections</span>
+              <input
+                type="search"
+                value={reflectionSearch}
+                onChange={(event) => setReflectionSearch(event.target.value)}
+                placeholder="Find a reflection…"
+                className="w-full sm:w-56 rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-indigo-300/70"
+              />
+            </label>
           </div>
 
           <div className="space-y-4">
-            {ailmentReflections.map((rec) => {
+            {filteredAilmentReflections.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-white/10 p-4 text-xs leading-relaxed text-slate-500">
+                {reflectionSearch.trim() ? 'No saved reflection matches that search.' : 'No saved reflections yet. Your completed worksheets will appear here as one expandable record per ailment.'}
+              </p>
+            ) : null}
+            {filteredAilmentReflections.map((rec) => {
               const open = openReflectionSets.has(rec.id);
               return (
                 <div
@@ -1126,15 +949,15 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
                     aria-expanded={open}
                     className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-white/[0.04] transition-colors cursor-pointer"
                   >
-                    <span className="flex items-center gap-3 min-w-0">
+                    <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:gap-3">
                       <ChevronRight
                         className={`w-4 h-4 shrink-0 text-slate-400 transition-transform duration-300 ${open ? 'rotate-90' : ''}`}
                       />
-                      <span className="text-sm font-mono font-black uppercase tracking-widest text-white truncate">
+                      <span className="text-sm font-mono font-black uppercase tracking-widest text-white break-words">
                         {rec.ailmentTitle} — Reflections
                       </span>
                     </span>
-                    <span className="shrink-0 flex items-center gap-2 text-[9px] font-mono text-slate-400">
+                    <span className="shrink-0 flex flex-wrap items-center justify-end gap-2 text-[9px] font-mono text-slate-400">
                       <Calendar className="w-3 h-3 text-slate-600" />
                       <span>{rec.date}</span>
                       <span className="rounded-full border border-white/10 px-2 py-0.5">

@@ -5,6 +5,8 @@ import { sanitizeAuthError } from '../lib/auth/authErrorMessages';
 
 export type AuthStatus = 'resolving' | 'authenticated' | 'anonymous' | 'session-expired' | 'temporary-error' | 'recovery' | 'confirm';
 
+export type AuthIntent = 'signin' | 'signup';
+
 interface AuthUser {
   id: string;
   email?: string;
@@ -26,6 +28,8 @@ export interface AuthState {
   resetPasswordLoading: boolean;
   requestPasswordReset: (email: string) => Promise<void>;
   submitNewPassword: (newPassword: string, confirm: string) => Promise<void>;
+  authIntent: AuthIntent;
+  setAuthIntent: (intent: AuthIntent) => void;
   handleAuthSubmit: (e: FormEvent) => Promise<void>;
   handleLogout: () => Promise<void>;
 }
@@ -50,6 +54,9 @@ export function useAuthState(): AuthState {
   const [authStatus, setAuthStatus] = useState<AuthStatus>('resolving');
   const [authMessage, setAuthMessage] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
+  // Explicit intent: signing in never falls through into creating an account.
+  // A wrong password must not silently produce a new account.
+  const [authIntent, setAuthIntent] = useState<AuthIntent>('signin');
   const [authMode, setAuthMode] = useState<AuthMode>(null);
   const [recoveryEmail, setRecoveryEmail] = useState('');
   const [resetPasswordLoading, setResetPasswordLoading] = useState(false);
@@ -229,28 +236,38 @@ export function useAuthState(): AuthState {
 
     try {
       const email = authEmail.trim();
-      const login = await supabase.auth.signInWithPassword({ email, password: authPassword });
 
-      if (!login.error) {
-        setAuthUser((login.data.user as AuthUser | null) ?? null);
+      if (authIntent === 'signup') {
+        // Explicit account creation only. Pending verification is reported as
+        // such; a created-but-unverified account is never presented as signed in.
+        const signup = await supabase.auth.signUp({
+          email,
+          password: authPassword,
+          options: { data: { display_name: email.split('@')[0] } },
+        });
+
+        if (signup.error) throw signup.error;
+
+        setAuthUser((signup.data.user as AuthUser | null) ?? null);
         setAuthResolved(true);
         setAuthStatus('authenticated');
-        setAuthMessage('Signed in.');
+        setAuthMessage(signup.data.session ? 'Account created and signed in.' : 'Account created. Check your email to confirm your address before signing in.');
         return;
       }
 
-      const signup = await supabase.auth.signUp({
-        email,
-        password: authPassword,
-        options: { data: { display_name: email.split('@')[0] } },
-      });
+      // Explicit sign-in only. A failed sign-in reports the failure; it never
+      // creates an account as a side effect.
+      const login = await supabase.auth.signInWithPassword({ email, password: authPassword });
 
-      if (signup.error) throw signup.error;
+      if (login.error) {
+        setAuthMessage(sanitizeAuthError(login.error) || 'Sign-in failed. Check your email and password. If you do not have an account yet, choose Create account.');
+        return;
+      }
 
-      setAuthUser((signup.data.user as AuthUser | null) ?? null);
+      setAuthUser((login.data.user as AuthUser | null) ?? null);
       setAuthResolved(true);
       setAuthStatus('authenticated');
-      setAuthMessage(signup.data.session ? 'Account created and signed in.' : 'Account created. Check email.');
+      setAuthMessage('Signed in.');
     } catch (error: any) {
       setAuthMessage(error.message || 'Supabase auth failed.');
     } finally {
@@ -285,6 +302,7 @@ export function useAuthState(): AuthState {
     resetPasswordLoading,
     requestPasswordReset,
     submitNewPassword,
+    authIntent, setAuthIntent,
     handleAuthSubmit, handleLogout,
   };
 }

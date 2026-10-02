@@ -51,7 +51,7 @@
         {
           "title": "Trigger and Infection Screen",
           "short": "Triggers and infection matter.",
-          "detail": "Soaps, fragrance, sweat, weather, allergens, stress, fabrics, infection, and irritants can worsen flares.\n\nChronic emotional suppression creates sustained sympathetic activation, which disrupts the skin barrier and increases inflammation. The itch is the body's response to\nstress. The scratch is the attempt to release the tension. The more you scratch, the more you damage the barrier. The more you damage the barrier, the more\nvulnerable you are to invasion. The more vulnerable you are, the more you suppress.\nYou are now in a loop: invasion creates itch, itch creates scratch, scratch creates damage, d"
+          "detail": "Soaps, fragrance, sweat, weather, allergens, stress, fabrics, infection, and irritants can worsen flares."
         }
       ],
       "interpretations": {
@@ -137,15 +137,16 @@
           "title": "The Itch-Scratch-Suppression Loop",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic emotional suppression creates sustained sympathetic activation, which disrupts the skin barrier and increases inflammation. The itch is the body's response to\nstress. The scratch is the attempt to release the tension. The more you scratch, the more you damage the barrier. The more you damage the barrier, the more\nvulnerable you are to invasion. The more vulnerable you are, the more you suppress.\nYou are now in a loop: invasion creates itch, itch creates scratch, scratch creates damage, damage creates more vulnerability, vulnerability creates more suppression,\nsuppression creates more invasion. The eczema is not a mystery. It is the body's way of saying \"I cannot protect myself anymore.\""
+            "Chronic emotional suppression creates sustained sympathetic activation, which disrupts the skin barrier and increases inflammation. The itch is the body's response to\nstress. The scratch is the attempt to release the tension. The more you scratch, the more you damage the barrier. The more you damage the barrier, the more\nvulnerable you are to invasion. The more vulnerable you are, the more you suppress.\nYou are now in a loop: invasion creates itch, itch creates scratch, scratch creates damage, damage creates more vulnerability, vulnerability creates more suppression,\nsuppression creates more invasion. The eczema is not a mystery. It is the body's way of saying \"I cannot protect myself anymore.\"",
+            "This is a reflective, symbolic lens, not a proven claim that an emotion is the direct origin of the condition."
           ]
         },
         {
           "layer": 4,
-          "title": "Clinical Cascade (Chronic Stress \u2192 Barrier Dysfunction \u2192 Inflammatory Response)",
+          "title": "Clinical Factors in Eczema & Skin Flares",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic psychological stress disrupts the skin barrier by elevating cortisol and suppressing the production of ceramides and filaggrin\u2014proteins essential for skin\nintegrity. Stress also activates mast cells, releasing histamine and inflammatory cytokines (IL-4, IL-13, IL-31) that drive the itch-scratch cycle. The American Academy\nof Dermatology confirms that stress is a primary trigger for eczema flares, with 80% of patients reporting symptom onset during high-stress periods."
+            "Eczema/atopic dermatitis is a chronic inflammatory skin condition involving skin-barrier dysfunction, dryness, itching, immune activation, genetics, irritants, allergens, infection risk, weather, stress, and sometimes food or environmental triggers."
           ]
         }
       ],
@@ -222,33 +223,6 @@
         ]
       }
     },
-    "biologyPath": [
-      {
-        "title": "Boundary Breach",
-        "description": "You allow someone or something to cross your emotional perimeter, causing silent resentment.",
-        "expandedDetails": "Failing to establish a verbal boundary signals to your amygdala that your protective field is compromised."
-      },
-      {
-        "title": "CRH Release",
-        "description": "Stress hormones are released directly into the local microenvironment of the skin.",
-        "expandedDetails": "Hypothalamic CRH enters the bloodstream and binds directly to receptors on epidermal mast cells."
-      },
-      {
-        "title": "Mast Degranulation",
-        "description": "Skin immune cells rupture, dumping a flood of histamines and inflammatory chemicals.",
-        "expandedDetails": "Degranulation triggers local vasodilation, swelling, and intense stimulation of C-fiber nerve endings (the itch signal)."
-      },
-      {
-        "title": "Barrier Collapse",
-        "description": "Scratching can degrade the skin's protective lipophilic layer, leaving it dry and vulnerable.",
-        "expandedDetails": "Physical trauma to the stratum corneum allows moisture to escape and external irritants to penetrate, worsening the local response."
-      },
-      {
-        "title": "Inflammatory Flare",
-        "description": "The skin erupts in red, dry, itchy plaques that scream for distance and protection.",
-        "expandedDetails": "The skin acts as a literal barrier of defense, erupting in inflammation to force you to pull back from the world."
-      }
-    ],
     "medical_safety": {
       "critical_alerts": [
         "Oozing, yellow crusting, pus, spreading redness, warmth, swelling, or fever",
@@ -321,7 +295,7 @@
         {
           "title": "Skin Barrier and Triggers",
           "short": "Products, picking, meds, and stress can worsen it.",
-          "detail": "Harsh scrubbing, pore-clogging products, picking, some medications, stress, and certain dietary patterns may worsen acne in some people.\n\nChronic sympathetic activation elevates CRH directly in sebaceous gland tissue (unique to human skin). Androgens rise. Sebum thickens. Pores clog. Cutibacterium\nacnes, usually a harmless resident, now feasts on this stress-altered lipid profile. The immune response\u2014IL-1\u03b1, TNF-alpha, and IL-6\u2014creates the red, painful\nnodules.\nYou are literally allergic to your own suppressed emotional chemistry. The pimple is a histamine reaction to the lie that you're fine. The cyst is the body's way of saying\n\""
+          "detail": "Harsh scrubbing, pore-clogging products, picking, some medications, stress, and certain dietary patterns may worsen acne in some people."
         }
       ],
       "interpretations": {
@@ -407,15 +381,16 @@
           "title": "The Cellular Resentment Loop",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic sympathetic activation elevates CRH directly in sebaceous gland tissue (unique to human skin). Androgens rise. Sebum thickens. Pores clog. Cutibacterium\nacnes, usually a harmless resident, now feasts on this stress-altered lipid profile. The immune response\u2014IL-1\u03b1, TNF-alpha, and IL-6\u2014creates the red, painful\nnodules.\nYou are literally allergic to your own suppressed emotional chemistry. The pimple is a histamine reaction to the lie that you're fine. The cyst is the body's way of saying\n\"I cannot process what you're feeding me\u2014emotionally or physically.\""
+            "Chronic sympathetic activation elevates CRH directly in sebaceous gland tissue (unique to human skin). Androgens rise. Sebum thickens. Pores clog. Cutibacterium\nacnes, usually a harmless resident, now feasts on this stress-altered lipid profile. The immune response\u2014IL-1\u03b1, TNF-alpha, and IL-6\u2014creates the red, painful\nnodules.\nYou are literally allergic to your own suppressed emotional chemistry. The pimple is a histamine reaction to the lie that you're fine. The cyst is the body's way of saying\n\"I cannot process what you're feeding me\u2014emotionally or physically.\"",
+            "This is a reflective, symbolic lens, not a proven claim that an emotion is the direct origin of the condition."
           ]
         },
         {
           "layer": 4,
-          "title": "Clinical Cascade (Stress-Induced Androgen \u2192 Sebum Thickening \u2192 Inflammation)",
+          "title": "Clinical Factors in Acne",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic psychological stress elevates corticotropin-releasing hormone (CRH) in both the brain and the sebaceous glands themselves. CRH stimulates sebocyte\nandrogen production, increasing sebum viscosity and follicular occlusion. Simultaneously, stress upregulates substance P and IL-1\u03b1, activating mast cells and\namplifying the inflammatory response to Cutibacterium acnes. The NIDDK notes that stress-induced cortisol also disrupts gut-skin axis permeability, while the\nAmerican Academy of Dermatology confirms that 85% of acne patients report stress as a primary exacerbating factor."
+            "Acne is an inflammatory skin condition involving clogged hair follicles, sebum, dead skin cells, Cutibacterium acnes, hormones, genetics, inflammation, medications, skincare products, and sometimes diet or stress triggers."
           ]
         }
       ],
@@ -564,7 +539,7 @@
         {
           "title": "Medical Rule-Outs",
           "short": "Some hair loss needs labs or dermatology.",
-          "detail": "Thyroid disease, iron deficiency, autoimmune alopecia areata, scalp infection, inflammatory scalp disease, and medications can contribute.\n\nChronic fear and hypervigilance create sustained sympathetic activation, which diverts blood flow and nutrients away from the hair follicles. The adrenal glands,\nexhausted from years of pumping out stress hormones, produce androgens that can bind to hair follicle receptors, miniaturizing them. The more you try to control\u2014\nyour appearance, your life, your future\u2014the more the body rebels. The more you resist the natural cycle of growth and release, the more the hair recedes."
+          "detail": "Thyroid disease, iron deficiency, autoimmune alopecia areata, scalp infection, inflammatory scalp disease, and medications can contribute."
         }
       ],
       "interpretations": {
@@ -650,15 +625,16 @@
           "title": "The Control-Release Loop",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic fear and hypervigilance create sustained sympathetic activation, which diverts blood flow and nutrients away from the hair follicles. The adrenal glands,\nexhausted from years of pumping out stress hormones, produce androgens that can bind to hair follicle receptors, miniaturizing them. The more you try to control\u2014\nyour appearance, your life, your future\u2014the more the body rebels. The more you resist the natural cycle of growth and release, the more the hair recedes."
+            "Chronic fear and hypervigilance create sustained sympathetic activation, which diverts blood flow and nutrients away from the hair follicles. The adrenal glands,\nexhausted from years of pumping out stress hormones, produce androgens that can bind to hair follicle receptors, miniaturizing them. The more you try to control\u2014\nyour appearance, your life, your future\u2014the more the body rebels. The more you resist the natural cycle of growth and release, the more the hair recedes.",
+            "This is a reflective, symbolic lens, not a proven claim that an emotion is the direct origin of the condition."
           ]
         },
         {
           "layer": 4,
-          "title": "Clinical Cascade (Chronic Stress \u2192 Adrenal Androgen \u2192 Follicle Miniaturization)",
+          "title": "Clinical Factors in Hair Loss",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic stress elevates adrenal androgens (DHEA-S and androstenedione) which can be converted to DHT in hair follicles. DHT binds to androgen receptors,\ntriggering the miniaturization process. Simultaneously, stress-induced vasoconstriction reduces blood flow to the scalp, starving follicles of oxygen and nutrients. The\nJournal of Investigative Dermatology confirms that stress and elevated cortisol are significant risk factors for telogen effluvium and androgenetic alopecia, with 70% of\npatients reporting symptom onset during high-stress periods."
+            "Hair loss can involve androgenetic alopecia, genetics, hormones, aging, telogen effluvium after stress/illness, thyroid disease, iron or nutrient deficiency, autoimmune alopecia areata, medications, scalp disease, traction, or other medical causes."
           ]
         }
       ],
@@ -810,7 +786,7 @@
         {
           "title": "Infection Screen",
           "short": "Some blisters need care.",
-          "detail": "Pus, spreading redness, warmth, fever, severe pain, location near eyes/genitals/mouth, or widespread blistering changes the safety level.\n\nLatent HSV lives in your trigeminal or sacral ganglia. Normally, your immune system keeps it dormant. But chronic stress elevates cortisol and suppresses CD8+ T-cell\nactivity. The virus reactivates. It travels down the axon to the epithelial surface, causing cell lysis and vesicle formation. The prodrome\u2014tingling, burning, itching\u2014is\nthe warning. The blister is the detonation.\nYou are not \"getting a cold sore.\" You are erupting. There is a difference. The prodrome is the body's last attempt to s"
+          "detail": "Pus, spreading redness, warmth, fever, severe pain, location near eyes/genitals/mouth, or widespread blistering changes the safety level."
         }
       ],
       "interpretations": {
@@ -896,15 +872,16 @@
           "title": "The Viral Stress Loop (For Herpetic Blisters)",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Latent HSV lives in your trigeminal or sacral ganglia. Normally, your immune system keeps it dormant. But chronic stress elevates cortisol and suppresses CD8+ T-cell\nactivity. The virus reactivates. It travels down the axon to the epithelial surface, causing cell lysis and vesicle formation. The prodrome\u2014tingling, burning, itching\u2014is\nthe warning. The blister is the detonation.\nYou are not \"getting a cold sore.\" You are erupting. There is a difference. The prodrome is the body's last attempt to say \"I'm about to blow.\" The blister is the evidence\nthat you didn't listen."
+            "Latent HSV lives in your trigeminal or sacral ganglia. Normally, your immune system keeps it dormant. But chronic stress elevates cortisol and suppresses CD8+ T-cell\nactivity. The virus reactivates. It travels down the axon to the epithelial surface, causing cell lysis and vesicle formation. The prodrome\u2014tingling, burning, itching\u2014is\nthe warning. The blister is the detonation.\nYou are not \"getting a cold sore.\" You are erupting. There is a difference. The prodrome is the body's last attempt to say \"I'm about to blow.\" The blister is the evidence\nthat you didn't listen.",
+            "This is a reflective, symbolic lens, not a proven claim that an emotion is the direct origin of the condition."
           ]
         },
         {
           "layer": 4,
-          "title": "Clinical Cascade (Stress-Induced Immunosuppression \u2192 Viral Reactivation \u2192 Vesicle Formation)",
+          "title": "Clinical Factors in Blisters & Viral Reactivation",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic psychological stress suppresses cell-mediated immunity, allowing latent herpes simplex virus to reactivate in sensory ganglia. Stress also elevates substance\nP and nerve growth factor, which increase viral shedding. For friction blisters, stress-induced repetitive behaviors (pacing, clenching, rubbing) create microtrauma. The\nCDC notes that stress is the #1 reported trigger for herpes recurrence, with 70% of patients citing emotional stress within the week prior."
+            "Blisters are fluid-filled pockets in the skin that can come from friction, burns, allergic/contact reactions, viral infections such as herpes or shingles, bacterial infection, autoimmune disease, medication reactions, diabetes-related wounds, or other skin conditions."
           ]
         }
       ],
@@ -1053,7 +1030,7 @@
         {
           "title": "Complication Screen",
           "short": "Some boils need drainage or antibiotics.",
-          "detail": "Large, recurrent, face/spine-area, feverish, spreading, or high-risk boils should be evaluated.\n\nChronic emotional suppression creates sustained sympathetic activation, which suppresses Th1-mediated immunity. The skin loses its ability to contain bacterial\ncolonization. S. aureus, a normal resident, takes hold. The body responds with a frenzied neutrophil attack. Neutrophils engulf the bacteria, then die. Their corpses\naccumulate. The center of the boil liquefies\u2014this is \"pus.\"\nThe boil comes to a head when the pressure exceeds the skin's capacity to hold. The body is doing what you wouldn'"
+          "detail": "Large, recurrent, face/spine-area, feverish, spreading, or high-risk boils should be evaluated."
         }
       ],
       "interpretations": {
@@ -1140,15 +1117,16 @@
           "tag": "Somatic Mechanics",
           "paragraphs": [
             "Chronic emotional suppression creates sustained sympathetic activation, which suppresses Th1-mediated immunity. The skin loses its ability to contain bacterial\ncolonization. S. aureus, a normal resident, takes hold. The body responds with a frenzied neutrophil attack. Neutrophils engulf the bacteria, then die. Their corpses\naccumulate. The center of the boil liquefies\u2014this is \"pus.\"\nThe boil comes to a head when the pressure exceeds the skin's capacity to hold. The body is doing what you wouldn't do: pushing it to the surface, making it visible,",
-            "forcing you to look at what you've been burying."
+            "forcing you to look at what you've been burying.",
+            "This is a reflective, symbolic lens, not a proven claim that an emotion is the direct origin of the condition."
           ]
         },
         {
           "layer": 4,
-          "title": "Clinical Cascade (Stress-Induced Immunosuppression \u2192 Follicular Occlusion \u2192 Abscess Formation)",
+          "title": "Clinical Factors in Boils",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic stress suppresses Th1-mediated immunity, reducing the skin's ability to contain bacterial colonization. Stress also elevates cortisol, which increases sebum\nviscosity and follicular occlusion. The resulting bacterial overgrowth triggers a massive neutrophilic response\u2014the \"boil\" is a pocket of dead neutrophils, bacteria, and\nliquefied tissue. The CDC notes that recurrent furunculosis is strongly associated with psychological stress, with 65% of patients reporting significant stress in the 2\nweeks prior to outbreak."
+            "Boils, also called furuncles, are painful skin infections involving a hair follicle or deeper skin tissue, often caused by Staphylococcus bacteria. They can fill with pus and may require medical drainage or antibiotics depending on severity."
           ]
         }
       ],
@@ -1299,7 +1277,7 @@
         {
           "title": "Risk Screen",
           "short": "Some outbreaks need care.",
-          "detail": "Eye symptoms, severe outbreaks, frequent recurrence, immune suppression, newborn exposure, or widespread lesions require medical guidance.\n\nLatent HSV lives in your trigeminal ganglia. Normally, your immune system keeps it dormant. But chronic stress\u2014the stress of suppressing anger, of not speaking your\ntruth, of \"keeping the peace\"\u2014elevates cortisol and suppresses CD8+ T-cell activity. The virus reactivates. It travels down the axon to the epithelial surface. The\nprodrome\u2014tingling, burning, itching\u2014is the warning. The blister is the detonation.\nYou are not \"getting a cold sore.\" You are erupting. There is a difference. The prodrome"
+          "detail": "Eye symptoms, severe outbreaks, frequent recurrence, immune suppression, newborn exposure, or widespread lesions require medical guidance."
         }
       ],
       "interpretations": {
@@ -1386,15 +1364,16 @@
           "title": "The Viral-Stress Loop",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Latent HSV lives in your trigeminal ganglia. Normally, your immune system keeps it dormant. But chronic stress\u2014the stress of suppressing anger, of not speaking your\ntruth, of \"keeping the peace\"\u2014elevates cortisol and suppresses CD8+ T-cell activity. The virus reactivates. It travels down the axon to the epithelial surface. The\nprodrome\u2014tingling, burning, itching\u2014is the warning. The blister is the detonation.\nYou are not \"getting a cold sore.\" You are erupting. There is a difference. The prodrome is the body's last attempt to say \"I'm about to blow.\" The blister is the evidence\nthat you didn't listen."
+            "Latent HSV lives in your trigeminal ganglia. Normally, your immune system keeps it dormant. But chronic stress\u2014the stress of suppressing anger, of not speaking your\ntruth, of \"keeping the peace\"\u2014elevates cortisol and suppresses CD8+ T-cell activity. The virus reactivates. It travels down the axon to the epithelial surface. The\nprodrome\u2014tingling, burning, itching\u2014is the warning. The blister is the detonation.\nYou are not \"getting a cold sore.\" You are erupting. There is a difference. The prodrome is the body's last attempt to say \"I'm about to blow.\" The blister is the evidence\nthat you didn't listen.",
+            "This is a reflective, symbolic lens, not a proven claim that an emotion is the direct origin of the condition."
           ]
         },
         {
           "layer": 4,
-          "title": "Clinical Cascade (Stress-Induced Immunosuppression \u2192 Viral Reactivation \u2192 Vesicle Formation)",
+          "title": "Clinical Factors in Cold Sores & Viral Reactivation",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic psychological stress suppresses cell-mediated immunity, allowing latent herpes simplex virus to reactivate in sensory ganglia. Stress also elevates substance\nP and nerve growth factor, which increase viral shedding. The CDC notes that stress is the #1 reported trigger for herpes recurrence, with 70% of patients citing\nemotional stress within the week prior."
+            "Cold sores are usually caused by herpes simplex virus reactivation, often HSV-1. Outbreaks can involve tingling, burning, painful blisters, crusting, contagious viral shedding, and triggers such as stress, illness, sun exposure, hormonal shifts, or immune changes."
           ]
         }
       ],
@@ -1543,7 +1522,7 @@
         {
           "title": "Meaning Layer",
           "short": "Color can symbolize vitality.",
-          "detail": "Symbolically, gray hair can feel like color draining after years of over-giving, survival mode, and unrefilled reserves.\n\nChronic fear and hypervigilance create sustained sympathetic activation, which depletes the adrenal glands and the Kidney reserves. The body, in a state of survival,\ndiverts resources away from \"non-essential\" functions\u2014like hair pigmentation. The melanocytes, the cells that produce pigment, stop receiving the nutrients they\nneed. The hair grows in without color.\nThe more you fear, the more the essence drains. The more the essence drains, the greyer you become. The greyer you become, the more yo"
+          "detail": "Symbolically, gray hair can feel like color draining after years of over-giving, survival mode, and unrefilled reserves."
         }
       ],
       "interpretations": {
@@ -1629,15 +1608,16 @@
           "title": "The Essence-Drain Loop",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic fear and hypervigilance create sustained sympathetic activation, which depletes the adrenal glands and the Kidney reserves. The body, in a state of survival,\ndiverts resources away from \"non-essential\" functions\u2014like hair pigmentation. The melanocytes, the cells that produce pigment, stop receiving the nutrients they\nneed. The hair grows in without color.\nThe more you fear, the more the essence drains. The more the essence drains, the greyer you become. The greyer you become, the more you fear. You are now in a\nloop: fear depletes essence, essence depletion shows up as grey, grey signals depletion, depletion creates more fear."
+            "Chronic fear and hypervigilance create sustained sympathetic activation, which depletes the adrenal glands and the Kidney reserves. The body, in a state of survival,\ndiverts resources away from \"non-essential\" functions\u2014like hair pigmentation. The melanocytes, the cells that produce pigment, stop receiving the nutrients they\nneed. The hair grows in without color.\nThe more you fear, the more the essence drains. The more the essence drains, the greyer you become. The greyer you become, the more you fear. You are now in a\nloop: fear depletes essence, essence depletion shows up as grey, grey signals depletion, depletion creates more fear.",
+            "This is a reflective, symbolic lens, not a proven claim that an emotion is the direct origin of the condition."
           ]
         },
         {
           "layer": 4,
-          "title": "Clinical Cascade (Chronic Stress \u2192 Oxidative Damage \u2192 Melanocyte Depletion)",
+          "title": "Clinical Factors in Gray Hair",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic psychological stress elevates cortisol and depletes antioxidant reserves, increasing oxidative stress. Oxidative stress damages the melanocytes\u2014the cells\nthat produce pigment in hair follicles. The National Institutes of Health confirms that chronic stress is a significant risk factor for premature greying, with elevated\ncortisol and oxidative stress accelerating melanocyte depletion by up to 30-40%. The colour drains. The essence leaves."
+            "Gray or premature gray hair happens when hair follicles produce less pigment. It can involve genetics, aging, oxidative stress, smoking, nutritional deficiencies, thyroid disease, autoimmune conditions, vitiligo, medications, illness, or chronic stress in some cases."
           ]
         }
       ],
@@ -1790,7 +1770,7 @@
         {
           "title": "Anaphylaxis Screen",
           "short": "Airway symptoms are urgent.",
-          "detail": "Breathing trouble, throat/tongue/lip swelling, wheezing, fainting, or severe systemic symptoms require emergency care.\n\n7/21/26, 14:38\n\n\fGmail - (no subject)\n\nChronic emotional suppression creates sustained sympathetic activation and mast cell sensitization. Mast cells, primed by chronic stress, degranulate at lower\nthresholds. They release histamine and inflammatory cytokines. The welts appear. They migrate. They disappear. They reappear somewhere else.\nThe body is trying to tell you something. The hives are not random. They are targeted. They appear when you feel invaded. They appear when you are overwhelmed.\nT"
+          "detail": "Breathing trouble, throat/tongue/lip swelling, wheezing, fainting, or severe systemic symptoms require emergency care."
         }
       ],
       "interpretations": {
@@ -1876,15 +1856,16 @@
           "title": "The Migratory Reactivity Loop",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic emotional suppression creates sustained sympathetic activation and mast cell sensitization. Mast cells, primed by chronic stress, degranulate at lower\nthresholds. They release histamine and inflammatory cytokines. The welts appear. They migrate. They disappear. They reappear somewhere else.\nThe body is trying to tell you something. The hives are not random. They are targeted. They appear when you feel invaded. They appear when you are overwhelmed.\nThey appear when you cannot say no. The hives are the body's way of saying \"I cannot process this. I need you to stop. I need you to set a boundary.\""
+            "Chronic emotional suppression creates sustained sympathetic activation and mast cell sensitization. Mast cells, primed by chronic stress, degranulate at lower\nthresholds. They release histamine and inflammatory cytokines. The welts appear. They migrate. They disappear. They reappear somewhere else.\nThe body is trying to tell you something. The hives are not random. They are targeted. They appear when you feel invaded. They appear when you are overwhelmed.\nThey appear when you cannot say no. The hives are the body's way of saying \"I cannot process this. I need you to stop. I need you to set a boundary.\"",
+            "This is a reflective, symbolic lens, not a proven claim that an emotion is the direct origin of the condition."
           ]
         },
         {
           "layer": 4,
-          "title": "Clinical Cascade (Chronic Stress \u2192 Mast Cell Sensitization \u2192 Histamine Release \u2192 Wheal Formation)",
+          "title": "Clinical Factors in Hives (Urticaria)",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic psychological stress sensitizes mast cells, lowering the threshold for degranulation. Stress hormones (CRH, substance P, neurotensin) directly bind to mast\ncell receptors, triggering histamine and leukotriene release without requiring an allergen. The resulting wheal and flare reaction is the physical manifestation of a\nhypersensitive nervous system. The World Allergy Organization confirms that stress is a primary trigger for chronic urticaria, with 60-80% of patients reporting\nsymptom onset during high-stress periods."
+            "Hives/urticaria are raised itchy welts caused by histamine and mast-cell activation. Triggers can include foods, medications, infections, insect stings, heat/cold/pressure, exercise, stress, autoimmune conditions, or unknown causes."
           ]
         }
       ],
@@ -2768,7 +2749,7 @@
         {
           "title": "Treatment and Spread Prevention",
           "short": "Antifungals and hygiene matter.",
-          "detail": "Antifungal treatment, keeping skin dry, avoiding sharing items, and checking pets/contacts can prevent spread and recurrence.\n\nChronic boundary violations create sustained sympathetic activation and immune dysregulation. The skin, already compromised by stress, becomes susceptible to\ncolonization. The fungus takes hold. The lesion appears. The more you feel invaded, the more susceptible you become. The more susceptible you become, the more\nyou fear invasion. The more you fear invasion, the more you withdraw. The more you withdraw, the more you are colonized."
+          "detail": "Antifungal treatment, keeping skin dry, avoiding sharing items, and checking pets/contacts can prevent spread and recurrence."
         }
       ],
       "interpretations": {
@@ -2854,19 +2835,16 @@
           "title": "The Boundary-Breach Loop",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic boundary violations create sustained sympathetic activation and immune dysregulation. The skin, already compromised by stress, becomes susceptible to\ncolonization. The fungus takes hold. The lesion appears. The more you feel invaded, the more susceptible you become. The more susceptible you become, the more\nyou fear invasion. The more you fear invasion, the more you withdraw. The more you withdraw, the more you are colonized."
+            "Chronic boundary violations create sustained sympathetic activation and immune dysregulation. The skin, already compromised by stress, becomes susceptible to\ncolonization. The fungus takes hold. The lesion appears. The more you feel invaded, the more susceptible you become. The more susceptible you become, the more\nyou fear invasion. The more you fear invasion, the more you withdraw. The more you withdraw, the more you are colonized.",
+            "This is a reflective, symbolic lens, not a proven claim that an emotion is the direct origin of the condition."
           ]
         },
         {
           "layer": 4,
-          "title": "Clinical Cascade (Stress-Induced Immune Suppression \u2192 Fungal Susceptibility \u2192 Lesion Formation)",
+          "title": "Clinical Factors in Ringworm (Tinea)",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic stress suppresses cell-mediated immunity, reducing the skin's ability to resist fungal colonization. The fungus, which exists on the skin of most people without\ncausing infection, takes hold when the immune system is compromised. The Centers for Disease Control and Prevention confirms that stress and immune\nsuppression are primary risk factors for tinea infections, with 40-60% of cases occurring during periods of high stress.\nscabies",
-            "INFLUENCE \u2014 The Deeper Context (TCM, Jungian, Metaphysical)\nThe TCM Framework: Kidney-Bladder Depths Invasion\nIn Traditional Chinese Medicine, the Kidney (Shen) stores Jing\u2014the deepest reserves of the body. The Kidney governs the bones, marrow, and the deepest layers of\nthe skin. The emotion of the Kidney is fear\u2014specifically, the fear of being invaded, the fear of not being safe in one's own body, the fear of being consumed from\nwithin.\nWhen you have been living in chronic fear\u2014the fear of being violated, the fear of being taken advantage of, the fear of not being able to protect yourself\u2014Kidney Qi\nbecomes deficient. The deepest protective layers weaken. The body becomes vulnerable to invasion from the depths. Symbolically, scabies can represent a body that\nhas been so invaded\u2014so often, so deeply\u2014that it no longer knows how to protect its deepest layers.\nThe Jungian Shadow: The Buried Betrayal Archetype\nYou have suppressed the archetype of the Protector\u2014the part that knows how to say \"you cannot have me,\" \"you cannot live in me,\" \"you cannot feed on me.\"\nSomewhere early, you learned that your body was not yours. That your boundaries were not respected. That people could take from you without asking. Your shadow\nself\u2014the one who wants to protect its depths\u2014has been locked in the basement.\nBut the body does not forget. The scabies mite burrows into the deepest layers of the skin. It lays eggs. It multiplies. It lives in you. It is the physical manifestation of\nthe pattern of being used, taken, and colonized. It is the body's way of saying \"someone has been living in you. Someone has been feeding on you. Someone has\nbeen taking without asking. And you didn't stop them.\"\nshingles\nINFLUENCE \u2014 The Deeper Context (TCM, Jungian, Metaphysical)\nThe TCM Framework: Liver-Gallbladder Heat Eruption\nIn Traditional Chinese Medicine, the Liver (Gan) and Gallbladder (Dan) govern the smooth flow of Qi and the storage and release of bile. The emotion of the Liver is\nanger\u2014specifically, frustrated, stuck, unexpressed rage. The emotion of the Gallbladder is indecision and resentment. The Liver and Gallbladder channels run along\nthe sides of the body, where shingles commonly appears.\nWhen you have been suppressing anger and frustration for years\u2014when you have been unable to express what is burning inside\u2014Liver Qi stagnates. Stagnant Qi\ncreates heat. This heat rises and erupts along the Liver and Gallbladder channels. The shingles rash, appearing along a specific dermatomal pathway, is the physical\nmanifestation of that heat eruption. The blisters are the fire you couldn't speak.\nThe Jungian Shadow: The Buried Fury Archetype\nYou have suppressed the archetype of the One Who Burns\u2014the part that knows how to express anger, how to let fire out safely. Somewhere early, you learned that\nyour anger was dangerous. That expressing it meant losing love. That being fiery meant being abandoned. So you buried it. You buried it deep in your nervous\nsystem. You buried it in your nerve ganglia. And the virus, an old companion, reactivated to help you release what you refused to express.\nwarts\nINFLUENCE \u2014 The Deeper Context (TCM, Jungian, Metaphysical)\nThe TCM Framework: Spleen-Liver Stagnation\nIn Traditional Chinese Medicine, the Spleen (Pi) governs the transformation and transportation of nutrients and fluids. The Liver (Gan) governs the smooth flow of Qi.\nThe emotion of the Spleen is worry\u2014the endless loop of \"what if,\" \"should have,\" \"if only.\" The emotion of the Liver is anger\u2014specifically, frustrated, stuck,\nunexpressed rage.\nWhen you worry constantly and suppress anger, Spleen Qi becomes deficient. Dampness accumulates. Dampness combines with Liver heat to create stagnation. The\nstagnation creates growths. The wart is the physical manifestation of stuck energy\u2014something that has been held for too long, something that has taken root in a\nweak spot. It's the body's way of saying \"there's a pattern here that isn't moving.\"\nThe Jungian Shadow: The Stubborn Self\nYou have suppressed the archetype of the Fluid One\u2014the part that knows how to adapt, how to release, how to change. Somewhere early, you learned that\nstubbornness was strength. That letting go was weakness. That persistence was survival. Your shadow self\u2014the one who wants to be fluid, to let go, to trust\u2014has\nbeen locked in the basement.\nBut the body does not forget. The wart is the physical manifestation of stubbornness. It's the body's way of saying \"you've been refusing to let go. Now your skin is\nrefusing to let go too.\"",
-            "-rls\nINFLUENCE \u2014 The Deeper Context (TCM, Jungian, Metaphysical)\nThe TCM Framework: Kidney-Bladder Overdrive\nIn Traditional Chinese Medicine, the Kidneys (Shen) govern the bones, marrow, and the lower body. The Bladder (Pangguang) governs the lower extremities. The\nemotion of the Kidney is fear\u2014specifically, the fear of not being supported, the fear of falling, the fear of not being held. When you live in chronic fear, the Kidney Qi\nbecomes deficient. The lower body becomes restless, constantly seeking grounding that isn't there.\nThe Jungian Shadow: The Fleeing Self\nYou have suppressed the archetype of the Grounded One\u2014the part that knows how to be still, to trust the earth, to rest. Somewhere early, you learned that staying\nstill meant being caught. That resting meant being vulnerable. That safety meant motion. Your shadow self\u2014the one who wants to land, to settle, to trust\u2014has been\nlocked in the basement. The restless legs are the physical manifestation of that exile.\n-Excessive Appetite (Hyperphagia)\nINFLUENCE \u2014 The Deeper Context (TCM, Jungian, Metaphysical)\nThe TCM Framework: Spleen-Stomach Heat\nIn Traditional Chinese Medicine, the Spleen (Pi) and Stomach (Wei) govern the transformation and transportation of nutrients and fluids. The emotion of the Spleen is\nworry\u2014the endless loop of \"what if,\" \"should have,\" \"if only.\" The emotion of the Stomach is rumination\u2014the inability to stop processing what's already gone.\nWhen you worry constantly, Spleen Qi becomes deficient. Dampness accumulates. The Stomach, instead of being satisfied, becomes overheated. Heat creates a\nfalse hunger\u2014a gnawing sensation that isn't about food, but about unprocessed worry. The excessive appetite is the physical manifestation of a mind that can't stop\nprocessing what's already done.\nThe Jungian Shadow: The Insatiable Self\nYou have suppressed the archetype of the Satisfied One\u2014the part that knows how to feel full, how to be enough, how to stop reaching. Somewhere early, you learned\nthat being satisfied meant being vulnerable. That needing nothing meant being alone. That reaching was safety. Your shadow self\u2014the one who wants to be full, to be\nsatisfied, to be enough\u2014has been locked in the basement. The excessive appetite is the physical manifestation of that exile.\n-Loss of Appetite (Anorexia)\nINFLUENCE \u2014 The Deeper Context (TCM, Jungian, Metaphysical)\nThe TCM Framework: Spleen-Stomach Qi Sinking\nIn Traditional Chinese Medicine, the Spleen (Pi) and Stomach (Wei) govern the transformation and transportation of nutrients and fluids. The emotion of the Spleen is\nworry\u2014the endless loop of \"what if,\" \"should have,\" \"if only.\" The emotion of the Stomach is rumination\u2014the inability to stop processing what's already gone.\nWhen you worry constantly and ruminate on what's past, the Spleen Qi sinks. The Stomach loses its ability to receive. The body cannot lift its energy. The result is a\nlack of appetite\u2014a turning away from the very thing that would sustain you. The loss of appetite is the physical manifestation of a mind that cannot stop processing\nwhat's already done.\nThe Jungian Shadow: The Turned-Away Self\nYou have suppressed the archetype of the Receptive One\u2014the part that knows how to receive, how to be open, how to take in nourishment. Somewhere early, you\nlearned that receiving was dangerous. That being open meant being hurt. That needing meant being weak. Your shadow self\u2014the one who wants to be filled, to be\nnourished, to be satisfied\u2014has been locked in the basement. The loss of appetite is the physical manifestation of that exile.\n-High Cholesterol (Hyperlipidemia)\nINFLUENCE \u2014 The Deeper Context (TCM, Jungian, Metaphysical)\nThe TCM Framework: Spleen-Liver Dampness\nIn Traditional Chinese Medicine, the Spleen (Pi) governs the transformation and transportation of nutrients and fluids. The Liver (Gan) governs the smooth flow of Qi.\nThe emotion of the Spleen is worry\u2014the endless loop of \"what if,\" \"should have,\" \"if only.\" The emotion of the Liver is anger\u2014specifically, frustrated, stuck,\nunexpressed rage.\nWhen you worry constantly and suppress anger, Spleen Qi becomes deficient. Dampness accumulates. Dampness combines with Liver stagnation to create \"turbid\nphlegm\"\u2014a thick, viscous substance that clogs the vessels. The high cholesterol is the physical manifestation of that turbid phlegm. It's the body's way of saying\n\"there's been a lot of worry and anger here, and it hasn't gone anywhere.\"\nThe Jungian Shadow: The Accumulator\nYou have suppressed the archetype of the Release\u2014the part that knows how to let go, how to flow, how to cleanse. Somewhere early, you learned that holding on\nwas survival. That release meant losing. That letting go meant death. Your shadow self\u2014the one who wants to trust the flow, to release, to be light\u2014has been locked\nin the basement. The cholesterol is the physical manifestation of that exile.\n--\\\nDiabetes (Type 2) & Metabolic Stress\nINFLUENCE \u2014 The Deeper Context (TCM, Jungian, Metaphysical)\nThe TCM Framework: Spleen-Pancreas Heat Depletion\nIn Traditional Chinese Medicine, the Spleen (Pi) and Pancreas (the biological relative of the Spleen) govern the transformation and transportation of nutrients and\nfluids. The emotion of the Spleen is worry\u2014the endless loop of \"what if,\" \"should have,\" \"if only.\" The Pancreas's role in processing sweetness is an extension of the\nSpleen's function.\nWhen you worry constantly and over-function, Spleen Qi becomes deficient. The ability to transform sweetness into energy (Qi) is lost. Instead, the sweetness\nbecomes dampness\u2014a thick, sticky substance that clogs the vessels. The diabetes is the physical manifestation of a system that's been pushed to process far more\nthan it can handle, with far less genuine nourishment than it needs.\nThe Jungian Shadow: The Consumed Self\nYou have suppressed the archetype of the Receptive One\u2014the part that knows how to receive nourishment, how to say \"enough,\" how to set boundaries around",
-            "intake. Somewhere early, you learned that receiving was dangerous. That saying \"no\" to what was offered meant losing love. That boundaries meant rejection. Your\nshadow self\u2014the one who wants to be nourished with sweetness, not force-fed with obligation\u2014has been locked in the basement. The diabetes is the physical\nmanifestation of that exile.\n-Impotence (Erectile Dysfunction)\nINFLUENCE \u2014 The Deeper Context (TCM, Jungian, Metaphysical)\nThe TCM Framework: Kidney-Essence Depletion\nIn Traditional Chinese Medicine, the Kidney (Shen) stores Jing\u2014the deep essence that governs growth, reproduction, and vitality. The Kidney governs the lower body,\nthe bones, the marrow, and the sexual function. The emotion of the Kidney is fear\u2014specifically, the fear of inadequacy, the fear of not being enough, the fear of being\nseen.\nWhen you live in chronic fear\u2014the fear of failure, the fear of not measuring up\u2014Kidney Jing becomes depleted. The essence that powers sexual function is drained.\nThe result is impotence\u2014a physical manifestation of a deep depletion of life force. The body cannot rise because the well is dry.\nThe Jungian Shadow: The Hidden Self\nYou have suppressed the archetype of the Expressive One\u2014the part that knows how to be present, how to be seen, how to take up space. Somewhere early, you\nlearned that being seen was dangerous. That taking up space meant being attacked. That presence meant vulnerability. Your shadow self\u2014the one who wants to\nshow up, to be seen, to be present\u2014has been locked in the basement. The impotence is the physical manifestation of that exile.\nMenopause Problems\nINFLUENCE \u2014 The Deeper Context (TCM, Jungian, Metaphysical)\nThe TCM Framework: Kidney Essence Depletion\nIn Traditional Chinese Medicine, the Kidney (Shen) stores Jing\u2014the deep essence that governs growth, reproduction, and aging. The Kidney is the root of yin and\nyang in the body. The emotion of the Kidney is fear\u2014specifically, the fear of change, the fear of losing identity, the fear of the unknown.\nMenopause represents a natural transition in the balance of yin and yang. As Kidney Jing declines, yin (cooling, nourishing) and yang (warming, active) become\nimbalanced. The heat of the hot flashes is a yang uprising\u2014the fire that can't be cooled by depleted yin. The body is not broken. The body is recalibrating.\nThe Jungian Shadow: The Crone Archetype\nYou have suppressed the archetype of the Wise Woman\u2014the part that knows what comes after fertility, the one who holds wisdom, who sees clearly, who knows that\nthe end of one chapter is the beginning of another. Somewhere early, you learned that aging was loss. That becoming older meant becoming irrelevant. That the\nwisdom of the Crone was not valued.\nYour shadow self\u2014the one who is becoming the Crone, the wise woman, the elder\u2014has been locked in the basement. The menopause is the physical manifestation\nof that exile.\n--Overweight (General)\nINFLUENCE \u2014 The Deeper Context (TCM, Jungian, Metaphysical)\nThe TCM Framework: Spleen Dampness & Liver Stagnation\nIn Traditional Chinese Medicine, the Spleen (Pi) governs the transformation and transportation of nutrients and fluids. The Liver (Gan) governs the smooth flow of Qi.\nThe emotion of the Spleen is worry\u2014the endless loop of \"what if,\" \"should have,\" \"if only.\" The emotion of the Liver is anger\u2014specifically, frustrated, stuck,\nunexpressed rage.\nWhen you worry constantly and suppress anger, Spleen Qi becomes deficient. The body fails to transform fluid and nutrients properly. Dampness accumulates.\nDampness congeals into fat. The weight is the physical manifestation of that dampness\u2014the residue of unresolved emotion. It's the body's way of saying \"there's been\na lot of worry and anger here, and it hasn't gone anywhere.\"\nThe Jungian Shadow: The Accumulator\nYou have suppressed the archetype of the Releaser\u2014the part that knows how to let go, how to be light, how to flow. Somewhere early, you learned that accumulation\nwas safety. That letting go was danger. That holding on was survival. Your shadow self\u2014the one who wants to be light, to release, to flow\u2014has been locked in the\nbasement. The weight is the physical manifestation of that exile.\nSterility (Infertility)\nINFLUENCE \u2014 The Deeper Context (TCM, Jungian, Metaphysical)\nThe TCM Framework: Kidney Essence & Uterus-Chong Meridian\nIn Traditional Chinese Medicine, the Kidney (Shen) stores Jing\u2014the deep essence that governs growth, reproduction, and fertility. The Chong Mai (Penetrating\nVessel) and Ren Mai (Conception Vessel) are the energy channels that nourish the uterus and support pregnancy. The emotion of the Kidney is fear\u2014specifically, the\nfear of not being able to create, the fear of failure, the fear of the future.\nWhen you live in chronic fear and depletion, Kidney Jing becomes deficient. The Chong and Ren vessels become blocked. The body cannot support conception. The\ninfertility is the physical manifestation of that depletion and blockage.\nThe Jungian Shadow: The Unborn Self\nYou have suppressed the archetype of the Creator\u2014the part that knows how to birth new life, new ideas, new possibilities. Somewhere early, you learned that creation\nwas dangerous. That bringing something new into the world meant being seen, being judged, being responsible. Your shadow self\u2014the one who wants to create, to\ngive birth, to bring something new\u2014has been locked in the basement.\nThe infertility is not a failure. The infertility is the physical manifestation of the exile of the creator within you.\n--",
-            "7/21/26, 14:38"
+            "Ringworm, or tinea corporis, is a contagious fungal skin infection that often causes a ring-shaped, scaly, itchy rash. It spreads through skin contact, animals, contaminated objects, or shared surfaces and usually needs antifungal treatment."
           ]
         }
       ],
@@ -3802,7 +3780,7 @@
         {
           "title": "Ugly Duckling",
           "short": "Different-looking lesions matter.",
-          "detail": "A mole that looks unlike your others, bleeds, itches, hurts, or changes deserves evaluation.\n\nChronic emotional suppression creates sustained Qi and Blood stagnation. The liver, overwhelmed by unprocessed anger and frustration, cannot move Blood\nsmoothly. Stagnation solidifies into masses. The more you suppress, the more you stagnate. The more you stagnate, the more you fix. The more you fix, the more you\nfear change. The more you fear change, the more you suppress. The mole is the pattern, made visible."
+          "detail": "A mole that looks unlike your others, bleeds, itches, hurts, or changes deserves evaluation."
         }
       ],
       "interpretations": {
@@ -3888,15 +3866,16 @@
           "title": "The Fixity-Stagnation Loop",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "Chronic emotional suppression creates sustained Qi and Blood stagnation. The liver, overwhelmed by unprocessed anger and frustration, cannot move Blood\nsmoothly. Stagnation solidifies into masses. The more you suppress, the more you stagnate. The more you stagnate, the more you fix. The more you fix, the more you\nfear change. The more you fear change, the more you suppress. The mole is the pattern, made visible."
+            "Chronic emotional suppression creates sustained Qi and Blood stagnation. The liver, overwhelmed by unprocessed anger and frustration, cannot move Blood\nsmoothly. Stagnation solidifies into masses. The more you suppress, the more you stagnate. The more you stagnate, the more you fix. The more you fix, the more you\nfear change. The more you fear change, the more you suppress. The mole is the pattern, made visible.",
+            "This is a reflective, symbolic lens, not a proven claim that an emotion is the direct origin of the condition."
           ]
         },
         {
           "layer": 4,
-          "title": "Clinical Cascade (Chronic Stagnation \u2192 Melanocyte Clustering \u2192 Nevi Formation)",
+          "title": "Clinical Factors in Moles (Nevi)",
           "tag": "Somatic Mechanics",
           "paragraphs": [
-            "While the precise biological mechanism linking stress to mole formation is not fully established, the broader relationship between chronic Qi and Blood stagnation and\ncellular accumulation is recognized in TCM. The skin reflects the internal environment. Stagnation\u2014emotional, energetic, circulatory\u2014manifests as fixed marks. The\nmole is the physical proof of that stagnation."
+            "Moles, or nevi, are clusters of pigment-producing cells. Many are benign, but changing, irregular, bleeding, itching, painful, new, or unusual moles need medical/dermatology evaluation to rule out melanoma or other skin cancer."
           ]
         }
       ],

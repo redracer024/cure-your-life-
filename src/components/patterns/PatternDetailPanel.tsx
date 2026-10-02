@@ -8,7 +8,8 @@ import { PatternLoopFlow } from './PatternLoopFlow';
 import { DayInLifeTimeline } from './DayInLifeTimeline';
 import { InnerMonologuePanel } from './InnerMonologuePanel';
 import { StrengthsPanel } from './StrengthsPanel';
-import { RelationshipLensTabs } from './RelationshipLensTabs';
+import { RelationshipLensTabs, splitParagraphs } from './RelationshipLensTabs';
+import { stripOuterDisplayQuotes } from '../../lib/patternText';
 import { WisdomPerspectiveTabs } from './WisdomPerspectiveTabs';
 import { RecoveryRoadmap } from './RecoveryRoadmap';
 import { PatternVisualGallery } from './PatternVisualGallery';
@@ -24,7 +25,7 @@ interface PatternDetailPanelProps {
   restoreSection?: string | null;
 }
 
-type Section = 'overview' | 'profiles' | 'lifeExperience' | 'origins' | 'relationships' | 'bodyNS' | 'perspectives' | 'visuals' | 'recovery' | 'journal' | 'pairings';
+type Section = 'overview' | 'profiles' | 'lifeExperience' | 'origins' | 'subpatterns' | 'relationships' | 'bodyNS' | 'perspectives' | 'visuals' | 'recovery' | 'journal' | 'pairings';
 type ViewMode = 'sections' | 'mindmap';
 
 const SECTIONS: { key: Section; label: string; icon: React.ReactNode; extendedOnly?: boolean }[] = [
@@ -32,6 +33,7 @@ const SECTIONS: { key: Section; label: string; icon: React.ReactNode; extendedOn
   { key: 'profiles', label: 'Tone Profiles', icon: <BookOpen className="w-3.5 h-3.5" /> },
   { key: 'lifeExperience', label: 'Life & Inner Experience', icon: <Calendar className="w-3.5 h-3.5" />, extendedOnly: true },
   { key: 'origins', label: 'Origins', icon: <ChevronDown className="w-3.5 h-3.5" /> },
+  { key: 'subpatterns', label: 'Sub-Patterns', icon: <Network className="w-3.5 h-3.5" /> },
   { key: 'relationships', label: 'Relationships', icon: <Users className="w-3.5 h-3.5" />, extendedOnly: true },
   { key: 'bodyNS', label: 'Body & Nervous System', icon: <Activity className="w-3.5 h-3.5" /> },
   { key: 'perspectives', label: 'Perspectives', icon: <Sparkles className="w-3.5 h-3.5" />, extendedOnly: true },
@@ -376,7 +378,8 @@ const PatternSection: React.FC<{
             {section.key === 'overview' && <OverviewContent pattern={pattern} />}
             {section.key === 'profiles' && <ProfilesContent pattern={pattern} />}
             {section.key === 'lifeExperience' && <LifeExperienceContent pattern={pattern} color={pattern.color} />}
-            {section.key === 'origins' && <OriginsContent pattern={pattern} scrollRef={scrollRef} />}
+            {section.key === 'origins' && <OriginsContent pattern={pattern} />}
+            {section.key === 'subpatterns' && <SubPatternsContent pattern={pattern} scrollRef={scrollRef} />}
             {section.key === 'relationships' && <RelationshipsContent pattern={pattern} color={pattern.color} />}
             {section.key === 'bodyNS' && <BodyAndNSContent pattern={pattern} color={pattern.color} />}
             {section.key === 'perspectives' && pattern.wisdomPerspectives && (
@@ -435,9 +438,14 @@ const OverviewContent: React.FC<{ pattern: PatternEntry }> = ({ pattern }) => (
     </div>
     <div className="space-y-2">
       <h4 className="text-[11px] font-mono text-indigo-400 uppercase tracking-widest font-black">How It Protects You</h4>
-      <p className="text-sm text-slate-300 font-sans font-light leading-7">
-        {pattern.howItProtectsYou}
-      </p>
+      {splitParagraphs(pattern.howItProtectsYou).map((paragraph, i) => (
+        <p
+          key={i}
+          className={`text-sm text-slate-300 font-sans font-light leading-7${i > 0 ? ' mt-3' : ''}`}
+        >
+          {paragraph}
+        </p>
+      ))}
     </div>
     <div className="space-y-2">
       <h4 className="text-[11px] font-mono text-indigo-400 uppercase tracking-widest font-black">How It Hurts You Now</h4>
@@ -535,49 +543,14 @@ const ProfilesContent: React.FC<{ pattern: PatternEntry }> = ({ pattern }) => {
   );
 };
 
-const OriginsContent: React.FC<{ pattern: PatternEntry; scrollRef: React.RefObject<HTMLDivElement> }> = ({ pattern, scrollRef }) => {
-  const [openId, setOpenId] = useState<string | null>(null);
-  const originSubpatternHeaderRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const pendingSubpatternScrollRef = useRef<string | null>(null);
+/**
+ * Origins holds developmental/contextual material only: where and how this
+ * adaptation may have taken shape. Variants of the pattern itself live in the
+ * sibling Sub-Patterns section, and interactions with other patterns live in
+ * Pattern Pairings.
+ */
+const OriginsContent: React.FC<{ pattern: PatternEntry }> = ({ pattern }) => (
 
-  const toggleOriginSubpattern = (subpatternId: string) => {
-    if (openId === subpatternId) {
-      pendingSubpatternScrollRef.current = null;
-      setOpenId(null);
-      return;
-    }
-
-    pendingSubpatternScrollRef.current = subpatternId;
-    setOpenId(subpatternId);
-  };
-
-  useLayoutEffect(() => {
-    const subpatternId = pendingSubpatternScrollRef.current;
-    if (!subpatternId || openId !== subpatternId) return;
-
-    const container = scrollRef.current;
-    const target = originSubpatternHeaderRefs.current[subpatternId];
-    if (!container || !target) return;
-
-    const containerRect = container.getBoundingClientRect();
-    const targetRect = target.getBoundingClientRect();
-    const topOffset = 8;
-    const delta = targetRect.top - containerRect.top - topOffset;
-
-    container.scrollTop += delta;
-    pendingSubpatternScrollRef.current = null;
-  }, [openId, scrollRef]);
-
-  useEffect(() => {
-    setOpenId(null);
-  }, [pattern.id]);
-
-  const resolvePatternName = (relatedId: string): string => {
-    const found = PATTERNS_DATA.find(p => p.id === relatedId);
-    return found?.name ?? relatedId;
-  };
-
-  return (
     <div className="space-y-4">
       <div className="space-y-3">
         <div className="flex items-center gap-2">
@@ -611,6 +584,58 @@ const OriginsContent: React.FC<{ pattern: PatternEntry; scrollRef: React.RefObje
           ))}
         </div>
       </div>
+  </div>
+);
+
+/**
+ * Sub-Patterns are variants of THIS pattern, not other patterns. Cross-pattern
+ * interactions are owned by Pattern Pairings.
+ */
+const SubPatternsContent: React.FC<{ pattern: PatternEntry; scrollRef: React.RefObject<HTMLDivElement> }> = ({ pattern, scrollRef }) => {
+  const [openId, setOpenId] = useState<string | null>(null);
+  const subpatternHeaderRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const pendingSubpatternScrollRef = useRef<string | null>(null);
+
+  const toggleSubpattern = (subpatternId: string) => {
+    if (openId === subpatternId) {
+      pendingSubpatternScrollRef.current = null;
+      setOpenId(null);
+      return;
+    }
+
+    pendingSubpatternScrollRef.current = subpatternId;
+    setOpenId(subpatternId);
+  };
+
+  useLayoutEffect(() => {
+    const subpatternId = pendingSubpatternScrollRef.current;
+    if (!subpatternId || openId !== subpatternId) return;
+
+    const container = scrollRef.current;
+    const target = subpatternHeaderRefs.current[subpatternId];
+    if (!container || !target) return;
+
+    const containerRect = container.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    const topOffset = 8;
+    const delta = targetRect.top - containerRect.top - topOffset;
+
+    container.scrollTop += delta;
+    pendingSubpatternScrollRef.current = null;
+  }, [openId, scrollRef]);
+
+  useEffect(() => {
+    setOpenId(null);
+  }, [pattern.id]);
+
+  return (
+    <div className="space-y-3">
+      <div className="p-3 rounded-xl border border-white/5 bg-white/[0.02]">
+        <p className="text-[10px] text-slate-500 font-sans font-light leading-5 italic">
+          Different versions of this same pattern &mdash; the forms it tends to take, not other patterns.
+          How this pattern interacts with other patterns is covered under Pattern Pairings.
+        </p>
+      </div>
       {pattern.subPatterns.length > 0 && (
         <div className="space-y-2">
           <h4 className="text-[11px] font-mono text-indigo-400 uppercase tracking-widest font-black">Sub-Patterns</h4>
@@ -618,21 +643,21 @@ const OriginsContent: React.FC<{ pattern: PatternEntry; scrollRef: React.RefObje
             {pattern.subPatterns.map((sub, i) => {
               const subId = sub.id ?? `sub-${i}`;
               const isOpen = openId === subId;
-              const hasDetails = !!(sub.coreMechanism || sub.commonSigns || sub.commonTriggers || sub.protectivePurpose || sub.currentCost || sub.whatItIsNot || sub.reflectionPrompts || sub.relatedPatternIds || sub.safetyNote);
+              const hasDetails = !!(sub.coreMechanism || sub.commonSigns || sub.commonTriggers || sub.protectivePurpose || sub.currentCost || sub.whatItIsNot || sub.reflectionPrompts || sub.safetyNote);
               const isLegacy = !sub.summary && !!sub.description && !hasDetails;
 
               return (
                 <div
                   key={subId}
-                  id={`origin-subpattern-${subId}`}
+                  id={`subpattern-${subId}`}
                   className="rounded-xl border border-white/5 bg-white/[0.02] overflow-hidden"
                 >
                   <button
-                    id={`origin-sub-btn-${subId}`}
-                    ref={el => { originSubpatternHeaderRefs.current[subId] = el; }}
-                    onClick={() => toggleOriginSubpattern(subId)}
+                    id={`subpattern-btn-${subId}`}
+                    ref={el => { subpatternHeaderRefs.current[subId] = el; }}
+                    onClick={() => toggleSubpattern(subId)}
                     aria-expanded={isOpen}
-                    aria-controls={`origin-sub-content-${subId}`}
+                    aria-controls={`subpattern-content-${subId}`}
                     className="w-full flex items-center justify-between p-3 hover:bg-white/[0.03] transition-colors cursor-pointer text-left"
                   >
                     <div className="min-w-0">
@@ -654,9 +679,9 @@ const OriginsContent: React.FC<{ pattern: PatternEntry; scrollRef: React.RefObje
 
                    {isOpen && !isLegacy && hasDetails && (
                      <div
-                       id={`origin-sub-content-${subId}`}
+                       id={`subpattern-content-${subId}`}
                        role="region"
-                       aria-labelledby={`origin-sub-btn-${subId}`}
+                       aria-labelledby={`subpattern-btn-${subId}`}
                        className="overflow-hidden"
                      >
                        <div className="px-3 pb-3 space-y-3 border-t border-white/5 pt-3">
@@ -714,16 +739,6 @@ const OriginsContent: React.FC<{ pattern: PatternEntry; scrollRef: React.RefObje
                               <ul className="list-disc list-inside mt-0.5 space-y-0.5">
                                 {sub.reflectionPrompts.map((s, j) => (
                                   <li key={j} className="text-[11px] text-slate-400 font-sans font-light leading-5 italic">{s}</li>
-                                ))}
-                              </ul>
-                            </div>
-                          )}
-                          {sub.relatedPatternIds && sub.relatedPatternIds.length > 0 && (
-                            <div>
-                              <span className="text-[10px] font-mono text-indigo-400 uppercase tracking-widest font-black">Related patterns</span>
-                              <ul className="list-disc list-inside mt-0.5 space-y-0.5">
-                                {sub.relatedPatternIds.map((s, j) => (
-                                  <li key={j} className="text-[11px] text-slate-400 font-sans font-light leading-5">{resolvePatternName(s)}</li>
                                 ))}
                               </ul>
                             </div>
@@ -1246,37 +1261,46 @@ const BoundariesContent: React.FC<{ pattern: PatternEntry }> = ({ pattern }) => 
 const JournalContent: React.FC<{ pattern: PatternEntry; onOpenJournal?: (data: { sourcePatternId: string; sourcePatternName: string; prompt: string }) => void }> = ({ pattern, onOpenJournal }) => (
   <div className="space-y-3">
     <div className="space-y-2">
-      {pattern.journalPrompts.map((prompt, i) => (
+      {pattern.journalPrompts.map((prompt, i) => {
+        const displayPrompt = stripOuterDisplayQuotes(prompt);
+        return (
         <div
           key={i}
           className="p-4 rounded-xl border border-white/5 bg-white/[0.02] space-y-2"
         >
           <p className="text-sm text-slate-300 font-sans font-light leading-7 italic">
-            &ldquo;{prompt}&rdquo;
+            &ldquo;{displayPrompt}&rdquo;
           </p>
           {onOpenJournal && (
             <button
               onClick={() => onOpenJournal({
                 sourcePatternId: pattern.id,
                 sourcePatternName: pattern.name,
-                prompt,
+                prompt: displayPrompt,
               })}
               className="flex items-center gap-1.5 text-[10px] font-mono font-black uppercase tracking-widest px-3 py-1.5 rounded-lg border border-white/10 bg-white/[0.03] hover:bg-white/10 hover:border-indigo-500/40 transition-all cursor-pointer"
               style={{ color: pattern.color }}
-              aria-label={`Write in journal about: ${prompt}`}
+              aria-label={`Write in journal about: ${displayPrompt}`}
             >
               <PenLine className="w-3 h-3" />
               Write about this
             </button>
           )}
         </div>
-      ))}
+        );
+      })}
     </div>
   </div>
 );
 
 const PairingsContent: React.FC<{ pattern: PatternEntry; onNavigateToPattern?: (patternId: string) => void }> = ({ pattern, onNavigateToPattern }) => (
   <div className="space-y-3">
+    <div className="p-3 rounded-xl border border-white/5 bg-white/[0.02]">
+      <p className="text-[10px] text-slate-500 font-sans font-light leading-5 italic">
+        How this pattern interacts with other distinct patterns &mdash; what the combination tends to look like,
+        what each side reinforces in the other, and what tends to interrupt the loop.
+      </p>
+    </div>
     {pattern.patternPairings.map((pairing, i) => {
       const paired = PATTERNS_DATA.find(p => p.id === pairing.pairedPatternId);
       return (
@@ -1300,9 +1324,14 @@ const PairingsContent: React.FC<{ pattern: PatternEntry; onNavigateToPattern?: (
               <span className="text-xs font-black text-white font-display">{pairing.pairsWith}</span>
             )}
           </div>
-          <p className="text-[11px] text-slate-400 font-sans font-light leading-6">
-            {pairing.looksLike}
-          </p>
+          {splitParagraphs(pairing.looksLike).map((paragraph, i) => (
+            <p
+              key={i}
+              className={`text-[11px] text-slate-400 font-sans font-light leading-6${i > 0 ? ' mt-2.5' : ''}`}
+            >
+              {paragraph}
+            </p>
+          ))}
         </div>
       );
     })}

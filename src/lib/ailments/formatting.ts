@@ -1,23 +1,8 @@
-export const softenMedicalClaims = (text: string): string => {
-    if (!text) return "";
-    let softened = text;
-
-    // Replace direct causality assertions with subtle/guarded associations
-    softened = softened.replace(/directly causes/gi, "may contribute to");
-    softened = softened.replace(/causes sustained/gi, "may interact with sustained");
-    softened = softened.replace(/causes/gi, "may contribute to");
-    softened = softened.replace(/is caused by/gi, "may be influenced by");
-    softened = softened.replace(/is the direct result of/gi, "can be amplified by");
-    softened = softened.replace(/strictly results from/gi, "can interact with");
-    softened = softened.replace(/brain shunts/gi, "brain can adjust");
-    softened = softened.replace(/shunts oxygenated/gi, "can adjust oxygenated");
-    softened = softened.replace(/shunts microcirculation/gi, "may alter microcirculation");
-    softened = softened.replace(/forces mental/gi, "encourages mental");
-    softened = softened.replace(/fascia hardening/gi, "protective guarding in fascia");
-    softened = softened.replace(/oxygen shunting/gi, "circulation adjustments");
-
-    return softened;
-};
+// NOTE: `softenMedicalClaims` was retired. The source corpus is medically safe
+// at rest and guarded by `contentSafety.ts` + `tests/content-safety-contract.ts`,
+// so content is rendered directly. The regex rewriter corrupted the noun
+// "causes" (e.g. "other medical causes" -> "other medical may contribute to")
+// and weakened true medical statements, so it was removed rather than patched.
 
 export const formatParagraphText = (value: unknown) => {
     return String(value ?? '')

@@ -121,7 +121,7 @@ export function AilmentSafetyPanel({ enriched, isDisclaimerExpanded, setIsDiscla
                         <div className="space-y-1.5 font-sans font-light leading-7 text-[#8A94A6]">
                             <span className="text-[10px] font-mono text-[#8A94A6] uppercase font-bold block">Self-Care Threshold</span>
                             <p className="text-[11px]">
-                                {enriched.medical_safety?.self_care_allowed_if || "Gentle movement and temperature therapy are appropriate for transient tension."}
+                                {enriched.medical_safety?.self_care_allowed_if || "Self-care should not be assumed safe. Seek medical guidance when symptoms are new, persistent, or worsening."}
                             </p>
                             <p className="text-[11px] not-italic pt-1 text-slate-500">
                                 {enriched.medical_safety?.do_not_ignore}

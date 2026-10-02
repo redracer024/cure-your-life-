@@ -1,4 +1,4 @@
-import type { PathNode, MedicalSafety } from '../types';
+import type { MedicalSafety } from '../types';
 
 export interface AilmentCore {
   id: string;
@@ -26,6 +26,47 @@ export interface LateralitySection {
   sharedSafetyNote?: string;
   left?: LateralSide;
   right?: LateralSide;
+}
+
+/** Optional side-specific content inside an interpretation tone card. */
+export interface ToneSideContent {
+  title?: string;
+  sections?: Array<{ heading: string; body: string[] }>;
+  paragraphs?: string[];
+}
+
+export interface ToneLaterality {
+  left?: ToneSideContent;
+  right?: ToneSideContent;
+}
+
+/** Optional side-specific variant of a reset protocol. */
+export interface ResetSideContent {
+  title?: string;
+  modality?: string;
+  steps?: string[];
+  safetyNote?: string;
+}
+
+export interface ResetLaterality {
+  left?: ResetSideContent;
+  right?: ResetSideContent;
+}
+
+export interface InfluenceLayer {
+  layer?: number;
+  title?: string;
+  tag?: string;
+  paragraphs?: string[];
+  body?: string[];
+  text?: string;
+  description?: string;
+}
+
+/** Optional side-specific influence layers, separate from the shared array. */
+export interface InfluenceLaterality {
+  left?: InfluenceLayer[];
+  right?: InfluenceLayer[];
 }
 
 export interface LocationSection {
@@ -89,16 +130,19 @@ export interface AilmentDetail {
           body: string[];
         }>;
         paragraphs?: string[];
+        laterality?: ToneLaterality;
       };
       witty?: {
         label?: string;
         title?: string;
         paragraphs?: string[];
+        laterality?: ToneLaterality;
       };
       brutal?: {
         label?: string;
         title?: string;
         paragraphs?: string[];
+        laterality?: ToneLaterality;
       };
     };
     reset?: {
@@ -106,6 +150,7 @@ export interface AilmentDetail {
       modality?: string;
       steps?: string[];
       safetyNote?: string;
+      laterality?: ResetLaterality;
     };
     naturalSupport?: {
       title?: string;
@@ -117,13 +162,8 @@ export interface AilmentDetail {
       avoid?: string[];
     };
     brutalActions?: string[];
-    influenceLayers?: Array<{
-      layer: number;
-      paragraphs?: string[];
-      body?: string[];
-      text?: string;
-      description?: string;
-    }>;
+    influenceLayers?: InfluenceLayer[];
+    influenceLaterality?: InfluenceLaterality;
   };
   tones?: {
     clinical: {
@@ -143,6 +183,5 @@ export interface AilmentDetail {
       protocolSteps: string[];
     };
   };
-  biologyPath?: PathNode[];
   medical_safety?: MedicalSafety;
 }

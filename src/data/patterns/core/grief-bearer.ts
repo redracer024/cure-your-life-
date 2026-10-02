@@ -74,13 +74,6 @@ export const griefBearerPattern: PatternEntry =   {
           'What form of recognition would fit me without requiring public disclosure?',
           'Who, if anyone, has shown they can respond without minimizing or controlling the story?',
         ],
-        relatedPatternIds: [
-          'grief-bearer',
-          'silenced-one',
-          'invisible-one',
-          'shame-bearer',
-          'overloaded-one',
-        ],
         relatedResponseIds: [
           'emotional-numbing',
           'self-erasure',
@@ -131,12 +124,6 @@ export const griefBearerPattern: PatternEntry =   {
           'What part of the loss remains important to carry forward?',
           'What present choice is being shaped by comparison with what was lost?',
         ],
-        relatedPatternIds: [
-          'grief-bearer',
-          'unheld-one',
-          'entangled-one',
-          'invisible-one',
-        ],
         relatedResponseIds: [
           'emotional-numbing',
           'reassurance-seeking',
@@ -185,13 +172,6 @@ export const griefBearerPattern: PatternEntry =   {
           'What do I fear might be lost if suffering becomes less intense?',
           'Which forms of loyalty or remembrance do not require constant pain?',
           'Can connection to what mattered remain while my daily life changes?',
-        ],
-        relatedPatternIds: [
-          'grief-bearer',
-          'martyr',
-          'shame-bearer',
-          'unheld-one',
-          'entangled-one',
         ],
         relatedResponseIds: [
           'self-erasure',
@@ -243,13 +223,6 @@ export const griefBearerPattern: PatternEntry =   {
           'What forms of connection remain available even when strong feeling is not?',
           'Is there any setting where I can notice what is present without pressure to perform grief?',
         ],
-        relatedPatternIds: [
-          'grief-bearer',
-          'avoidant-one',
-          'silenced-one',
-          'invisible-one',
-          'overloaded-one',
-        ],
         relatedResponseIds: [
           'emotional-numbing',
           'protective-derailment',
@@ -300,13 +273,6 @@ export const griefBearerPattern: PatternEntry =   {
           'What form of private acknowledgment already matters to me?',
           'What support could exist without requiring the entire story?',
         ],
-        relatedPatternIds: [
-          'grief-bearer',
-          'silenced-one',
-          'invisible-one',
-          'shame-bearer',
-          'unheld-one',
-        ],
         relatedResponseIds: [
           'emotional-numbing',
           'self-erasure',
@@ -356,12 +322,6 @@ export const griefBearerPattern: PatternEntry =   {
           'Which part of the loss is relevant to the present moment?',
           'What current event is creating a new comparison with what was lost?',
           'What support or acknowledgment would fit the grief as it appears now?',
-        ],
-        relatedPatternIds: [
-          'grief-bearer',
-          'unheld-one',
-          'silenced-one',
-          'invisible-one',
         ],
         relatedResponseIds: [
           'emotional-numbing',
@@ -549,17 +509,17 @@ export const griefBearerPattern: PatternEntry =   {
       'I am the one who is too tired to feel anything else.',
     ],
     relationshipLenses: [
-      { context: 'dating', title: 'Dating', description: 'The Grief Bearer struggles with intimacy because intimacy requires presence—and they are living in the past. They may be drawn to partners who are emotionally unavailable or carrying their own grief. They confuse shared pain with connection. They may not allow themselves to be fully present because it would feel like a betrayal of their loss.' },
-      { context: 'partnership', title: 'Long-Term Partnership', description: 'Their partner may feel they are competing with a ghost. The Grief Bearer may hold emotional distance because closeness feels dangerous. They may not be able to fully receive love, because receiving love would mean they are moving on. The partner may feel they can never measure up to a memory. The relationship is haunted.' },
-      { context: 'friendships', title: 'Friendships', description: 'Their friends are supportive, but the Grief Bearer\'s grief has become a wall. They cannot connect over joy—only pain. Their friends may grow tired of the heaviness. The Grief Bearer may feel abandoned by them, not seeing that they are abandoning connection by refusing to engage with the present.' },
-      { context: 'parenting', title: 'Parenting', description: 'The Grief Bearer parent may be emotionally absent—or emotionally overwhelming. They may parent out of a sense of duty rather than presence. They may struggle to celebrate milestones because each one marks time moving forward, which feels like moving away from their grief. Their children may feel unseen, or they may inherit the burden of grief themselves.' },
-      { context: 'work', title: 'Work', description: 'The Grief Bearer may find meaningful work in helping others—caregiving, therapy, social work. They may be excellent at holding others\' pain. But they may also be exhausted and burned out. They may be unable to accept joy in the workplace, and their colleagues may feel a heaviness around them.' },
-      { context: 'conflict', title: 'Conflict', description: 'Conflict is often avoided because it threatens the frozen state of grief. The Grief Bearer may retreat or become defensive. They may use their grief as a shield: "You can\'t be angry with me—I\'m grieving." This makes resolution impossible. The conflict remains buried beneath a layer of sadness.' },
-      { context: 'receiving', title: 'Receiving Care', description: 'Receiving care is difficult because it would mean accepting that they need support—and that might lead to moving on. They may deflect comfort. They may feel that accepting care is a betrayal of the one they lost. They may feel that they must remain in pain to prove their love.' },
+      { context: 'dating', title: 'Dating', description: 'New relationships arrive alongside a loss that has not finished moving through. The pattern shows up as keeping the grief private, avoiding the subject, and carrying on in a way that looks unbothered and costs a great deal. The other person may sense a closed area and learn not to ask about it, which can harden into a habit of not asking. Some people are drawn to partners who are carrying something too, and shared pain can be mistaken for depth before anything else has been tested. The need underneath is to be accompanied rather than managed, which does not require full disclosure early. The direct alternative is naming what exists without recounting it: \'I lost someone important, and it is still part of my life right now.\' Repair: \'I went quiet and left you guessing. I can tell you what was happening if you want to hear it.\'' },
+      { context: 'partnership', title: 'Long-Term Partnership', description: 'A partner may feel they are living with a memory as well as a person. That is not a competition unless it gets treated as one, and the pattern nudges it that way: anniversaries that pass unspoken, a mood that arrives without explanation, closeness postponed because enjoyment registers as betrayal. The partner may stop asking for fear of causing pain, and the person may read that restraint as not caring, which is how distance grows in the quietest possible way. The underlying need is to love someone without abandoning what was lost. A direct alternative is saying what the week holds: \'Next Tuesday is difficult for me. I would like company, not silence.\' Repair is naming a retreat while it is happening rather than a month later.' },
+      { context: 'friendships', title: 'Friendships', description: 'Friends are often supportive and also left outside. The pattern keeps the loss contained, so friendships can stay on the practical surface and never reach the part that matters. Joy in company can feel disloyal, which means declined invitations, early exits, and a fixed role as the one who is doing badly. Friends may slowly stop inviting, or drift toward lighter company. Underneath, the need is company that can hold sadness without demanding it be resolved. The more direct alternative is accepting an invitation for no good reason, and letting one friend know the loss is still present. Repair: \'I have been pulling back. It is not that I do not want you around.\'' },
+      { context: 'parenting', title: 'Parenting', description: 'Children need a parent who is present, and grief can make presence intermittent: physically there and emotionally elsewhere, or so full of feeling that it spills onto the child. Milestones can be complicated because they mark time moving forward. The pattern shows up as doing the duty and missing the moment, or as leaning on a child for comfort they are not equipped to give. Children should not be asked to carry adult grief, and they usually understand more than adults expect when they are told something simple and true. The need underneath is to grieve without disappearing from the child\'s life. The direct alternative is honest, age-appropriate acknowledgment. Repair: \'I have been far away lately. It is not because of anything you did, and I am here now.\'' },
+      { context: 'work', title: 'Work', description: 'Work can absorb grief well, which is part of the appeal. The pattern shows up as staying very busy, taking on more, and performing reliably at a cost that never appears on anyone\'s radar. Colleagues may notice a heaviness, or nothing at all, because competence hides it effectively. There can also be real meaning here, in caregiving, advocacy, or work that holds other people\'s pain. The underlying need is a life with room for the loss rather than a schedule that keeps it out. A direct alternative is one honest sentence to a trusted colleague, and accepting reduced output for a season. Repair: \'I have been carrying a lot quietly. I would like some flexibility rather than keeping it invisible.\'' },
+      { context: 'conflict', title: 'Conflict', description: 'Conflict threatens the careful containment. The person may retreat, go cold, or treat the loss as a reason the conversation cannot continue, which is sometimes true and sometimes a way to end something that feels unbearable. The other person may give up on the subject entirely, and the grievance goes underground to return later in a different form. Underneath, the need is to be able to disagree without the loss becoming a verdict on the disagreement. The more direct alternative is separating the two out loud: \'I cannot do this well this week, and it still matters to me.\' Repair: \'I used the timing of my grief to close that down. That was not fair, and I would like to try again.\'' },
+      { context: 'receiving', title: 'Receiving Care', description: 'Comfort can feel dangerous, because accepting it may look like moving on, or like conceding that the loss is survivable. The person may deflect help, minimize their state, or insist that others have it worse. The other person may be left with nowhere to put their care and may eventually withdraw it. The need underneath is to be supported without being asked to be finished with grief. The direct alternative is accepting one specific kindness without qualifying it or adding a caveat. Repair: \'I turned your help down because accepting it felt like giving something up. It did not mean I did not want you there.\'' },
     ],
     nervousSystemProfile: {
-      defaultResponse: 'A common pattern may involve a heavy, slowed-down state. Some people describe feeling present but not fully engaged—as if a part of them is still in the past with what was lost.',
-      threatScan: 'The attention may be drawn to moments of possible joy or connection—these may feel threatening because they disrupt the familiar state of grief. Some people notice they scan for reminders of loss.',
+      defaultResponse: 'A common pattern may involve a heavy, slowed-down state in which some people feel present but not fully engaged—as if a part of them is still in the past with what was lost. Before any conscious decision, attention may drift toward the absence, the anniversary, or the ordinary moment the person should have been there for. From the inside this can feel like loyalty, or like the only honest way to carry someone who mattered. From the outside it may look like withdrawal or distance. The state may function as a way of keeping the relationship close while new demands feel disloyal.',
+      threatScan: 'The attention may be drawn to moments of possible joy or connection, which may feel threatening because they disrupt the familiar state of grief. Some people notice they scan for reminders of loss—songs, dates, places, photographs—and register them immediately. What counts as danger is often not pain itself but the risk of moving on, or of being caught unprepared by a wave of grief in public. The scan can miss the support that is quietly available, and the present moment, which keeps arriving. Under stress it tightens until pleasure feels like betrayal and new attachment feels like a hazard.',
       activationSigns: [
         'A heavy chest—a sense of weight that is both emotional and physical.',
         'Shallow, sighing breath—the exhale is long, the inhale is short.',
@@ -586,12 +546,12 @@ export const griefBearerPattern: PatternEntry =   {
       ],
     },
     wisdomPerspectives: [
-      { id: 'buddhism', label: 'Buddhism', question: 'What attachment is creating suffering here?', content: 'The Grief Bearer is attached to the past. They cling to the person they lost, refusing to let go because letting go feels like abandonment. But this attachment is not love—it is a form of suffering. Buddhism teaches that all things are impermanent. The person they lost is gone. Their grief is a form of clinging to something that no longer exists.', reflection: 'What would it mean to honor the person you lost without clinging to your grief? What would it feel like to release them—and still love them?' },
-      { id: 'stoicism', label: 'Stoicism', question: 'What is within your control, and what is not?', content: 'The Grief Bearer has made themselves responsible for the impossible task of keeping the memory alive through suffering. But the death of a loved one is not within their control—and neither is the grief. The only thing they can control is their response to the grief. They can choose to let it transform them, not define them.', reflection: 'What would it mean to release your grip on the grief and let it soften? What would you be left with—and could that be enough?' },
-      { id: 'somatic', label: 'Somatic Perspective', question: 'What sensations accompany the experience of carrying grief alone?', content: 'Some people notice chest tightness, shallow breathing, rounded shoulders, or a sense of heaviness when they think about their loss. These are common human experiences during grief and do not prove a specific cause or that emotion is stored in the body. Somatic reflection simply asks the person to notice what is present—without assigning one explanation or forcing the sensation to change.', reflection: 'If you could notice one sensation in your body right now without trying to fix it, what would it be? What would it feel like to let your breath be slightly fuller, even for one cycle?' },
+      { id: 'buddhism', label: 'Buddhism', question: 'What attachment is creating suffering here?', content: 'The Grief Bearer may be attached to the past, clinging to the person who was lost because letting go can feel like a second abandonment. Clinging is not the same as love, and the tradition is honest about the suffering it can carry. But Buddhism does not ask anyone to stop loving the dead, and impermanence is not a command to forget. What it questions is the belief that fidelity requires staying in pain. The practice is to honor what was lost while allowing the present to be real, so memory can be carried without the whole of life being held at the graveside.', reflection: 'What would it mean to honor the person you lost without clinging to your grief? What would it feel like to release them—and still love them?' },
+      { id: 'stoicism', label: 'Stoicism', question: 'What is within your control, and what is not?', content: 'The Grief Bearer may have taken on an impossible duty: keeping the memory alive through suffering. But the death of a loved one was never within their control, and neither is grief itself. Stoicism separates what is up to us from what is not. What is up to us is how we respond to the loss, what we choose to honor, and how we let it shape the life that continues. What is not is whether the person returns, or whether the pain ends on schedule. Grief can be allowed to transform a person without being required to define them forever.', reflection: 'What would it mean to release your grip on the grief and let it soften? What would you be left with—and could that be enough?' },
+      { id: 'somatic', label: 'Somatic Perspective', question: 'What sensations accompany the experience of carrying grief alone?', content: 'Some people notice chest tightness, shallow breathing, rounded shoulders, or a sense of heaviness when they think about their loss. These are common human experiences during grief; they do not prove a specific cause, and they are not evidence that emotion is literally stored in the body. Somatic reflection simply asks the person to notice what is present, without assigning one explanation or forcing the sensation to change. Weeping, sighing, and slowness may all be part of how a body metabolizes loss. The aim is contact rather than correction, and pacing rather than a schedule.', reflection: 'If you could notice one sensation in your body right now without trying to fix it, what would it be? What would it feel like to let your breath be slightly fuller, even for one cycle?' },
       { id: 'chakra', label: 'Chakra and Yogic Tradition', question: 'How do chakra traditions symbolically describe grief?', content: 'Within chakra traditions, the heart center is symbolically associated with both grief and love. This perspective suggests that when loss is not given space to move, the heart may feel closed—not as a medical condition, but as a reflective image of protecting oneself from further pain. The throat center is symbolically tied to speaking what is true, and grief that remains unspoken may be held more tightly. As a reflective framework, these images can help someone ask where their grief is being held back, not as a diagnosis but as a question.', reflection: 'What would it feel like to open your heart to both grief and joy? What would it be like to let both exist at the same time?' },
-      { id: 'symbolic', label: 'Symbolic Perspective', question: 'If this pattern were a story, what role would you be playing?', content: 'The Grief Bearer is the perpetual mourner—the one who never takes off the black veil. They are the guardian of the tomb, faithful to a memory, but forgetting that the departed would not want them to remain in mourning. The story is stuck in the funeral. The Grief Bearer has not heard the music that follows.', reflection: 'What would it mean to leave the funeral? What would happen if you allowed the ceremony to end and the life to resume?' },
-      { id: 'mythology', label: 'Mythology', question: 'Which myth captures the inability to release grief?', content: 'The Grief Bearer is Persephone, trapped in the underworld for half the year, unable to fully return to the light. They are Demeter, who refused to let the seasons turn because she could not accept her daughter\'s loss. The myth asks: can we grieve and still let the world be reborn?', reflection: 'What would happen if you allowed the world to be reborn? What would it feel like to let spring come, even after a long winter?' },
+      { id: 'symbolic', label: 'Symbolic Perspective', question: 'If this pattern were a story, what role would you be playing?', content: 'The Grief Bearer is the perpetual mourner—the one who never quite takes off the black veil, the guardian of the tomb, faithful to a memory. The image is not contemptuous of faithfulness; it honors the love that keeps watch. But the story has stopped at the funeral and never reaches the music that follows, and the departed are imagined as wanting the watch to continue. The veil can become a way of staying close to the person by refusing to rejoin the world. The image asks what the ceremony was for, and whether it can end without the love ending with it.', reflection: 'What would it mean to leave the funeral? What would happen if you allowed the ceremony to end and the life to resume?' },
+      { id: 'mythology', label: 'Mythology', question: 'Which myth captures the inability to release grief?', content: 'The Grief Bearer is Persephone, drawn into the underworld and divided between two worlds, and also Demeter, who withheld the harvest because she could not accept her daughter\'s loss. The myth holds both truths at once: grief is real enough to stop the seasons, and the world is eventually reborn anyway. Orpheus adds a further note—the one who walks back from the underworld must trust enough to look ahead. These are not instructions to hurry. They ask, gently, whether a person can grieve fully and still let the world return, even after a long winter.', reflection: 'What would happen if you allowed the world to be reborn? What would it feel like to let spring come, even after a long winter?' },
     ],
     recoveryRoadmap: [
       { stage: 1, title: 'Acknowledge the Identification', goal: 'Recognize that you have fused your identity with grief.', description: 'The first stage is the hardest: seeing that you have become your grief. You are not just a person who is grieving—you are a person who has built an identity around the loss. This is a recognition, not a judgment. It is simply seeing the pattern.', practice: 'The Mirror Practice: ask yourself—who would I be without this grief? Write the first thing that comes to mind, even if it is painful.' },

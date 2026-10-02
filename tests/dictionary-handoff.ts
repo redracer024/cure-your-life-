@@ -54,6 +54,8 @@ function makeNav(overrides: Partial<DictionaryNavigation> = {}) {
     setHighlightPatternId: wrap('setHighlightPatternId'),
     journalPromptData: null,
     setJournalPromptData: wrap('setJournalPromptData'),
+    pendingMessageDraft: null,
+    setPendingMessageDraft: wrap('setPendingMessageDraft'),
     ...overrides,
   };
   return { nav, calls };

@@ -164,7 +164,6 @@ export function mergeCoreAndDetail(
     ...core,
     structuredContent: detail?.structuredContent,
     tones: detail?.tones,
-    biologyPath: detail?.biologyPath,
     medical_safety: detail?.medical_safety,
   } as Ailment;
 }

@@ -179,15 +179,15 @@ test.describe('launch and resume', () => {
     await expect(dialog.getByText(/questions? to revisit/i)).toHaveCount(0);
   });
 
-  test('premium lookup failure falls back to Free with one notice', async ({ page }) => {
-    test.setTimeout(30_000);
-    await page.route('**/api/me/premium', async (route) => {
-      await route.abort();
+  test('anonymous launch starts free without waiting for a premium lookup', async ({ page }) => {
+    const premiumRequests: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/api/me/premium')) premiumRequests.push(request.url());
     });
     const dialog = await openAssessment(page);
-    const notice = page.locator('[role="status"]').filter({ hasText: /Pro access could not be verified/ });
-    await expect(notice).toHaveCount(1, { timeout: 10_000 });
     await expect(dialog.getByRole('heading', { name: 'Somatic Pattern Assessment' })).toBeVisible();
+    await expect(dialog.getByRole('status').filter({ hasText: /Pro access could not be verified/ })).toHaveCount(0);
+    expect(premiumRequests).toHaveLength(0);
     await acceptConsent(dialog);
     await clickDialogButton(dialog, /Start Assessment/);
     await expect.poll(() => readRemaining(page)).toBe('45 questions remaining');

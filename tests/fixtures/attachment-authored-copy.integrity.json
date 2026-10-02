@@ -1,0 +1,242 @@
+{
+  "version": 1,
+  "algorithm": "sha256/attachment-authored-copy-v1",
+  "moduleCount": 26,
+  "registryHash": "f267f3be70d3c48c82bc7c48f67ce7659f396ea516090ee650b78c327655b27f",
+  "modules": [
+    {
+      "id": "anxiety-and-avoidance",
+      "structureHash": "099332c2b1f5704e451cb859b9f45642f550f1021adfbee4eb2a03b552571283",
+      "wordingHash": "97310bd06639db94df61f4d26cf14b05d3b4667192bd9e30f9903e8fa14219ab",
+      "copySetHash": "03c9fbd8f1bbf3f8b6041810e480e0bd8acfcf00c00f7c9b04efe3c4e9af75dc",
+      "bodyCount": 3,
+      "subsectionCount": 5,
+      "promptCount": 7
+    },
+    {
+      "id": "attachment-event-reflection",
+      "structureHash": "f1519199ed2eb3655525e30906f9595e0e8bde03317755bb80ddef060d76dc86",
+      "wordingHash": "650ea05db3fe2a419d111aa233f8bccb0167e16edd0307ccf1bfee4189a98b84",
+      "copySetHash": "bf3d8f56e38f2c380ea6dcaa3e68642c47e83cafc51ce7577bd134f12d78546e",
+      "bodyCount": 11,
+      "subsectionCount": 8,
+      "promptCount": 3
+    },
+    {
+      "id": "attachment-or-context",
+      "structureHash": "dd03d6427c4911d9bc6daf03f5b23c7f713827daa265952ba3933c577c2ad695",
+      "wordingHash": "7a7bf52979bcdf0670ca302e4f7d47d4a15b877dc74e87c1eb7ae8275a17ef2b",
+      "copySetHash": "f8ee7ad9f58b925eb7f67c007c31d572ea41b9d2918af4974608e326a55b5560",
+      "bodyCount": 8,
+      "subsectionCount": 6,
+      "promptCount": 8
+    },
+    {
+      "id": "body-and-nervous-system",
+      "structureHash": "37918db6bc7c2869f5bfaf05fe735bb9a333f1ed537580f3131d543e0b89b4fc",
+      "wordingHash": "84e7ea06f450f1ea95c883fea5f5857161d826b6af7ef8f47a647515427ca3b4",
+      "copySetHash": "d6961884880ccf57fffad6de052b236035f4755e2258088e88fe84b3c352c678",
+      "bodyCount": 6,
+      "subsectionCount": 7,
+      "promptCount": 5
+    },
+    {
+      "id": "communication",
+      "structureHash": "fe673e177fa5420d49831d3615dca3c9eaa0b5604e5456901b91ceba1a47c85e",
+      "wordingHash": "133613eacee3f22fa83754c623e88b246f9a4ec3a8fe14333141ed56ab7aef33",
+      "copySetHash": "03f844f81055374cfbe6f6f6e3ffd2c8cfcfb2b0d2a501ba8dc6154123b96e7b",
+      "bodyCount": 5,
+      "subsectionCount": 3,
+      "promptCount": 2
+    },
+    {
+      "id": "conflict",
+      "structureHash": "aeb4a92811943942c11f1816c4a31d32c11deba9887b327169602b2c698aa81a",
+      "wordingHash": "c650e3305d551676afcf1c908553ce0d13f2692093157554d11168fd5f420244",
+      "copySetHash": "c274142b55909aa3b364ad58b404065aeb0faa9f4a5d6d0dd8675840dc9cdb74",
+      "bodyCount": 11,
+      "subsectionCount": 4,
+      "promptCount": 5
+    },
+    {
+      "id": "context-and-activation",
+      "structureHash": "acece28a39a2cc753d7e862f27b0942094f2b49ca2107ba9c94ac05cd4e4af50",
+      "wordingHash": "a5e46645cde3db6fd2f081ceffb5fcbea7f78cb6ce738675a528776dbb4c70b3",
+      "copySetHash": "47d80a4757603ba0894478f19faaa43a9498c8f8ccb12a49d4a44144403d67fa",
+      "bodyCount": 8,
+      "subsectionCount": 5,
+      "promptCount": 5
+    },
+    {
+      "id": "development-and-origins",
+      "structureHash": "08e9be72002745b91b085979a3384c0b2f23f6ed61086c6212e91ef7e15ee764",
+      "wordingHash": "cb16703adbbbd61bedc27918d528ac9239d6057d28b930feb3f48574e6e37592",
+      "copySetHash": "e08809ba5de942a8881c2d7e77f4d9bf294cdeaa6c2302e9a850b05927524fdf",
+      "bodyCount": 3,
+      "subsectionCount": 3,
+      "promptCount": 4
+    },
+    {
+      "id": "digital-communication",
+      "structureHash": "2e69e34ce28466868d426ca8cc9053a384d10f61bafded9b5e524d65c27e1a0b",
+      "wordingHash": "e26ac6ea4dd809aea458c1e1145842ac582d75f918849bf1bbd13ef3d0c89903",
+      "copySetHash": "eeac337622a5e59fad24b3a534559f02e9f1ac06c9c4ff8f0e0e830ef48d92b1",
+      "bodyCount": 7,
+      "subsectionCount": 5,
+      "promptCount": 10
+    },
+    {
+      "id": "journal-reflection",
+      "structureHash": "33481588fdf6bd48aada79c5fe0d95d2d3116274249168996df2bdde0e905072",
+      "wordingHash": "5273303bb29053148157ff3e324c6f31ec9634172422d0d2797a3a6b6b20d162",
+      "copySetHash": "368d3658e4e703306e117c1b591794b285ad7be374b65d3d695624347867afc3",
+      "bodyCount": 10,
+      "subsectionCount": 5,
+      "promptCount": 4
+    },
+    {
+      "id": "journey-across-time",
+      "structureHash": "2703cc096e73742cce094e7f2a1fbe7c0ff7db9073ef0665080bad06670c54aa",
+      "wordingHash": "7edafa4015eab6c4c8ba01628c449c9187322ef626205c1b1b27a1baeb4cb837",
+      "copySetHash": "7324c2614c961f8f8dbcad4f990bc0589bd774a9191a0d5813847f422e2dff7e",
+      "bodyCount": 2,
+      "subsectionCount": 5,
+      "promptCount": 5
+    },
+    {
+      "id": "overview",
+      "structureHash": "79bca0039379ec20a6ece027c3201cad03e993a7af8331cec198d7ad4699de6b",
+      "wordingHash": "0aeea6e895bbe5f4692fe3d6c7df3638ceb2561009869fd3e586d44944d6f44a",
+      "copySetHash": "48670400909345bed2c1cf394c37ed964062f7ad4439dab89dc384bfdaf2563a",
+      "bodyCount": 3,
+      "subsectionCount": 3,
+      "promptCount": 2
+    },
+    {
+      "id": "pairings",
+      "structureHash": "bf6085c68a86644671740538b28fecc654361e5d1779b9cd05be882e9f9952f6",
+      "wordingHash": "6ccb6b43f6f21de5e0fff8b0e071ec35021733c404904bd224dd2c3f2bc75a08",
+      "copySetHash": "cff1428c238897afccd32b59454f04cc9713af0772ce41bd12fc07b312364d8e",
+      "bodyCount": 12,
+      "subsectionCount": 13,
+      "promptCount": 8
+    },
+    {
+      "id": "perspectives",
+      "structureHash": "e48eb8534e8fb2a8948087e188b6f5cac094347146d792f8749cd7a6e9ff63ce",
+      "wordingHash": "793fbbfb14715b8a592445d195258dd241b3e1b96793bc3938d8cefff2ec5d1a",
+      "copySetHash": "b4ca5a0b86e6bc284b02ca27dc297af16a4908ed8ea003f9e4d01c1cee802c0c",
+      "bodyCount": 5,
+      "subsectionCount": 7,
+      "promptCount": 3
+    },
+    {
+      "id": "reassurance-and-pursuit",
+      "structureHash": "c79f53c5230edce9390cd030e93522b4af338cb5f779ea29f16cd94960156209",
+      "wordingHash": "92cb18553a64d8a4ac528108d64fcd9f4461e3ebf74c6944b8da2bf80bd60f5a",
+      "copySetHash": "2d172c958497d18eddac7119d852d2296d5834f898087d5ceff53dc8b8ffbe17",
+      "bodyCount": 8,
+      "subsectionCount": 4,
+      "promptCount": 4
+    },
+    {
+      "id": "receiving-care",
+      "structureHash": "628a4712de53564f39aa5a454eb3d3ae17e852718edc8ddfb91ccff7592501e2",
+      "wordingHash": "f2945dd10fc35d11abddc6be1f04e31279d2ac6a8987a62985fc811b4ad080f4",
+      "copySetHash": "21352283f31f62bcbca154c8eb9ed463302365daebe9b7c5c1ee09bcf66695a3",
+      "bodyCount": 11,
+      "subsectionCount": 4,
+      "promptCount": 8
+    },
+    {
+      "id": "relationships",
+      "structureHash": "506d8439bfef962792aceb7f9cf1a49b06ee152327bd62ff09d4416382efad98",
+      "wordingHash": "cc95f5b4b7bb02292b58769fe032cf012634e495d3be2db8dc4a7b351951397a",
+      "copySetHash": "6702b2346c487d07c3d80e887a2f7d340c7a2f7416dc740d1e1d0195ca8973ad",
+      "bodyCount": 6,
+      "subsectionCount": 3,
+      "promptCount": 3
+    },
+    {
+      "id": "repair-and-reconnection",
+      "structureHash": "3e55ed353e7404742bec802ac149756e683aa8c7a6e8e78277eb7c6e9affd574",
+      "wordingHash": "2fcb8fffc90cfcf072c95204a899fca9fe4d5d7ef521b07ee6e34700d2014d51",
+      "copySetHash": "48426422c154fed89007a2cce2aeeacc8e79fad5390c8ec9c9172fbdd369457f",
+      "bodyCount": 11,
+      "subsectionCount": 5,
+      "promptCount": 4
+    },
+    {
+      "id": "results-comparison",
+      "structureHash": "770a754f41c5e322edcb308b8dfd80a69e1def0daf3b4902072863e50f0414db",
+      "wordingHash": "a5400c804669f489996fba22cc50db1991a9a5b0ba5fe17d85568a3b95ff24bd",
+      "copySetHash": "04bb0179c7e393cfecd40a87e18ed26825234a259b8f68c1d84efd7cf9be12d1",
+      "bodyCount": 3,
+      "subsectionCount": 5,
+      "promptCount": 4
+    },
+    {
+      "id": "secure-functioning",
+      "structureHash": "fd50aa25b00b4ed15640f798b868d174cd6bebf6096cc07059a3312f2652bf3c",
+      "wordingHash": "13c6fec3450bfba653a0bfd91a0ed616ee148e465dbb7a5654d71b6fe70172d8",
+      "copySetHash": "9efdb6a3f1b4ee5e81fa4ae4bd9b287234c32ba0f3e73f533d4f6f9fb5c7276d",
+      "bodyCount": 13,
+      "subsectionCount": 8,
+      "promptCount": 10
+    },
+    {
+      "id": "separation-and-breakups",
+      "structureHash": "0bbcbb17882134cd5de8ad3f00549f09a98217ef761cd13c39dad0673d96b63b",
+      "wordingHash": "b796e4ee96c6188e93c983b8495421b3ea95bb33f8db04b19cbbd2e4d7080342",
+      "copySetHash": "d462012c05a2d169178e23892b73f8d7ec96de438bb25c19712a02345ce0b34d",
+      "bodyCount": 7,
+      "subsectionCount": 5,
+      "promptCount": 9
+    },
+    {
+      "id": "sex-and-intimacy",
+      "structureHash": "9b343b4236ec4fb92fef2233d4a09e7bdfc109f8ce0283c4fe414e26d34ab958",
+      "wordingHash": "b362f25c24d3a001e06903a9ced6823ce5798913954fa11e57640da4aa5d33b8",
+      "copySetHash": "f08f823429dc770084ddf1e85368660e4fac020c489b6bf09d6522a7c28c3c67",
+      "bodyCount": 5,
+      "subsectionCount": 5,
+      "promptCount": 10
+    },
+    {
+      "id": "space-and-independence",
+      "structureHash": "8ee314f8938577cae25102dc2325622bad646b9edf2dc34cc35c7445a87a14c0",
+      "wordingHash": "8402b3bfc8e483857d303414c235aedef3af6b06c55a84433465efb0c83469ca",
+      "copySetHash": "91809358222a8b7e92ba05af864b2869455a793872141fa4ab8e4ddb8425b531",
+      "bodyCount": 10,
+      "subsectionCount": 3,
+      "promptCount": 3
+    },
+    {
+      "id": "substance-state",
+      "structureHash": "41394d6b3e2ee2adcd3e6c2df4c5e68f119f37beaee9f2dc183a7113135b8b8b",
+      "wordingHash": "9a33df788313d2909d7b417831eb171a68017d3cc26a68a0a67c863164a78eda",
+      "copySetHash": "494c78282da86a5d4e8ccc1f50d49e40ded0a93aa458e23a0d59d02e4d02fc43",
+      "bodyCount": 4,
+      "subsectionCount": 6,
+      "promptCount": 9
+    },
+    {
+      "id": "toward-greater-security",
+      "structureHash": "392fc1f64eaaef6508aa8e4b557b9a99501788fdc7b07f66eb2b773801a5b91a",
+      "wordingHash": "9d7a20cbcacb4c315893d34d6c88e5ad49da884a422c1a9d1593bdd26c5da47a",
+      "copySetHash": "c78e8dd7ac386511f51e1101c2c7b16b5131215906d86f49f95e078d8dc56dc6",
+      "bodyCount": 8,
+      "subsectionCount": 6,
+      "promptCount": 4
+    },
+    {
+      "id": "working-models",
+      "structureHash": "568fd505bb5cf612ce6a3ad25bb58f0d00b2f67736f0e35f8b3bc04c398ae028",
+      "wordingHash": "531fcd122992a2a8ab70623320f0d597d9f2cd21816b73ee66952bb7ebd15c54",
+      "copySetHash": "761131eb9ab0dc6185b30cd26e5d9413e049fb7c77348b3e89a0478048a4aeb8",
+      "bodyCount": 9,
+      "subsectionCount": 3,
+      "promptCount": 4
+    }
+  ]
+}

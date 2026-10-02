@@ -1,0 +1,86 @@
+import { readFileSync } from 'node:fs';
+import { ATTACHMENT_AUTHORED_MODULES } from '../src/data/attachment/contentModules';
+import { ATTACHMENT_AUTHORING_TARGETS } from '../src/data/attachment/authoringManifest';
+import { ATTACHMENT_ASSESSMENT_DEFINITION } from '../src/data/attachment/assessment';
+import { ATTACHMENT_SCORING_VERSION, areAttachmentSnapshotsComparable, scoreAttachmentAssessment, toAttachmentResultSnapshot } from '../src/lib/attachment/scoring';
+import { listAttachmentEvents, saveAttachmentEvent } from '../src/lib/storage/attachmentEventStorage';
+import { isAttachmentResultSnapshot, listAttachmentSnapshots, saveAttachmentSnapshot } from '../src/lib/storage/attachmentJourneyStorage';
+import type { AttachmentResponse } from '../src/types/attachment';
+
+const map = new Map<string, string>();
+const storage = { getItem: (key: string) => map.get(key) ?? null, setItem: (key: string, value: string) => { map.set(key, value); }, removeItem: (key: string) => { map.delete(key); } };
+const owner = { kind: 'user' as const, userId: 'result-journey-owner' };
+let failures = 0;
+const assert = (condition: unknown, message: string) => { if (condition) console.log(`  ok - ${message}`); else { failures++; console.error(`  FAIL - ${message}`); } };
+const scoreAt = (value: number, date: string, target: 'general' | 'current-romantic-partner' = 'general') => {
+  const items = ATTACHMENT_ASSESSMENT_DEFINITION.items.filter((item) => item.scored);
+  const responses: AttachmentResponse[] = items.map((item) => ({ itemId: item.id, value: item.reverseScored ? 6 - value : value }));
+  return scoreAttachmentAssessment({ ...ATTACHMENT_ASSESSMENT_DEFINITION, items }, responses, { nowIso: date, relationshipTarget: { id: target } });
+};
+console.log('--- Attachment Results & Journey Flow ---\n');
+const modules = new Map(ATTACHMENT_AUTHORED_MODULES.map((module) => [module.id, module]));
+const comparison = modules.get('results-comparison');
+const journey = modules.get('journey-across-time');
+assert(comparison?.title === 'Your results describe patterns, not a permanent identity', 'Results & Comparison has the approved production title');
+assert(journey?.title === 'Attachment patterns make more sense across time', 'Journey Across Time has the approved production title');
+assert(comparison?.status === 'production' && journey?.status === 'production' && comparison?.development === false && journey?.development === false, 'both educational modules are production, non-development copy');
+assert(ATTACHMENT_AUTHORING_TARGETS.every((target) => target.status === 'production' && !target.development), 'all authoring manifest targets are complete');
+const comparisonText = [comparison?.title, ...(comparison?.body ?? []), ...(comparison?.subsections ?? []).flatMap((item) => [item.title, ...item.paragraphs])].join(' ');
+const assessmentText = readFileSync('src/data/attachment/assessment.ts', 'utf8');
+assert(/not a clinical diagnostic instrument/i.test(assessmentText) && /not been independently validated/i.test(assessmentText), 'production assessment disclosure states no independent psychometric validation');
+assert(/do not diagnose|do not determine why|does not establish adult disorganized/i.test(comparisonText), 'authored result copy rejects diagnosis, childhood causation, and disorganized equivalence');
+assert(/score alone cannot determine/i.test(comparisonText) && /does not establish that a partner caused/i.test(comparisonText), 'scope differences stay neutral and non-causal');
+const journeyText = [journey?.title, ...(journey?.body ?? []), ...(journey?.subsections ?? []).flatMap((item) => [item.title, ...item.paragraphs])].join(' ');
+assert(/does not label a lower anxiety score as healing/i.test(journeyText), 'Journey rejects healing interpretations');
+assert(/assessment version/i.test(journeyText) && /direct comparisons are limited/i.test(journeyText), 'Journey copy explains version-aware descriptive comparisons');
+
+const one = toAttachmentResultSnapshot(scoreAt(2, '2026-01-01T00:00:00.000Z'), 'flow-one');
+const two = toAttachmentResultSnapshot(scoreAt(4, '2026-03-01T00:00:00.000Z'), 'flow-two');
+const otherTarget = toAttachmentResultSnapshot(scoreAt(4, '2026-04-01T00:00:00.000Z', 'current-romantic-partner'), 'flow-other-target');
+assert(isAttachmentResultSnapshot(one) && one.assessmentVersion === ATTACHMENT_ASSESSMENT_DEFINITION.version && one.scoringVersion.length > 0, 'a scored result converts into a versioned production snapshot');
+assert(saveAttachmentSnapshot(one, owner, storage) === 'saved' && saveAttachmentSnapshot(two, owner, storage) === 'saved', 'explicit snapshots persist chronologically');
+const alteredDuplicate = { ...one, general: { ...one.general, anxiety: 0.99 } };
+assert(saveAttachmentSnapshot(alteredDuplicate, owner, storage) === 'invalid-data', 'a different payload under an existing snapshot id is rejected as immutable');
+assert(one.scoringVersion === ATTACHMENT_SCORING_VERSION, 'snapshot records the current scoring version');
+assert(areAttachmentSnapshotsComparable(one, two), 'same scope, target, assessment, and scoring versions are comparable');
+assert(!areAttachmentSnapshotsComparable(one, { ...two, scoringVersion: 'bodysignal-scoring-next' }), 'different scoring versions are incompatible');
+assert(!areAttachmentSnapshotsComparable(one, { ...two, assessmentVersion: 'attachment-assessment-next' }), 'different assessment versions are incompatible');
+const beforeCompare = JSON.stringify(listAttachmentSnapshots(owner, {}, storage));
+const first = listAttachmentSnapshots(owner, {}, storage);
+assert(first.status === 'loaded' && first.snapshots.length === 2, 'Journey loads the owner timeline');
+if (first.status === 'loaded') {
+  const delta = Math.round(((first.snapshots[1].general.anxiety ?? 0) - (first.snapshots[0].general.anxiety ?? 0)) * 100);
+  assert(delta > 0, 'same-version snapshot comparison is descriptive');
+  assert(first.snapshots[0].assessmentVersion === first.snapshots[1].assessmentVersion, 'comparison preserves compatible assessment versions');
+}
+assert(JSON.stringify(listAttachmentSnapshots(owner, {}, storage)) === beforeCompare, 'comparison never mutates saved snapshots');
+assert(saveAttachmentSnapshot(otherTarget, owner, storage) === 'saved', 'snapshots preserve relationship-target differences');
+assert(listAttachmentSnapshots(owner, { relationshipTarget: 'current-romantic-partner' }, storage).status === 'loaded', 'Journey relationship filtering works');
+const unscoped = listAttachmentSnapshots(owner, { scope: 'general' }, storage);
+assert(unscoped.status === 'loaded' && unscoped.snapshots.length === 2, 'Journey scope filtering works');
+const event = { id: 'flow-event', createdAt: '2026-03-02T00:00:00.000Z', updatedAt: '2026-03-02T00:00:00.000Z', relationshipTarget: 'general' as const, eventDescription: 'An unscored event record' };
+assert(saveAttachmentEvent(event, owner, storage) === 'saved' && listAttachmentEvents(owner, {}, storage).status === 'loaded', 'event timeline persists separately');
+
+const eventShell = readFileSync('src/components/attachment/AttachmentEventShell.tsx', 'utf8');
+const pairingsShell = readFileSync('src/components/attachment/AttachmentPairingsShell.tsx', 'utf8');
+const journeyShell = readFileSync('src/components/attachment/AttachmentJourneyShell.tsx', 'utf8');
+const resultShell = readFileSync('src/components/attachment/AttachmentAssessmentShell.tsx', 'utf8');
+assert(!/scoreAttachmentAssessment|saveAttachmentResult/.test(eventShell), 'events never feed dimensional scoring');
+assert(!/scoreAttachmentAssessment|saveAttachmentResult/.test(pairingsShell), 'Pairings cannot modify or feed assessment scores');
+assert(!/scoreAttachmentAssessment|saveAttachmentResult/.test(journeyShell), 'Journey cannot modify or feed assessment scores');
+assert(/1 · Your dimensions/.test(resultShell) && /2 · General and current-relationship comparison/.test(resultShell) && /3 · Security capacities/.test(resultShell) && /4 · Interpretation readiness/.test(resultShell) && /5 · Optional familiar shorthand/.test(resultShell) && /6 · What these patterns may look like/.test(resultShell) && /7 · What this does not mean/.test(resultShell) && /8 · Relationship-specific differences/.test(resultShell) && /9 · Next reflection/.test(resultShell) && /10 · Save to Journey/.test(resultShell), 'the result view follows the complete required hierarchy');
+assert(resultShell.includes('adult disorganized attachment') && !/this partner makes you anxious/i.test(resultShell), 'results reject disorganized equivalence and partner-causation');
+assert(resultShell.includes('saveAttachmentSnapshot') && resultShell.includes('Save result and snapshot'), 'snapshot saving requires explicit user action');
+assert(areAttachmentSnapshotsComparable(one, { ...two, assessmentVersion: 'future-assessment-version' }) === false, 'assessment-version mismatch remains visibly incompatible to the UI contract');
+assert(areAttachmentSnapshotsComparable(one, { ...two, scoringVersion: 'future-scoring-version' }) === false, 'scoring-version mismatch remains visibly incompatible to the UI contract');
+assert(areAttachmentSnapshotsComparable(one, { ...two, relationshipTarget: 'current-romantic-partner' }) === false, 'relationship-target mismatch remains visibly incompatible');
+assert(/areAttachmentSnapshotsComparable/.test(journeyShell), 'Journey comparisons use the shared compatibility guard');
+assert(/Assessment snapshots/.test(journeyShell) && /Event reflections/.test(journeyShell), 'Journey renders snapshot and event timelines');
+assert(journeyShell.includes('JOURNEY_HIGH_HIGH_CAVEAT'), 'Journey exposes the high-high distinction alongside its longitudinal view');
+assert(/different relationship scope, target, assessment version, or scoring version/.test(journeyShell), 'Journey withholds direct comparisons across mismatched versions or contexts');
+assert(!/healing gauge|risk score|prognosis|compatibility score/i.test(journeyShell), 'Journey creates no healing, risk, prognosis, or compatibility metrics');
+const dynamics = readFileSync('src/components/attachment/AttachmentDynamics.tsx', 'utf8');
+assert(/AttachmentAssessmentShell onNavigateSection/.test(dynamics), 'assessment results navigate into Journey, Pairings, and Event Reflection');
+
+console.log(failures === 0 ? '\nALL PASSED' : `\n${failures} FAILURE(S)`);
+process.exit(failures === 0 ? 0 : 1);

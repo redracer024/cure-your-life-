@@ -30,7 +30,7 @@ export const LEGAL_DOCS: Record<LegalDocId, LegalDocument> = {
       {
         heading: 'Data stored only on your device',
         body:
-          'Your assessment answers, assessment results, locally saved somatic journal entries, daily reflections, and most in-app progress are stored in this browser on this device using browser local storage. They are not sent to our servers unless you choose an AI decoding feature that clearly says it will send specific text for processing. Another person using the same browser profile on the same device may be able to see this locally stored data.',
+          'Your assessment answers, assessment results, locally saved somatic journal entries, daily reflections, and most in-app progress are stored in this browser on this device using browser local storage. They are not sent to our servers unless you choose an AI decoding feature that clearly says it will send specific text for processing. This is ordinary browser storage, not an encrypted vault: it keeps your entries separate from other people\u2019s entries in this app, but it does not scramble or lock the data. Another person who uses this browser profile on this device, or any software running inside this browser, may be able to read it. If you want stronger protection, use a device account only you can unlock.',
       },
       {
         heading: 'Data you submit for AI decoding',
@@ -55,7 +55,7 @@ export const LEGAL_DOCS: Record<LegalDocId, LegalDocument> = {
       {
         heading: 'Data retention and deletion',
         body:
-          'Local data stays on your device until you remove it. You can clear a saved assessment from the assessment screen, use the clear control to remove assessment data, clear your browser data, or uninstall the app. Deleting your account data, where accounts are supported, is handled through the authentication provider. Because local data never reaches us, clearing your browser removes it completely.',
+          'Local data stays on your device until you remove it. You can clear a saved assessment from the assessment screen, use the clear controls to remove your entries, clear your browser data, or uninstall the app. When you delete your account from the app, the app also clears the journal entries, reflections, assessment records, and other app data that belong to that account in this browser; data belonging to other accounts on the same browser is left alone. Deleting an account cannot reach data stored in another browser or on another device. Because local data never reaches us, clearing your browser also removes it.',
       },
       {
         heading: 'Children',
@@ -65,7 +65,7 @@ export const LEGAL_DOCS: Record<LegalDocId, LegalDocument> = {
       {
         heading: 'Security',
         body:
-          'Local data lives in your browser profile and is protected by the security of your device and browser. Data sent to our server for decoding is transmitted over encrypted connections. No method of storage or transmission is completely secure, and we cannot guarantee absolute security.',
+          'Local data lives in your browser profile and is protected only by the security of your device and browser. It is not encrypted by the app, so anyone with access to this browser profile may be able to read it, and we cannot protect it from other software running in the same browser. Data sent to our server for decoding is transmitted over encrypted connections. No method of storage or transmission is completely secure, and we cannot guarantee absolute security.',
       },
       {
         heading: 'Changes to this policy',

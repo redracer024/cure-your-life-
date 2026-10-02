@@ -1,9 +1,3 @@
-export interface PathNode {
-  title: string;
-  description: string;
-  expandedDetails: string;
-}
-
 export interface MedicalSafety {
   critical_alerts: string[];
   seek_immediate_care_if: string[];
@@ -27,7 +21,6 @@ export interface Ailment {
   // Expanded Premium Fields
   tags?: string[];
   riskLevel?: 'Low' | 'Moderate' | 'Medical monitoring recommended';
-  biologyPath?: PathNode[];
   tones?: {
     clinical: {
       mechanism: string;

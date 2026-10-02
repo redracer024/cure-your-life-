@@ -86,6 +86,17 @@ In production mode (`NODE_ENV !== "development"`):
 | Rate limiting | In-process memory (single-instance; resets on restart) |
 | Sessions | Managed by Supabase; server holds no session state |
 
+Rate limiting covers the state-changing API routes only: `/api/billing/checkout`,
+`/api/billing/portal`, `/api/billing/reconcile`, `/api/account/delete`, and
+`/api/analyze-symptom`. Buckets are keyed by the verified user id when a request
+is authenticated and by client IP otherwise (the `demo-user` id never counts as
+an authenticated identity and always falls back to the IP key). Limited requests
+receive `429` with a `Retry-After` header. Sign-in and sign-up are handled by
+Supabase Auth directly from the browser, so this server runs no login limiter;
+authentication abuse controls are Supabase's responsibility (plus any proxy or
+WAF in front of the app). A multi-instance deployment needs a shared limiter
+(store) before these quotas are meaningful across instances.
+
 ---
 
 ## 6. Provider Selection Table

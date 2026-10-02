@@ -3,9 +3,22 @@ import {
   type AssessmentStorageOwner,
   type AssessmentSessionClearResult,
 } from '../quiz/assessmentOwnerCleanup';
-import { clearJournalEntries } from '../storage/journalStorage';
+import { clearJournalEntries, clearJournalEntryDraft } from '../storage/journalStorage';
 import { clearReflectionLogs } from '../storage/reflectionStorage';
+import { clearAilmentReflectionData } from '../storage/ailmentReflectionStorage';
+import { clearAttachmentEvents } from '../storage/attachmentEventStorage';
+import { clearAttachmentSnapshots } from '../storage/attachmentJourneyStorage';
+import { clearAttachmentResult } from '../storage/attachmentAssessmentStorage';
+import { clearCurrentSignal } from '../storage/currentSignalStorage';
+import { clearPersonContexts } from '../relationships/personContext';
+import { clearMessageLabRecords } from '../relationships/messageLabStorage';
+import { clearPauseRecords } from '../relationships/pauseStorage';
+import type { AttachmentEventClearStatus } from '../storage/attachmentEventStorage';
+import type { AttachmentSnapshotClearStatus } from '../storage/attachmentJourneyStorage';
+import type { AttachmentResultClearStatus } from '../storage/attachmentAssessmentStorage';
 import type { OwnerListClearStatus, StorageOwner } from '../storage/ownerScopedStorage';
+
+export const ATTACHMENT_ACCOUNT_DELETION_CLEANUP_REQUIRED = true; // Browser-local records cannot be cleared server-side; the browser attempts cleanup before sign-out.
 
 export type DeleteAccountResult =
   | {
@@ -24,7 +37,16 @@ export interface DeleteAccountDependencies {
   requestDelete: () => Promise<Response>;
   clearAssessment: (owner: AssessmentStorageOwner) => AssessmentSessionClearResult;
   clearJournal: (owner: StorageOwner) => OwnerListClearStatus;
+  clearJournalDraft: (owner: StorageOwner) => OwnerListClearStatus;
   clearReflection: (owner: StorageOwner) => OwnerListClearStatus;
+  clearAilmentReflections: (owner: StorageOwner) => OwnerListClearStatus;
+  clearAttachmentEvents: (owner: StorageOwner) => AttachmentEventClearStatus;
+  clearAttachmentSnapshots: (owner: StorageOwner) => AttachmentSnapshotClearStatus;
+  clearAttachmentResult: (owner: StorageOwner) => AttachmentResultClearStatus;
+  clearCurrentSignal: (owner: StorageOwner) => 'cleared' | 'unavailable' | 'invalid-owner' | 'remove-failed';
+  clearPeople: (owner: StorageOwner) => 'cleared' | 'unavailable' | 'remove-failed';
+  clearMessageLab: (owner: StorageOwner) => 'cleared' | 'unavailable' | 'remove-failed';
+  clearPauses: (owner: StorageOwner) => 'cleared' | 'unavailable' | 'remove-failed';
   signOut: () => Promise<void>;
   getCurrentUserId: () => string | null;
 };
@@ -35,7 +57,16 @@ const defaultDependencies: DeleteAccountDependencies = {
   },
   clearAssessment: clearAssessmentOwnerData,
   clearJournal: clearJournalEntries,
+  clearJournalDraft: clearJournalEntryDraft,
   clearReflection: clearReflectionLogs,
+  clearAilmentReflections: clearAilmentReflectionData,
+  clearAttachmentEvents,
+  clearAttachmentSnapshots,
+  clearAttachmentResult,
+  clearCurrentSignal,
+  clearPeople: clearPersonContexts,
+  clearMessageLab: clearMessageLabRecords,
+  clearPauses: clearPauseRecords,
   signOut: async () => {},
   getCurrentUserId: () => null,
 };
@@ -100,20 +131,38 @@ export async function deleteCurrentAccount(
 
   try {
     const journalStatus = deps.clearJournal(deletedStorageOwner);
-    if (journalStatus !== 'cleared') {
+    const journalDraftStatus = deps.clearJournalDraft(deletedStorageOwner);
+    if (journalStatus !== 'cleared' || journalDraftStatus !== 'cleared') {
       cleanupWarning = true;
     }
   } catch {
     cleanupWarning = true;
   }
 
-  try {
-    const reflectionStatus = deps.clearReflection(deletedStorageOwner);
-    if (reflectionStatus !== 'cleared') {
+  for (const clearReflectionData of [deps.clearReflection, deps.clearAilmentReflections]) {
+    try {
+      const status = clearReflectionData(deletedStorageOwner);
+      if (status !== 'cleared') cleanupWarning = true;
+    } catch {
       cleanupWarning = true;
     }
-  } catch {
-    cleanupWarning = true;
+  }
+
+  for (const clearOwnerData of [
+    deps.clearAttachmentEvents,
+    deps.clearAttachmentSnapshots,
+    deps.clearAttachmentResult,
+    deps.clearCurrentSignal,
+    deps.clearPeople,
+    deps.clearMessageLab,
+    deps.clearPauses,
+  ]) {
+    try {
+      const status = clearOwnerData(deletedStorageOwner);
+      if (status !== 'cleared') cleanupWarning = true;
+    } catch {
+      cleanupWarning = true;
+    }
   }
 
   let signedOut = false;

@@ -2,8 +2,20 @@ import React, { useState, useEffect } from 'react';
 import { Activity } from 'lucide-react';
 import { SomaticShaderCanvas } from '../SomaticShaderCanvas';
 
+type BreathingCycle = 'inhale' | 'hold' | 'exhale' | 'hold-empty';
+
+// Stable shader color constants. Kept at module scope so re-renders (the
+// breathing timer ticks every second) never change array identity and force
+// the WebGL canvas to tear down and reinitialize.
+const BREATHING_THEMES: Record<BreathingCycle, { text: string; color: string; bg: string; scale: string; shaderColors: [[number, number, number], [number, number, number]] }> = {
+  inhale: { text: 'Breathe In', color: 'text-cyan-400', bg: 'bg-cyan-500/20', scale: 'scale-[1.3]', shaderColors: [[0.0, 0.8, 1.0], [0.0, 0.2, 0.5]] },
+  hold: { text: 'Hold Gently', color: 'text-purple-400', bg: 'bg-purple-500/20', scale: 'scale-[1.3]', shaderColors: [[0.6, 0.2, 1.0], [0.2, 0.0, 0.4]] },
+  exhale: { text: 'Breathe Out', color: 'text-emerald-400', bg: 'bg-emerald-500/20', scale: 'scale-[0.8]', shaderColors: [[0.0, 1.0, 0.5], [0.0, 0.3, 0.1]] },
+  'hold-empty': { text: 'Rest', color: 'text-slate-500', bg: 'bg-slate-500/10', scale: 'scale-[0.8]', shaderColors: [[0.2, 0.2, 0.3], [0.05, 0.05, 0.1]] },
+};
+
 export default function SomaticBreathingRegulator() {
-  const [cycle, setCycle] = useState<'inhale' | 'hold' | 'exhale' | 'hold-empty'>('inhale');
+  const [cycle, setCycle] = useState<BreathingCycle>('inhale');
   const [seconds, setSeconds] = useState(4);
 
   useEffect(() => {
@@ -26,16 +38,10 @@ export default function SomaticBreathingRegulator() {
     return () => clearInterval(interval);
   }, []);
 
-  const getTheme = () => {
-    switch (cycle) {
-      case 'inhale': return { text: 'Inhale Prana', color: 'text-cyan-400', bg: 'bg-cyan-500/20', scale: 'scale-[1.3]', shaderColors: [[0.0, 0.8, 1.0], [0.0, 0.2, 0.5]] as [[number, number, number], [number, number, number]] };
-      case 'hold': return { text: 'Lock Vagal Hold', color: 'text-purple-400', bg: 'bg-purple-500/20', scale: 'scale-[1.3]', shaderColors: [[0.6, 0.2, 1.0], [0.2, 0.0, 0.4]] as [[number, number, number], [number, number, number]] };
-      case 'exhale': return { text: 'Exhale Trauma', color: 'text-emerald-400', bg: 'bg-emerald-500/20', scale: 'scale-[0.8]', shaderColors: [[0.0, 1.0, 0.5], [0.0, 0.3, 0.1]] as [[number, number, number], [number, number, number]] };
-      case 'hold-empty': return { text: 'Somatic Stillness', color: 'text-slate-500', bg: 'bg-slate-500/10', scale: 'scale-[0.8]', shaderColors: [[0.2, 0.2, 0.3], [0.05, 0.05, 0.1]] as [[number, number, number], [number, number, number]] };
-    }
-  };
-
-  const theme = getTheme();
+  // Stable module-level color constants: recreating these arrays on every
+  // render would reinitialize the WebGL shader every second (the breathing
+  // timer re-renders continuously). See SomaticShaderCanvas lifecycle notes.
+  const theme = BREATHING_THEMES[cycle];
 
   return (
     <div className="relative overflow-hidden bg-gradient-to-br from-emerald-950/30 via-black/80 to-[#05070B] border border-emerald-400/25 p-6 md:p-7 rounded-[2rem] space-y-5 shadow-[0_0_45px_rgba(16,185,129,0.12)] backdrop-blur-xl">
@@ -47,7 +53,7 @@ export default function SomaticBreathingRegulator() {
           <span>Somatic Breathing Regulator</span>
         </div>
         <span className="text-[8px] bg-emerald-950/40 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/20 font-bold uppercase tracking-wider">
-          CO2 Tolerance Bio-Hack
+          Paced Breathing
         </span>
       </div>
 
@@ -96,18 +102,18 @@ export default function SomaticBreathingRegulator() {
             <span className="text-[8px] font-mono text-slate-500 uppercase tracking-widest block font-bold">CURRENT SOMATIC TASK</span>
             <h4 className={`text-lg font-black uppercase tracking-tight ${theme.color} transition-colors duration-300`}>{theme.text}</h4>
             <p className="text-xs text-slate-400 leading-7 font-sans font-light">
-              Box breathing triggers your vagus nerve to release acetylcholine, immediately lowering heart rate and signaling your cells that they are safe in the present moment.
+              Paced breathing is a simple way to slow down and notice your breath. Some people find it calming; it is not a treatment, and it does not diagnose or fix anything. Stop or return to normal breathing if you feel dizzy or uncomfortable.
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-3 pt-1">
             <div className="bg-white/[0.035] p-3 rounded-2xl border border-white/10 shadow-[inset_0_0_18px_rgba(255,255,255,0.025)]">
-              <span className="text-[8px] font-mono text-cyan-400 block font-bold uppercase mb-0.5">Physical Effect</span>
-              <span className="text-[10px] text-slate-300 font-sans block leading-7">Longer exhales can help shift the nervous system toward parasympathetic recovery and reduce perceived threat</span>
+              <span className="text-[8px] font-mono text-cyan-400 block font-bold uppercase mb-0.5">What some people notice</span>
+              <span className="text-[10px] text-slate-300 font-sans block leading-7">Some people notice that a longer exhale feels calming. This is a common experience, not a guaranteed physiological effect.</span>
             </div>
             <div className="bg-white/[0.035] p-3 rounded-2xl border border-white/10 shadow-[inset_0_0_18px_rgba(255,255,255,0.025)]">
-              <span className="text-[8px] font-mono text-purple-400 block font-bold uppercase mb-0.5">Lung Emotion</span>
-              <span className="text-[10px] text-slate-300 font-sans block leading-7">Releases the muscular shield to regain true autonomy</span>
+              <span className="text-[8px] font-mono text-purple-400 block font-bold uppercase mb-0.5">A quiet moment</span>
+              <span className="text-[10px] text-slate-300 font-sans block leading-7">A short pause can be a chance to check in with how you are doing, nothing more.</span>
             </div>
           </div>
         </div>

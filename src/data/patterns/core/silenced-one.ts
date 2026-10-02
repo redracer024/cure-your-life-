@@ -83,13 +83,6 @@ export const silencedOnePattern: PatternEntry =   {
           'Is this accommodation freely chosen, negotiated, necessary, or pressured?',
           'What honest answer could I give without taking responsibility for managing every reaction?',
         ],
-        relatedPatternIds: [
-          'silenced-one',
-          'martyr',
-          'entangled-one',
-          'over-responsible-one',
-          'unheld-one',
-        ],
         relatedResponseIds: [
           'approval-seeking',
           'self-erasure',
@@ -135,13 +128,6 @@ export const silencedOnePattern: PatternEntry =   {
           'What conditions would make discussion safer or more useful?',
           'Could this be addressed through writing, mediation, documentation, a scheduled conversation, or outside support?',
         ],
-        relatedPatternIds: [
-          'silenced-one',
-          'avoidant-one',
-          'entangled-one',
-          'controller',
-          'hypervigilant-one',
-        ],
         relatedResponseIds: [
           'protective-derailment',
           'emotional-numbing',
@@ -185,12 +171,6 @@ export const silencedOnePattern: PatternEntry =   {
           'What information was I evaluating before deciding whether to speak?',
           'Where and with whom is expression more available?',
           'Would more time, writing, privacy, support, or a different setting change what I can communicate?',
-        ],
-        relatedPatternIds: [
-          'silenced-one',
-          'hypervigilant-one',
-          'shame-bearer',
-          'invisible-one',
         ],
         relatedResponseIds: [
           'protective-derailment',
@@ -237,13 +217,6 @@ export const silencedOnePattern: PatternEntry =   {
           'What made earlier expression unsafe, ineffective, or unavailable?',
           'What structural or relational change is needed beyond apologizing for the intensity?',
         ],
-        relatedPatternIds: [
-          'silenced-one',
-          'martyr',
-          'anger-shield',
-          'over-responsible-one',
-          'overloaded-one',
-        ],
         relatedResponseIds: [
           'emotional-escalation',
           'defensive-response',
@@ -289,13 +262,6 @@ export const silencedOnePattern: PatternEntry =   {
           'What communication format gives me more accurate access to my thoughts?',
           'What phrase could I use to request time without surrendering my right to respond?',
         ],
-        relatedPatternIds: [
-          'silenced-one',
-          'shame-bearer',
-          'hypervigilant-one',
-          'invisible-one',
-          'controller',
-        ],
         relatedResponseIds: [
           'protective-derailment',
           'self-erasure',
@@ -340,13 +306,6 @@ export const silencedOnePattern: PatternEntry =   {
           'Which details are necessary for understanding, and which are intended to secure permission or prevent judgment?',
           'What do I fear the other person will conclude if I stop explaining?',
           'Could I state the core point first and offer more context only if it is genuinely needed?',
-        ],
-        relatedPatternIds: [
-          'silenced-one',
-          'over-responsible-one',
-          'shame-bearer',
-          'perfectionist',
-          'controller',
         ],
         relatedResponseIds: [
           'over-explaining',
@@ -486,17 +445,17 @@ export const silencedOnePattern: PatternEntry =   {
       'I am the one no one notices is gone.',
     ],
     relationshipLenses: [
-      { context: 'dating', title: 'Dating', description: 'The Silenced One lets their partner choose everything—restaurants, movies, plans. They think this makes them easygoing. It does not. Over time, their partner feels like they are dating a mirror, not a person. The Silenced One grows resentful—invisibly—because they\'ve never told their partner what they actually want. Intimacy feels impossible because there is no one to truly meet.' },
-      { context: 'partnership', title: 'Long-Term Partnership', description: 'Years together. The partner says: "You never told me." And they\'re right. The Silenced One has been nodding, agreeing, and quietly resenting. Their partner cannot read their mind, but the Silenced One expects them to. Disagreements don\'t happen openly—they simmer. The partner may feel they are walking on eggshells without knowing why.' },
-      { context: 'friendships', title: 'Friendships', description: 'Their friends value them—the loyal listener, the one who never judges. But the friendship is shallow. They have opinions, yes. Preferences. Stories. But they offer fragments, not themselves. They leave conversations feeling like they were present but not really there. When friends forget to invite them, it stings—but they never say it hurt.' },
-      { context: 'parenting', title: 'Parenting', description: 'They want to be the kind of parent who is firm and clear. But speaking authority feels dangerous. They hesitate. They give in. Their children learn that saying no to them is easy. The Silenced One models that feelings are unsafe—not because they are cruel, but because their own feelings have never been allowed to exist openly.' },
-      { context: 'work', title: 'Work', description: 'Colleagues don\'t know what they think. They nod in meetings and speak quietly in one-on-ones. Others share their ideas freely—many of them are ideas the Silenced One had first. They are overlooked for promotions. They are considered "steady," which is work-speak for "forgettable." Their ambition, intelligence, and insight are locked behind a door they are too afraid to open.' },
-      { context: 'conflict', title: 'Conflict', description: 'Conflict can make expression feel difficult or risky. The Silenced One may become quiet, speak softly, agree quickly, or feel disconnected from what they intended to say. They may accept unfair blame or apologize simply to end the confrontation. This response once reduced danger, but it can now leave important boundaries and facts unspoken.' },
-      { context: 'receiving', title: 'Receiving Care', description: 'When someone offers care, the Silenced One does not know what to do. They deflect. They say "I\'m fine" when they are not. They do not know how to ask for help—not because they are independent, but because asking feels like vulnerability, and vulnerability was once punished. They believe that being loved means being no trouble at all.' },
+      { context: 'dating', title: 'Dating', description: 'Dating is where the pattern often looks its most agreeable. The partner chooses the restaurant, the film, and the pace, and the Silenced One agrees, not because there are no preferences but because stating them has felt like asking for trouble. From outside it can look easygoing. From inside the relationship it starts to feel like dating a mirror: warm, pleasant, and difficult to know. The partner may slowly notice they are the only one with opinions and read that as disinterest. The Silenced One may then resent the very arrangement they agreed to, without having said a word. The need underneath is not to win arguments. It is to be met by someone who knows what they want. The direct alternative is small and concrete: name one preference and let it stand. Repair: \'I have been going along with things I did not want. That was mine to say, and I am saying it now.\'' },
+      { context: 'partnership', title: 'Long-Term Partnership', description: 'Years in, a familiar sentence arrives: you never told me. It is usually accurate. The Silenced One has been nodding, agreeing, and quietly keeping score, sometimes for a decade, often while hoping the partner will infer what was never spoken. Disagreements do not happen openly; they simmer and then leak out as distance or sudden sharpness. The partner may feel they are walking on eggshells without knowing which one broke. The loop is stable and corrosive: one person withholds, the other guesses, and both end up lonelier than they were. The underlying need is to be heard without a fight attached to it. A direct alternative is stating a position while the stakes are still low, before it hardens into a grievance. Repair sounds like: \'I have been quiet about something for a while. I would rather say it badly now than wait until I am angry.\'' },
+      { context: 'friendships', title: 'Friendships', description: 'Friends treasure the Silenced One: the loyal listener, the one who does not judge, the one who never makes it about themselves. What they may not notice is how little of the person is actually present. There are opinions, preferences, and stories, but they arrive in fragments. Conversations end with a sense of having been accompanied rather than known, and the Silenced One leaves feeling present but not quite there. When an invitation is missed it stings, and still nothing is said. Underneath, the need is closer friendship, not more distance, which only becomes possible if some of the withheld material is offered. The more direct alternative is unglamorous: say what you think once, without softening it into agreement. Repair: \'It hurt that I was not included. I did not say anything, and I would like to.\'' },
+      { context: 'parenting', title: 'Parenting', description: 'The aspiration is usually to be the clear, steady parent, the one who holds a limit without raising a voice. Instead, authority feels dangerous in the moment. The Silenced One hesitates, then gives in, and children learn quickly which requests can be repeated until they succeed. A child may end up unsettled by the absence of a solid edge rather than protected by it. The parent\'s own feelings stay out of the room, so children get little practice reading honest emotion or repairing after friction. The need underneath is to be firm without becoming frightening, which are not the same thing. The direct alternative is short, calm statements that do not require justification. Repair with a child is simple and powerful: \'I said no and then changed my mind. I should have stayed with what I said. I still mean no.\'' },
+      { context: 'work', title: 'Work', description: 'Colleagues may genuinely not know what the Silenced One thinks. They nod in meetings, speak carefully in one-to-ones, and watch other people present ideas they floated ten minutes earlier. They get described as steady, which in many workplaces is a polite word for forgettable. Promotion goes elsewhere. The loop works like this: reticence reads as disengagement, disengagement limits opportunity, and each missed opportunity confirms that speaking up is dangerous. The underlying need is to be credited for what they actually contribute. A direct alternative is not becoming loud. It is one clear sentence in a meeting, ideally rehearsed beforehand, and a short written summary afterward. Repair: \'I raised that in the planning session. I would like to be the one who presents it this time.\'' },
+      { context: 'conflict', title: 'Conflict', description: 'Conflict can make expression feel difficult or risky. The Silenced One may go quiet, speak very softly, agree quickly, or lose contact with what they intended to say. They may accept blame they do not own, or apologize, simply to end the confrontation. That response once reduced real danger, and it still does in genuinely unsafe rooms. In ordinary conflict it leaves the important facts unspoken and the resentment intact. The other person may not even register that a disagreement occurred, which is how the same fight returns next month. Underneath, the need is to be safe and still be heard, not to avoid every difficult conversation forever. The more direct alternative is delaying rather than abandoning: \'I need an hour, and then I will come back and tell you what I think.\' Repair is returning to the conversation once the pressure drops and saying the thing that was swallowed.' },
+      { context: 'receiving', title: 'Receiving Care', description: 'When care is offered, the response is often reflex: deflecting, saying fine when it is not fine, changing the subject. Asking for help is harder still, because asking is exposure, and exposure once carried a cost. The other person is left holding an offer that keeps being refused, and may eventually stop making it. That is one way to end up supported by nobody while insisting nothing is needed. The need underneath is not independence. It is to be allowed to need without it becoming a problem. The direct alternative is specific and unglamorous: accept one concrete offer, or name one concrete need, such as wanting company on Thursday. Repair: \'I said I was fine out of habit. What I actually wanted was not to be alone with this.\'' },
     ],
     nervousSystemProfile: {
-      defaultResponse: 'A common response may involve becoming quiet, agreeing automatically, losing access to words, or feeling mentally distant during high-pressure interactions.',
-      threatScan: 'The threat-scan may be tuned to vocal intonation, facial expression, and signs of disapproval. Some people notice they scan for signs of anger or withdrawal in others, often before the other person is conscious of it.',
+      defaultResponse: 'A common response may involve becoming quiet, agreeing automatically, losing access to words, or feeling mentally distant during high-pressure interactions. Before deciding to speak, the person may already have swallowed the sentence or slipped into a familiar blankness. From the inside this can feel like the words refusing to arrive, or like a sudden drop into distance. From the outside it may look like agreement, calm, or having no opinion at all. The response tends to guard against conflict, punishment, or rejection, and it often completes itself before any deliberate choice about speaking is made.',
+      threatScan: 'The threat-scan may be tuned to vocal intonation, facial expression, and signs of disapproval. Some people notice they search for anger or withdrawal in others, often before the other person is aware of it. A clipped tone, a pause, or a look away can register as danger well ahead of any evidence. The scan rarely checks whether speaking would actually be punished now, because it answers a question from another time. What it can miss is the person\'s own preference, which may go unnoticed for the whole conversation. Under stress it generalizes until any attention feels like scrutiny.',
       activationSigns: [
         'Shallow, held breath—breathing may feel restricted when speaking feels difficult.',
         'A tight throat—some people feel like their words are caught or blocked.',
@@ -523,12 +482,12 @@ export const silencedOnePattern: PatternEntry =   {
       ],
     },
     wisdomPerspectives: [
-      { id: 'buddhism', label: 'Buddhism', question: 'What belief about the self creates the fear of speaking?', content: 'Buddhism points to the illusion of a fixed self that must be protected. The Silenced One holds the belief that their words are their identity—and if words are rejected, they are rejected. But words are not the self. They are expressions that come and go. The fear of speaking is attachment to a self that must be safe, approved, and unchallenged. When you realize you are not your words, your voice begins to free itself.', reflection: 'If your voice was not you, what would you risk saying? What belief about yourself would you need to release to speak freely?' },
-      { id: 'stoicism', label: 'Stoicism', question: 'What is within your control, and what is truly outside it?', content: 'The Silenced One has confused their job. They believe they are responsible for others\' reactions to their words. Stoicism says: you control what you say. You do not control how others receive it. The Silenced One has been silently managing other people\'s emotions—trying to keep them comfortable. But comfort is not their job. Truth can be spoken with kindness, but it does not require permission.', reflection: 'What would you say if you stopped managing how others feel about your words? What belongs to you—and what truly belongs to them?' },
-      { id: 'somatic', label: 'Somatic Perspective', question: 'What happens in the body when expression feels risky?', content: 'Some people notice bracing, shortened breath, throat tension, stillness, or an urge to withdraw during difficult conversations. These sensations do not prove a particular cause or history. Somatic reflection asks the person to notice what occurs before, during, and after speaking, without forcing expression or assigning one explanation.', reflection: 'What changes in your throat, jaw, breathing, posture, or attention when you consider saying something honest? What would make speaking five percent safer?' },
-      { id: 'chakra', label: 'Chakra and Yogic Tradition', question: 'What does the throat center represent in chakra traditions?', content: 'Within chakra traditions, the throat center is symbolically associated with expression, truth, and communication. Some people also connect the heart center to the safety needed before speaking, and the solar plexus to the sense of personal authority that supports using one\'s voice. As a reflective framework, asking where the body feels held back may offer insight into unspoken experience.', reflection: 'If you gave yourself permission to speak one truth today, what would it be? What do you feel in your throat when you imagine saying it?' },
-      { id: 'symbolic', label: 'Symbolic Perspective', question: 'If this pattern were a story, what role would you be playing?', content: 'The Silenced One is the Invisible Witness. They are present but unseen, with the full story in their mind but never speaking it. They watch the drama unfold from the wings, carrying knowledge that is never shared. They are the ghost of the story—not a villain, not a hero, but a presence that no one notices. But ghosts have unfinished business: the words that were never spoken.', reflection: 'What would happen if you stepped out of the wings? What would you say if you were the voice of the story, not just its witness?' },
-      { id: 'mythology', label: 'Mythology', question: 'What myth speaks to the cost of silence?', content: 'Cassandra was cursed to speak truth that no one believed. But the Silenced One is the inverse: they have a truth they never speak, and no one ever has the chance to believe it. They are Orpheus, unable to look back at Eurydice—but here, the beloved is themselves. They carry the music of their own soul in silence, never released. The myth of the punished voice repeats itself until someone decides to sing anyway.', reflection: 'Who is listening to you? What truth do you carry that no one has ever had the chance to believe?' },
+      { id: 'buddhism', label: 'Buddhism', question: 'What belief about the self creates the fear of speaking?', content: 'Buddhism points to the illusion of a fixed self that must be protected, and to the way clinging produces suffering. The Silenced One may hold the belief that their words are their identity—that if the words are rejected, they are rejected—when words are really expressions that come and go. Craving for safety and approval, and aversion to conflict, can both tighten the throat. The tradition does not ask for self-erasure in the other direction either; silence and speech are both conditioned. What it invites is observing the fear without fusing with the story that speaking will destroy the self, so a voice can move without needing certainty that it will be welcomed.', reflection: 'If your voice was not you, what would you risk saying? What belief about yourself would you need to release to speak freely?' },
+      { id: 'stoicism', label: 'Stoicism', question: 'What is within your control, and what is truly outside it?', content: 'The Silenced One may have taken on a job that was never theirs: managing how other people feel about their words. Stoicism draws a line between what is up to us and what is not. What is up to us is whether we speak, how honestly, and with what intent. What is not is how the words land, whether someone is pleased, or whether the room stays comfortable. Comfort was never the responsibility to begin with. Truth can be spoken with care, and care does not require permission. The practice is to act well and release the reaction, rather than pre-emptively silencing a legitimate voice to keep the peace.', reflection: 'What would you say if you stopped managing how others feel about your words? What belongs to you—and what truly belongs to them?' },
+      { id: 'somatic', label: 'Somatic Perspective', question: 'What happens in the body when expression feels risky?', content: 'Some people notice bracing, shortened breath, throat tension, stillness, or an urge to withdraw during difficult conversations. A thought about speaking may arrive as a tightening before it arrives as a sentence. These sensations do not prove a particular cause or history, and not every bodily event carries a psychological meaning. Somatic reflection asks the person to notice what happens before, during, and after speaking, without forcing expression or assigning one explanation. The point is not to interpret the body but to widen the window in which a choice is still available, and to notice that a voice can be used while discomfort is still present.', reflection: 'What changes in your throat, jaw, breathing, posture, or attention when you consider saying something honest? What would make speaking five percent safer?' },
+      { id: 'chakra', label: 'Chakra and Yogic Tradition', question: 'What does the throat center represent in chakra traditions?', content: 'Within chakra traditions, read symbolically, the throat center is associated with expression and truth, the heart with the safety needed before speaking, and the solar plexus with the personal authority that supports a voice. The imagery is a map for reflection rather than a description of the body. It can invite the question of where expression, safety, and authority are currently out of balance, and whether a voice might be used even while discomfort is still present.', reflection: 'If you gave yourself permission to speak one truth today, what would it be? What do you feel in your throat when you imagine saying it?' },
+      { id: 'symbolic', label: 'Symbolic Perspective', question: 'If this pattern were a story, what role would you be playing?', content: 'The Silenced One is the Invisible Witness: present but unseen, holding the full story while speaking none of it, watching the drama from the wings. They are not a villain or a hero so much as a presence no one quite notices. There is knowledge there, and preference, and a voice, all kept below the surface where they cannot be refused. But a witness who never speaks leaves the story unfinished, because the missing lines are theirs. The image points not toward becoming loud, but toward stepping out of the wings far enough that the words can be heard rather than only known.', reflection: 'What would happen if you stepped out of the wings? What would you say if you were the voice of the story, not just its witness?' },
+      { id: 'mythology', label: 'Mythology', question: 'What myth speaks to the cost of silence?', content: 'Cassandra was cursed to speak truth that no one believed, but the Silenced One is the inverse: they hold a truth they never speak, so no one ever has the chance to believe it. They are also Orpheus, whose music could move the dead, carrying it in silence. In the myth of Philomela, a voice taken by violence eventually finds another form. The myths matter because they refuse the idea that silence means nothing is there. What repeats in each is not a verdict but a question: the voice is still present, and it is still waiting for the moment someone decides to sing anyway.', reflection: 'Who is listening to you? What truth do you carry that no one has ever had the chance to believe?' },
     ],
     recoveryRoadmap: [
       { stage: 1, title: 'Notice the Automatic Silence', goal: 'Recognize the split second where you choose silence—before you\'ve consciously chosen it.', description: 'The Silenced One has automatized suppression. They don\'t choose to stay silent; they simply do not speak. The first stage is noticing: when a question comes, when an opinion forms, when a need arises—there is a window. One breath. One pause. The silence happens in that window. Noticing it is the beginning.', practice: 'The Window: when asked a question, pause for three breaths before answering. This creates the space where you might choose to speak.' },
