@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { searchBodySignal, type UnifiedSearchResult, type UnifiedSearchType } from '../../lib/search/unifiedSearch';
 
-const TYPE_LABELS: Record<UnifiedSearchType, string> = { medical: 'Medical Dictionary', pattern: 'Pattern Dictionary', attachment: 'Attachment Dynamics', 'relationship-tool': 'Relationship tool', 'regulation-tool': 'Regulation', 'reflection-tool': 'Reflection' };
+const TYPE_LABELS: Record<UnifiedSearchType, string> = { medical: 'Medical Dictionary', pattern: 'Pattern Dictionary', attachment: 'Attachment Dynamics', 'relationship-tool': 'Relationship tool', 'regulation-tool': 'Regulation', 'reflection-tool': 'Reflection', practice: 'Practice', profile: 'Profile & privacy', feedback: 'Feedback' };
 
 export function HomeUnifiedSearch({ onSelect }: { onSelect: (result: UnifiedSearchResult) => void }) {
   const [query, setQuery] = useState('');

@@ -17,10 +17,15 @@ const BodySignalDashboard = lazy(() => import('../dashboard/BodySignalDashboard'
 const RelationshipLab = lazy(() => import('../relationships/RelationshipLab').then((module) => ({ default: module.RelationshipLab })));
 const MyBodySignal = lazy(() => import('../relationships/MyBodySignal').then((module) => ({ default: module.MyBodySignal })));
 const MessageLab = lazy(() => import('../relationships/MessageLab').then((module) => ({ default: module.MessageLab })));
+const RelationshipTimeline = lazy(() => import('../relationships/RelationshipTimeline').then((module) => ({ default: module.RelationshipTimeline })));
+const GuidedPractices = lazy(() => import('../practices/GuidedPractices').then((module) => ({ default: module.GuidedPractices })));
 const RegulationHub = lazy(() => import('../relationships/RegulationHub').then((module) => ({ default: module.RegulationHub })));
 const SafeScripts = lazy(() => import('../relationships/SafeScripts').then((module) => ({ default: module.SafeScripts })));
 const PauseNoContact = lazy(() => import('../relationships/PauseNoContact').then((module) => ({ default: module.PauseNoContact })));
 const SpeakToVoid = lazy(() => import('../relationships/SpeakToVoid').then((module) => ({ default: module.SpeakToVoid })));
+const OnboardingFlow = lazy(() => import('../onboarding/OnboardingFlow').then((module) => ({ default: module.OnboardingFlow })));
+const AboutMe = lazy(() => import('../profile/AboutMe').then((module) => ({ default: module.AboutMe })));
+const FeedbackAndIdeas = lazy(() => import('../feedback/FeedbackAndIdeas').then((module) => ({ default: module.FeedbackAndIdeas })));
 import type { Ailment } from '../../types';
 import type { AilmentCore } from '../../types/dictionary';
 import { getCoreAilments } from '../../data';
@@ -74,6 +79,8 @@ interface TabContentRouterProps {
   pendingMessageRecordId: string | null;
   pendingMessagePersonId: string | null;
   onConsumeMessageRecord: () => void;
+  initialPracticeSlug: string | null;
+  onConsumePracticeSlug: () => void;
 }
 
 export const TabContentRouter: React.FC<TabContentRouterProps> = ({
@@ -102,6 +109,8 @@ export const TabContentRouter: React.FC<TabContentRouterProps> = ({
   pendingMessageRecordId,
   pendingMessagePersonId,
   onConsumeMessageRecord,
+  initialPracticeSlug,
+  onConsumePracticeSlug,
 }) => {
   if (activeTab === 'home') {
     return (
@@ -259,7 +268,11 @@ export const TabContentRouter: React.FC<TabContentRouterProps> = ({
 
   if (activeTab === 'relationshipLab') return <Suspense fallback={<SectionLoadingFallback />}><RelationshipLab onNavigate={setActiveTab} /></Suspense>;
 
+  if (activeTab === 'relationshipTimeline') return <Suspense fallback={<SectionLoadingFallback />}><RelationshipTimeline onNavigate={setActiveTab} onOpenMessage={onOpenMessage} /></Suspense>;
+
   if (activeTab === 'messageLab') return <Suspense fallback={<SectionLoadingFallback />}><MessageLab initialMessage={pendingMessageDraft ?? ''} initialDraftPersonId={pendingDraftPersonId ?? undefined} onConsumeInitialMessage={onConsumeMessageDraft} initialRecordId={pendingMessageRecordId ?? undefined} initialPersonId={pendingMessagePersonId ?? undefined} onConsumeInitialRecord={onConsumeMessageRecord} /></Suspense>;
+
+  if (activeTab === 'guidedPractices') return <Suspense fallback={<SectionLoadingFallback />}><GuidedPractices onNavigate={setActiveTab} initialSlug={initialPracticeSlug ?? undefined} onConsumeInitialSlug={onConsumePracticeSlug} /></Suspense>;
 
   if (activeTab === 'regulation') return <Suspense fallback={<SectionLoadingFallback />}><RegulationHub onNavigate={setActiveTab} /></Suspense>;
 
@@ -270,6 +283,12 @@ export const TabContentRouter: React.FC<TabContentRouterProps> = ({
   if (activeTab === 'speakToVoid') return <Suspense fallback={<SectionLoadingFallback />}><SpeakToVoid onNavigate={setActiveTab} onUseMessage={(text, personId) => { window.dispatchEvent(new CustomEvent('bodysignal:message-draft', { detail: { text, personId } })); setActiveTab('messageLab'); }} /></Suspense>;
 
   if (activeTab === 'myBodySignal') return <Suspense fallback={<SectionLoadingFallback />}><MyBodySignal onNavigate={setActiveTab} onOpenMessage={onOpenMessage} /></Suspense>;
+
+  if (activeTab === 'onboarding') return <Suspense fallback={<SectionLoadingFallback />}><OnboardingFlow onNavigate={setActiveTab} /></Suspense>;
+
+  if (activeTab === 'profile') return <Suspense fallback={<SectionLoadingFallback />}><AboutMe onNavigate={setActiveTab} /></Suspense>;
+
+  if (activeTab === 'feedback') return <Suspense fallback={<SectionLoadingFallback />}><FeedbackAndIdeas onNavigate={setActiveTab} /></Suspense>;
 
   if (activeTab === 'attachment' || activeTab === 'eventReflection') {
     return (

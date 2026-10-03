@@ -1,0 +1,128 @@
+import type { GuidedPractice } from '../guidedPractice';
+import { practice, step } from './helpers';
+
+export const GROUNDING_PRACTICES: GuidedPractice[] = [
+  practice({
+    id: 'practice-60-second-orientation',
+    slug: '60-second-orientation',
+    title: '60-Second Orientation',
+    shortTitle: '60-second orientation',
+    description:
+      'A single minute of orienting to the room. Useful when your attention has narrowed and you want to re-establish where you actually are before deciding anything.',
+    category: 'grounding',
+    situations: ['slow-down', 'flooded', 'short-reset', 'numb-disconnected'],
+    attachmentContexts: ['none', 'closeness-anxiety'],
+    durationMinutes: 1,
+    intensity: 'gentle',
+    steps: [
+      step('orient-1', 'orientation', 'Let your eyes move slowly around the room. You are not looking for anything. You are letting the room be wider than the thought you came in with.', { durationSeconds: 15 }),
+      step('orient-2', 'body-check', 'Notice where your body is supported — the chair, the floor, the bed. You do not need to change your posture. Just notice that something is holding you up.', { durationSeconds: 15 }),
+      step('orient-3', 'instruction', 'Name, silently or out loud, three things you can see right now. Ordinary things are fine: a door, a mug, the edge of a table.', { durationSeconds: 20 }),
+      step('orient-4', 'reflection', 'Check what changed, if anything. Even “not much yet” is a real answer.', { prompt: 'Did anything shift — your breathing, your shoulders, the speed of your thoughts?' }),
+      step('orient-5', 'closing', 'You can stop here. Orientation is a way to know where you are, not a requirement to feel calm before you act.'),
+    ],
+    reflectionPrompt: 'What did you notice in the room that you had not registered before?',
+    closingText: 'You have not changed the situation. You have given yourself a clearer place to look at it from.',
+    relatedTools: ['regulation', 'journal', 'pause'],
+    keywords: ['grounding', 'orientation', 'room', 'present', 'one minute', 'come back'],
+  }),
+
+  practice({
+    id: 'practice-five-things-around-me',
+    slug: 'five-things-around-me',
+    title: 'Five Things Around Me',
+    description:
+      'A sensory sweep using sight, sound, touch, smell, and one thing you can taste. This is deliberately concrete so your attention has somewhere to land when it is circling.',
+    category: 'grounding',
+    situations: ['spiraling', 'flooded', 'short-reset', 'numb-disconnected'],
+    attachmentContexts: ['none', 'closeness-anxiety', 'conflict-recent'],
+    durationMinutes: 2,
+    intensity: 'gentle',
+    steps: [
+      step('five-1', 'instruction', 'Five things you can see. Move your eyes slowly rather than naming the first five objects.'),
+      step('five-2', 'instruction', 'Four things you can hear — including the quiet ones, like a hum or the sound of the room itself.'),
+      step('five-3', 'body-check', 'Three things you can feel against your skin or body: fabric, air temperature, the surface under your hand.'),
+      step('five-4', 'instruction', 'Two things you can smell. If you cannot smell anything, notice the absence of smell — that counts.'),
+      step('five-5', 'instruction', 'One thing you can taste, even if it is just the inside of your mouth.'),
+      step('five-6', 'pause', 'Pause. Let the list finish. You are not solving the loop; you are giving it less room to run.', { durationSeconds: 10 }),
+      step('five-7', 'closing', 'This gives you something concrete to focus on while activation settles. Notice whether anything changes — it is fine if it does not.'),
+    ],
+    reflectionPrompt: 'Which of the five senses pulled your attention back the most?',
+    closingText: 'You can repeat this as many times as it helps. Repetition is not failure.',
+    relatedTools: ['regulation', 'speakToVoid', 'journal'],
+    keywords: ['grounding', 'five senses', '5-4-3-2-1', 'sensory', 'overthinking', 'panic'],
+  }),
+
+  practice({
+    id: 'practice-feet-seat-breath',
+    slug: 'feet-seat-breath',
+    title: 'Feet, Seat, Breath',
+    description:
+      'Three points of contact, then an optional slower breath. Breathing is offered, never required; if paying attention to your breath makes you more uncomfortable, use the feet and seat only.',
+    category: 'grounding',
+    situations: ['slow-down', 'flooded', 'short-reset'],
+    attachmentContexts: ['none'],
+    durationMinutes: 3,
+    intensity: 'gentle',
+    steps: [
+      step('fsb-1', 'body-check', 'Feel your feet against the floor — heel, ball, toes. Notice the floor pushing back.', { durationSeconds: 20 }),
+      step('fsb-2', 'body-check', 'Feel the seat beneath you. Notice where your weight actually rests rather than where you assume it does.', { durationSeconds: 20 }),
+      step('fsb-3', 'breath', 'If you want to, let one exhale be a little longer than the inhale. Do not force it and do not count. If this feels worse, return to your normal breathing and stay with your feet and seat.', { durationSeconds: 40 }),
+      step('fsb-4', 'reflection', 'Notice whether your breathing or your posture changed on its own. Do not try to make it change.', { prompt: 'Did your body settle, stay the same, or get more activated?' }),
+      step('fsb-5', 'closing', 'You can stop here. Grounding gives you contact with the present; it does not require you to feel a particular way.'),
+    ],
+    safetyNote: 'If focusing on your breathing increases distress, skip the breath step. Paced breathing is not right for everyone in every state.',
+    closingText: 'Contact with the floor and the seat is enough on its own.',
+    relatedTools: ['regulation', 'pause'],
+    keywords: ['grounding', 'feet', 'breath', 'paced breathing', 'floor', 'contact'],
+  }),
+
+  practice({
+    id: 'practice-come-back-into-the-room',
+    slug: 'come-back-into-the-room',
+    title: 'Come Back Into the Room',
+    description:
+      'For the moment after your attention has been somewhere else — a message, an argument, a memory. This helps you rejoin the room you are physically in before you decide what to do.',
+    category: 'grounding',
+    situations: ['flooded', 'numb-disconnected', 'reactive-message', 'short-reset'],
+    attachmentContexts: ['conflict-recent', 'none'],
+    durationMinutes: 3,
+    intensity: 'standard',
+    steps: [
+      step('room-1', 'orientation', 'Notice the edge of the room. Find the walls, the ceiling, the floor. Let the space be bigger than the screen or the conversation.', { durationSeconds: 20 }),
+      step('room-2', 'instruction', 'Name what time of day it is, without checking your phone. Approximate is fine.', { durationSeconds: 10 }),
+      step('room-3', 'body-check', 'Notice your jaw, your hands, and your shoulders. Do not fix them. Just find out what they are doing.', { durationSeconds: 20 }),
+      step('room-4', 'instruction', 'Take one ordinary action in the room: stand up, get water, open a window, put your feet flat. Something small and physical.', { durationSeconds: 30 }),
+      step('room-5', 'reflection', 'Now check: do you still want to do the thing you were about to do? You do not have to answer that yet. You only have to notice the question.', { prompt: 'Is the thing you were about to do still what you want, or was it the activation talking?' }),
+      step('room-6', 'closing', 'Coming back into the room is not avoidance. It is giving yourself the choice to respond rather than react.'),
+    ],
+    closingText: 'You can go back to the conversation. You just do not have to do it from inside the loop.',
+    relatedTools: ['messageLab', 'pause', 'speakToVoid'],
+    keywords: ['grounding', 'room', 'come back', 'before replying', 'presence', 'reactive'],
+  }),
+
+  practice({
+    id: 'practice-after-a-sudden-trigger',
+    slug: 'after-a-sudden-trigger',
+    title: 'After a Sudden Trigger',
+    description:
+      'For the minutes right after something lands hard. This does not ask you to decide whether the reaction was reasonable — that is a separate question you can return to later.',
+    category: 'grounding',
+    situations: ['flooded', 'spiraling', 'angry', 'short-reset'],
+    attachmentContexts: ['conflict-recent', 'closeness-anxiety', 'none'],
+    durationMinutes: 4,
+    intensity: 'standard',
+    steps: [
+      step('trig-1', 'instruction', 'First, do not send anything, call anyone back, or make a decision. Give yourself a few minutes before the next action.', { durationSeconds: 30 }),
+      step('trig-2', 'body-check', 'Find where the reaction lives in your body. Chest, throat, stomach, hands, jaw. Describe the sensation rather than the story.', { durationSeconds: 30 }),
+      step('trig-3', 'orientation', 'Orient to the room again — three things you can see, two you can hear. Let your eyes move slowly.', { durationSeconds: 30 }),
+      step('trig-4', 'reframe', 'Separate two questions that arrived together: “What happened?” and “What does it mean about me or about them?” The first is often answerable now. The second rarely is.', { prompt: 'Which of those two questions are you actually trying to answer right now?' }),
+      step('trig-5', 'reflection', 'Note one thing you know for certain and one thing you are assuming. Keep them apart on purpose.', { prompt: 'Certain: ______. Assumed: ______.' }),
+      step('trig-6', 'closing', 'You have slowed the moment down. You can now choose a next step — a pause, a message check, or simply waiting.'),
+    ],
+    safetyNote: 'If this trigger involves a threat, violence, or an immediate danger, regulation is not the priority. Go to safety first and use the BodySignal safety pathways.',
+    closingText: 'You do not have to conclude anything about the relationship right now.',
+    relatedTools: ['messageLab', 'pause', 'eventReflection', 'journal'],
+    keywords: ['trigger', 'sudden', 'reaction', 'after', 'activated', 'conflict'],
+  }),
+];

@@ -35,7 +35,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `PORT=${MOBILE_TEST_PORT} npm run dev`,
+    command: `NODE_ENV=development PORT=${MOBILE_TEST_PORT} npm run dev`,
     url: `http://localhost:${MOBILE_TEST_PORT}`,
     reuseExistingServer: false,
     timeout: 120_000,

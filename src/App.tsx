@@ -27,6 +27,7 @@ function AppInner() {
   const [pendingMessagePersonId, setPendingMessagePersonId] = useState<string | null>(null);
   const [pendingDraftPersonId, setPendingDraftPersonId] = useState<string | null>(null);
   const [pendingAttachmentSection, setPendingAttachmentSection] = useState<string | null>(null);
+  const [pendingPracticeSlug, setPendingPracticeSlug] = useState<string | null>(null);
   const [disclosureOpen, setDisclosureOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
   const [disclosureAcknowledged, setDisclosureAcknowledged] = useState(() => hasDisclosureAcknowledged());
@@ -102,7 +103,7 @@ function AppInner() {
   React.useEffect(() => {
     const navigate = (event: Event) => {
       const tab = (event as CustomEvent<TabType>).detail;
-      if (tab === 'journal' || tab === 'attachment' || tab === 'eventReflection' || tab === 'regulation' || tab === 'messageLab' || tab === 'safeScripts' || tab === 'pause' || tab === 'speakToVoid') dict.setActiveTab(tab);
+      if (tab === 'journal' || tab === 'attachment' || tab === 'eventReflection' || tab === 'regulation' || tab === 'guidedPractices' || tab === 'messageLab' || tab === 'relationshipTimeline' || tab === 'safeScripts' || tab === 'pause' || tab === 'speakToVoid' || tab === 'onboarding' || tab === 'profile' || tab === 'feedback') dict.setActiveTab(tab);
     };
     const receiveMessageDraft = (event: Event) => {
       const detail: unknown = (event as CustomEvent<unknown>).detail;
@@ -120,10 +121,17 @@ function AppInner() {
       setPendingAttachmentSection(section);
       dict.setActiveTab('attachment');
     };
+    const practiceOpen = (event: Event) => {
+      const slug = (event as CustomEvent<string>).detail;
+      if (typeof slug !== 'string') return;
+      setPendingPracticeSlug(slug);
+      dict.setActiveTab('guidedPractices');
+    };
     window.addEventListener('bodysignal:navigate', navigate);
     window.addEventListener('bodysignal:message-draft', receiveMessageDraft);
     window.addEventListener('bodysignal:attachment-section', attachmentSection);
-    return () => { window.removeEventListener('bodysignal:navigate', navigate); window.removeEventListener('bodysignal:message-draft', receiveMessageDraft); window.removeEventListener('bodysignal:attachment-section', attachmentSection); };
+    window.addEventListener('bodysignal:practice-open', practiceOpen);
+    return () => { window.removeEventListener('bodysignal:navigate', navigate); window.removeEventListener('bodysignal:message-draft', receiveMessageDraft); window.removeEventListener('bodysignal:attachment-section', attachmentSection); window.removeEventListener('bodysignal:practice-open', practiceOpen); };
   }, [dict.setActiveTab, dict.setPendingMessageDraft]);
 
   return (
@@ -173,6 +181,8 @@ function AppInner() {
           pendingMessageRecordId={pendingMessageRecordId}
           pendingMessagePersonId={pendingMessagePersonId}
           onConsumeMessageRecord={() => { setPendingMessageRecordId(null); setPendingMessagePersonId(null); }}
+          initialPracticeSlug={pendingPracticeSlug}
+          onConsumePracticeSlug={() => setPendingPracticeSlug(null)}
           onSearch={(result) => {
             dict.setSearchQuery(result.type === 'medical' ? result.title : '');
             dict.setSelectedCategory(result.type === 'medical' ? 'All' : null);
@@ -184,6 +194,7 @@ function AppInner() {
             }
             if (result.type === 'pattern' && result.destination.id) dict.setHighlightPatternId(result.destination.id);
             if (result.type === 'attachment' && result.destination.id) setPendingAttachmentSection(result.destination.id);
+            if (result.type === 'practice' && result.destination.id) { setPendingPracticeSlug(result.destination.id); }
             handleSetActiveTab(result.destination.tab);
           }}
         />

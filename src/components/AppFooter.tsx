@@ -32,6 +32,13 @@ export const AppFooter: React.FC = () => {
           >
             Medical Disclaimer
           </button>
+          <button
+            type="button"
+            onClick={() => { window.dispatchEvent(new CustomEvent('bodysignal:navigate', { detail: 'feedback' })); }}
+            className="uppercase tracking-wider transition-colors hover:text-white cursor-pointer"
+          >
+            Feedback &amp; Ideas
+          </button>
         </div>
         <div className="shrink-0 text-slate-600">
           <span>Educational reflection only. Not medical advice.</span>

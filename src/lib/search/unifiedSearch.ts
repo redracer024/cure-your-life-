@@ -1,9 +1,10 @@
 import { getCoreAilments } from '../../data';
 import { PATTERNS_DATA } from '../../data/patterns';
 import { ATTACHMENT_AUTHORED_MODULES, ATTACHMENT_SECTIONS } from '../../data/attachment';
+import { PRACTICE_LIBRARY } from '../practices/library/index';
 import type { TabType } from '../../hooks/useDictionaryNavigation';
 
-export type UnifiedSearchType = 'medical' | 'pattern' | 'attachment' | 'relationship-tool' | 'regulation-tool' | 'reflection-tool';
+export type UnifiedSearchType = 'medical' | 'pattern' | 'attachment' | 'relationship-tool' | 'regulation-tool' | 'reflection-tool' | 'practice' | 'profile' | 'feedback';
 export interface UnifiedSearchResult {
   id: string;
   type: UnifiedSearchType;
@@ -16,12 +17,17 @@ export interface UnifiedSearchResult {
 
 const tools: UnifiedSearchResult[] = [
   { id: 'message-lab', type: 'relationship-tool', title: 'Message Lab', subtitle: 'Check an outgoing or incoming message', keywords: ['message', 'text', 'communication', 'reply', 'conflict'], destination: { tab: 'messageLab' }, priority: 20 },
+  { id: 'relationship-timeline', type: 'relationship-tool', title: 'Relationship Timeline', subtitle: 'See what has been happening over time', keywords: ['timeline', 'history', 'over time', 'relationship', 'events', 'patterns', 'story'], destination: { tab: 'relationshipTimeline' }, priority: 19 },
   { id: 'safe-scripts', type: 'relationship-tool', title: 'Safe Scripts', subtitle: 'Find words for a difficult conversation', keywords: ['script', 'boundary', 'apologize', 'repair', 'say no'], destination: { tab: 'safeScripts' }, priority: 18 },
   { id: 'pause-no-contact', type: 'relationship-tool', title: 'Pause / No Contact', subtitle: 'Create a flexible, local pause plan', keywords: ['pause', 'no contact', 'cool down', 'space'], destination: { tab: 'pause' }, priority: 16 },
   { id: 'speak-to-void', type: 'reflection-tool', title: 'Speak to the Void', subtitle: 'Write an unsent message privately', keywords: ['unsent', 'write', 'journal', 'release'], destination: { tab: 'speakToVoid' }, priority: 16 },
+  { id: 'guided-practices', type: 'regulation-tool', title: 'Guided Practices', subtitle: 'Short practices you can read or be walked through', keywords: ['calm', 'regulate', 'grounding', 'overwhelmed', 'triggered', 'breathing', 'panic', 'practice', 'guided', 'reset'], destination: { tab: 'guidedPractices' }, priority: 22 },
   { id: 'calm-my-body', type: 'regulation-tool', title: 'Calm my body', subtitle: 'Breathing, grounding, and a pause before replying', keywords: ['calm', 'regulate', 'grounding', 'overwhelmed', 'triggered', 'breathing', 'panic'], destination: { tab: 'regulation' }, priority: 20 },
   { id: 'somatic-journal', type: 'reflection-tool', title: 'Somatic Journal', subtitle: 'Write and save a private reflection', keywords: ['journal', 'reflection', 'write', 'what happened'], destination: { tab: 'journal' }, priority: 12 },
   { id: 'attachment-event-reflection', type: 'reflection-tool', title: 'Attachment Event Reflection', subtitle: 'Slow one relationship event down', keywords: ['event', 'reflection', 'attachment', 'relationship'], destination: { tab: 'eventReflection', id: 'attachment-event-reflection' }, priority: 12 },
+  { id: 'about-me-profile', type: 'profile', title: 'About me — what BodySignal knows', subtitle: 'Your name, goals, focus, permissions, and assessment snapshots', keywords: ['profile', 'about me', 'about you', 'name', 'goals', 'focus', 'personalization', 'permissions', 'privacy', 'what bodysignal knows', 'edit profile'], destination: { tab: 'profile' }, priority: 14 },
+  { id: 'personalize-onboarding', type: 'profile', title: 'Personalize BodySignal', subtitle: 'Five optional questions: name, goals, focus, where to start', keywords: ['onboarding', 'setup', 'get started', 'personalize', 'preferences', 'welcome'], destination: { tab: 'onboarding' }, priority: 13 },
+  { id: 'feedback-ideas', type: 'feedback', title: 'Feedback & Ideas', subtitle: 'Report a problem, confusion, or an idea for BodySignal', keywords: ['feedback', 'idea', 'ideas', 'feature request', 'bug', 'report a problem', 'suggestion', 'something isn’t working', 'privacy concern', 'contact'], destination: { tab: 'feedback' }, priority: 14 },
 ];
 
 function words(value: string): string[] { return value.toLowerCase().trim().split(/\s+/).filter(Boolean); }
@@ -30,7 +36,9 @@ function buildIndex(): UnifiedSearchResult[] {
   const patterns = PATTERNS_DATA.map((item) => ({ id: `pattern:${item.id}`, type: 'pattern' as const, title: item.name, subtitle: item.shortDescription, keywords: [item.id, item.coreBelief, item.relationshipPattern, ...item.emotionalSignature], destination: { tab: 'patterns' as const, id: item.id }, priority: 0 }));
   const attachment = ATTACHMENT_AUTHORED_MODULES.map((item) => ({ id: `attachment:${item.id}`, type: 'attachment' as const, title: item.title, subtitle: item.body[0], keywords: [item.id, item.title, item.summary, ...item.body, ...item.subsections.map((section) => section.title)], destination: { tab: 'attachment' as const, id: item.sectionId }, priority: 0 }));
   const sections = ATTACHMENT_SECTIONS.filter((item) => !ATTACHMENT_AUTHORED_MODULES.some((module) => module.sectionId === item.id)).map((item) => ({ id: `attachment-section:${item.id}`, type: 'attachment' as const, title: item.label, subtitle: item.blurb, keywords: [item.id, item.group, item.blurb], destination: { tab: 'attachment' as const, id: item.id }, priority: 0 }));
-  return [...medical, ...patterns, ...attachment, ...sections, ...tools];
+  // Published practices only. Unpublished development fixtures must never be searchable.
+  const practices = PRACTICE_LIBRARY.filter((practice) => practice.published).map((practice) => ({ id: `practice:${practice.id}`, type: 'practice' as const, title: practice.title, subtitle: practice.description, keywords: [practice.id, practice.slug, practice.shortTitle ?? '', practice.category, ...practice.situations, ...practice.keywords], destination: { tab: 'guidedPractices' as const, id: practice.slug }, priority: 6 }));
+  return [...medical, ...patterns, ...attachment, ...sections, ...practices, ...tools];
 }
 const INDEX = buildIndex();
 

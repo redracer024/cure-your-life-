@@ -3,6 +3,7 @@ import { GitBranch, Plus, Save, Trash2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ATTACHMENT_RELATIONSHIP_TARGETS } from '../../data/attachment';
 import { resolveListOwner } from '../../lib/storage/ownerScopedStorage';
+import { PracticeHandoff } from '../practices/PracticeHandoff';
 import {
   deleteAttachmentEvent,
   listAttachmentEvents,
@@ -301,6 +302,21 @@ export const AttachmentEventShell: React.FC = () => {
             <h4 className="text-xs font-bold text-cyan-200">8. What might a more flexible next move look like?</h4>
             <TextArea id="event-next-move" label="One additional option (optional)" value={draft.nextFlexibleMove} onChange={(value) => update('nextFlexibleMove', value)} />
           </section>
+          {(() => {
+            // Explicit recorded context only. Nothing here is inferred from the prose.
+            const contexts = draft.stateContext ?? [];
+            const safety = (draft.safetyContext ?? []).filter((id) => id !== 'none-noted');
+            if (safety.length > 0) {
+              return <PracticeHandoff attachmentContext="safety-concern" title="If it would help right now" description="You recorded a safety context. Regulation is not the priority over safety, and a practice cannot address danger. If you are safe enough to continue, these optional practices are here." onNavigate={(tab) => window.dispatchEvent(new CustomEvent('bodysignal:navigate', { detail: tab }))} limit={2} />;
+            }
+            if (contexts.includes('acute-stress')) {
+              return <PracticeHandoff situation="flooded" title="Support for the activation you recorded" description="You recorded acute stress for this event. Optional practices for a flooded, activated moment." onNavigate={(tab) => window.dispatchEvent(new CustomEvent('bodysignal:navigate', { detail: tab }))} limit={3} />;
+            }
+            if (contexts.includes('grief') || contexts.includes('illness') || contexts.includes('sleep-deprived')) {
+              return <PracticeHandoff situation="short-reset" title="Optional, given the context you recorded" description="You recorded grief, illness, or sleep deprivation. These are short, gentle practices; skipping them is equally valid." onNavigate={(tab) => window.dispatchEvent(new CustomEvent('bodysignal:navigate', { detail: tab }))} limit={2} />;
+            }
+            return null;
+          })()}
           {status && <p role="status" className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-xs leading-relaxed text-slate-300">{status}</p>}
         </div>
 

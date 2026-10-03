@@ -13,6 +13,11 @@ import { clearCurrentSignal } from '../storage/currentSignalStorage';
 import { clearPersonContexts } from '../relationships/personContext';
 import { clearMessageLabRecords } from '../relationships/messageLabStorage';
 import { clearPauseRecords } from '../relationships/pauseStorage';
+import { clearTimelineEvents } from '../relationships/timelineStorage';
+import { clearPracticeData } from '../practices/practiceStorage';
+import { clearProfileData } from '../profile/profileStorage';
+import { clearOnboardingData } from '../profile/onboarding';
+import { clearFeedbackData } from '../profile/feedbackStorage';
 import type { AttachmentEventClearStatus } from '../storage/attachmentEventStorage';
 import type { AttachmentSnapshotClearStatus } from '../storage/attachmentJourneyStorage';
 import type { AttachmentResultClearStatus } from '../storage/attachmentAssessmentStorage';
@@ -47,6 +52,11 @@ export interface DeleteAccountDependencies {
   clearPeople: (owner: StorageOwner) => 'cleared' | 'unavailable' | 'remove-failed';
   clearMessageLab: (owner: StorageOwner) => 'cleared' | 'unavailable' | 'remove-failed';
   clearPauses: (owner: StorageOwner) => 'cleared' | 'unavailable' | 'remove-failed';
+  clearTimeline: (owner: StorageOwner) => 'cleared' | 'unavailable' | 'remove-failed';
+  clearPractices: (owner: StorageOwner) => 'cleared' | 'unavailable' | 'remove-failed';
+  clearProfile: (owner: StorageOwner) => 'cleared' | 'unavailable' | 'remove-failed';
+  clearOnboarding: (owner: StorageOwner) => 'cleared' | 'unavailable' | 'remove-failed';
+  clearFeedback: (owner: StorageOwner) => 'cleared' | 'unavailable' | 'remove-failed';
   signOut: () => Promise<void>;
   getCurrentUserId: () => string | null;
 };
@@ -67,6 +77,11 @@ const defaultDependencies: DeleteAccountDependencies = {
   clearPeople: clearPersonContexts,
   clearMessageLab: clearMessageLabRecords,
   clearPauses: clearPauseRecords,
+  clearTimeline: clearTimelineEvents,
+  clearPractices: clearPracticeData,
+  clearProfile: clearProfileData,
+  clearOnboarding: clearOnboardingData,
+  clearFeedback: clearFeedbackData,
   signOut: async () => {},
   getCurrentUserId: () => null,
 };
@@ -156,6 +171,11 @@ export async function deleteCurrentAccount(
     deps.clearPeople,
     deps.clearMessageLab,
     deps.clearPauses,
+    deps.clearTimeline,
+    deps.clearPractices,
+    deps.clearProfile,
+    deps.clearOnboarding,
+    deps.clearFeedback,
   ]) {
     try {
       const status = clearOwnerData(deletedStorageOwner);

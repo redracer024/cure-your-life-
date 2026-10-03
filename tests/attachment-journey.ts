@@ -11,6 +11,9 @@ import { clearAttachmentResult, loadAttachmentResult, saveAttachmentResult } fro
 import { ailmentReflectionDraftKey, clearAilmentReflectionData, loadAilmentReflections, saveAilmentReflections } from '../src/lib/storage/ailmentReflectionStorage';
 import { deleteCurrentAccount } from '../src/lib/account/deleteAccount';
 import { clearCurrentSignal, createDefaultSignal, loadCurrentSignal, saveCurrentSignal } from '../src/lib/storage/currentSignalStorage';
+import { clearProfileData } from '../src/lib/profile/profileStorage';
+import { clearOnboardingData } from '../src/lib/profile/onboarding';
+import { clearFeedbackData } from '../src/lib/profile/feedbackStorage';
 import type { StorageOwner } from '../src/lib/storage/ownerScopedStorage';
 import type { AttachmentEventRecord } from '../src/types/attachment';
 import type { AttachmentResponse } from '../src/types/attachment';
@@ -143,6 +146,14 @@ await (async () => {
     clearAttachmentSnapshots: (targetOwner) => clearAttachmentSnapshots(targetOwner, storage),
     clearAttachmentResult: (targetOwner) => clearAttachmentResult(targetOwner, storage),
     clearCurrentSignal: (targetOwner) => clearCurrentSignal(targetOwner, storage),
+    clearPeople: () => 'cleared',
+    clearMessageLab: () => 'cleared',
+    clearPauses: () => 'cleared',
+    clearTimeline: () => 'cleared',
+    clearPractices: () => 'cleared',
+    clearProfile: (targetOwner) => clearProfileData(targetOwner, storage),
+    clearOnboarding: (targetOwner) => clearOnboardingData(targetOwner, storage),
+    clearFeedback: (targetOwner) => clearFeedbackData(targetOwner, storage),
     signOut: async () => {},
     getCurrentUserId: () => 'someone-else',
   });

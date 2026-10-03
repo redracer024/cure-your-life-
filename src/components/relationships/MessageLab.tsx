@@ -9,6 +9,7 @@ import type { RelationshipType } from '../../lib/relationships/personContext';
 import { getMessageLabRecord } from '../../lib/relationships/messageLabStorage';
 import { listMessageLabRecords, saveMessageLabRecord, type MessageLabRecord } from '../../lib/relationships/messageLabStorage';
 import { MESSAGE_LAB_CONTRACT_VERSION, MESSAGE_MAX_LENGTH, MESSAGE_CONTEXT_MAX_LENGTH, REWRITE_MODES, validateMessageLabAnalysis, validateMessageLabRequest, type MessageDirection, type MessageLabAnalysis, type RewriteMode } from '../../lib/relationships/messageLabContract';
+import { PracticeHandoff } from '../practices/PracticeHandoff';
 
 const REWRITE_LABELS: Record<Exclude<RewriteMode, 'none'>, string> = {
   'keep-voice': 'Keep my voice', softer: 'Softer', 'more-direct': 'More direct', shorter: 'Shorter',
@@ -137,6 +138,7 @@ export function MessageLab({ initialDirection = 'outgoing', initialMessage = '',
         {direction === 'outgoing' && <label className="block space-y-2"><span className="text-sm font-semibold text-slate-200">Rewrite option <span className="font-normal text-slate-500">(optional; original is preserved)</span></span><select value={rewriteMode} onChange={(event) => setRewriteMode(event.target.value as RewriteMode)} className="min-h-11 w-full rounded-lg border border-white/10 bg-slate-950 px-3 text-sm text-white"><option value="none">Do not rewrite, just analyze</option>{REWRITE_MODES.filter((mode) => mode !== 'none').map((mode) => <option key={mode} value={mode}>{REWRITE_LABELS[mode]}</option>)}</select></label>}
         <p className="rounded-xl border border-amber-300/20 bg-amber-300/[0.04] p-3 text-xs leading-relaxed text-amber-100/80">Your text stays in this form until you select Analyze. Analyze sends the message and optional context to BodySignal servers and its AI provider. Nothing is added to history unless you explicitly save.</p>
         <button type="submit" disabled={working || !message.trim()} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-cyan-700 px-4 text-sm font-bold text-white hover:bg-cyan-600 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"><Sparkles size={17}/>{working ? 'Analyzing message…' : 'Analyze message'}</button>
+        {direction === 'outgoing' && <PracticeHandoff situation="reactive-message" title="Pause before replying" description="Optional. A short practice can slow the moment down before you decide what to send. Your draft stays in this form either way, and nothing is analyzed until you press Analyze." onNavigate={(tab) => window.dispatchEvent(new CustomEvent('bodysignal:navigate', { detail: tab }))} />}
         {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}{notice && <p role="status" className="text-sm text-emerald-200">{notice}</p>}
       </form>
 

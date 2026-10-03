@@ -14,6 +14,8 @@
 *.wav
 *.ogg
 *.webm
+# Test-only audio fixtures are intentionally committed (no production audio ships).
+!tests/fixtures/audio/*.wav
 *.key
 *.pptx
 *.ppt

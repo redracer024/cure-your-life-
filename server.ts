@@ -1431,6 +1431,13 @@ export function resetRateLimiters(): void {
 // development environment. Absent NODE_ENV must never trigger dev middleware.
 async function startServer() {
   if (isDevelopmentEnvironment(process.env.NODE_ENV)) {
+    // Test-only audio fixture. It lives under tests/fixtures/ (NOT public/) so it
+    // can never be copied into a production build. This route exists only in the
+    // development branch below; production never serves it.
+    app.get("/audio/practices/development-fixture.wav", (_req, res) => {
+      res.sendFile(path.join(process.cwd(), "tests", "fixtures", "audio", "development-fixture.wav"));
+    });
+
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",

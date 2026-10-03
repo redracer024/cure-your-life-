@@ -4,6 +4,19 @@
 
 BodySignal already has native `<audio controls>` support through `AudioPlayer` and pattern-specific audio data/components. MP3s are present under `public/audio/patterns/`; the existing `docs/media-content-workflow.md` identifies Cloudflare R2 as the external media store for audio, video, slides, and PDFs. A pattern-specific floating player exists, but there is no app-wide persistent player, playback-rate control, media-session integration, manifest, or service worker found in this audit. The existing floating player's touch-only 4px seek region was not keyboard-usable; it is now an accessible range input, and the dock accounts for the bottom safe-area inset.
 
+## Guided Practices audio — implemented contract and player
+
+Guided Practices implement the static-audio first phase for practices, text-first:
+
+- **Contract.** `PracticeAudioTrack` (`src/lib/practices/guidedPractice.ts`) carries `src`, `durationSeconds`, `transcript`, and optional decorative `artwork`. A practice with no real asset must not declare `audio` at all. `sanitizePracticeAudioTrack` (`src/lib/practices/practiceAudio.ts`) rejects unsafe URLs (via `isMediaUrlSafe`), non-positive durations, and missing transcripts, and drops unsafe artwork rather than the whole track.
+- **Player.** `PracticePlayer` (`src/components/practices/PracticePlayer.tsx`) is a persistent, text-first player. Audio controls render only when a validated track exists: play/pause, seek (accessible range input with `aria-valuetext`), elapsed/duration, playback speed (0.75–1.5×), minimize/expand, close, and a `<details>` transcript. There is no autoplay.
+- **Text-only behavior.** The 53 published practices declare no audio, so no audio affordances are rendered for them — never a placeholder or fake control.
+- **Media Session.** Metadata and play/pause action handlers are set as progressive enhancement only, feature-detected, and never promise background or lock-screen playback.
+- **Fixture separation.** `AUDIO_FIXTURE_PRACTICE` (`src/lib/practices/library/breathing.ts`) is `published: false`, excluded from `PRACTICE_LIBRARY`, unified search, and the browse UI. It exists solely to exercise player mechanics against a real file at `tests/fixtures/audio/development-fixture.wav` — deliberately outside `public/`, so it is never copied into a production build. The dev server serves it at `/audio/practices/development-fixture.wav` only when `NODE_ENV=development`; production never serves it. It is not a production asset.
+- **Hosting/range/CORS/cache.** Production tracks are expected to be R2-hosted (`media-src` CSP already allows the existing R2 host), served over HTTPS with range-request support and appropriate cache headers. None of that is exercised yet because there are no production recordings.
+
+**Production audio asset status: none. Player architecture exists; production recordings do not.**
+
 ## Recommended first phase: static audio only
 
 Use the existing media catalog/resource contract and player rather than building a CMS. A small typed catalog may include:

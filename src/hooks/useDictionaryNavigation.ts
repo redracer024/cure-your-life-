@@ -22,10 +22,15 @@ export type TabType =
   | 'relationshipLab'
   | 'myBodySignal'
   | 'messageLab'
+  | 'relationshipTimeline'
+  | 'guidedPractices'
   | 'regulation'
   | 'safeScripts'
   | 'pause'
-  | 'speakToVoid';
+  | 'speakToVoid'
+  | 'onboarding'
+  | 'profile'
+  | 'feedback';
 
 export interface JournalPromptData {
   sourceType: 'pattern-journal-prompt';

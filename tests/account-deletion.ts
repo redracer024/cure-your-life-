@@ -45,7 +45,12 @@ import { clearAttachmentResult } from '../src/lib/storage/attachmentAssessmentSt
 import { clearPersonContexts, createPersonContext, listPersonContexts } from '../src/lib/relationships/personContext';
 import { clearMessageLabRecords, listMessageLabRecords } from '../src/lib/relationships/messageLabStorage';
 import { clearPauseRecords, createPauseRecord, listPauseRecords } from '../src/lib/relationships/pauseStorage';
-import type { StorageLike, StorageOwner } from '../src/lib/storage/ownerScopedStorage';
+import { clearTimelineEvents, createManualTimelineEvent, listManualTimelineEvents } from '../src/lib/relationships/timelineStorage';
+import { addPracticeFavorite, listPracticeFavorites, savePracticeReflection, listPracticeReflections, startPracticeHistory, listPracticeHistory, clearPracticeData } from '../src/lib/practices/practiceStorage';
+import { createAndSaveProfile, loadProfile, clearProfileData, PROFILE_STORAGE_KEY, PROFILE_STORAGE_VERSION } from '../src/lib/profile/profileStorage';
+import { saveOnboardingDraft, loadOnboardingState, clearOnboardingData, ONBOARDING_STORAGE_KEY, ONBOARDING_STORAGE_VERSION } from '../src/lib/profile/onboarding';
+import { saveProductFeedback, listProductFeedback, saveMicroFeedback, listMicroFeedback, clearFeedbackData, FEEDBACK_STORAGE_KEY, FEEDBACK_STORAGE_VERSION } from '../src/lib/profile/feedbackStorage';
+import { getOwnerKey, type StorageLike, type StorageOwner } from '../src/lib/storage/ownerScopedStorage';
 
 let passed = 0;
 let failed = 0;
@@ -103,6 +108,11 @@ function makeDeps(storage: StorageLike, deletedIds: string[]): DeleteAccountDepe
     clearPeople: (owner) => clearPersonContexts(owner, storage),
     clearMessageLab: (owner) => clearMessageLabRecords(owner, storage),
     clearPauses: (owner) => clearPauseRecords(owner, storage),
+    clearTimeline: (owner) => clearTimelineEvents(owner, storage),
+    clearPractices: (owner) => clearPracticeData(owner, storage),
+    clearProfile: (owner) => clearProfileData(owner, storage),
+    clearOnboarding: (owner) => clearOnboardingData(owner, storage),
+    clearFeedback: (owner) => clearFeedbackData(owner, storage),
     signOut: async () => {},
     getCurrentUserId: () => 'user-a',
   };
@@ -130,6 +140,7 @@ function seedOwner(storage: StorageLike, owner: StorageOwner, tag: string): void
   saveCurrentSignal(createDefaultSignal({ symptomText: `signal-${tag}` }), owner, storage);
   createPersonContext(owner, { displayName: `Person ${tag}`, relationshipType: 'friend' }, storage);
   createPauseRecord(owner, { purpose: 'cool-down', startedAt: '2026-01-01T00:00:00.000Z', durationLabel: '20 minutes' }, storage);
+  createManualTimelineEvent(owner, { eventType: 'conflict', occurredAt: '2026-01-01T00:00:00.000Z', title: `Event ${tag}` }, storage);
   saveAttachmentEvent({ id: `ev-${tag}`, createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z' } as never, owner, storage);
   saveAttachmentEventDraft({ id: `ev-draft-${tag}`, createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z', eventDescription: `draft-${tag}` }, owner, storage);
   saveAttachmentSnapshot({
@@ -148,6 +159,18 @@ function seedOwner(storage: StorageLike, owner: StorageOwner, tag: string): void
     interpretationReadiness: 'enough-context',
   } as never, owner, storage);
   saveAttachmentResult({ id: `res-${tag}`, createdAt: '2026-01-01' } as never, owner, storage);
+  addPracticeFavorite(owner, 'practice-60-second-orientation', storage);
+  startPracticeHistory(owner, { practiceId: 'practice-60-second-orientation', mode: 'guided' }, storage);
+  savePracticeReflection(owner, { practiceId: 'practice-60-second-orientation', response: 'a-little-calmer' }, storage);
+  createAndSaveProfile(owner, { preferredName: `Name ${tag}`, primaryGoals: ['understand-relationships'], currentFocus: ['attachment'] }, storage);
+  saveOnboardingDraft(owner, { step: 2, preferredName: `Name ${tag}` }, storage);
+  saveProductFeedback(owner, {
+    category: 'idea',
+    message: `feedback ${tag}`,
+    technicalContext: { route: 'home', deviceClass: 'desktop', browserFamily: 'chromium', createdAt: '2026-01-01T00:00:00.000Z', authState: 'authenticated' },
+    createdAt: '2026-01-01T00:00:00.000Z',
+  }, storage);
+  saveMicroFeedback(owner, { surfaceId: 'guided-practices-chooser', response: 'useful', createdAt: '2026-01-01T00:00:00.000Z' }, storage);
 }
 
 // ---------------------------------------------------------------------------
@@ -174,6 +197,14 @@ console.log('1. deleting owner A clears A from every owner-scoped store');
   assert('1.12 person contexts cleared', listPersonContexts(ownerA, storage).status === 'missing');
   assert('1.13 pauses cleared', listPauseRecords(ownerA, storage).status === 'missing');
   assert('1.14 Message Lab history cleared', listMessageLabRecords(ownerA, {}, storage).status === 'missing');
+  assert('1.15 manual timeline events cleared', listManualTimelineEvents(ownerA, {}, storage).status === 'missing');
+  assert('1.16 practice favorites cleared', listPracticeFavorites(ownerA, storage).status === 'missing');
+  assert('1.17 practice history cleared', listPracticeHistory(ownerA, storage).status === 'missing');
+  assert('1.18 saved practice reflections cleared', listPracticeReflections(ownerA, storage).status === 'missing');
+  assert('1.19 profile cleared', loadProfile(ownerA, storage).status === 'missing');
+  assert('1.20 onboarding state cleared', loadOnboardingState(ownerA, storage).status === 'missing');
+  assert('1.21 feedback records cleared', listProductFeedback(ownerA, storage).status === 'missing');
+  assert('1.22 micro-feedback cleared', listMicroFeedback(ownerA, storage).status === 'missing');
 }
 
 // ---------------------------------------------------------------------------
@@ -197,6 +228,16 @@ console.log("2. owner B survives owner A's deletion (shared browser profile)");
   assert('2.9 A is cleared', loadJournalEntries(ownerA, storage).status === 'missing');
   assert('2.10 owner B people survive', listPersonContexts(ownerB, storage).status === 'ok' && listPersonContexts(ownerB, storage).value[0]?.displayName === 'Person b');
   assert('2.11 owner B pause survives', listPauseRecords(ownerB, storage).status === 'ok');
+  assert('2.12 owner B manual timeline events survive', listManualTimelineEvents(ownerB, {}, storage).status === 'ok' && listManualTimelineEvents(ownerB, {}, storage).value.length === 1);
+  assert('2.13 A manual timeline events cleared', listManualTimelineEvents(ownerA, {}, storage).status === 'missing');
+  assert('2.14 owner B practice favorites survive', listPracticeFavorites(ownerB, storage).status === 'ok' && listPracticeFavorites(ownerB, storage).status === 'ok');
+  assert('2.15 owner B practice history survives', listPracticeHistory(ownerB, storage).status === 'ok');
+  assert('2.16 owner B saved practice reflections survive', listPracticeReflections(ownerB, storage).status === 'ok');
+  assert('2.17 A practice favorites cleared', listPracticeFavorites(ownerA, storage).status === 'missing');
+  assert('2.18 owner B profile survives', loadProfile(ownerB, storage).status === 'ok' && loadProfile(ownerB, storage).profile?.preferredName === 'Name b');
+  assert('2.19 owner B onboarding survives', loadOnboardingState(ownerB, storage).status === 'ok' && loadOnboardingState(ownerB, storage).value?.draft.preferredName === 'Name b');
+  assert('2.20 owner B feedback survives', listProductFeedback(ownerB, storage).status === 'ok' && listProductFeedback(ownerB, storage).value?.length === 1);
+  assert('2.21 owner B micro-feedback survives', listMicroFeedback(ownerB, storage).status === 'ok' && listMicroFeedback(ownerB, storage).value?.length === 1);
 }
 
 // ---------------------------------------------------------------------------
@@ -209,12 +250,37 @@ console.log('3. malformed storage never breaks deletion');
   storage.setItem(getAilmentReflectionOwnerKey(ownerA), '"just a string"');
   storage.setItem(ailmentReflectionDraftKey(ownerA, 'y'), 'nonsense');
   storage.setItem(getCurrentSignalOwnerKey(ownerA), '\u0000\u0000');
+  createManualTimelineEvent(ownerA, { eventType: 'conflict', occurredAt: '2026-01-01T00:00:00.000Z', title: 'malformed neighbor' }, storage);
+  const timelineKey = [...storage.keys()].find((key) => key.startsWith('bodysignal-relationship-timeline')) ?? '';
+  storage.setItem(timelineKey, '}{not json');
+  addPracticeFavorite(ownerA, 'practice-60-second-orientation', storage);
+  const practiceKey = [...storage.keys()].find((key) => key.startsWith('bodysignal-guided-practices')) ?? '';
+  storage.setItem(practiceKey, '}{not json');
+  const anonymousFeedbackKey = getOwnerKey(FEEDBACK_STORAGE_KEY, FEEDBACK_STORAGE_VERSION, { kind: 'anonymous' });
+  storage.setItem(anonymousFeedbackKey, '}{not json');
   const result = await deleteCurrentAccount('user-a', makeDeps(storage, []));
   assert('3.1 deletion still succeeds', result.status === 'deleted');
   assert('3.1a malformed journal draft cleanup does not crash', result.cleanupWarning === false);
   assert('3.2 malformed journal key removed', storage.getItem(getJournalOwnerKey(ownerA)) === null);
   assert('3.2a malformed journal draft removed', storage.getItem(`${getJournalOwnerKey(ownerA)}:entry-draft:v1`) === null);
   assert('3.3 malformed signal key removed', storage.getItem(getCurrentSignalOwnerKey(ownerA)) === null);
+  assert('3.3a malformed timeline data does not block cleanup', result.cleanupWarning === false && storage.getItem(timelineKey) === null);
+  assert('3.4 malformed practice data does not block cleanup', result.cleanupWarning === false && storage.getItem(practiceKey) === null);
+  createAndSaveProfile(ownerA, { preferredName: 'Anyone' }, storage);
+  saveOnboardingDraft(ownerA, { step: 1 }, storage);
+  saveProductFeedback(ownerA, { category: 'other', message: 'x', technicalContext: { route: 'home', deviceClass: 'desktop', browserFamily: 'chromium', createdAt: '2026-01-01T00:00:00.000Z', authState: 'anonymous' } }, storage);
+  const profileKey = getOwnerKey(PROFILE_STORAGE_KEY, PROFILE_STORAGE_VERSION, ownerA);
+  const onboardingKey = getOwnerKey(ONBOARDING_STORAGE_KEY, ONBOARDING_STORAGE_VERSION, ownerA);
+  const realFeedbackKey = getOwnerKey(FEEDBACK_STORAGE_KEY, FEEDBACK_STORAGE_VERSION, ownerA);
+  storage.setItem(profileKey, '}{not json');
+  storage.setItem(onboardingKey, '}{not json');
+  storage.setItem(realFeedbackKey, '}{not json');
+  const malformedResult = await deleteCurrentAccount('user-a', makeDeps(storage, []));
+  assert('3.5 malformed profile/onboarding/feedback data does not block cleanup', malformedResult.status === 'deleted' && malformedResult.cleanupWarning === false);
+  assert('3.6 malformed profile key removed', storage.getItem(profileKey) === null);
+  assert('3.7 malformed onboarding key removed', storage.getItem(onboardingKey) === null);
+  assert('3.8 malformed feedback key removed', storage.getItem(realFeedbackKey) === null);
+  assert('3.9 unrelated anonymous feedback key untouched by owner A deletion', storage.getItem(anonymousFeedbackKey) === '}{not json');
 }
 
 // ---------------------------------------------------------------------------
