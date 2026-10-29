@@ -1,48 +1,70 @@
 import React from 'react';
 import { SomaticShaderCanvas } from '../SomaticShaderCanvas';
 
+/**
+ * The symptom page's section navigation (Connected Exploration Part XIX).
+ *
+ * The three sections are the page grammar itself, in order:
+ *   Safety  — clinical reality and red flags (never a lens, never hidden)
+ *   Lenses  — the reading surface: ONE active lens at a time (Part XX)
+ *   Tools   — practice / supportive care
+ *
+ * A record only ever shows sections it can actually fill.
+ */
+export type AilmentPageSection = 'safety' | 'lenses' | 'tools';
+
 interface AilmentTabNavProps {
     innerTab: string;
-    goToTab: (tab: any) => void;
+    goToTab: (tab: AilmentPageSection) => void;
     enriched: any;
     hexToRgbNormalized: (hex: string, darken?: number) => [number, number, number];
+    /** Sections offered for this record; defaults to the full grammar. */
+    sections?: AilmentPageSection[];
 }
 
-export function AilmentTabNav({ innerTab, goToTab, enriched, hexToRgbNormalized }: AilmentTabNavProps) {
-    const options = [
-        {
-            key: 'safety',
-            image: '/tab-art/safety.png',
-            label: 'Safety',
-            sub: 'Red flags first',
-            color: '#ef4444',
-        },
-        {
-            key: 'tones',
-            image: '/tab-art/interpretations.png',
-            label: 'Interpretations',
-            sub: 'Clinical, witty, brutal',
-            color: '#a855f7',
-        },
-        {
-            key: 'influence',
-            image: '/tab-art/influence.png',
-            label: 'Influence',
-            sub: 'Eastern + symbolic map',
-            color: '#f59e0b',
-        },
-        {
-            key: 'reset',
-            image: '/tab-art/reset.png',
-            label: 'Reset',
-            sub: '2-minute practice',
-            color: '#10b981',
-        },
-    ] as const;
+interface SectionOption {
+    key: AilmentPageSection;
+    image: string;
+    label: string;
+    sub: string;
+    color: string;
+}
+
+const ALL_SECTIONS: SectionOption[] = [
+    {
+        key: 'safety',
+        image: '/tab-art/safety.png',
+        label: 'Safety',
+        sub: 'Red flags first',
+        color: '#ef4444',
+    },
+    {
+        key: 'lenses',
+        image: '/tab-art/interpretations.png',
+        label: 'Lenses',
+        sub: 'One lens at a time',
+        color: '#a855f7',
+    },
+    {
+        key: 'tools',
+        image: '/tab-art/reset.png',
+        label: 'Tools',
+        sub: 'Practice & support',
+        color: '#10b981',
+    },
+];
+
+export function AilmentTabNav({ innerTab, goToTab, enriched, hexToRgbNormalized, sections }: AilmentTabNavProps) {
+    const enabled = sections && sections.length > 0 ? sections : (['safety', 'lenses', 'tools'] as AilmentPageSection[]);
+    const options = ALL_SECTIONS.filter((option) => enabled.includes(option.key));
+
+    if (options.length === 0) return null;
+
+    const columns = options.length >= 3 ? 'xl:grid-cols-3' : options.length === 2 ? 'sm:grid-cols-2' : '';
 
     return (
         <div className="perspective-1000 py-8">
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 preserve-3d">
+            <div className={`grid grid-cols-1 ${columns} gap-6 preserve-3d`}>
                 {options.map((option) => {
                     const active = innerTab === option.key;
                     return (
@@ -50,6 +72,7 @@ export function AilmentTabNav({ innerTab, goToTab, enriched, hexToRgbNormalized 
                             key={option.key}
                             type="button"
                             onClick={() => goToTab(option.key)}
+                            aria-pressed={active}
                             className={`group relative h-[200px] md:h-[230px] transition-all duration-700 preserve-3d cursor-pointer ${active ? 'scale-105' : 'hover:scale-[1.02]'
                                 }`}
                             style={{

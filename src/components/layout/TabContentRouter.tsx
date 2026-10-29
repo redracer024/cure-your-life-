@@ -15,6 +15,8 @@ const UnderstandingLenses = lazy(() => import('../UnderstandingLenses').then((mo
 const AttachmentDynamics = lazy(() => import('../attachment/AttachmentDynamics').then((module) => ({ default: module.AttachmentDynamics })));
 const BodySignalDashboard = lazy(() => import('../dashboard/BodySignalDashboard').then((module) => ({ default: module.BodySignalDashboard })));
 const RelationshipLab = lazy(() => import('../relationships/RelationshipLab').then((module) => ({ default: module.RelationshipLab })));
+const RelationshipDynamics = lazy(() => import('../relationships/dynamics/RelationshipDynamics').then((module) => ({ default: module.RelationshipDynamics })));
+const SafetyConstructs = lazy(() => import('../relationships/safety/SafetyConstructs').then((module) => ({ default: module.SafetyConstructs })));
 const MyBodySignal = lazy(() => import('../relationships/MyBodySignal').then((module) => ({ default: module.MyBodySignal })));
 const MessageLab = lazy(() => import('../relationships/MessageLab').then((module) => ({ default: module.MessageLab })));
 const RelationshipTimeline = lazy(() => import('../relationships/RelationshipTimeline').then((module) => ({ default: module.RelationshipTimeline })));
@@ -26,6 +28,8 @@ const SpeakToVoid = lazy(() => import('../relationships/SpeakToVoid').then((modu
 const OnboardingFlow = lazy(() => import('../onboarding/OnboardingFlow').then((module) => ({ default: module.OnboardingFlow })));
 const AboutMe = lazy(() => import('../profile/AboutMe').then((module) => ({ default: module.AboutMe })));
 const FeedbackAndIdeas = lazy(() => import('../feedback/FeedbackAndIdeas').then((module) => ({ default: module.FeedbackAndIdeas })));
+const PatternDynamics = lazy(() => import('../patterns/dynamics/PatternDynamics').then((module) => ({ default: module.PatternDynamics })));
+const AssessmentHub = lazy(() => import('../assessments/AssessmentHub').then((module) => ({ default: module.AssessmentHub })));
 import type { Ailment } from '../../types';
 import type { AilmentCore } from '../../types/dictionary';
 import { getCoreAilments } from '../../data';
@@ -81,6 +85,14 @@ interface TabContentRouterProps {
   onConsumeMessageRecord: () => void;
   initialPracticeSlug: string | null;
   onConsumePracticeSlug: () => void;
+  initialDynamicsSlug: string | null;
+  onConsumeDynamicsSlug: () => void;
+  initialRelationshipDynamicSlug: string | null;
+  onConsumeRelationshipDynamicSlug: () => void;
+  initialSafetyConstructSlug: string | null;
+  onConsumeSafetyConstructSlug: () => void;
+  /** From a Relationship Dynamic detail page to a related person pattern. */
+  onOpenPersonPattern: (patternId: string) => void;
 }
 
 export const TabContentRouter: React.FC<TabContentRouterProps> = ({
@@ -111,6 +123,13 @@ export const TabContentRouter: React.FC<TabContentRouterProps> = ({
   onConsumeMessageRecord,
   initialPracticeSlug,
   onConsumePracticeSlug,
+  initialDynamicsSlug,
+  onConsumeDynamicsSlug,
+  initialRelationshipDynamicSlug,
+  onConsumeRelationshipDynamicSlug,
+  initialSafetyConstructSlug,
+  onConsumeSafetyConstructSlug,
+  onOpenPersonPattern,
 }) => {
   if (activeTab === 'home') {
     return (
@@ -123,7 +142,10 @@ export const TabContentRouter: React.FC<TabContentRouterProps> = ({
   if (activeTab === 'dictionary') {
     return (
       <Suspense fallback={<SectionLoadingFallback />}>
-      <main className="flex-1 min-h-0 flex flex-col p-6 md:p-10 overflow-y-auto w-full space-y-8">
+      {/* Tighter rhythm: the dictionary is a browsing surface, so the hero, the
+          decoder bar and the category grid sit close together instead of each
+          claiming a screenful. */}
+      <main className="flex-1 min-h-0 flex flex-col p-4 sm:p-6 md:p-8 overflow-y-auto w-full space-y-3">
         <AppHeader />
         <SearchCommandBar
           customSymptom={customSymptom}
@@ -132,7 +154,7 @@ export const TabContentRouter: React.FC<TabContentRouterProps> = ({
           selectedCategory={selectedCategory}
         />
 
-        <div className="w-full max-w-4xl mx-auto space-y-6 mt-8 md:mt-12">
+        <div className="w-full max-w-4xl mx-auto space-y-3 mt-1 md:mt-2">
           <CategoryGrid
             categories={categories}
             selectedCategory={selectedCategory}
@@ -145,7 +167,7 @@ export const TabContentRouter: React.FC<TabContentRouterProps> = ({
           />
 
           {selectedCategory === null ? (
-            <div className="glass-panel p-10 md:p-12 rounded-[2.5rem] text-left space-y-4 relative z-10 transition-all duration-300 hover:shadow-[0_0_30px_rgba(99,102,241,0.05)] border border-white/5 bg-black/40">
+            <div className="glass-panel p-6 md:p-8 rounded-[2rem] text-left space-y-3 relative z-10 transition-all duration-300 hover:shadow-[0_0_30px_rgba(99,102,241,0.05)] border border-white/5 bg-black/40">
               <Compass className="w-10 h-10 mx-auto text-indigo-400 animate-pulse mb-2" />
               <h3 className="text-sm font-mono text-indigo-300 uppercase tracking-widest font-black">Select a somatic region center</h3>
               <p className="text-xs text-[#8A94A6] max-w-md mx-auto leading-7 font-light font-sans">
@@ -235,6 +257,22 @@ export const TabContentRouter: React.FC<TabContentRouterProps> = ({
     );
   }
 
+  if (activeTab === 'patternDynamics') {
+    return (
+      <Suspense fallback={<SectionLoadingFallback />}>
+        <PatternDynamics onNavigate={setActiveTab} initialSlug={initialDynamicsSlug} onConsumeInitialSlug={onConsumeDynamicsSlug} />
+      </Suspense>
+    );
+  }
+
+  if (activeTab === 'assessments') {
+    return (
+      <Suspense fallback={<SectionLoadingFallback />}>
+        <AssessmentHub onNavigate={setActiveTab} />
+      </Suspense>
+    );
+  }
+
   if (activeTab === 'decoder') {
     return (
       <Suspense fallback={<SectionLoadingFallback />}>
@@ -269,6 +307,10 @@ export const TabContentRouter: React.FC<TabContentRouterProps> = ({
   if (activeTab === 'relationshipLab') return <Suspense fallback={<SectionLoadingFallback />}><RelationshipLab onNavigate={setActiveTab} /></Suspense>;
 
   if (activeTab === 'relationshipTimeline') return <Suspense fallback={<SectionLoadingFallback />}><RelationshipTimeline onNavigate={setActiveTab} onOpenMessage={onOpenMessage} /></Suspense>;
+
+  if (activeTab === 'relationshipDynamics') return <Suspense fallback={<SectionLoadingFallback />}><RelationshipDynamics onNavigate={setActiveTab} initialSlug={initialRelationshipDynamicSlug} onConsumeInitialSlug={onConsumeRelationshipDynamicSlug} onOpenPersonPattern={onOpenPersonPattern} /></Suspense>;
+
+  if (activeTab === 'safetyConstructs') return <Suspense fallback={<SectionLoadingFallback />}><SafetyConstructs onNavigate={setActiveTab} initialSlug={initialSafetyConstructSlug} onConsumeInitialSlug={onConsumeSafetyConstructSlug} onOpenPersonPattern={onOpenPersonPattern} /></Suspense>;
 
   if (activeTab === 'messageLab') return <Suspense fallback={<SectionLoadingFallback />}><MessageLab initialMessage={pendingMessageDraft ?? ''} initialDraftPersonId={pendingDraftPersonId ?? undefined} onConsumeInitialMessage={onConsumeMessageDraft} initialRecordId={pendingMessageRecordId ?? undefined} initialPersonId={pendingMessagePersonId ?? undefined} onConsumeInitialRecord={onConsumeMessageRecord} /></Suspense>;
 
@@ -309,7 +351,7 @@ export const TabContentRouter: React.FC<TabContentRouterProps> = ({
         <h1 className="text-4xl md:text-7xl font-black uppercase tracking-tighter">Somatic<br /><span className="text-indigo-500">Journal</span></h1>
         <p className="text-base text-slate-400 max-w-xl font-light">Log physical symptoms and decode connections.</p>
       </div>
-      <Suspense fallback={<SectionLoadingFallback />}><div className="pt-4"><SomaticJournalPanel initialPromptData={journalPromptData} /></div></Suspense>
+      <Suspense fallback={<SectionLoadingFallback />}><div className="pt-4"><SomaticJournalPanel initialPromptData={journalPromptData} onSearch={onSearch} /></div></Suspense>
     </main>
   );
 };

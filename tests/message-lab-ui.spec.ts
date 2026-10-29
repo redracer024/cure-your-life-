@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { openSectionDestination } from './helpers/nav';
 
 const validAnalysis = {
   contractVersion: 'bodysignal-message-lab-v1', summary: 'A specific request with a clear impact statement.',
@@ -15,7 +16,7 @@ test('Message Lab requires explicit analyze and explicit save; preserves source 
   await page.goto('/');
   const ack = page.getByRole('button', { name: /I understand and acknowledge/i });
   if (await ack.isVisible().catch(() => false)) await ack.click();
-  await page.getByRole('navigation', { name: 'Section navigation' }).getByRole('button', { name: 'Messages', exact: true }).click();
+  await openSectionDestination(page, 'Messages');
   const textbox = page.getByRole('textbox', { name: /What are you thinking of sending/i });
   await textbox.fill('I felt unsettled when plans changed. Can we agree on a time?');
   await expect(page.getByText(/until you select Analyze/i)).toBeVisible();
@@ -40,11 +41,12 @@ test('Home and Message Lab remain usable without horizontal overflow across targ
     await page.setViewportSize({ width, height });
     await expect(page.getByRole('search')).toBeVisible();
     await expect(page.getByPlaceholder(/Search a symptom, condition/)).toBeVisible();
-    for (const mode of ['Explore', 'Help Me Right Now', 'Relationship Lab', 'My BodySignal']) await expect(page.getByRole('button', { name: new RegExp(mode) }).first()).toBeVisible();
+    // Case-insensitive: the Home entry cards use sentence case ("Help me right now").
+    for (const mode of ['Explore', 'Help Me Right Now', 'Relationship Lab', 'My BodySignal']) await expect(page.getByRole('button', { name: new RegExp(mode, 'i') }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Check a message', exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
 
-    await page.getByRole('navigation', { name: 'Section navigation' }).getByRole('button', { name: 'Messages', exact: true }).click();
+    await openSectionDestination(page, 'Messages');
     const textbox = page.getByRole('textbox', { name: /What are you thinking of sending/i });
     await expect(textbox).toBeVisible();
     await expect(page.getByRole('group', { name: /Relationship context/ })).toBeVisible();
@@ -63,7 +65,7 @@ test('Message Lab fits mobile viewport and validates malformed AI output', async
   await page.goto('/');
   const ack = page.getByRole('button', { name: /I understand and acknowledge/i });
   if (await ack.isVisible().catch(() => false)) await ack.click();
-  await page.getByRole('navigation', { name: 'Section navigation' }).getByRole('button', { name: 'Messages', exact: true }).click();
+  await openSectionDestination(page, 'Messages');
   const box = page.getByRole('textbox', { name: /What are you thinking of sending/i });
   await box.fill('I need clarity about tomorrow.');
   await page.getByRole('button', { name: 'Analyze message' }).click();

@@ -2,9 +2,12 @@ import { getCoreAilments } from '../../data';
 import { PATTERNS_DATA } from '../../data/patterns';
 import { ATTACHMENT_AUTHORED_MODULES, ATTACHMENT_SECTIONS } from '../../data/attachment';
 import { PRACTICE_LIBRARY } from '../practices/library/index';
+import { buildPatternDynamicsSearchIndex } from '../patterns/catalog';
+import { buildRelationshipDynamicSearchIndex } from '../relationshipDynamics/search';
+import { buildSafetyConstructSearchIndex } from '../safetyConstructs/search';
 import type { TabType } from '../../hooks/useDictionaryNavigation';
 
-export type UnifiedSearchType = 'medical' | 'pattern' | 'attachment' | 'relationship-tool' | 'regulation-tool' | 'reflection-tool' | 'practice' | 'profile' | 'feedback';
+export type UnifiedSearchType = 'medical' | 'pattern' | 'attachment' | 'relationship-tool' | 'regulation-tool' | 'reflection-tool' | 'practice' | 'profile' | 'feedback' | 'pattern-dynamics' | 'relationship-dynamic' | 'safety-construct';
 export interface UnifiedSearchResult {
   id: string;
   type: UnifiedSearchType;
@@ -36,9 +39,24 @@ function buildIndex(): UnifiedSearchResult[] {
   const patterns = PATTERNS_DATA.map((item) => ({ id: `pattern:${item.id}`, type: 'pattern' as const, title: item.name, subtitle: item.shortDescription, keywords: [item.id, item.coreBelief, item.relationshipPattern, ...item.emotionalSignature], destination: { tab: 'patterns' as const, id: item.id }, priority: 0 }));
   const attachment = ATTACHMENT_AUTHORED_MODULES.map((item) => ({ id: `attachment:${item.id}`, type: 'attachment' as const, title: item.title, subtitle: item.body[0], keywords: [item.id, item.title, item.summary, ...item.body, ...item.subsections.map((section) => section.title)], destination: { tab: 'attachment' as const, id: item.sectionId }, priority: 0 }));
   const sections = ATTACHMENT_SECTIONS.filter((item) => !ATTACHMENT_AUTHORED_MODULES.some((module) => module.sectionId === item.id)).map((item) => ({ id: `attachment-section:${item.id}`, type: 'attachment' as const, title: item.label, subtitle: item.blurb, keywords: [item.id, item.group, item.blurb], destination: { tab: 'attachment' as const, id: item.id }, priority: 0 }));
+  // Pattern Dynamics: published canonical patterns, aliases, families, and
+  // published guide titles only. Draft imports and saved notes are never indexed.
+  const dynamics = buildPatternDynamicsSearchIndex();
+  // Relationship Dynamics (Genre 10): PUBLISHED-ONLY by construction — the
+  // builder reads the published registry (empty until the first record is
+  // approved), so no draft dynamic, module prose, or editorial metadata is
+  // ever indexed. These results carry their own content-class type so the UI
+  // badges them "Relationship Dynamic" instead of "Pattern".
+  const relationshipDynamics = buildRelationshipDynamicSearchIndex();
+  // Safety Constructs (Genre 11): PUBLISHED-ONLY by construction — the builder
+  // reads the published registry (empty until the first construct passes human
+  // safety review), so no draft construct, manuscript prose, or editorial
+  // metadata is ever indexed. Results carry their own content-class type so the
+  // UI badges them "Safety Construct", never "Pattern" or "Diagnosis".
+  const safetyConstructs = buildSafetyConstructSearchIndex();
   // Published practices only. Unpublished development fixtures must never be searchable.
   const practices = PRACTICE_LIBRARY.filter((practice) => practice.published).map((practice) => ({ id: `practice:${practice.id}`, type: 'practice' as const, title: practice.title, subtitle: practice.description, keywords: [practice.id, practice.slug, practice.shortTitle ?? '', practice.category, ...practice.situations, ...practice.keywords], destination: { tab: 'guidedPractices' as const, id: practice.slug }, priority: 6 }));
-  return [...medical, ...patterns, ...attachment, ...sections, ...practices, ...tools];
+  return [...medical, ...patterns, ...attachment, ...sections, ...dynamics, ...relationshipDynamics, ...safetyConstructs, ...practices, ...tools];
 }
 const INDEX = buildIndex();
 

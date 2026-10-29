@@ -98,11 +98,16 @@ for (const anchor of ['back-lower', 'back-middle', 'back-upper'] as const) {
 
 console.log('\nSide-specific paragraphs are verbatim historical text (no invented prose):');
 {
-  const g2Path = '/tmp/audit-hist/g2.json';
-  const g2raw = readFileSync(g2Path, 'utf8');
-  const g2 = JSON.parse(g2raw);
-  const arr = Array.isArray(g2) ? g2 : (g2.entries || g2.ailments || Object.values(g2));
-  const S = (id: string) => arr.find((x: any) => x.id === id).structuredContent;
+  // Deterministic in-repo fixture: the six retired left/right side-specific
+  // source records (ids like lower-back-pain-left-side), extracted verbatim
+  // from src/data/ailments/back-and-shoulders-detail.json at commit cb5e8b0
+  // before identity-retirement.ts removed them from the live corpus. Checked
+  // in so this provenance check is reproducible in a fresh checkout — the
+  // previous version read an ephemeral /tmp/audit-hist/g2.json dump that
+  // never existed outside the machine that ran the original audit.
+  const fixturePath = join(process.cwd(), 'tests/fixtures/lateral-side-source-history.json');
+  const fixture = JSON.parse(readFileSync(fixturePath, 'utf8')) as Record<string, { structuredContent: any }>;
+  const S = (id: string) => fixture[id].structuredContent;
   const sources: Record<string, [string, string]> = {
     'back-lower': ['lower-back-pain-left-side', 'lower-back-pain-right-side'],
     'back-middle': ['middle-back-pain-left-side', 'middle-back-pain-right-side'],

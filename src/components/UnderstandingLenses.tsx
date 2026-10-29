@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import {
   Activity,
   Brain,
@@ -12,6 +13,7 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
+import { AppBackButton } from './common/AppBackButton';
 import { lensGlossaryEntries, type LensGlossaryCategory } from '../data/lensGlossary';
 
 interface LensTerm {
@@ -213,8 +215,66 @@ const SEARCH_PLACEHOLDER = 'Search terms like Jing, Damp-Heat, Vata, Sacral, Sha
 
 const TOTAL_TERM_COUNT = LENS_SECTIONS.reduce((total, section) => total + section.terms.length, 0);
 
+/**
+ * Per-lens provenance/evidence labels, keyed by section id. These surface the
+ * same category distinctions the evidence map explains, next to each lens
+ * choice, so the hub itself communicates that lenses are not equivalent.
+ */
+const LENS_PROVENANCE: Record<string, { label: string; accent: string }> = {
+  'medical-mind-body': { label: 'Established / well-supported where evidence exists', accent: 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10' },
+  'tcm': { label: 'Traditional system — presented faithfully, not as biomedical fact', accent: 'text-violet-300 border-violet-500/30 bg-violet-500/10' },
+  'ayurveda': { label: 'Traditional system — presented faithfully, not as biomedical fact', accent: 'text-violet-300 border-violet-500/30 bg-violet-500/10' },
+  'chakra': { label: 'Traditional / metaphysical — varies by tradition and author', accent: 'text-violet-300 border-violet-500/30 bg-violet-500/10' },
+  'metaphysical': { label: 'Traditional / metaphysical — named authors, varied claim strength', accent: 'text-violet-300 border-violet-500/30 bg-violet-500/10' },
+  'depth-psychology': { label: 'Interpretive framework — meaning, not mechanism', accent: 'text-sky-300 border-sky-500/30 bg-sky-500/10' },
+  'body-psychotherapy': { label: 'Mixed — some claims established, others historical', accent: 'text-amber-300 border-amber-500/30 bg-amber-500/10' },
+};
+
+/** What each lens can/cannot establish, per the evidence-map semantics. */
+const LENS_BOUNDARIES: Record<string, { helps: string; limits: string }> = {
+  'medical-mind-body': {
+    helps: 'What medicine can establish about symptoms, anatomy, physiology, risk, diagnosis, and treatment — and where stress, behavior, sleep, learning, and nervous-system state measurably interact with the body.',
+    limits: 'It cannot explain every experience through mechanism alone, and it does not carry the traditional or symbolic meanings other lenses explore.',
+  },
+  'tcm': {
+    helps: 'A coherent traditional model of organs, substances, movement, and imbalance — useful for reading the traditional explanations a source actually makes.',
+    limits: 'Its terms are not modern anatomy; a TCM explanation is not automatically an established biomedical mechanism.',
+  },
+  'ayurveda': {
+    helps: 'A traditional South Asian model of constitution, tissues, channels, digestion, and imbalance, as that system proposes it.',
+    limits: 'Its concepts should not be silently converted into modern laboratory values or proven physiology.',
+  },
+  'chakra': {
+    helps: 'A lens on locations, themes, and energetic models found in yogic, tantric, and later energetic traditions.',
+    limits: 'Modern biomedicine does not recognize energetic blockage as an established disease mechanism; later emotional associations vary widely by source.',
+  },
+  'metaphysical': {
+    helps: 'Insight into how different disease-symbolism authors connect life patterns to physical experience — attributed carefully to the author who actually said it.',
+    limits: 'These are metaphysical proposals of varying strength, not established causes; a chart on the internet is not ancient wisdom.',
+  },
+  'depth-psychology': {
+    helps: 'Questions of meaning, image, and pattern: what an experience evokes symbolically and personally.',
+    limits: 'It explores meaning without claiming the psyche mechanically manufactured a disease.',
+  },
+  'body-psychotherapy': {
+    helps: 'Historical and modern observations about tension, breath, posture, and regulation that can now partly be described through pain science and autonomic research.',
+    limits: 'Early broad claims about repression and illness are not accepted biomedical mechanisms.',
+  },
+};
+
+/**
+ * Understanding Lenses: a hub, not a run-on essay.
+ *
+ * The page keeps the orientation material (what a lens is, how claims are
+ * labelled) at the top, then presents each lens as an independently selectable
+ * card. Opening a lens shows that lens alone — its explanation, boundaries,
+ * provenance, and glossary terms — with an in-app Back control back to the
+ * hub. Nobody is required to read the lenses in sequence. The horizontal
+ * reading guide and the search view remain accessible below the cards.
+ */
 export const UnderstandingLenses: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [openLensId, setOpenLensId] = useState<string | null>(null);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const isSearching = normalizedQuery.length > 0;
@@ -304,6 +364,143 @@ export const UnderstandingLenses: React.FC = () => {
           </ol>
         </section>
 
+        {/* LENS HUB */}
+        {openLensId === null && (
+          <section aria-labelledby="lenses-hub-heading" className="space-y-3">
+            <h2 id="lenses-hub-heading" className="text-xl md:text-2xl font-black tracking-tight text-white font-display">
+              Choose a lens
+            </h2>
+            <p className="text-sm text-slate-400 leading-7 font-sans font-light max-w-4xl">
+              Each lens opens on its own. You do not need to read them in any order.
+            </p>
+            <ul className="grid gap-3 md:grid-cols-2">
+              {LENS_SECTIONS.map((section) => {
+                const Icon = section.icon;
+                const provenance = LENS_PROVENANCE[section.id];
+                return (
+                  <li key={section.id}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenLensId(section.id)}
+                      className="min-h-11 w-full rounded-2xl border border-white/5 bg-black/40 p-5 text-left space-y-2 transition-colors hover:border-indigo-500/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60"
+                      aria-label={`Open the ${section.title} lens`}
+                    >
+                      <span className="flex items-center justify-between gap-3">
+                        <span className="flex items-center gap-3">
+                          <span className="w-9 h-9 rounded-xl flex items-center justify-center bg-indigo-500/10 border border-indigo-500/20 shrink-0">
+                            <Icon className="w-4 h-4 text-indigo-400" aria-hidden="true" />
+                          </span>
+                          <span className="text-base font-black tracking-tight text-white font-display">{section.title}</span>
+                        </span>
+                        <ArrowRight className="w-4 h-4 text-slate-500" aria-hidden="true" />
+                      </span>
+                      <span className="block text-sm text-slate-300 leading-7 font-sans font-light">{section.intro}</span>
+                      {provenance && (
+                        <span className={`inline-block px-3 py-1 rounded-full border text-[11px] font-mono font-black uppercase tracking-widest ${provenance.accent}`}>
+                          {provenance.label}
+                        </span>
+                      )}
+                      <span className="block text-[11px] font-mono uppercase tracking-widest text-slate-500">
+                        {section.terms.length} glossary {section.terms.length === 1 ? 'term' : 'terms'}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
+        {/* INDIVIDUAL LENS VIEW */}
+        {openLensId !== null && (() => {
+          const section = LENS_SECTIONS.find((entry) => entry.id === openLensId);
+          if (!section) return null;
+          const Icon = section.icon;
+          const provenance = LENS_PROVENANCE[section.id];
+          const boundaries = LENS_BOUNDARIES[section.id];
+          return (
+            <section aria-labelledby={`lens-open-${section.id}-title`} className="space-y-5">
+              <AppBackButton onBack={() => setOpenLensId(null)} label="Understanding Lenses" />
+              <div className="space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-indigo-500/10 border border-indigo-500/20 shrink-0">
+                    <Icon className="w-4 h-4 text-indigo-400" aria-hidden="true" />
+                  </div>
+                  <span className="text-xs font-mono text-indigo-400 uppercase tracking-widest font-black">
+                    {section.eyebrow}
+                  </span>
+                </div>
+                <h2
+                  id={`lens-open-${section.id}-title`}
+                  className="text-2xl md:text-3xl font-black tracking-tight text-white font-display"
+                >
+                  {section.title}
+                </h2>
+                <p className="text-sm text-slate-300 leading-7 font-sans font-light max-w-4xl">
+                  {section.intro}
+                </p>
+                {provenance && (
+                  <span className={`inline-block px-3 py-1 rounded-full border text-[11px] font-mono font-black uppercase tracking-widest ${provenance.accent}`}>
+                    {provenance.label}
+                  </span>
+                )}
+              </div>
+
+              {boundaries && (
+                <div className="grid gap-3 md:grid-cols-2">
+                  <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.04] p-5 space-y-2">
+                    <h3 className="text-sm font-black uppercase tracking-tight text-emerald-200 font-display">What this lens can help explore</h3>
+                    <p className="text-sm text-slate-300 leading-7 font-sans font-light">{boundaries.helps}</p>
+                  </div>
+                  <div className="rounded-2xl border border-rose-500/20 bg-rose-500/[0.04] p-5 space-y-2">
+                    <h3 className="text-sm font-black uppercase tracking-tight text-rose-200 font-display">What this lens cannot establish</h3>
+                    <p className="text-sm text-slate-300 leading-7 font-sans font-light">{boundaries.limits}</p>
+                  </div>
+                </div>
+              )}
+
+              {section.note && (
+                <div className="glass-panel rounded-3xl border border-indigo-500/10 p-6 md:p-7 space-y-3">
+                  <h3 className="text-base md:text-lg font-black tracking-tight text-indigo-200 font-display">
+                    {section.note.title}
+                  </h3>
+                  {section.note.body.map(paragraph => (
+                    <p key={paragraph.slice(0, 40)} className="text-sm text-slate-300 leading-7 font-sans font-light">
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+              )}
+
+              <div className="space-y-3">
+                <h3 className="text-sm font-black uppercase tracking-widest text-indigo-200 font-display">
+                  Glossary ({section.terms.length} {section.terms.length === 1 ? 'term' : 'terms'})
+                </h3>
+                <div className="grid gap-4 md:grid-cols-2">
+                  {section.terms.map(entry => (
+                    <article
+                      key={entry.term}
+                      className="rounded-2xl border border-white/5 bg-black/40 p-5 space-y-2"
+                    >
+                      <h4 className="text-sm font-black uppercase tracking-tight text-white font-display">
+                        {entry.term}
+                      </h4>
+                      <p className="text-sm text-slate-300 leading-7 font-sans font-light">
+                        {entry.definition}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </section>
+          );
+        })()}
+
+        {/* FULL LENS WALK (unchanged linear reading, when wanted) */}
+        {openLensId !== null && visibleSections.some(({ section }) => section.id === openLensId) && null}
+
+        {openLensId === null && (
+        <>
         {/* SEARCH */}
         <section aria-labelledby="lenses-search-label" className="space-y-3">
           <label
@@ -459,6 +656,8 @@ export const UnderstandingLenses: React.FC = () => {
             Explore the whole pattern.
           </p>
         </section>
+        </>
+        )}
 
       </div>
     </main>

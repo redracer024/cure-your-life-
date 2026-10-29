@@ -45,6 +45,12 @@ import type {
 } from '../lib/ailments/reflectionPrompts';
 import { resolveListOwner } from '../lib/storage/ownerScopedStorage';
 import {
+  isSomaticCheckin,
+  saveFreeformObservation,
+  OBSERVATION_TEXT_MAX,
+} from '../lib/journal/observationModel';
+import { ObservationCard } from './journal/ObservationCard';
+import {
   buildJournalRadarData,
   getJournalInsight,
 } from '../lib/analysis/journalInsights';
@@ -61,9 +67,11 @@ import {
 
 interface SomaticJournalPanelProps {
   initialPromptData?: JournalPromptData | null;
+  /** Unified-search style navigation, threaded for connection chips (Part XI). */
+  onSearch?: (result: import('../lib/search/unifiedSearch').UnifiedSearchResult) => void;
 }
 
-export default function SomaticJournalPanel({ initialPromptData }: SomaticJournalPanelProps) {
+export default function SomaticJournalPanel({ initialPromptData, onSearch }: SomaticJournalPanelProps) {
   const [entries, setEntries] = useState<SomaticJournalEntry[]>([]);
   const [physicalSymptom, setPhysicalSymptom] = useState('');
   const [emotionalState, setEmotionalState] = useState('');
@@ -80,6 +88,9 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
   const [ailmentReflections, setAilmentReflections] = useState<AilmentReflectionRecord[]>([]);
   const [openReflectionSets, setOpenReflectionSets] = useState<Set<string>>(new Set());
   const [reflectionSearch, setReflectionSearch] = useState('');
+  // Part IX: the Journal's primary surface — one Today note + recent observations.
+  const [todayText, setTodayText] = useState('');
+  const [todayStatus, setTodayStatus] = useState<'idle' | 'saved' | 'error' | 'unavailable'>('idle');
 
   const auth = useAuth();
   const ownerRef = useRef<StorageOwner | null>(null);
@@ -201,16 +212,19 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
   // Load the generic ailment reflection worksheet sets for the current owner.
   // Kept fully separate from the somatic log list so reflection Q/A never
   // pollutes the radar analytics or somatic filters.
+  //
+  // Deps are keyed on the OWNER KEY (string), not the owner object:
+  // resolveListOwner returns a fresh object each render, so listing `owner`
+  // here re-ran this effect every render and its unconditional setState fed
+  // React's "Maximum update depth exceeded" loop. ownerRef is set by the
+  // entry-loading effect above, which declares the same key and runs first.
+  const ownerKey = owner ? getJournalOwnerKey(owner) : null;
   useEffect(() => {
-    if (!auth.authResolved) {
+    if (!auth.authResolved || !ownerKey || !ownerRef.current) {
       setAilmentReflections([]);
       return;
     }
-    if (!owner) {
-      setAilmentReflections([]);
-      return;
-    }
-    const loaded = loadAilmentReflections(owner);
+    const loaded = loadAilmentReflections(ownerRef.current);
     if (loaded.status === 'loaded') {
       const records = (loaded.items as AilmentReflectionRecord[]).filter(
         (r) => r.type === 'ailment-reflection',
@@ -220,7 +234,7 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
     } else {
       setAilmentReflections([]);
     }
-  }, [auth.authResolved, owner]);
+  }, [auth.authResolved, ownerKey]);
 
   // Handle incoming journal prompt from pattern detail
   useEffect(() => {
@@ -330,6 +344,35 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
     setIsAnalyzing(false);
   };
 
+  const reloadEntries = useCallback(() => {
+    const activeOwner = ownerRef.current;
+    if (!activeOwner) return;
+    const loaded = loadJournalEntries(activeOwner);
+    if (loaded.status === 'loaded') setEntries(loaded.items as SomaticJournalEntry[]);
+  }, []);
+
+  const handleSaveToday = (e: React.FormEvent) => {
+    e.preventDefault();
+    const activeOwner = ownerRef.current;
+    if (!activeOwner) {
+      setTodayStatus('unavailable');
+      return;
+    }
+    const result = saveFreeformObservation(activeOwner, {
+      text: todayText,
+      source: { type: 'journal', id: 'today' },
+    });
+    if (result.status === 'saved' && result.entry) {
+      setEntries([result.entry, ...entries]);
+      setTodayText('');
+      setTodayStatus('saved');
+    } else if (result.status === 'unavailable' || result.status === 'invalid-owner') {
+      setTodayStatus('unavailable');
+    } else {
+      setTodayStatus('error');
+    }
+  };
+
   const deleteEntry = (id: string) => {
     if (confirm("Delete this journal entry? This also removes it from your charts. This cannot be undone.")) {
       const updated = entries.filter(e => e.id !== id);
@@ -341,13 +384,18 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
       setEntries(updated);
       saveJournalEntries(updated, activeOwner);
     }
-  };
+  };  // Observation-model entries (guided questions, body notes, freeform Today
+  // notes) render as observation cards ABOVE the somatic ledger; the radar,
+  // emotion filters, and somatic history only count real somatic check-ins so
+  // non-somatic entries never pollute the analytics (Part IX).
+  const observationEntries = entries.filter((entry) => !isSomaticCheckin(entry));
+  const somaticEntries = entries.filter(isSomaticCheckin);
 
   // Extract all unique logged emotions for filtering
-  const uniqueEmotions = ['All', ...Array.from(new Set(entries.map(e => e.emotionalState)))];
+  const uniqueEmotions = ['All', ...Array.from(new Set(somaticEntries.map(e => e.emotionalState)))];
 
   // Filter entries
-  const filteredEntries = entries.filter(e => {
+  const filteredEntries = somaticEntries.filter(e => {
     const matchesSearch = e.physicalSymptom.toLowerCase().includes(searchQuery.toLowerCase()) || 
                           e.descriptionOfDay.toLowerCase().includes(searchQuery.toLowerCase()) ||
                           e.potentialConnection?.toLowerCase().includes(searchQuery.toLowerCase());
@@ -356,7 +404,7 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
   });
 
   // Calculate some fun connection insights
-  const totalLogs = entries.length;
+  const totalLogs = somaticEntries.length;
   const filteredAilmentReflections = ailmentReflections.filter((rec) => {
     const query = reflectionSearch.trim().toLowerCase();
     if (!query) return true;
@@ -364,7 +412,7 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
       Object.values(rec.prompts).some((prompt) => typeof prompt === 'string' && prompt.toLowerCase().includes(query)) ||
       Object.values(rec.answers).some((answer) => typeof answer === 'string' && answer.toLowerCase().includes(query));
   });
-  const mostCommonEmotion = entries.reduce((acc, current) => {
+  const mostCommonEmotion = somaticEntries.reduce((acc, current) => {
     acc[current.emotionalState] = (acc[current.emotionalState] || 0) + 1;
     return acc;
   }, {} as Record<string, number>);
@@ -379,7 +427,7 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
   // Pure, tested categorization and insight logic (see
   // src/lib/analysis/journalInsights.ts). Domain labels describe body regions
   // only; they never assign emotions or causes to body parts.
-  const radarData = buildJournalRadarData(entries).map((domain) => ({
+  const radarData = buildJournalRadarData(somaticEntries).map((domain) => ({
     subject: domain.subject,
     description: domain.description,
     "Log Frequency": domain.frequency,
@@ -391,10 +439,69 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
   // Observation vs interpretation: currentInsight.observed reports only what
   // the user's own entries show; currentInsight.interpreted is one possible
   // reading to explore, never a diagnosis or a claim about cause.
-  const currentInsight = getJournalInsight(entries, radarMode, buildJournalRadarData(entries));
+  const currentInsight = getJournalInsight(somaticEntries, radarMode, buildJournalRadarData(somaticEntries));
 
   return (
     <div className="space-y-8 max-w-6xl mx-auto w-full">
+      {/* Part IX — Today: one line in, one action. Voice-ready later. */}
+      <section aria-label="Today" className="rounded-2xl border border-white/10 bg-zinc-950 p-5 md:p-6 space-y-3">
+        <h3 className="flex items-center gap-2 text-sm font-mono uppercase tracking-widest text-slate-300">
+          <PenLine className="h-4 w-4 text-cyan-400" aria-hidden="true" />
+          <span>Today</span>
+        </h3>
+        <form onSubmit={handleSaveToday} className="space-y-3">
+          <label htmlFor="journal-today-note" className="block text-xs font-mono text-slate-400 uppercase tracking-wider">
+            What do you want to note?
+          </label>
+          <textarea
+            id="journal-today-note"
+            rows={2}
+            value={todayText}
+            maxLength={OBSERVATION_TEXT_MAX}
+            onChange={(e) => setTodayText(e.target.value)}
+            placeholder="One line is enough. Skippable, private, saved on this device."
+            className="w-full resize-y rounded-xl border border-white/10 bg-white/5 p-3 text-xs text-white placeholder-slate-500 focus:border-cyan-400/60 focus:outline-none font-sans"
+          />
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="submit"
+              disabled={!todayText.trim()}
+              className="min-h-11 rounded-xl border border-cyan-300/40 px-5 text-xs font-bold uppercase tracking-widest text-cyan-100 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-cyan-300/70 focus-visible:outline-none"
+            >
+              Save
+            </button>
+            <p role="status" aria-live="polite" className="min-h-5 text-xs text-slate-400">
+              {todayStatus === 'saved'
+                ? 'Saved to Journal.'
+                : todayStatus === 'error'
+                  ? 'Could not save right now — your text stays above.'
+                  : todayStatus === 'unavailable'
+                    ? 'Journal is unavailable in this browser.'
+                    : ''}
+            </p>
+          </div>
+        </form>
+      </section>
+
+      {/* Part IX–X — recent observations: one card per moment (cluster). */}
+      {observationEntries.length > 0 && (
+        <section aria-label="Recent observations" className="space-y-4">
+          <h3 className="text-xs font-mono uppercase tracking-widest text-slate-400">
+            Recent observations
+          </h3>
+          {observationEntries.map((entry) => (
+            <ObservationCard
+              key={entry.id}
+              entry={entry}
+              onDelete={deleteEntry}
+              owner={owner}
+              onEntriesChanged={reloadEntries}
+              onSearch={onSearch}
+            />
+          ))}
+        </section>
+      )}
+
       {/* Visual Stats Banner */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-zinc-950 p-5 rounded-2xl border border-white/10 flex items-center gap-4">
@@ -670,7 +777,7 @@ export default function SomaticJournalPanel({ initialPromptData }: SomaticJourna
             <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
               {/* Recharts Chart */}
               <div className="md:col-span-7 h-[260px] w-full flex items-center justify-center relative">
-                {entries.length === 0 ? (
+                {somaticEntries.length === 0 ? (
                   <div className="text-center text-slate-600 font-mono text-xs">
                     No data logged yet.
                   </div>

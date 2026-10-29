@@ -77,6 +77,10 @@ export type PracticeLengthPreference = (typeof PRACTICE_LENGTH_PREFERENCES)[numb
 export const COMMUNICATION_STYLES = ['plain', 'direct', 'gentle', 'no-preference'] as const;
 export type CommunicationStyle = (typeof COMMUNICATION_STYLES)[number];
 
+/** Optional humor/guide-tone preference for editorial content (Pattern Dynamics guides). */
+export const GUIDE_TONE_PREFERENCES = ['standard', 'direct', 'dark-humor'] as const;
+export type GuideTonePreference = (typeof GUIDE_TONE_PREFERENCES)[number];
+
 // ---------------------------------------------------------------------------
 // Permissions and preferences (conservative defaults)
 // ---------------------------------------------------------------------------
@@ -97,6 +101,8 @@ export interface BodySignalPersonalizationPermissions {
 export interface BodySignalPreferences {
   preferredPracticeLength?: PracticeLengthPreference;
   communicationStyle?: CommunicationStyle;
+  /** Editorial tone for guides. Never inferred; only set explicitly. */
+  guideTone?: GuideTonePreference;
   /** Master switch. When off, no personalization ordering or AI context at all. */
   personalizationEnabled: boolean;
   greetingEnabled: boolean;
@@ -198,6 +204,7 @@ function isPreferences(value: unknown): value is BodySignalPreferences {
   if (typeof candidate.greetingEnabled !== 'boolean') return false;
   if (candidate.preferredPracticeLength !== undefined && !(PRACTICE_LENGTH_PREFERENCES as readonly string[]).includes(candidate.preferredPracticeLength as string)) return false;
   if (candidate.communicationStyle !== undefined && !(COMMUNICATION_STYLES as readonly string[]).includes(candidate.communicationStyle as string)) return false;
+  if (candidate.guideTone !== undefined && !(GUIDE_TONE_PREFERENCES as readonly string[]).includes(candidate.guideTone as string)) return false;
   return true;
 }
 

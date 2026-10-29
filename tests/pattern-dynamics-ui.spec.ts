@@ -1,0 +1,961 @@
+/**
+ * Focused Pattern Dynamics UI suite (Chromium, single worker).
+ *
+ * Covers: library + filters + framework note, pattern detail (observed sections,
+ * clinical generic copy only, accountability line), Brutal Guide (satire notice,
+ * ack gate, flip to Recovery), Recovery Guide (arc badges, practice handoff,
+ * satirical counterpart), save pattern + My BodySignal link-through, discovery
+ * suggestions, dark-humor preference, unified search, and responsive overflow QA
+ * at 320 / 390 / 768 / 1440 — one section navigated per viewport.
+ *
+ * First real handbook import coverage: the development-only Editorial drafts
+ * section previews the unpublished "Look What I Did For You" / The Martyr
+ * handbook (honest ledger stage badges, satire gate, key content strings, no
+ * fake recovery, no scoring, save isolation), while production-like browse and
+ * unified search stay free of the unpublished draft.
+ *
+ * Locator conventions calibrated against the real DOM:
+ *  - pattern library cards embed family chips + description in their accessible
+ *    name, so card locators use substring name matching + .first()
+ *  - page/hero headings are uppercase CSS-transformed; role-name string
+ *    matching is case-insensitive, so plain string names are used (never
+ *    case-sensitive anchored regexes on headings)
+ */
+import { test, expect, type Page } from '@playwright/test';
+import { sectionDestination } from './helpers/nav';
+
+/** RegExp-escape a plain-title locator into a name regex. */
+function escapeRegExp(value: string): string { return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+const viewports = [
+  { width: 320, height: 568 },
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1440, height: 900 },
+];
+
+const SAVED_PATTERNS_KEY = 'bodysignal-saved-patterns:v1:anonymous';
+
+async function bringAppUp(page: Page) {
+  await page.goto('/');
+  const dialog = page.getByRole('dialog', { name: 'Medical & Health Disclaimer' });
+  await expect(dialog).toBeVisible();
+  await page.getByRole('button', { name: 'I understand and acknowledge' }).click();
+  await expect(dialog).toBeHidden();
+}
+
+// `Dynamics` and `My Space` live inside the compact strip's groups, so the
+// helper opens the owning group's sheet before returning the locator.
+const dynamicsButton = (page: Page) => sectionDestination(page, 'Dynamics');
+const mySpaceButton = (page: Page) => sectionDestination(page, 'My Space');
+
+async function goDynamics(page: Page) {
+  await (await dynamicsButton(page)).click();
+  const libraryHeading = page.getByRole('heading', {
+    name: 'Patterns, guides, and what to do instead',
+  });
+  if (!(await libraryHeading.isVisible().catch(() => false))) {
+    // Pattern Dynamics is already mounted in a deep guide/pattern view (internal
+    // view state survives same-tab navigation). Remount it fresh.
+    await page
+      .getByRole('navigation', { name: 'Section navigation' })
+      .getByRole('button', { name: 'Home', exact: true })
+      .click();
+    await expect(
+      page.getByRole('heading', { name: 'What feels most important today?' }),
+    ).toBeVisible();
+    await (await dynamicsButton(page)).click();
+  }
+  await expect(libraryHeading).toBeVisible();
+}
+
+async function openPatternDetail(page: Page, title: string) {
+  await goDynamics(page);
+  // Library section: family tiles also embed sample pattern titles in their
+  // accessible names, so a bare page-wide name match can hit a tile instead of
+  // the actual pattern card.
+  await page.locator('section:has(#library-heading)').getByRole('button', { name: new RegExp(escapeRegExp(title)) }).first().click();
+  await expect(
+    page.getByRole('heading', { name: title }).first(),
+  ).toBeVisible();
+}
+
+test.beforeEach(async ({ page }) => {
+  await bringAppUp(page);
+});
+
+test('library shows published seed patterns with draft badges and never leaked fixtures', async ({ page }) => {
+  await goDynamics(page);
+  const library = page.locator('section:has(#library-heading)');
+  // Two full seed pairs are published and browsable in the library section —
+  // cards carry family chips in their accessible name, and DEV additionally
+  // lists unpublished drafts with the SAME card pattern below (honest badges).
+  // A visible 'Draft' badge in the library section UNIQUELY identifies a draft
+  // card; published seed patterns must never be identified as drafts.
+  await expect(library.getByRole('button', { name: /The Self-Abandoner/ })).toBeVisible();
+  await expect(library.getByRole('button', { name: /^The Avoider.*Draft/ })).toHaveCount(0);
+  // ...and the classic dictionary handoff is present.
+  await expect(page.getByRole('heading', { name: 'Classic Pattern Dictionary' })).toBeVisible();
+  // No imported draft fixture prose is surfaced anywhere in the product UI.
+  await expect(page.getByText('Test Brutal Guide (Fixture)')).toHaveCount(0);
+  await expect(page.getByText('Test Recovery Guide (Fixture)')).toHaveCount(0);
+  // Published seed patterns render NO review-pending badge (publication state
+  // outranks stale seed import metadata — central display-status rule).
+  // DEV note: the draft expansion records in the library DO show this badge in
+  // development (honest draft state); production scope only shows published
+  // records, which carry none — that exclusion is asserted at domain level.
+  await expect(
+    library.getByRole('button', { name: /The Avoider(?!.*editorial review pending)/ }),
+  ).toBeVisible();
+  await expect(
+    library.getByRole('button', { name: /The Self-Abandoner(?!.*editorial review pending)/ }),
+  ).toBeVisible();
+});
+
+test('filters refine the library with labeled selects and the framework note', async ({ page }) => {
+  await goDynamics(page);
+  await expect(
+    page.getByText('The fight/flight/freeze/fawn/flock words are a BodySignal reflection lens'),
+  ).toBeVisible();
+
+  const library = page.locator('section:has(#library-heading)');
+  await page
+    .getByRole('combobox', { name: 'Filter patterns by family' })
+    .selectOption({ label: 'Fawn / appeasement-self-erasure' });
+  // People-Pleaser is now the unpublished second real editorial record; the
+  // published fawn-family seed is The Self-Abandoner (named in the library
+  // section without the dev-only Draft badge).
+  await expect(library.getByRole('button', { name: /^The Self-Abandoner(?!.*Draft)/ })).toBeVisible();
+  await expect(library.getByRole('button', { name: /The Avoider/ })).toHaveCount(0);
+
+  await page
+    .getByRole('combobox', { name: 'Filter patterns by survival strategy lens' })
+    .selectOption({ label: 'Flight' });
+  await expect(library.getByRole('button', { name: /The Avoider/ })).toHaveCount(0);
+
+  await page
+    .getByRole('combobox', { name: 'Filter patterns by attachment context' })
+    .selectOption({ label: 'Not attachment-related' });
+  await expect(
+    page.getByText('No patterns match those filters. Try removing one.'),
+  ).toBeVisible();
+
+  await page
+    .getByRole('combobox', { name: 'Filter patterns by attachment context' })
+    .selectOption({ label: 'All contexts' });
+  await page
+    .getByRole('combobox', { name: 'Filter patterns by survival strategy lens' })
+    .selectOption({ label: 'All strategies' });
+  await expect(page.locator('section:has(#library-heading)').getByRole('button', { name: /^The Self-Abandoner(?!.*Draft)/ })).toBeVisible();
+});
+
+test('discovery returns suggestions labeled as suggestions, not results', async ({ page }) => {
+  await goDynamics(page);
+  await page.getByRole('button', { name: 'Help me find what fits' }).click();
+  await expect(
+    page.getByText('This returns suggestions to explore — never results, never a diagnosis.'),
+  ).toBeVisible();
+  await page.getByRole('radio', { name: 'Away from it' }).check();
+  await page.getByRole('radio', { name: 'Stay out of reach' }).check();
+  const suggestion = page.getByRole('button', { name: /The Avoider You chose staying out of reach/ });
+  await expect(suggestion.first()).toBeVisible();
+  await suggestion.first().click();
+  await expect(page.getByRole('heading', { name: 'The Avoider' }).first()).toBeVisible();
+});
+
+test('default library view carries no dark-humor push', async ({ page }) => {
+  await goDynamics(page);
+  await expect(page.locator('section:has(#brutal-shortcut-heading)')).toHaveCount(0);
+});
+
+test('dark-humor preference surfaces the Brutal guides section on the library page', async ({ page }) => {
+  // Journey across My Space → onboarding → profile → library, now ending on a
+  // library page that also renders the full imported preview list (148
+  // manuscripts). More DOM, same assertions — measured 33s.
+  test.slow();
+  await (await mySpaceButton(page)).click();
+  await page.getByRole('button', { name: 'Personalize BodySignal' }).click();
+  // Two-screen setup: what matters most, then where to start.
+  await expect(page.getByRole('heading', { name: 'What feels most important to you?' })).toBeVisible();
+  await page.getByLabel('Preferred name').fill('Nick');
+  await page.getByRole('checkbox', { name: 'Relationships' }).check();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Where should BodySignal start for you?' })).toBeVisible();
+  await page.getByRole('radio', { name: 'Journal' }).check();
+  await page.getByRole('button', { name: 'Finish', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Somatic Journal' })).toBeVisible();
+
+  await (await mySpaceButton(page)).click();
+  const editProfile = page.getByRole('button', { name: 'Edit profile' });
+  await editProfile.click();
+  const toneSelect = page.getByRole('combobox', { name: 'Guide tone' });
+  // The profile card can re-render while the owner re-resolves; retry one edit
+  // click if the form was not open yet.
+  try {
+    await toneSelect.waitFor({ state: 'visible', timeout: 3_000 });
+  } catch {
+    await editProfile.click();
+  }
+  await toneSelect.selectOption({ label: 'Dark humor (satire more visible)' });
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('Profile updated.')).toBeVisible();
+
+  await goDynamics(page);
+  const brutalSection = page.locator('section:has(#brutal-shortcut-heading)');
+  await expect(brutalSection).toBeVisible();
+  await expect(
+    brutalSection.getByText('Shown more prominently because you picked dark humor in your profile'),
+  ).toBeVisible();
+  await brutalSection.getByRole('button', { name: 'How to Disappear Politely' }).first().click();
+  await expect(
+    page.getByRole('heading', { name: 'How to Disappear Politely' }),
+  ).toBeVisible();
+  await expect(page.getByRole('note', { name: 'Satire notice' })).toBeVisible();
+  // Published runtime guide renders NO contradictory draft/review language.
+  await expect(page.getByText('Draft — editorial review pending')).toHaveCount(0);
+  await expect(page.getByText('Editorial review required')).toHaveCount(0);
+  await expect(page.getByText('Not published')).toHaveCount(0);
+});
+
+test('detail: observed sections, clinical generic copy, accountability, guide cards', async ({ page }) => {
+  await openPatternDetail(page, 'The Self-Abandoner');
+  const main = page.locator('main');
+  await expect(main).not.toContainText('Draft — editorial review pending');
+  // Phase-3 detail architecture: Understand is the default tab and carries
+  // the observed/function/contexts sections with the epistemic framing.
+  await expect(page.getByRole('tab', { name: 'Understand' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('heading', { name: 'How it can show up' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What it may be trying to accomplish' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Where it tends to appear' })).toBeVisible();
+  await expect(main).toContainText('Recognition examples, not identity claims.');
+  await expect(main).toContainText('One possible function among several — never a hidden truth or proven cause.');
+  await expect(page.getByRole('heading', { name: 'Related tools' })).toBeVisible();
+  // Switch to Brutal/Recovery tabs: paired guide cards render there.
+  await page.getByRole('tab', { name: 'Brutal' }).click();
+  await expect(page.getByRole('button', { name: /Full Brutal Guide · satire/ })).toBeVisible();
+  await page.getByRole('tab', { name: 'Recovery' }).click();
+  await expect(page.getByRole('button', { name: /Recovery guide/ })).toBeVisible();
+  await page.getByRole('tab', { name: 'Understand' }).click();
+
+  // Clinical layer: generic copy only, no mapping.
+  await expect(
+    page.getByText(
+      'Some clinical conditions can involve experiences or behaviors that overlap with this pattern. Similar-looking behavior does not mean the same cause or diagnosis.',
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByText(
+      'Understanding where a behavior came from does not remove responsibility for its impact.',
+    ),
+  ).toBeVisible();
+});
+
+test('clinical layer never implies a condition mapping for any seed pattern', async ({ page }) => {
+  await openPatternDetail(page, 'The Avoider');
+  const main = page.locator('main');
+  await expect(main).toContainText('Clinical overlap');
+  for (const prohibited of [
+    'avoidant personality',
+    'AvPD',
+    'borderline personality',
+    'BPD',
+    'dissociative identity',
+    'DID',
+    'progresses into',
+    'is caused by',
+    'caused by the same',
+  ]) {
+    // Short acronym terms get word-boundary matching: getByText(string) is a
+    // case-insensitive substring match, so a bare 'DID' would false-positive
+    // on the ordinary English word "did" inside reflection prompts (verified
+    // against the live page). The condition acronym is always uppercase, so a
+    // case-sensitive word boundary still catches any real mapping while the
+    // phrase terms keep their original substring semantics.
+    const matcher = prohibited.includes(' ')
+      ? prohibited
+      : new RegExp(`\\b${prohibited}\\b`);
+    await expect(main.getByText(matcher)).toHaveCount(0);
+  }
+});
+
+test('patterns with and without wired guides never show a dead guide button', async ({ page }) => {
+  // Reconciled 2026-10-19: this guard used Anxious Clinger to prove "no wired
+  // guide", but its two imported manuscripts (Do You Hate Me Now? / Let the
+  // Answer Count) are now registered for preview, so its tabs offer real,
+  // honestly-labelled handbooks. The empty-state half now runs on a pattern
+  // that genuinely has no manuscript (The Pollyanna), and the Anxious Clinger
+  // half asserts the handbooks open instead.
+  await goDynamics(page);
+  // Open the card from the LIBRARY section: family tiles also embed sample
+  // pattern titles in their accessible names.
+  const library = page.locator('section:has(#library-heading)');
+  await library.getByRole('button', { name: /Anxious Clinger/ }).first().click();
+  await expect(
+    page.getByRole('heading', { name: 'Anxious Clinger' }).first(),
+  ).toBeVisible();
+  await page.getByRole('tab', { name: 'Brutal' }).click();
+  const brutalGuideCard = page.getByRole('button', { name: /Full Brutal Guide · satire/ });
+  await expect(brutalGuideCard).toBeVisible();
+  await expect(brutalGuideCard).toContainText(/Draft — editorial review pending/);
+  // No recovery guide is wired in the runtime catalog, but this seed pattern
+  // still has two real practices in its record, so the honest Recovery tab
+  // shows the practices handoff alongside the imported recovery manuscript.
+  // (Batch 1 replaced the counted generic handoff button with the real practice
+  // links; the section still lists this pattern's two authored practices.)
+  await page.getByRole('tab', { name: 'Recovery' }).click();
+  const recoveryPracticeLinks = page.locator('[aria-labelledby="recovery-practice-links-heading"]');
+  await expect(
+    recoveryPracticeLinks.getByRole('heading', { name: 'Practices that pair with this' }),
+  ).toBeVisible();
+  await expect(recoveryPracticeLinks.getByRole('button', { name: /^One Reassurance Is Allowed to Count/ })).toBeVisible();
+  await expect(recoveryPracticeLinks.getByRole('button', { name: /^Stop Checking for the Next Signal/ })).toBeVisible();
+
+  // A pattern with no manuscript at all keeps the honest empty state on both
+  // tabs — the guard the original test existed for.
+  await goDynamics(page);
+  await page.locator('section:has(#library-heading)').getByRole('button', { name: /The Pollyanna/ }).first().click();
+  await expect(page.getByRole('heading', { name: 'The Pollyanna' }).first()).toBeVisible();
+  await page.getByRole('tab', { name: 'Brutal' }).click();
+  await expect(page.getByRole('button', { name: /Full Brutal Guide · satire/ })).toHaveCount(0);
+  await expect(page.getByText('Brutal profile is still being written.')).toBeVisible();
+  await page.getByRole('tab', { name: 'Recovery' }).click();
+  await expect(page.getByRole('button', { name: /Recovery guide/ })).toHaveCount(0);
+  await expect(page.getByText('Recovery content has not been written yet for this pattern.')).toBeVisible();
+  await expect(page.getByText('Okay. What do I do instead?')).toHaveCount(0);
+});
+
+test('brutal: satire notice announces, ack gates the satire, pattern handed back honestly', async ({ page }) => {
+  await openPatternDetail(page, 'The Self-Abandoner');
+  await page.getByRole('tab', { name: 'Brutal' }).click();
+  await page.getByRole('button', { name: /Full Brutal Guide · satire/ }).first().click();
+  await expect(page.getByRole('heading', { name: 'How to Disappear Politely' })).toBeVisible();
+  await expect(page.getByRole('note', { name: 'Satire notice' })).toBeVisible();
+  // Satire sections are gated behind explicit acknowledgment.
+  await expect(page.getByText('Rule one: your preferences are rude.')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Got it — show the satire' }).click();
+  await expect(page.getByText('Rule one: your preferences are rude.')).toBeVisible();
+
+  // Honest route back to the factual, non-satirical description.
+  await page.getByRole('button', { name: 'The Self-Abandoner' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'The Self-Abandoner' }).first(),
+  ).toBeVisible();
+  // The satire reader hands off honestly: the factual description lives on the
+  // pattern page (header + Understand overview), which this route now shows.
+  // (Assertion reconciled 2026-10-16: the earlier quoted copy never existed in
+  // any source revision — the header renders pattern.description, asserted here.)
+  await expect(
+    page.locator('header').getByText("discounting or overriding one's own relevant needs"),
+  ).toBeVisible();
+});
+
+test('brutal: flip to the paired recovery guide with direct copy', async ({ page }) => {
+  await openPatternDetail(page, 'The Self-Abandoner');
+  await page.getByRole('tab', { name: 'Brutal' }).click();
+  await page.getByRole('button', { name: /Full Brutal Guide · satire/ }).first().click();
+  await page.getByRole('button', { name: 'Got it — show the satire' }).click();
+  const flip = page.locator('main section:has(#flip-heading)');
+  await expect(flip.getByRole('heading', { name: 'Okay. What do I do instead?' })).toBeVisible();
+  await flip
+    .getByRole('button', { name: 'Open the recovery guide: Coming Back to Yourself' })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Coming Back to Yourself' })).toBeVisible();
+});
+
+test('recovery: arc stages, non-linear framing, practices handoff', async ({ page }) => {
+  // Reconciled 2026-10-16: The Avoider intentionally has NO runtime guide
+  // backlink while its definitive pair stays needs-review/unpublished
+  // (tests/pattern-avoider-import.ts 3.15 + 16.12 pin this), and its editorial
+  // recovery guide is covered by the avoider-pair preview test below. The
+  // arc-stage/non-linear/practices coverage therefore runs against the one
+  // pattern whose recovery guide is published: The Self-Abandoner.
+  await openPatternDetail(page, 'The Self-Abandoner');
+  await page.getByRole('tab', { name: 'Recovery' }).click();
+  await page.getByRole('button', { name: /Recovery guide/ }).first().click();
+  await expect(page.getByRole('heading', { name: 'Coming Back to Yourself' })).toBeVisible();
+  await expect(
+    page.getByText('Recovery here is not a straight line and not a finish line.'),
+  ).toBeVisible();
+  await expect(page.getByText('recognition', { exact: true })).toBeVisible();
+  await expect(page.getByText('small step', { exact: true })).toBeVisible();
+  await expect(page.getByText('setback', { exact: true })).toBeVisible();
+  await expect(page.getByText('new normal', { exact: true })).toBeVisible();
+  // Batch 1: every practice row opens its own practice, so the reader keeps one
+  // browse-all route into the library instead of a repeated generic button.
+  await page.getByRole('button', { name: 'Browse all Guided Practices' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'What could help right now?' }),
+  ).toBeVisible();
+});
+
+test('recovery: satirical counterpart links back into the Brutal reader', async ({ page }) => {
+  await openPatternDetail(page, 'The Self-Abandoner');
+  await page.getByRole('tab', { name: 'Recovery' }).click();
+  await page.getByRole('button', { name: /Recovery guide/ }).first().click();
+  await expect(page.getByRole('heading', { name: 'Coming Back to Yourself' })).toBeVisible();
+  await page.getByRole('button', { name: 'How to Disappear Politely' }).first().click();
+  await expect(
+    page.getByRole('heading', { name: 'How to Disappear Politely' }),
+  ).toBeVisible();
+});
+
+test('editorial preview: draft handbook opens in development, not in production browse or search', async ({ page }) => {
+  // Production-like unified search (from Home): the unpublished draft guide and
+  // its id never return results. (The listbox may show a fallback suggestion
+  // when nothing matches, so exclusions are asserted on content, not count.
+  // Note: plain "martyr" legitimately matches the pre-existing classic Pattern
+  // Dictionary entry — that is published legacy content, not the draft.)
+  const search = page.getByLabel('Search BodySignal');
+  const listbox = page.getByRole('listbox', { name: 'Search results' });
+  await search.fill('look what i did for you');
+  await expect(listbox).not.toContainText('Look What I Did For You');
+  await expect(listbox).not.toContainText('brutal-martyr-ledger');
+  await search.fill('brutal-martyr-ledger');
+  await expect(listbox).not.toContainText('Look What I Did For You');
+  await expect(listbox).not.toContainText('Weaponized Martyrdom');
+  // The draft slug is also absent (it lives only in dev editorial state).
+  await expect(listbox).not.toContainText('look-what-i-did-for-you');
+  await search.fill('');
+
+  // Production-like browse: the pattern library shows only published records —
+  // the unpublished Martyr pattern is absent even on a development server.
+  // (Scoped to the library section: the dev-only drafts section below may name
+  // the draft, and that is exactly the sanctioned preview path.)
+  await goDynamics(page);
+  // NOTE(dev-visibility Phase 3): in DEV the library section now lists draft
+  // canonicals with honest badges. Draft titles appearing here WITH a badge is
+  // correct; the production-browse exclusion is asserted by the domain suite
+  // (production build search/browse filters).
+  // The drafts section is development-only and labeled as such; production
+  // exclusion of the whole section is asserted at source level in the domain
+  // suite (import.meta.env.DEV gate) and via the search index in the domain tests.
+  const draftsSection = page.locator('section:has(#editorial-drafts-heading)');
+  await expect(draftsSection.getByText('Development preview')).toBeVisible();
+
+  // Development editorial preview: explicit, clearly labeled, draft-badged.
+  await expect(draftsSection.getByText('Visible only while BodySignal runs in development')).toBeVisible();
+  await draftsSection.getByRole('button', { name: 'Look What I Did For You' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Look What I Did For You' })).toBeVisible();
+  await expect(page.getByText('The Ultimate Guide to Weaponized Martyrdom, Invisible Contracts, and Ending Up with a Shivering Hairless Cat')).toBeVisible();
+  // The honest stage badge: approved through the editorial ledger, still
+  // unpublished (approval and publication remain separate transitions), with
+  // no contradictory review-pending semantics.
+  await expect(page.getByText('Approved', { exact: true })).toBeVisible();
+  await expect(page.getByText('Editorial review required', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Not published', { exact: true })).toBeVisible();
+
+  // Satire acknowledgment gate still applies to the real draft.
+  await expect(page.getByText('A beginner helps when asked.')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Got it — show the satire' }).click();
+  await expect(page.getByText('A beginner helps when asked.')).toBeVisible();
+
+  // Key approved strings survive into the UI.
+  await expect(page.getByText('The bastard.')).toBeVisible();
+  await expect(page.getByText('This pattern does not prove every symptom comes from stress, sacrifice, or psychology.')).toBeVisible();
+  await expect(page.getByText('Bodies are complicated and medical problems deserve medical evaluation.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Chapter 13: Ledger the Sphynx' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Chapter 14: Okay, Asshole. What Do I Do Instead?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Reflection: How Many Made You Wince?' })).toBeVisible();
+  await expect(page.getByText('Feeling unappreciated but rarely stating what appreciation would look like')).toBeVisible();
+
+  // No score/cutoff UI anywhere in the reader.
+  await expect(page.getByText('You scored')).toHaveCount(0);
+  await expect(page.getByText('Your score')).toHaveCount(0);
+  await expect(page.locator('input[type="number"]')).toHaveCount(0);
+
+  // The flip offers the REAL recovery counterpart — the Martyr pair was
+  // completed by a later editorial import (draft recovery "Ledger's Guide to
+  // Giving Without a Receipt", needs-review/unpublished), so the
+  // no-recovery placeholder is gone. Nothing here publishes: production
+  // browse/search exclusions are asserted above.
+  const flip = page.locator('main section:has(#flip-heading)');
+  await expect(flip.getByRole('heading', { name: 'Okay. What do I do instead?' })).toBeVisible();
+  await expect(flip.getByRole('button', { name: /Open the recovery guide: Ledger/ })).toBeVisible();
+  await expect(flip.getByRole('button')).toHaveCount(1);
+  await expect(flip.getByText('A recovery counterpart for this guide is still being written.')).toHaveCount(0);
+
+  // Chapter navigation exists for the long guide and jumps via the real heading.
+  const toc = page.locator('nav[aria-label="Chapters"]');
+  await expect(toc).toBeVisible();
+  await toc.getByRole('link', { name: 'Chapter 13: Ledger the Sphynx' }).click();
+  await expect(page.getByRole('heading', { name: 'Chapter 13: Ledger the Sphynx' })).toBeInViewport();
+
+  // Opening the draft guide must not save the pattern.
+  await expect(page.getByRole('button', { name: 'Save to My BodySignal' })).toHaveCount(0);
+  const stored = await page.evaluate((key) => window.localStorage.getItem(key), SAVED_PATTERNS_KEY);
+  expect(stored === null || !stored.includes('martyr')).toBeTruthy();
+
+  // Back exits the reader reliably.
+  await page.getByRole('button', { name: 'Back to previous view' }).click();
+  await expect(page.getByRole('heading', { name: 'Patterns, guides, and what to do instead' })).toBeVisible();
+});
+
+test('people-pleaser pair: editorial preview shows Approved, guides render, handoff works, nothing publishes or auto-saves', async ({ page }) => {
+  // Production-like unified search: the unpublished pair never returns results.
+  const search = page.getByLabel('Search BodySignal');
+  const listbox = page.getByRole('listbox', { name: 'Search results' });
+  await search.fill('sure whatever you want');
+  await expect(listbox).not.toContainText('Sure, Whatever You Want');
+  await expect(listbox).not.toContainText('brutal-people-pleaser-waffles');
+  await search.fill('waffles guide');
+  await expect(listbox).not.toContainText("Waffles' Guide to Having a Damn Preference");
+  await expect(listbox).not.toContainText('waffles-guide-to-having-a-damn-preference');
+  await search.fill('She is unemployed. Finally.');
+  await expect(listbox).not.toContainText('Sure, Whatever You Want');
+  await search.fill('');
+
+  // DEV-visibility: the draft People-Pleaser card appears in the library
+  // section only WITH its Draft badge, and the reader shows the DEV banner.
+  await goDynamics(page);
+  await page.locator('section:has(#library-heading)').getByRole('button', { name: /The People-Pleaser.*Draft/ }).first().click();
+  await expect(page.getByRole('heading', { name: 'The People-Pleaser' }).first()).toBeVisible();
+  await expect(page.getByText(/Draft pattern · editorial review required/)).toBeVisible();
+  // The reader replaced the library view; re-enter to reach the drafts section.
+  await page.getByRole('button', { name: 'Back to previous view' }).click();
+  await expect(page.getByRole('heading', { name: 'Patterns, guides, and what to do instead' })).toBeVisible();
+  const draftsSection = page.locator('section:has(#editorial-drafts-heading)');
+  await expect(draftsSection.getByText('Development preview')).toBeVisible();
+
+  // The DEV editorial drafts section lists the pattern and BOTH guides at the
+  // ledger-derived stage: Approved (human editorial approval completed), with
+  // Not published.
+  await draftsSection.getByRole('button', { name: 'Sure, Whatever You Want' }).click();
+  await expect(page.getByRole('heading', { name: 'Sure, Whatever You Want' })).toBeVisible();
+  await expect(page.getByText('The Ultimate Guide to Saying Yes Until You Disappear, Agreeing With Everyone Until You Forget Yourself, and Letting a Border Collie Manage Your Boundaries')).toBeVisible();
+  await expect(page.getByText('Approved', { exact: true })).toBeVisible();
+  await expect(page.getByText('Not published', { exact: true })).toBeVisible();
+  await expect(page.getByText('Needs review', { exact: true })).toHaveCount(0);
+
+  // Satire acknowledgment gates the satire.
+  await expect(page.getByText('Much cleaner to say yes immediately and solve the physics afterward.')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Got it — show the satire' }).click();
+  await expect(page.getByText('Much cleaner to say yes immediately and solve the physics afterward.')).toBeVisible();
+
+  // Approved strings survive into the UI (spot checks; full fidelity is
+  // asserted by the domain suite).
+  await expect(page.getByRole('heading', { name: 'Chapter 8: People-Pleaser vs. Martyr' })).toBeVisible();
+  await expect(page.getByText('Because these two are cousins, not twins.')).toBeVisible();
+  await expect(page.getByText('Those sensations do not prove you are a People-Pleaser.')).toBeVisible();
+  await expect(page.getByText('And physical symptoms deserve appropriate medical attention when warranted.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Chapter 12: Meet Waffles' })).toBeVisible();
+  await expect(page.getByText('She is unemployed.')).toBeVisible();
+  await expect(page.getByText('Finally.').first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Reflection: How Many Made You Wince?' })).toBeVisible();
+
+  // No score/cutoff UI anywhere in the reader.
+  await expect(page.getByText('You scored')).toHaveCount(0);
+  await expect(page.locator('input[type="number"]')).toHaveCount(0);
+
+  // The recovery handoff opens the actual draft Recovery Guide in preview.
+  const flip = page.locator('main section:has(#flip-heading)');
+  await flip.getByRole('button', { name: /Open the recovery guide: Waffles' Guide to Having a Damn Preference/ }).click();
+  await expect(page.getByRole('heading', { name: "Waffles' Guide to Having a Damn Preference" })).toBeVisible();
+  await expect(page.getByText('authentic self-expression without treating disagreement or disappointment as relational catastrophe')).toBeVisible();
+  await expect(page.getByText('Approved', { exact: true })).toBeVisible();
+  await expect(page.getByText('Not published', { exact: true })).toBeVisible();
+  await expect(page.getByText('Needs review', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Stage 6: The Setback' })).toBeVisible();
+  await expect(page.getByText('Good that this is normal.')).toBeVisible();
+  await expect(page.getByText('That was enough.')).toBeVisible();
+
+  // The satirical counterpart hands back into the brutal reader (preview
+  // preserved because the brutal guide is still unpublished).
+  await page.getByRole('button', { name: /Open “Sure, Whatever You Want”/ }).click();
+  await expect(page.getByRole('heading', { name: 'Sure, Whatever You Want' })).toBeVisible();
+  await expect(page.getByText('Approved', { exact: true })).toBeVisible();
+  await expect(page.getByText('Needs review', { exact: true })).toHaveCount(0);
+
+  // Reading neither guide saves the pattern.
+  await expect(page.getByRole('button', { name: 'Save to My BodySignal' })).toHaveCount(0);
+  const stored = await page.evaluate((key) => window.localStorage.getItem(key), SAVED_PATTERNS_KEY);
+  expect(stored === null || !stored.includes('people-pleaser')).toBeTruthy();
+
+  // Back exits the reader reliably.
+  await page.getByRole('button', { name: 'Back to previous view' }).click();
+  await expect(page.getByRole('heading', { name: 'Patterns, guides, and what to do instead' })).toBeVisible();
+});
+
+test('invisible-one pair: editorial preview shows Needs review, guides render, handoff works, nothing publishes or auto-saves', async ({ page }) => {
+  // Production-like unified search: the fourth unpublished pair never returns
+  // results, by slug, by title, or by body line.
+  const search = page.getByLabel('Search BodySignal');
+  const listbox = page.getByRole('listbox', { name: 'Search results' });
+  await search.fill('sorry did you say something');
+  await expect(listbox).not.toContainText('Sorry, Did You Say Something?');
+  await expect(listbox).not.toContainText('brutal-invisible-one-claude');
+  await search.fill('taking up a little space');
+  await expect(listbox).not.toContainText("Claude's Guide to Taking Up a Little Space");
+  await expect(listbox).not.toContainText('claudes-guide-to-taking-up-a-little-space');
+  await search.fill('Personality Rental Service');
+  await expect(listbox).not.toContainText('Sorry, Did You Say Something?');
+  await search.fill('secret tests');
+  await expect(listbox).not.toContainText("Claude's Guide to Taking Up a Little Space");
+  await search.fill('');
+
+  // Production-like browse: the Invisible One pattern card is gone from the
+  // published library (it is the fourth real unpublished editorial record).
+  // (Phase 3 NOTE: DEV lists drafts with honest badges; production-exclusion
+  // stays asserted at domain level.)
+  await goDynamics(page);
+  const draftsSection = page.locator('section:has(#editorial-drafts-heading)');
+  await expect(draftsSection.getByText('Development preview')).toBeVisible();
+
+  // The DEV editorial drafts section lists the brutal guide at the
+  // ledger-derived stage: Needs review (import milestone complete), with
+  // Not published.
+  await draftsSection.getByRole('button', { name: 'Sorry, Did You Say Something?' }).click();
+  await expect(page.getByRole('heading', { name: 'Sorry, Did You Say Something?' })).toBeVisible();
+  await expect(page.getByText('The Ultimate Guide to Becoming So Easy to Accommodate That Eventually Nobody Knows What You Want, Including You')).toBeVisible();
+  await expect(page.getByText('Needs review', { exact: true })).toBeVisible();
+  await expect(page.getByText('Not published', { exact: true })).toBeVisible();
+
+  // Satire acknowledgment gates the satire.
+  await expect(page.getByText('Claude rejects your vibe.')).toHaveCount(0);
+  await expect(page.getByText('You have managed to attend your own life')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Got it — show the satire' }).click();
+  await expect(page.getByText('You have managed to attend your own life')).toBeVisible();
+
+  // Approved strings survive into the UI (spot checks; full fidelity is
+  // asserted by the domain suite).
+  await expect(page.getByRole('heading', { name: 'Chapter 6: What This Pattern Is Not' })).toBeVisible();
+  await expect(page.getByText('Choosing not to speak because someone is aggressive, coercive, unsafe, unpredictable, or retaliatory is not automatically self-erasure.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Chapter 4: Physical Camouflage, Without the Fake Neuroscience' })).toBeVisible();
+  await expect(page.getByText('Bodies are not personality scanners.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Chapter 3: Personality Rental Service' })).toBeVisible();
+  await expect(page.getByText('remove enough personal signal that there is very little to disagree with.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Reflection: Are You Becoming Hard to Find?' })).toBeVisible();
+  await expect(page.getByText('Claude refuses to issue a certificate.')).toBeVisible();
+
+  // No score/cutoff UI anywhere in the reader.
+  await expect(page.getByText('You scored')).toHaveCount(0);
+  await expect(page.locator('input[type="number"]')).toHaveCount(0);
+
+  // The recovery handoff opens the actual draft Recovery Guide in preview.
+  const flip = page.locator('main section:has(#flip-heading)');
+  await flip.getByRole('button', { name: /Open the recovery guide: Claude's Guide to Taking Up a Little Space/ }).click();
+  await expect(page.getByRole('heading', { name: "Claude's Guide to Taking Up a Little Space" })).toBeVisible();
+  await expect(page.getByText('participating authentically without confusing visibility with danger, obligation, performance, or domination').first()).toBeVisible();
+  await expect(page.getByText('Needs review', { exact: true })).toBeVisible();
+  await expect(page.getByText('Not published', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '6. Identify Where Smallness Is Actually Protective' })).toBeVisible();
+  await expect(page.getByText('There are no guaranteed outcomes.')).toBeVisible();
+  await expect(page.getByText('Keep your shape.')).toBeVisible();
+
+  // The satirical counterpart hands back into the brutal reader (preview
+  // preserved because the brutal guide is still unpublished).
+  await page.locator('main').getByRole('button', { name: 'Open “Sorry, Did You Say Something?”' }).click();
+  await expect(page.getByRole('heading', { name: 'Sorry, Did You Say Something?' })).toBeVisible();
+  await expect(page.getByText('Needs review', { exact: true })).toBeVisible();
+
+  // Reading neither guide saves the pattern.
+  await expect(page.getByRole('button', { name: 'Save to My BodySignal' })).toHaveCount(0);
+  const storedInvisible = await page.evaluate((key) => window.localStorage.getItem(key), SAVED_PATTERNS_KEY);
+  expect(storedInvisible === null || !storedInvisible.includes('invisible-one')).toBeTruthy();
+
+  // Responsive spot-check at 320px: the long handbook titles wrap instead of
+  // overflowing (full responsive QA lives in the dedicated viewport test).
+  await page.setViewportSize({ width: 320, height: 568 });
+  const horizontalOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+  );
+  expect(horizontalOverflow).toBeFalsy();
+  await page.setViewportSize({ width: 1280, height: 720 });
+
+  // Back exits the reader reliably.
+  await page.getByRole('button', { name: 'Back to previous view' }).click();
+  await expect(page.getByRole('heading', { name: 'Patterns, guides, and what to do instead' })).toBeVisible();
+});
+
+test('chronic-liar pair: editorial preview shows Approved, guides render, handoff works, nothing publishes or auto-saves', async ({ page }) => {
+  // Production-like unified search: the third unpublished pair never returns
+  // results, by slug, by title, or by body line.
+  const search = page.getByLabel('Search BodySignal');
+  const listbox = page.getByRole('listbox', { name: 'Search results' });
+  await search.fill('the version you told last time');
+  await expect(listbox).not.toContainText('The Version You Told Last Time');
+  await expect(listbox).not.toContainText('brutal-chronic-liar-echo');
+  await search.fill('echos guide');
+  await expect(listbox).not.toContainText("Echo's Guide to Having Only One Version");
+  await expect(listbox).not.toContainText('echos-guide-to-having-only-one-version');
+  await search.fill('Truth is not a coupon');
+  await expect(listbox).not.toContainText('The Version You Told Last Time');
+  await search.fill('randomized playback');
+  await expect(listbox).not.toContainText("Echo's Guide to Having Only One Version");
+  await search.fill('');
+
+  // Production-like browse: the Chronic Liar pattern card is gone from the
+  // published library (it is the third real unpublished editorial record).
+  // (Phase 3 NOTE: DEV lists drafts with honest badges; production-exclusion
+  // stays asserted at domain level.)
+  await goDynamics(page);
+  const draftsSection = page.locator('section:has(#editorial-drafts-heading)');
+  await expect(draftsSection.getByText('Development preview')).toBeVisible();
+
+  // The DEV editorial drafts section lists the brutal guide at the
+  // ledger-derived stage: Approved (human editorial approval completed), with
+  // Not published.
+  await draftsSection.getByRole('button', { name: 'The Version You Told Last Time' }).click();
+  await expect(page.getByRole('heading', { name: 'The Version You Told Last Time' })).toBeVisible();
+  await expect(page.getByText('The Ultimate Guide to Managing So Many Stories That Even the Parrot Has Receipts')).toBeVisible();
+  await expect(page.getByText('Approved', { exact: true })).toBeVisible();
+  await expect(page.getByText('Not published', { exact: true })).toBeVisible();
+  await expect(page.getByText('Needs review', { exact: true })).toHaveCount(0);
+
+  // Satire acknowledgment gates the satire.
+  await expect(page.getByText('Your soul disconnects from Wi-Fi.')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Got it — show the satire' }).click();
+  await expect(page.getByText('Your soul disconnects from Wi-Fi.')).toBeVisible();
+
+  // Approved strings survive into the UI (spot checks; full fidelity is
+  // asserted by the domain suite).
+  await expect(page.getByRole('heading', { name: 'Chapter 7: Not Every Lie Is Gaslighting' })).toBeVisible();
+  await expect(page.getByText('“I want you to distrust your ability to know what happened.”')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Chapter 10: Memory Is Not a Courtroom Exhibit' })).toBeVisible();
+  await expect(page.getByText('Not remembering clearly does not prove deception.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Chapter 11: Your Body Is Not a Lie Detector' })).toBeVisible();
+  await expect(page.getByText('None of it diagnoses anything.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Chapter 12: Meet Echo' })).toBeVisible();
+  await expect(page.getByText('He merely provides randomized playback.')).toBeVisible();
+  await expect(page.getByText('Truth is not a coupon.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Reflection: How Many Made You Wince?' })).toBeVisible();
+
+  // No score/cutoff UI anywhere in the reader.
+  await expect(page.getByText('You scored')).toHaveCount(0);
+  await expect(page.locator('input[type="number"]')).toHaveCount(0);
+
+  // The recovery handoff opens the actual draft Recovery Guide in preview.
+  const flip = page.locator('main section:has(#flip-heading)');
+  await flip.getByRole('button', { name: /Open the recovery guide: Echo's Guide to Having Only One Version/ }).click();
+  await expect(page.getByRole('heading', { name: "Echo's Guide to Having Only One Version" })).toBeVisible();
+  await expect(page.getByText('truthfulness without using deception to control outcomes')).toBeVisible();
+  await expect(page.getByText('Approved', { exact: true })).toBeVisible();
+  await expect(page.getByText('Not published', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Stage 13: When Disclosure Could Be Unsafe' })).toBeVisible();
+  await expect(page.getByText('Needs review', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Honesty does not guarantee a good outcome.')).toBeVisible();
+  await expect(page.getByText('Correct it sooner.')).toBeVisible();
+  await expect(page.getByText('This may be the greatest accomplishment of your life.')).toBeVisible();
+
+  // The satirical counterpart hands back into the brutal reader (preview
+  // preserved because the brutal guide is still unpublished).
+  await page.getByRole('button', { name: /Open “The Version You Told Last Time”/ }).click();
+  await expect(page.getByRole('heading', { name: 'The Version You Told Last Time' })).toBeVisible();
+  await expect(page.getByText('Approved', { exact: true })).toBeVisible();
+
+  // Reading neither guide saves the pattern.
+  await expect(page.getByRole('button', { name: 'Save to My BodySignal' })).toHaveCount(0);
+  const storedLiar = await page.evaluate((key) => window.localStorage.getItem(key), SAVED_PATTERNS_KEY);
+  expect(storedLiar === null || !storedLiar.includes('chronic-liar')).toBeTruthy();
+
+  // Responsive spot-check at 320px: the long handbook titles wrap instead of
+  // overflowing (full responsive QA lives in the dedicated viewport test).
+  await page.setViewportSize({ width: 320, height: 568 });
+  const horizontalOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+  );
+  expect(horizontalOverflow).toBeFalsy();
+  await page.setViewportSize({ width: 1280, height: 720 });
+
+  // Back exits the reader reliably.
+  await page.getByRole('button', { name: 'Back to previous view' }).click();
+  await expect(page.getByRole('heading', { name: 'Patterns, guides, and what to do instead' })).toBeVisible();
+});
+
+test('save: aria-pressed toggle, optional private note, My BodySignal link-through, storage persisted', async ({ page }) => {
+  await goDynamics(page);
+  await page.getByRole('button', { name: 'The Self-Abandoner' }).first().click();
+  await expect(page.getByRole('heading', { name: 'The Self-Abandoner' }).first()).toBeVisible();
+  const saveButton = page.getByRole('button', { name: 'Save to My BodySignal' });
+  await expect(saveButton).toHaveAttribute('aria-pressed', 'false');
+  await page
+    .getByRole('button', { name: 'Add a private note (optional, saved only with the pattern)' })
+    .click();
+  await page.getByLabel('Private note (optional)').fill('Recognized this on Sunday night.');
+  await saveButton.click();
+  await expect(
+    page.getByText('Saved with your note. Only you can see it, on this device.'),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Saved — remove from My BodySignal' }),
+  ).toHaveAttribute('aria-pressed', 'true');
+
+  await (await mySpaceButton(page)).click();
+  const section = page.locator('section:has(#saved-patterns-heading)');
+  await expect(
+    section.getByRole('heading', { name: "Patterns I’m exploring" }),
+  ).toBeVisible();
+  await section.getByRole('button', { name: 'The Self-Abandoner' }).first().click();
+  await expect(
+    page.getByRole('heading', { name: 'The Self-Abandoner' }).first(),
+  ).toBeVisible();
+
+  const stored = await page.evaluate(
+    (key) => window.localStorage.getItem(key),
+    SAVED_PATTERNS_KEY,
+  );
+  expect(stored).toContain('self-abandoner');
+  expect(stored).toContain('Recognized this on Sunday night.');
+});
+
+test('search: unified search indexes pattern aliases and deep links into the detail view', async ({ page }) => {
+  const search = page.getByLabel('Search BodySignal');
+  await search.fill('self-erasing');
+  const options = page.getByRole('option');
+  await expect(options.first()).toContainText('The Self-Abandoner');
+  await expect(options.first()).toContainText('Pattern Dynamics');
+  await page.keyboard.press('Enter');
+  await expect(
+    page.getByRole('heading', { name: 'The Self-Abandoner' }).first(),
+  ).toBeVisible();
+});
+
+test('responsive QA at 320 / 390 / 768 / 1440 (overflow-checked, one section each)', async ({ page }) => {
+  // Four viewports, each re-entering Pattern Dynamics (and the grouped compact
+  // navigation costs one extra tap per entry). The work is unchanged; the run
+  // genuinely needs more than the 30s default.
+  test.setTimeout(150_000);
+  for (const { width, height } of viewports) {
+    await page.setViewportSize({ width, height });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, `no horizontal overflow at ${width}px`).toBeLessThanOrEqual(1);
+
+    if (width === 320) {
+      // Save flow at the smallest supported viewport (published seed record).
+      await goDynamics(page);
+      await page.getByRole('button', { name: 'The Self-Abandoner' }).first().click();
+      const saveButton = page.getByRole('button', { name: 'Save to My BodySignal' });
+      await saveButton.click();
+      await expect(
+        page.locator('main').getByText('Saved to My BodySignal'),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('button', { name: 'Saved — remove from My BodySignal' }),
+      ).toHaveAttribute('aria-pressed', 'true');
+      // The REAL long handbook must stay usable at the smallest viewport.
+      await goDynamics(page);
+      await page.locator('section:has(#editorial-drafts-heading)').getByRole('button', { name: 'Look What I Did For You' }).click();
+      await expect(page.getByRole('heading', { name: 'Look What I Did For You' })).toBeVisible();
+      await expect(page.getByRole('note', { name: 'Satire notice' })).toBeVisible();
+      await page.getByRole('button', { name: 'Got it — show the satire' }).click();
+      await expect(page.getByText('The bastard.')).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Reflection: How Many Made You Wince?' })).toBeVisible();
+    } else if (width === 390) {
+      await openPatternDetail(page, 'The Self-Abandoner');
+      await page.getByRole('tab', { name: 'Brutal' }).click();
+      await page.getByRole('button', { name: /Full Brutal Guide · satire/ }).first().click();
+      await expect(page.getByRole('note', { name: 'Satire notice' })).toBeVisible();
+    } else if (width === 768) {
+      // Reconciled 2026-10-16: The Avoider's runtime guide slots are
+      // intentionally empty until its editorial pair is reviewed (see the
+      // avoider-pair preview test); the published recovery reader opens from
+      // The Self-Abandoner.
+      await openPatternDetail(page, 'The Self-Abandoner');
+      await page.getByRole('tab', { name: 'Recovery' }).click();
+      await page.getByRole('button', { name: /Recovery guide/ }).first().click();
+      await expect(page.getByRole('heading', { name: 'Coming Back to Yourself' })).toBeVisible();
+      // Leave the Pattern Dynamics tab so the next viewport's goDynamics re-enters
+      // it fresh and the deep-guide view state does not survive the nav click.
+      await page
+        .getByRole('navigation', { name: 'Section navigation' })
+        .getByRole('button', { name: 'Home', exact: true })
+        .click();
+      await expect(
+        page.getByRole('heading', { name: 'What feels most important today?' }),
+      ).toBeVisible();
+    } else {
+      await openPatternDetail(page, 'Perfectionist');
+      // Guide mode persists across pattern navigation by design (the earlier
+      // viewport steps opened a recovery reader), so select the Understand
+      // tab explicitly before asserting its sections.
+      await page.getByRole('tab', { name: 'Understand' }).click();
+      await expect(
+        page.getByRole('heading', { name: 'What it may be trying to accomplish' }),
+      ).toBeVisible();
+      // Desktop long-form read of the real handbook, then a clean exit.
+      await goDynamics(page);
+      await page.locator('section:has(#editorial-drafts-heading)').getByRole('button', { name: 'Look What I Did For You' }).click();
+      await expect(page.getByRole('heading', { name: 'Look What I Did For You' })).toBeVisible();
+      await page.getByRole('button', { name: 'Back to previous view' }).click();
+      await expect(page.getByRole('heading', { name: 'Patterns, guides, and what to do instead' })).toBeVisible();
+    }
+  }
+});
+
+test('avoider pair: editorial preview shows Needs review, guides render, handoff works, nothing publishes or auto-saves', async ({ page }) => {
+  // The DEV Editorial drafts surface now lists the whole imported library (148
+  // manuscripts instead of 98), which pushes this end-to-end read past the
+  // default budget without changing a single assertion (measured 33s).
+  test.slow();
+  // Production-like unified search: the fifth unpublished pair never returns
+  // results, by slug, by title, or by body line.
+  const search = page.getByLabel('Search BodySignal');
+  const listbox = page.getByRole('listbox', { name: 'Search results' });
+  await search.fill('the phantom exit');
+  await expect(listbox).not.toContainText('The Phantom Exit');
+  await expect(listbox).not.toContainText('brutal-avoider-phantom-exit');
+  await search.fill('the door you can choose');
+  await expect(listbox).not.toContainText('The Door You Can Choose');
+  await expect(listbox).not.toContainText('recovery-avoider-door-you-can-choose');
+  await search.fill('Ick Factory');
+  await expect(listbox).not.toContainText('The Phantom Exit');
+  await search.fill('');
+  await goDynamics(page);
+
+  // The DEV editorial drafts section lists the brutal guide at the
+  // ledger-derived stage: Needs review, with Not published.
+  const draftsSection = page.locator('section:has(#editorial-drafts-heading)');
+  await draftsSection.getByRole('button', { name: 'The Phantom Exit' }).click();
+  await expect(page.getByRole('heading', { name: 'The Phantom Exit' })).toBeVisible();
+  await expect(page.getByText('How to Keep Every Escape Route Open and Leave the Relationship Before You Explain Yourself')).toBeVisible();
+  await expect(page.getByText('Needs review', { exact: true })).toBeVisible();
+  await expect(page.getByText('Not published', { exact: true })).toBeVisible();
+
+  // Satire acknowledgment gates the satire.
+  await expect(page.getByText('seventeen escape routes')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Got it — show the satire' }).click();
+  await expect(page.getByText('seventeen escape routes')).toBeVisible();
+
+  // Anchor beats survive into the UI (spot checks; full fidelity is asserted
+  // by the domain suite).
+  await expect(page.getByRole('heading', { name: 'Introduction: The House With the Door That Always Works' })).toBeVisible();
+  await expect(page.getByText('We are not going to fabricate your childhood because you took three hours to answer a text.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Chapter 3: The Ick Factory — Manufacturing a Case for Departure' })).toBeVisible();
+  await expect(page.getByText('The body is not a confession booth that opens whenever somebody says “attachment.”')).toBeVisible();
+  await expect(page.getByText('Due to unforeseen intimacy, the resident has passed away.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Appendix A: An Unscored Inspection of the Escape Routes' })).toBeVisible();
+  await expect(page.getByText('No score. No severity band.')).toBeVisible();
+
+  // No score/cutoff UI anywhere in the reader.
+  await expect(page.getByText('You scored')).toHaveCount(0);
+  await expect(page.locator('input[type="number"]')).toHaveCount(0);
+
+  // The recovery handoff opens the actual draft Recovery Guide in preview.
+  const flip = page.locator('main section:has(#flip-heading)');
+  await flip.getByRole('button', { name: /Open the recovery guide: The Door You Can Choose/ }).click();
+  await expect(page.getByRole('heading', { name: 'The Door You Can Choose' })).toBeVisible();
+  await expect(page.getByText('Choosing connection and distance with awareness, boundaries, communication, and accountability').first()).toBeVisible();
+  await expect(page.getByText('Needs review', { exact: true })).toBeVisible();
+  await expect(page.getByText('Not published', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Chapter 4: Give Space a Shape' })).toBeVisible();
+  await expect(page.getByText('The lens becomes harmful if every wish to leave is reinterpreted as proof that you secretly need to stay.')).toBeVisible();
+  await expect(page.getByText('Leaving can be the responsible decision.')).toBeVisible();
+  await expect(page.getByText('Keep the door. Let the decision be yours.')).toBeVisible();
+
+  // The recovery guide hands back into the brutal reader (preview preserved
+  // because the brutal guide is still unpublished).
+  await page.locator('main').getByRole('button', { name: 'Open “The Phantom Exit”' }).click();
+  await expect(page.getByRole('heading', { name: 'The Phantom Exit' })).toBeVisible();
+  await expect(page.getByText('Needs review', { exact: true })).toBeVisible();
+
+  // Reading neither guide saves the pattern.
+  await expect(page.getByRole('button', { name: 'Save to My BodySignal' })).toHaveCount(0);
+  const storedAvoider = await page.evaluate((key) => window.localStorage.getItem(key), SAVED_PATTERNS_KEY);
+  expect(storedAvoider === null || !storedAvoider.includes('avoider')).toBeTruthy();
+
+  // Back exits the reader reliably.
+  await page.getByRole('button', { name: 'Back to previous view' }).click();
+  await expect(page.getByRole('heading', { name: 'Patterns, guides, and what to do instead' })).toBeVisible();
+});

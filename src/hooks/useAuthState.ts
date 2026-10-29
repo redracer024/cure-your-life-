@@ -39,6 +39,42 @@ function getRedirectTo(): string {
   return `${origin}/?auth=recovery`;
 }
 
+// ---------------------------------------------------------------------------
+// Development/test identity bridge
+// ---------------------------------------------------------------------------
+// The browser suite must be able to verify the signed-in lifecycle (account
+// sync, logout, account switch) without a live Supabase project. A harness may
+// install `window.__bodysignalDevAuthUser` BEFORE the app boots; when it does,
+// the app treats that id as the resolved session instead of asking Supabase.
+//
+// Hard gates: a Vite development runtime AND an explicitly pre-installed global.
+// A normal dev session (no global) falls through to real Supabase auth, and a
+// production bundle never reads this at all.
+const DEV_AUTH_USER_GLOBAL = '__bodysignalDevAuthUser';
+const DEV_AUTH_EVENT = 'bodysignal:dev-auth-changed';
+
+function devAuthBridgeEnabled(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    if (!import.meta.env?.DEV) return false;
+  } catch {
+    return false;
+  }
+  return DEV_AUTH_USER_GLOBAL in window;
+}
+
+function readDevAuthUserId(): string | null {
+  if (typeof window === 'undefined') return null;
+  const value = (window as unknown as Record<string, unknown>)[DEV_AUTH_USER_GLOBAL];
+  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : null;
+}
+
+function setDevAuthUserId(userId: string | null): void {
+  if (typeof window === 'undefined') return;
+  (window as unknown as Record<string, unknown>)[DEV_AUTH_USER_GLOBAL] = userId;
+  window.dispatchEvent(new CustomEvent(DEV_AUTH_EVENT));
+}
+
 function resolveAuthStatus(user: AuthUser | null, resolved: boolean, mode: AuthMode | null): AuthStatus {
   if (!resolved) return 'resolving';
   if (user) return 'authenticated';
@@ -104,6 +140,20 @@ export function useAuthState(): AuthState {
       setAuthMessage('Supabase frontend env is missing. Check VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.');
       setAuthResolved(true);
       return;
+    }
+
+    // Dev/test bridge: a pre-installed identity replaces session resolution.
+    if (devAuthBridgeEnabled()) {
+      const applyBridge = () => {
+        const id = readDevAuthUserId();
+        setAuthUser(id ? { id } : null);
+        setAuthResolved(true);
+        setAuthStatus(id ? 'authenticated' : 'anonymous');
+      };
+      applyBridge();
+      (window as unknown as Record<string, unknown>).__bodysignalDevSetUser = (id: string | null) => setDevAuthUserId(id);
+      window.addEventListener(DEV_AUTH_EVENT, applyBridge);
+      return () => window.removeEventListener(DEV_AUTH_EVENT, applyBridge);
     }
 
     let alive = true;
@@ -276,6 +326,11 @@ export function useAuthState(): AuthState {
   };
 
   const handleLogout = async () => {
+    if (devAuthBridgeEnabled()) {
+      setDevAuthUserId(null);
+      setAuthMessage('Signed out.');
+      return;
+    }
     if (!supabase) return;
     setAuthLoading(true);
     try {

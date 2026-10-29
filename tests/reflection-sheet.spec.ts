@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { openSectionDestination } from './helpers/nav';
 
 const CATEGORY = 'Pelvic, Urinary & Reproductive';
 const AILMENT = 'Bedwetting / Nocturnal Enuresis';
@@ -13,8 +14,9 @@ async function dismissModals(page: Page) {
 async function openWorksheet(page: Page) {
   await dismissModals(page);
   // The app now opens on Home; choose the dictionary destination before picking
-  // the stable category and ailment controls.
-  await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('button', { name: 'Psychosomatic Dictionary' }).click();
+  // the stable category and ailment controls. The compact Section navigation is
+  // the visible model below the 2xl breakpoint, grouped into doors.
+  await openSectionDestination(page, 'Dictionary');
   await page.getByRole('button', { name: new RegExp(CATEGORY) }).first().click();
   await page.getByRole('button', { name: new RegExp(AILMENT) }).first().click();
   const btn = page.getByRole('button', { name: /Reflection Worksheet/i });
@@ -125,6 +127,6 @@ test('ailment reflection worksheet: grouped same-page answering, save, restore, 
   }
 
   // 7. The reflection appears in the Journal history.
-  await page.getByRole('button', { name: /journal/i }).click();
+  await openSectionDestination(page, 'Journal');
   await expect(page.getByText(`${AILMENT} — Reflections`)).toBeVisible();
 });

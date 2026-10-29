@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, BarChart3, BookOpen, RotateCcw, Save, ShieldQuestion } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BarChart3, BookOpen, Lock, RotateCcw, Save, ShieldQuestion } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useAssessmentEntitlement } from '../../hooks/useAssessmentEntitlement';
+import { getAssessmentDefinition } from '../../lib/assessments/registry';
 import { resolveListOwner } from '../../lib/storage/ownerScopedStorage';
 import { clearAttachmentResult, loadAttachmentResult, saveAttachmentResult } from '../../lib/storage/attachmentAssessmentStorage';
 import { listAttachmentSnapshots, saveAttachmentSnapshot } from '../../lib/storage/attachmentJourneyStorage';
@@ -63,6 +65,10 @@ const ScoreCard: React.FC<{ score: AttachmentDimensionScore }> = ({ score }) => 
 
 export const AttachmentAssessmentShell: React.FC<{ onNavigateSection?: (section: 'journey-across-time' | 'pairings' | 'attachment-event-reflection') => void }> = ({ onNavigateSection }) => {
   const auth = useAuth();
+  // Quick stays free; Deep follows the app's entitlement state (Assessment
+  // Platform §41). Scoring, snapshots, and Journey storage are untouched.
+  const entitlement = useAssessmentEntitlement();
+  const attachmentDefinition = getAssessmentDefinition('attachment-dynamics');
   const owner = useMemo(() => resolveListOwner(auth.authResolved, auth.authUser), [auth.authResolved, auth.authUser]);
   const [mode, setMode] = useState<AttachmentAssessmentMode | null>(null);
   const [includeCurrent, setIncludeCurrent] = useState(false);
@@ -195,7 +201,20 @@ export const AttachmentAssessmentShell: React.FC<{ onNavigateSection?: (section:
   return <section aria-labelledby="attachment-assessment-heading" className="space-y-6">
     <header className="space-y-4 rounded-[2rem] border border-white/10 bg-black/40 p-5 backdrop-blur-xl sm:p-7"><div className="flex items-center gap-2 text-cyan-300"><ShieldQuestion size={16} /><span className="text-[10px] font-mono uppercase tracking-[0.2em]">BodySignal self-reflection · {ATTACHMENT_ASSESSMENT_VERSION}</span></div><h2 id="attachment-assessment-heading" className="font-display text-2xl font-black tracking-tight text-slate-100 sm:text-3xl">Explore relationship patterns as dimensions</h2><p className="max-w-3xl text-sm leading-relaxed text-slate-300/80">{ATTACHMENT_ASSESSMENT_NOTICE}</p></header>
 
-    {!result && !mode && <div className="grid gap-4 md:grid-cols-2">{(['quick', 'deep'] as const).map((choice) => <button key={choice} type="button" onClick={() => { setMode(choice); setStepIndex(0); setResponses({}); setResult(null); }} className="min-h-28 rounded-2xl border border-white/10 bg-black/35 p-5 text-left transition hover:border-cyan-300/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/70"><span className="text-lg font-bold capitalize text-slate-100">{choice === 'quick' ? 'Quick reflection' : 'Deep reflection'}</span><span className="mt-2 block text-xs leading-relaxed text-slate-400">{choice === 'quick' ? '20 scored prompts plus required context checks.' : `36 scored prompts, or 46 with the optional current-relationship band, plus required context and optional recent-event reflection.`}</span></button>)}</div>}
+    {!result && !mode && <div className="grid gap-4 md:grid-cols-2">{(['quick', 'deep'] as const).map((choice) => {
+      const decision = entitlement.decideTier(attachmentDefinition, choice);
+      const locked = !decision.allowed;
+      return (
+        <div key={choice} className="min-h-28 rounded-2xl border border-white/10 bg-black/35 p-5">
+          <button type="button" onClick={() => { if (locked) { entitlement.requestDeepAccess(); return; } setMode(choice); setStepIndex(0); setResponses({}); setResult(null); }} className="w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/70">
+            <span className="inline-flex items-center gap-2 text-lg font-bold capitalize text-slate-100">{choice === 'quick' ? 'Quick reflection' : 'Deep reflection'}{locked && <Lock size={15} aria-label="Premium" className="text-violet-300" />}</span>
+            <span className="mt-2 block text-xs leading-relaxed text-slate-400">{choice === 'quick' ? '20 scored prompts plus required context checks.' : `36 scored prompts, or 46 with the optional current-relationship band, plus required context and optional recent-event reflection.`}</span>
+          </button>
+          <p className="mt-2 text-[10px] uppercase tracking-wider text-slate-500">{choice === 'quick' ? 'Quick · Free' : 'Deep · Premium'}</p>
+          {locked && <p className="mt-1 text-[11px] leading-relaxed text-slate-400">Deep is part of Premium — more situations and finer distinctions. Quick stays free and is still a real starting point.</p>}
+        </div>
+      );
+    })}</div>}
 
     {mode && !result && stepIndex === 0 && <div className="space-y-4 rounded-2xl border border-cyan-300/20 bg-cyan-300/[0.04] p-5"><h3 className="text-base font-semibold text-slate-100">Before the scored questions</h3><p className="text-sm leading-relaxed text-slate-300">{ATTACHMENT_BASELINE_GUIDANCE}</p><p className="text-xs leading-relaxed text-slate-400">Response scale: 1 = Not at all like me · 2 = Slightly like me · 3 = Somewhat like me · 4 = Mostly like me · 5 = Very much like me. These items are original BodySignal prompts, not official items from ECR, ECR-R, ECR-RS, or another published questionnaire.</p>{mode === 'deep' && <div className="space-y-3 border-t border-white/10 pt-4"><label className="flex min-h-11 items-start gap-3 text-sm leading-relaxed text-slate-300"><input type="checkbox" checked={includeCurrent} onChange={(event) => setIncludeCurrent(event.target.checked)} className="mt-1 h-4 w-4 accent-cyan-400" />Include optional current-relationship questions (10 prompts), kept separate from the general pattern.</label>{includeCurrent && <><label className="block space-y-1 text-xs text-slate-400"><span>Optional local relationship label</span><input value={targetLabel} onChange={(event) => setTargetLabel(event.target.value)} maxLength={60} placeholder="For example, Partner A" className="min-h-11 w-full rounded-xl border border-white/10 bg-black/40 px-3 text-sm text-slate-100" /></label><p className="text-xs text-slate-500">Only a current romantic partner can be selected for this band. Do not include identifying details you do not want stored locally.</p></>}</div>}<button type="button" onClick={() => setStepIndex(1)} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-cyan-700 px-4 text-xs font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/70">Begin <ArrowRight size={15} /></button></div>}
 

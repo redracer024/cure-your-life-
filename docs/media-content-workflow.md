@@ -63,3 +63,40 @@ The `r2.dev` domain is the current public development origin. A custom media dom
 2. Add a new entry to `src/data/mediaCatalog.ts`
 3. Use the appropriate viewer component (`VideoPlayer`, `AudioPlayer`, `SlideViewer`, or `MediaResourceCard`)
 4. Ensure the media entry is linked to the correct screen or entity
+
+## Pattern Explainer Cartoons
+
+The short cartoon that opens a pattern page is not catalog media. It has its own
+registry — `src/data/patternCartoons.ts` — because it is the opposite kind of
+asset from a ratio-compared micro-video or a remembered long-form track: one
+file, one ratio, a hard **15-second cap**, and nothing to remember.
+
+- Rendered by `src/components/patterns/PatternCartoon.tsx`, mounted at the very
+  top of the pattern page (above the title), never autoplayed, native controls.
+- Keyed by **canonical pattern id**, never by filename or folder name.
+- Uploads so far land at `video/<Clip Folder>/cartoon/<Clip Folder>
+  .mp4` (note the space before the extension), except the Boundary-Less One
+  clip, which was uploaded without the trailing space. That layout is observed,
+  not enforced — the registry stores the exact URL, so a differently named
+  object only needs its own URL.
+
+### Adding a clip
+
+1. Upload it to `video/<Clip Folder>/cartoon/`
+2. Add one entry to `PATTERN_CARTOONS` with the **exact** object URL, the
+   measured `durationSeconds`, `width` and `height`, and a one-sentence
+   description (used as the clip's accessible name)
+3. Measure with `ffprobe -v error -select_streams v:0 -show_entries
+   stream=width,height,duration -of default=noprint_wrappers=1 <url>` rather
+   than trusting the filename or the player
+4. Verify: `npx tsx scripts/verify-pattern-cartoons.ts` (reachable, `video/mp4`,
+   seekable) and `npx tsx tests/pattern-cartoons.ts` (registry rules, cap,
+   catalog resolution)
+
+### Why URLs are written out in full
+
+The public `r2.dev` development origin has bucket listing disabled: `?list-type=2`
+answers 404 and there is no directory index. Nothing in this repo can enumerate
+the bucket, so each clip's URL is recorded exactly as uploaded rather than
+assembled from a naming convention that has only ever been observed once. An
+entry whose URL has not been seen cannot be verified, so it is not added.

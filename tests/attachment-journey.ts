@@ -14,6 +14,7 @@ import { clearCurrentSignal, createDefaultSignal, loadCurrentSignal, saveCurrent
 import { clearProfileData } from '../src/lib/profile/profileStorage';
 import { clearOnboardingData } from '../src/lib/profile/onboarding';
 import { clearFeedbackData } from '../src/lib/profile/feedbackStorage';
+import { clearSavedPatternData } from '../src/lib/patterns/savedPatternStorage';
 import type { StorageOwner } from '../src/lib/storage/ownerScopedStorage';
 import type { AttachmentEventRecord } from '../src/types/attachment';
 import type { AttachmentResponse } from '../src/types/attachment';
@@ -153,7 +154,9 @@ await (async () => {
     clearPractices: () => 'cleared',
     clearProfile: (targetOwner) => clearProfileData(targetOwner, storage),
     clearOnboarding: (targetOwner) => clearOnboardingData(targetOwner, storage),
+    clearSetup: () => 'cleared',
     clearFeedback: (targetOwner) => clearFeedbackData(targetOwner, storage),
+    clearSavedPatterns: (targetOwner) => clearSavedPatternData(targetOwner, storage),
     signOut: async () => {},
     getCurrentUserId: () => 'someone-else',
   });

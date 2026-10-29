@@ -7,18 +7,24 @@ export const AppHeader: React.FC = () => {
     return (
         <>
             {/* Medical Disclaimer */}
-            <div className="bg-red-950/20 border border-red-500/25 p-4 md:px-5 rounded-2xl text-xs text-red-200 relative overflow-hidden backdrop-blur-md mb-2 shrink-0 w-full">
+            {/* Safety copy is never trimmed — only tightened. On a narrow phone the
+                banner wrapped to five lines and cost more of the first screen than
+                the hero did, so its type and leading step down below sm. */}
+            <div className="bg-red-950/20 border border-red-500/25 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl text-[11px] sm:text-xs text-red-200 relative overflow-hidden backdrop-blur-md mb-1 shrink-0 w-full">
                 <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-red-500" />
                 <div className="flex gap-3 items-start">
                     <AlertOctagon className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-                    <p className="leading-7 font-sans text-slate-400">
+                    <p className="leading-5 sm:leading-6 font-sans text-slate-400">
                         Educational reflection only. Not a diagnosis. Never stop or change prescribed medication without consulting your doctor.
                     </p>
                 </div>
             </div>
 
-            {/* Header — diagnostic pass: literal CodePen reproduction centered on page */}
-            <div className="relative w-full h-screen">
+            {/* Dictionary hero. This used to be `h-screen`: a full-viewport poster
+                that pushed every usable symptom category below the fold. It is now
+                a compact band — the reveal animation still owns the centre, but the
+                page starts being a dictionary immediately. */}
+            <div className="relative w-full min-h-[6rem] overflow-hidden md:min-h-[9rem]">
             <SplitRevealHeading
                 title="BodySignal"
                 reveal="EXPLORE THE WHOLE PATTERN"
@@ -45,7 +51,7 @@ export const SearchCommandBar: React.FC<SearchCommandBarProps> = ({
     if (selectedCategory) return null;
 
     return (
-        <div className="w-full max-w-4xl mx-auto mt-4 mb-6">
+        <div className="w-full max-w-4xl mx-auto mt-2 mb-3">
             <form
                 onSubmit={(e) => {
                     e.preventDefault();

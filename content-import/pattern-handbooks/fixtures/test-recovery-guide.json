@@ -1,0 +1,31 @@
+{
+  "contentType": "recovery-guide",
+  "id": "test-recovery-guide",
+  "slug": "test-recovery-guide",
+  "title": "Test Recovery Guide (Fixture)",
+  "subtitle": "Architecture fixture — never published",
+  "patternIds": ["avoider", "stonewaller"],
+  "animalId": "animal-hedgehog",
+  "coreTheme": "Proving that recovery guides validate, pair, and stay unpublished",
+  "version": "fixture-1",
+  "sourceNote": "Hand-authored fixture for the handbook import validator. Not editorial content.",
+  "relatedGuideIds": ["test-brutal-guide"],
+  "relatedPracticeIds": ["practice-ask-for-space-clearly"],
+  "relatedToolIds": ["journal"],
+  "sections": [
+    {
+      "id": "recognition",
+      "heading": "Recognition",
+      "arcStage": "recognition",
+      "epistemicLabel": "recovery-narrative",
+      "paragraphs": ["A fixture section proving that arc stages and epistemic labels survive parsing."]
+    },
+    {
+      "id": "setback",
+      "heading": "Setback",
+      "arcStage": "setback",
+      "epistemicLabel": "recovery-narrative",
+      "paragraphs": ["Setbacks are part of recovery, so even the fixture has one."]
+    }
+  ]
+}

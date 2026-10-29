@@ -193,6 +193,18 @@ export const PRACTICE_STEP_TYPES = [
 ] as const;
 export type PracticeStepType = (typeof PRACTICE_STEP_TYPES)[number];
 
+/**
+ * Step types whose `durationSeconds` is a window for DOING something (sitting
+ * with a sensation, breathing, pausing). Every other type carries a duration as
+ * a reading-pace estimate only — the guided player must not present that as a
+ * countdown to perform, which read as "approach someone for thirty seconds".
+ */
+export const PACED_PRACTICE_STEP_TYPES = ['pause', 'breath', 'body-check'] as const;
+
+export function isPacedPracticeStep(type: PracticeStepType): boolean {
+  return (PACED_PRACTICE_STEP_TYPES as readonly PracticeStepType[]).includes(type);
+}
+
 export const PRACTICE_STEP_TYPE_LABELS: Record<PracticeStepType, string> = {
   instruction: 'Instruction',
   breath: 'Breath',

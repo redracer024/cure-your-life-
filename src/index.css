@@ -149,17 +149,11 @@ html, body {
   transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Visual alphabetical ordering for the category grid.
-   Current data order is preserved; the cards render as: All, Back, Chest, General, Head, Limbs, Metabolic, Skin, Stomach. */
-.category-card:nth-child(1) { order: 1; } /* All */
-.category-card:nth-child(8) { order: 2; } /* Back & Shoulders */
-.category-card:nth-child(6) { order: 3; } /* Chest & Breathing */
-.category-card:nth-child(4) { order: 4; } /* General & Energy */
-.category-card:nth-child(3) { order: 5; } /* Head & Neck */
-.category-card:nth-child(9) { order: 6; } /* Limbs & Joints */
-.category-card:nth-child(2) { order: 7; } /* Metabolic & Endocrine */
-.category-card:nth-child(7) { order: 8; } /* Skin & Sleep */
-.category-card:nth-child(5) { order: 9; } /* Stomach & Gut */
+/* NOTE: the alphabetical display order of the category cards used to live here as
+   `.category-card:nth-child(n) { order }`. It was removed: the compact "All" row
+   is no longer a sibling card in the same grid, and a positional rule cannot see
+   that, so the "All" row was sinking below every category on mobile. Display
+   order is now expressed in `CategoryGrid` itself, where the data is. */
 
 .category-card:hover {
   transform: translateY(-6px) scale(1.015);
@@ -433,7 +427,10 @@ body {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  font-size: 96px;
+  /* The brand word is set inside a fixed-height band. A flat 96px overflowed a
+     phone viewport (the word was clipped on both sides) and overran the band
+     vertically; the clamp keeps it whole from 320px up to the full size. */
+  font-size: clamp(2.75rem, 7.5vw + 1rem, 6rem);
   color: transparent;
   font-family: Oswald, sans-serif;
   font-weight: 700;

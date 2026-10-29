@@ -5,13 +5,21 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
-    "prebuild": "npm run verify:attachment-copy",
+    "prebuild": "npm run verify:attachment-copy && npm run verify:pattern-copy && npm run test:sync",
     "build": "vite build && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
     "start": "node dist/server.cjs",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "verify:attachment-copy": "tsx tests/attachment-copy-integrity.ts",
     "verify:attachment-items": "tsx tests/attachment-assessment-item-integrity.ts",
+    "verify:pattern-copy": "tsx tests/pattern-copy-integrity.ts",
+    "verify:pattern-drafts": "tsx tests/pattern-editorial-status.ts",
+    "test:sync": "tsx tests/cross-device-state.ts && tsx tests/account-sync.ts && tsx tests/account-sync-session.ts",
+    "audit:guide-links": "tsx scripts/audit-guide-section-links.ts",
+    "verify:assessment-leak": "tsx scripts/verify-assessment-leak.ts",
+    "verify:question-leak": "tsx scripts/verify-reflection-question-leak.ts",
+    "verify:guide-links": "tsx tests/guide-section-links.ts",
+    "promote:pattern-handbook": "tsx scripts/promote-pattern-handbook.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

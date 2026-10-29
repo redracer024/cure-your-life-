@@ -1,3 +1,5 @@
+import type { MediaProgressPolicy } from './progressPolicy';
+
 export type MediaResourceType = 'audio' | 'video' | 'slides' | 'pdf';
 
 export interface BaseMediaResource {
@@ -9,6 +11,16 @@ export interface BaseMediaResource {
   sourceLabel?: string;
   relatedEntityType?: string;
   relatedEntityId?: string;
+  /**
+   * Decorative media (short loops, ambience) never persists account progress,
+   * however often it is played. Meaningful long-form media leaves this unset.
+   */
+  decorative?: boolean;
+  /**
+   * Explicit progress policy for this asset. When set it beats every heuristic;
+   * see `lib/media/progressPolicy` for the resolution order and semantics.
+   */
+  progressPolicy?: MediaProgressPolicy;
 }
 
 export interface AudioResource extends BaseMediaResource {

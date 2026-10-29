@@ -11,6 +11,7 @@ import { perfectionistPattern } from './strategies/perfectionist';
 import { entangledOnePattern } from './core/entangled-one';
 import { shameBearerPattern } from './core/shame-bearer';
 import { overResponsibleOnePattern } from './strategies/over-responsible-one';
+import { peoplePleaserPattern } from './strategies/people-pleaser';
 import { avoidantOnePattern } from './core/avoidant-one';
 import { angerShieldPattern } from './strategies/anger-shield';
 import { hypervigilantOnePattern } from './core/hypervigilant-one';
@@ -28,6 +29,7 @@ export const PATTERNS_DATA: PatternEntry[] = [
   entangledOnePattern,
   shameBearerPattern,
   overResponsibleOnePattern,
+  peoplePleaserPattern,
   avoidantOnePattern,
   angerShieldPattern,
   hypervigilantOnePattern,

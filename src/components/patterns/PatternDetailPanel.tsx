@@ -194,6 +194,7 @@ const openAndScrollToSection = (sectionKey: Section) => {
           audioOverviews={pattern.audioOverviews}
           patternName={pattern.name}
           color={pattern.color}
+          patternId={pattern.id}
         />
       )}
 
@@ -461,15 +462,17 @@ const ProfilesContent: React.FC<{ pattern: PatternEntry }> = ({ pattern }) => {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2" role="tablist" aria-label="Explanation tone">
         {(['serious', 'witty', 'brutal'] as const).map(tone => (
           <button
             key={tone}
             onClick={() => setActiveTone(tone)}
-            className={`px-3 py-1.5 text-[10px] font-mono font-black uppercase tracking-widest rounded-lg transition-all cursor-pointer ${
+            role="tab"
+            aria-selected={activeTone === tone}
+            className={`min-h-11 px-4 text-[11px] font-mono font-black uppercase tracking-widest rounded-lg transition-all cursor-pointer ${
               activeTone === tone
-                ? 'bg-white/10 text-white border border-white/10'
-                : 'text-slate-500 hover:text-slate-300 border border-transparent'
+                ? 'bg-white/10 text-white border border-indigo-400/40'
+                : 'text-slate-400 hover:text-slate-200 border border-white/10'
             }`}
           >
             {tone}

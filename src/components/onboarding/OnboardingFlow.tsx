@@ -2,42 +2,51 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { TabType } from '../../hooks/useDictionaryNavigation';
 import { useProfile, notifyProfileUpdated } from '../../hooks/useProfile';
-import {
-  FOCUS_AREA_IDS,
-  FOCUS_AREA_LABELS,
-  ONBOARDING_GOAL_IDS,
-  ONBOARDING_GOAL_LABELS,
-  PREFERRED_NAME_MAX_LENGTH,
-  validatePreferredName,
-  type FocusAreaId,
-  type OnboardingGoalId,
-} from '../../lib/profile/userProfile';
+import { validatePreferredName, PREFERRED_NAME_MAX_LENGTH } from '../../lib/profile/userProfile';
 import {
   ONBOARDING_DESTINATIONS,
+  ENTRY_TO_DESTINATION,
+  bucketsToProfileSelections,
   completeOnboarding,
   restartOnboarding,
   saveOnboardingDraft,
   skipOnboarding,
-  suggestedDestinations,
-  type OnboardingDestinationId,
+  type OnboardingBucketId,
 } from '../../lib/profile/onboarding';
+import {
+  HOME_ENTRIES,
+  HOME_ENTRY_ORDER,
+  HOME_FOCUS_AREAS,
+  HOME_FOCUS_EXPLORE_DEFINITION,
+  type HomeEntryId,
+  type HomeFocusAreaId,
+} from '../../lib/profile/homeLayout';
+import { applyHomePersonalization } from '../../lib/profile/homePreferencesStorage';
+import { markSetupCompleted, markSetupSkipped } from '../../lib/profile/setupState';
+import { requestAccountSync } from '../../lib/sync/syncSignal';
 
-const TOTAL_STEPS = 5;
+// Two screens, by design. The v1 flow asked five questions across five screens
+// and repeated the same categorisation twice ("what brought you here?" and
+// "what feels most important right now?"). Setup now asks what matters (with
+// copy that teaches the concepts rather than testing vocabulary) and where to
+// start, and nothing else.
+const TOTAL_STEPS = 2;
+const BUCKET_LIMIT = 4;
 
 interface OnboardingFlowProps {
   onNavigate: (tab: TabType) => void;
 }
 
-const GOAL_CHECK_LIMIT = 4;
-const FOCUS_CHECK_LIMIT = 4;
+function isFocusArea(bucket: OnboardingBucketId): bucket is HomeFocusAreaId {
+  return bucket !== 'explore';
+}
 
 export function OnboardingFlow({ onNavigate }: OnboardingFlowProps) {
   const { owner, onboardingResult } = useProfile();
   const [step, setStep] = useState(1);
   const [name, setName] = useState('');
-  const [goals, setGoals] = useState<OnboardingGoalId[]>([]);
-  const [focus, setFocus] = useState<FocusAreaId[]>([]);
-  const [destination, setDestination] = useState<OnboardingDestinationId>('home');
+  const [buckets, setBuckets] = useState<OnboardingBucketId[]>([]);
+  const [entry, setEntry] = useState<HomeEntryId>('home');
   const [nameError, setNameError] = useState<string | null>(null);
   const [limitNotice, setLimitNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -49,15 +58,21 @@ export function OnboardingFlow({ onNavigate }: OnboardingFlowProps) {
   useEffect(() => {
     if (restoredRef.current || !onboardingResult || onboardingResult.status !== 'ok') return;
     restoredRef.current = true;
-    const state = onboardingResult.value;
-    const draft = state.draft;
+    const draft = onboardingResult.value.draft;
     const hasDraft = Boolean(draft.preferredName || draft.primaryGoals.length > 0 || draft.currentFocus.length > 0);
-    if (hasDraft || state.currentStep > 1) {
+    if (hasDraft) {
       setName(draft.preferredName);
-      setGoals([...draft.primaryGoals]);
-      setFocus([...draft.currentFocus]);
-      setDestination(draft.initialPath ?? 'home');
-      setStep(Math.min(Math.max(state.currentStep, 1), TOTAL_STEPS - 1));
+      // Reverse-map the saved v1 goals/focus onto the v2 buckets so a draft
+      // written by either flow resumes with the right boxes ticked.
+      const restored: OnboardingBucketId[] = [];
+      if (draft.currentFocus.includes('body-symptoms') || draft.primaryGoals.includes('understand-body')) restored.push('body');
+      if (draft.currentFocus.includes('relationships') || draft.currentFocus.includes('attachment') || draft.primaryGoals.includes('understand-relationships')) restored.push('relationships');
+      if (draft.currentFocus.includes('stress-overwhelm') || draft.currentFocus.includes('emotional-regulation')) restored.push('stress-emotions');
+      if (draft.currentFocus.includes('repeating-patterns') || draft.primaryGoals.includes('understand-repeating-patterns')) restored.push('patterns');
+      setBuckets(restored.length > 0 ? restored : ['explore']);
+      const path = draft.initialPath;
+      const match = path ? (Object.entries(ENTRY_TO_DESTINATION).find(([, destination]) => destination === path)?.[0] as HomeEntryId | undefined) : undefined;
+      setEntry(match ?? 'home');
       setResumed(true);
     }
   }, [onboardingResult]);
@@ -66,7 +81,7 @@ export function OnboardingFlow({ onNavigate }: OnboardingFlowProps) {
     headingRef.current?.focus();
   }, [step]);
 
-  const suggestions = useMemo(() => suggestedDestinations({ primaryGoals: goals, currentFocus: focus }), [goals, focus]);
+  const mapping = useMemo(() => bucketsToProfileSelections(buckets), [buckets]);
 
   if (!owner) {
     return (
@@ -76,14 +91,28 @@ export function OnboardingFlow({ onNavigate }: OnboardingFlowProps) {
     );
   }
 
-  const saveDraft = async (nextStep: number, patch: { preferredName?: string; primaryGoals?: OnboardingGoalId[]; currentFocus?: FocusAreaId[]; initialPath?: OnboardingDestinationId }) => {
-    const result = saveOnboardingDraft(owner, { step: nextStep, ...patch });
-    return result.status === 'ok' || result.status === 'missing' || result.status === 'unavailable';
+  const toggleBucket = (bucket: OnboardingBucketId) => {
+    setLimitNotice(null);
+    if (buckets.includes(bucket)) {
+      setBuckets(buckets.filter((entry2) => entry2 !== bucket));
+      return;
+    }
+    // "Just let me explore" is a statement about not knowing: it is exclusive.
+    if (bucket === 'explore') {
+      setBuckets(['explore']);
+      return;
+    }
+    const withoutExplore = buckets.filter((entry2) => entry2 !== 'explore');
+    if (withoutExplore.length >= BUCKET_LIMIT) {
+      setLimitNotice(`Pick up to ${BUCKET_LIMIT}. Unselect one first.`);
+      return;
+    }
+    setBuckets([...withoutExplore, bucket]);
   };
 
   const goNext = async () => {
     if (busy) return;
-    if (step === 2) {
+    if (step === 1) {
       const checked = validatePreferredName(name);
       if (checked.ok === false) {
         setNameError(checked.error);
@@ -91,96 +120,61 @@ export function OnboardingFlow({ onNavigate }: OnboardingFlowProps) {
       }
       setNameError(null);
       setBusy(true);
-      await saveDraft(3, { preferredName: checked.value });
-      setBusy(false);
-      setStep(3);
-      return;
-    }
-    if (step === 3) {
-      setBusy(true);
-      await saveDraft(4, { primaryGoals: goals });
-      setBusy(false);
-      setStep(4);
-      return;
-    }
-    if (step === 4) {
-      setBusy(true);
-      await saveDraft(5, { currentFocus: focus });
-      setBusy(false);
-      setStep(5);
-      return;
-    }
-    if (step === 5) {
-      setBusy(true);
-      const result = completeOnboarding(owner, {
-        preferredName: name,
-        primaryGoals: goals,
-        currentFocus: focus,
-        initialPath: destination,
+      saveOnboardingDraft(owner, {
+        step: 2,
+        preferredName: checked.value,
+        primaryGoals: mapping.primaryGoals,
+        currentFocus: mapping.currentFocus,
       });
       setBusy(false);
-      if (result.status === 'ok' || result.status === 'missing' || result.status === 'unavailable') {
-        notifyProfileUpdated();
-        const route = ONBOARDING_DESTINATIONS[destination].route;
-        onNavigate(route === 'home' ? 'home' : (route as TabType));
-      }
+      setStep(2);
+      return;
+    }
+    setBusy(true);
+    const destination = ENTRY_TO_DESTINATION[entry];
+    const result = completeOnboarding(owner, {
+      preferredName: name,
+      primaryGoals: mapping.primaryGoals,
+      currentFocus: mapping.currentFocus,
+      initialPath: destination,
+    });
+    // The v2 focus areas are what Home actually reorders from.
+    const personalization = applyHomePersonalization(owner, { focusAreas: buckets.filter(isFocusArea), preferredEntry: entry });
+    // Account-level setup completion: this is what stops a second device from
+    // offering first-run setup after the same account already finished here.
+    // It is separate from the profile on purpose — no profile field is uploaded.
+    const setup = result.status === 'ok' ? markSetupCompleted(owner) : null;
+    // A local choice uploads on its own signal; nothing here waits on the network.
+    if (personalization.status === 'ok' || setup?.status === 'ok') requestAccountSync();
+    setBusy(false);
+    if (result.status === 'ok' || result.status === 'missing' || result.status === 'unavailable') {
+      notifyProfileUpdated();
+      const route = ONBOARDING_DESTINATIONS[destination].route;
+      onNavigate(route === 'home' ? 'home' : (route as TabType));
     }
   };
 
-  const goBack = async () => {
-    if (step <= 1) return;
-    setStep(step - 1);
-  };
-
-  const handleSkip = async () => {
+  const handleSkip = () => {
     if (busy) return;
     setBusy(true);
     skipOnboarding(owner);
+    // A skip is a decision, not an absence of one: record it at account level so
+    // the first-run offer does not reappear on another device.
+    markSetupSkipped(owner);
+    requestAccountSync();
     notifyProfileUpdated();
     setBusy(false);
     onNavigate('home');
   };
 
-  const handleStartOver = async () => {
-    if (busy) return;
-    setBusy(true);
+  const handleStartOver = () => {
     restartOnboarding(owner);
-    setBusy(false);
     setName('');
-    setGoals([]);
-    setFocus([]);
-    setDestination('home');
+    setBuckets([]);
+    setEntry('home');
     setStep(1);
     setResumed(false);
     restoredRef.current = true;
-  };
-
-  const toggleGoal = (goal: OnboardingGoalId) => {
-    if (goals.includes(goal)) {
-      setGoals(goals.filter((entry) => entry !== goal));
-      setLimitNotice(null);
-      return;
-    }
-    if (goals.length >= GOAL_CHECK_LIMIT) {
-      setLimitNotice(`You can pick up to ${GOAL_CHECK_LIMIT} goals. Unselect one first.`);
-      return;
-    }
-    setLimitNotice(null);
-    setGoals([...goals, goal]);
-  };
-
-  const toggleFocus = (entry: FocusAreaId) => {
-    if (focus.includes(entry)) {
-      setFocus(focus.filter((existing) => existing !== entry));
-      setLimitNotice(null);
-      return;
-    }
-    if (focus.length >= FOCUS_CHECK_LIMIT) {
-      setLimitNotice(`You can pick up to ${FOCUS_CHECK_LIMIT} focus areas. Unselect one first.`);
-      return;
-    }
-    setLimitNotice(null);
-    setFocus([...focus, entry]);
   };
 
   return (
@@ -194,8 +188,8 @@ export function OnboardingFlow({ onNavigate }: OnboardingFlowProps) {
           {Array.from({ length: TOTAL_STEPS }, (_, index) => {
             const number = index + 1;
             return (
-              <li key={number} aria-current={number === step ? 'step' : undefined} className="flex items-center gap-1.5">
-                <span className={`inline-block h-2 w-8 rounded-full ${number === step ? 'bg-cyan-300' : number < step ? 'bg-cyan-800' : 'bg-white/15'}`} />
+              <li key={number} aria-current={number === step ? 'step' : undefined}>
+                <span className={`inline-block h-2 w-12 rounded-full ${number === step ? 'bg-cyan-300' : number < step ? 'bg-cyan-800' : 'bg-white/15'}`} />
                 <span className="sr-only">{number === step ? `Current step ${number}` : number < step ? `Completed step ${number}` : `Step ${number}`}</span>
               </li>
             );
@@ -205,7 +199,7 @@ export function OnboardingFlow({ onNavigate }: OnboardingFlowProps) {
 
       {resumed && step === 1 && (
         <div className="rounded-xl border border-cyan-300/20 bg-cyan-300/[0.04] p-4 text-sm text-slate-200">
-          <p>You have an unfinished setup saved on this device. Continue where you left off, or start over.</p>
+          <p>You have an unfinished setup saved on this device. Your previous answers are filled in — or start over.</p>
           <button type="button" onClick={handleStartOver} className="mt-3 min-h-11 rounded-xl border border-white/15 px-4 text-xs font-bold uppercase tracking-wider text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
             Start over
           </button>
@@ -214,101 +208,66 @@ export function OnboardingFlow({ onNavigate }: OnboardingFlowProps) {
 
       {step === 1 && (
         <section aria-labelledby="onboarding-step-heading" className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-7">
-          <h1 ref={headingRef} id="onboarding-step-heading" tabIndex={-1} className="text-2xl font-black uppercase text-white sm:text-3xl">Welcome to BodySignal</h1>
+          <h1 ref={headingRef} id="onboarding-step-heading" tabIndex={-1} className="text-2xl font-black uppercase text-white sm:text-3xl">What feels most important to you?</h1>
           <p className="text-sm leading-relaxed text-slate-300">
-            BodySignal helps you explore patterns across body, thoughts, relationships, and behavior — without treating every connection as a diagnosis.
+            This only changes the order of things on Home — never what you can reach. Pick up to {BUCKET_LIMIT}, or let BodySignal just show you around.
           </p>
-          <p className="text-sm leading-relaxed text-slate-400">
-            Five short questions, about a minute. Everything you answer is optional and stored only on this device. You can change or erase it later in “About me”.
-          </p>
-          <div className="flex flex-wrap gap-2 pt-2">
-            <button type="button" onClick={() => setStep(2)} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-cyan-800 px-5 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
-              Get started <ArrowRight size={16} aria-hidden="true" />
-            </button>
-            <button type="button" onClick={handleSkip} className="inline-flex min-h-11 items-center rounded-xl border border-white/15 px-4 text-sm text-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
-              Skip for now
-            </button>
-          </div>
-        </section>
-      )}
-
-      {step === 2 && (
-        <section aria-labelledby="onboarding-step-heading" className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-7">
-          <h1 ref={headingRef} id="onboarding-step-heading" tabIndex={-1} className="text-2xl font-black uppercase text-white sm:text-3xl">What should BodySignal call you?</h1>
-          <p className="text-sm text-slate-400">Optional. A first name or nickname works. This is never taken from your email.</p>
+          <fieldset className="space-y-3">
+            <legend className="sr-only">What feels most important</legend>
+            {[HOME_FOCUS_AREAS.body, HOME_FOCUS_AREAS.relationships, HOME_FOCUS_AREAS['stress-emotions'], HOME_FOCUS_AREAS.patterns, HOME_FOCUS_EXPLORE_DEFINITION].map((definition) => {
+              const bucket = definition.id as OnboardingBucketId;
+              const selected = buckets.includes(bucket);
+              return (
+                <label key={definition.id} className={`flex cursor-pointer items-start gap-3 rounded-xl border px-3 py-3 text-sm text-slate-200 transition-colors focus-within:ring-2 focus-within:ring-cyan-300 ${selected ? 'border-cyan-300/40 bg-cyan-300/[0.06]' : 'border-white/10 hover:bg-white/5'}`}>
+                  {/* The accessible name is the bucket label alone. Without this the
+                      wrapping copy (which mentions "relationships" inside the body &
+                      symptoms blurb) would leak into the control's name. */}
+                  <input type="checkbox" aria-label={definition.label} checked={selected} onChange={() => toggleBucket(bucket)} className="mt-1 h-4 w-4 accent-cyan-400" />
+                  <span>
+                    <strong className="block text-white">{definition.label}</strong>
+                    <span className="mt-1 block leading-relaxed text-slate-300">{definition.meaning}</span>
+                    <span className="mt-1 block text-xs leading-relaxed text-slate-500">{definition.supporting}</span>
+                  </span>
+                </label>
+              );
+            })}
+          </fieldset>
+          {limitNotice && <p role="status" className="text-xs text-amber-200">{limitNotice}</p>}
           <div className="space-y-1">
-            <label htmlFor="onboarding-name" className="block text-sm font-semibold text-slate-200">Preferred name</label>
+            <label htmlFor="onboarding-name" className="block text-sm font-semibold text-slate-200">Preferred name <span className="font-normal text-slate-500">(optional)</span></label>
             <input
               id="onboarding-name"
               value={name}
               maxLength={PREFERRED_NAME_MAX_LENGTH}
-              aria-describedby={nameError ? 'onboarding-name-error' : 'onboarding-name-hint'}
+              aria-describedby={nameError ? 'onboarding-name-error' : undefined}
               aria-invalid={nameError ? true : undefined}
               onChange={(event) => { setName(event.target.value); setNameError(null); }}
               onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); void goNext(); } }}
               className="min-h-11 w-full rounded-xl border border-white/15 bg-slate-950 px-3 text-sm text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
             />
-            {nameError
-              ? <p id="onboarding-name-error" role="alert" className="text-xs text-rose-300">{nameError}</p>
-              : <p id="onboarding-name-hint" className="text-xs text-slate-500">Up to {PREFERRED_NAME_MAX_LENGTH} characters. Leave blank to skip.</p>}
+            {nameError && <p id="onboarding-name-error" role="alert" className="text-xs text-rose-300">{nameError}</p>}
           </div>
-          <StepNav onBack={goBack} onNext={goNext} nextLabel={name.trim() ? 'Continue' : 'Continue without a name'} busy={busy} onSkip={handleSkip} />
+          <StepNav onBack={null} onNext={goNext} nextLabel="Continue" busy={busy} onSkip={handleSkip} />
         </section>
       )}
 
-      {step === 3 && (
+      {step === 2 && (
         <section aria-labelledby="onboarding-step-heading" className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-7">
-          <h1 ref={headingRef} id="onboarding-step-heading" tabIndex={-1} className="text-2xl font-black uppercase text-white sm:text-3xl">What brought you here?</h1>
-          <p className="text-sm text-slate-400">Choose up to {GOAL_CHECK_LIMIT}. This changes which tools come first on Home — nothing else.</p>
+          <h1 ref={headingRef} id="onboarding-step-heading" tabIndex={-1} className="text-2xl font-black uppercase text-white sm:text-3xl">Where should BodySignal start for you?</h1>
+          <p className="text-sm text-slate-400">This is a starting point, not a limitation. Every tool stays available from Home and search.</p>
           <fieldset className="space-y-2">
-            <legend className="sr-only">Goals for using BodySignal</legend>
-            {ONBOARDING_GOAL_IDS.map((goal) => (
-              <label key={goal} className="flex min-h-11 items-center gap-3 rounded-xl border border-white/10 px-3 py-2 text-sm text-slate-200 hover:bg-white/5 focus-within:ring-2 focus-within:ring-cyan-300">
-                <input type="checkbox" checked={goals.includes(goal)} onChange={() => toggleGoal(goal)} className="h-4 w-4 accent-cyan-400" />
-                <span>{ONBOARDING_GOAL_LABELS[goal]}</span>
-              </label>
-            ))}
-          </fieldset>
-          {limitNotice && <p role="status" className="text-xs text-amber-200">{limitNotice}</p>}
-          <StepNav onBack={goBack} onNext={goNext} busy={busy} onSkip={handleSkip} />
-        </section>
-      )}
-
-      {step === 4 && (
-        <section aria-labelledby="onboarding-step-heading" className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-7">
-          <h1 ref={headingRef} id="onboarding-step-heading" tabIndex={-1} className="text-2xl font-black uppercase text-white sm:text-3xl">What feels most important right now?</h1>
-          <p className="text-sm text-slate-400">Pick up to {FOCUS_CHECK_LIMIT}. You can change this any time.</p>
-          <fieldset className="space-y-2">
-            <legend className="sr-only">Current focus areas</legend>
-            {FOCUS_AREA_IDS.map((entry) => (
-              <label key={entry} className="flex min-h-11 items-center gap-3 rounded-xl border border-white/10 px-3 py-2 text-sm text-slate-200 hover:bg-white/5 focus-within:ring-2 focus-within:ring-cyan-300">
-                <input type="checkbox" checked={focus.includes(entry)} onChange={() => toggleFocus(entry)} className="h-4 w-4 accent-cyan-400" />
-                <span>{FOCUS_AREA_LABELS[entry]}</span>
-              </label>
-            ))}
-          </fieldset>
-          {limitNotice && <p role="status" className="text-xs text-amber-200">{limitNotice}</p>}
-          <StepNav onBack={goBack} onNext={goNext} busy={busy} onSkip={handleSkip} />
-        </section>
-      )}
-
-      {step === 5 && (
-        <section aria-labelledby="onboarding-step-heading" className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-7">
-          <h1 ref={headingRef} id="onboarding-step-heading" tabIndex={-1} className="text-2xl font-black uppercase text-white sm:text-3xl">Where would you like to start?</h1>
-          <p className="text-sm text-slate-400">Based on what you picked. Every tool stays available from Home and search — this only chooses your first stop.</p>
-          <fieldset className="space-y-2">
-            <legend className="sr-only">Starting destination</legend>
-            {suggestions.map((id) => {
-              const target = ONBOARDING_DESTINATIONS[id];
+            <legend className="sr-only">Starting point</legend>
+            {HOME_ENTRY_ORDER.map((id) => {
+              const target = HOME_ENTRIES[id];
               return (
                 <label key={id} className="flex min-h-11 items-start gap-3 rounded-xl border border-white/10 px-3 py-2 text-sm text-slate-200 hover:bg-white/5 focus-within:ring-2 focus-within:ring-cyan-300">
-                  <input type="radio" name="onboarding-destination" value={id} checked={destination === id} onChange={() => setDestination(id)} className="mt-1 h-4 w-4 accent-cyan-400" />
+                  <input type="radio" aria-label={target.label} name="onboarding-entry" value={id} checked={entry === id} onChange={() => setEntry(id)} className="mt-1 h-4 w-4 accent-cyan-400" />
                   <span><strong className="block text-white">{target.label}</strong><span className="text-xs text-slate-400">{target.description}</span></span>
                 </label>
               );
             })}
           </fieldset>
-          <StepNav onBack={goBack} onNext={goNext} nextLabel="Finish" busy={busy} onSkip={handleSkip} />
+          <StepNav onBack={() => setStep(1)} onNext={goNext} nextLabel="Finish" busy={busy} onSkip={handleSkip} />
         </section>
       )}
     </main>

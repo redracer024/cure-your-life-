@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { sectionDestination } from '../helpers/nav';
 
 test.describe('Mobile Shell', () => {
   async function dismissDisclosure(page: import('@playwright/test').Page) {
@@ -174,7 +175,9 @@ test.describe('Mobile Shell', () => {
     await page.waitForLoadState('networkidle');
     await dismissDisclosure(page);
 
-    const attachment = page.getByRole('navigation', { name: 'Section navigation' }).getByRole('button', { name: 'Attachment' });
+    // The compact strip is grouped, so the destination is reached through its
+    // group sheet; the helper returns the same locator either way.
+    const attachment = await sectionDestination(page, 'Attachment');
     await expect(attachment).toBeVisible();
     await attachment.focus();
     await expect(attachment).toBeFocused();
@@ -195,7 +198,7 @@ test.describe('Mobile Shell', () => {
     await page.waitForLoadState('networkidle');
 
     await dismissDisclosure(page);
-    const attachment = page.getByRole('navigation', { name: 'Section navigation' }).getByRole('button', { name: 'Attachment' });
+    const attachment = await sectionDestination(page, 'Attachment');
     await expect(attachment).toBeVisible();
     await attachment.tap();
     await expect(page.getByRole('tabpanel', { name: 'OVERVIEW' })).toBeVisible();

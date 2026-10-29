@@ -608,6 +608,7 @@ export const controllerPattern: PatternEntry =   {
   audioOverviews: [
     {
       src: '/audio/patterns/The-World-s-Most-Exhausting-Air.mp3',
+      durationSeconds: 361,
       title: 'Worlds Most Exhausting',
     },
   ],

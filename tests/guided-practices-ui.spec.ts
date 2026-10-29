@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { sectionDestination } from './helpers/nav';
 
 const ackMedicalNotice = async (page: Page) => {
   const dialog = page.getByRole('dialog', { name: 'Medical & Health Disclaimer' });
@@ -9,7 +10,8 @@ const ackMedicalNotice = async (page: Page) => {
 };
 
 const navigate = async (page: Page, label: string) => {
-  const button = page.getByRole('navigation', { name: 'Section navigation' }).getByRole('button', { name: label, exact: true });
+  // The compact strip is grouped; the helper opens the owning group's sheet.
+  const button = await sectionDestination(page, label);
   await expect(button).toBeVisible();
   await button.focus();
   await button.press('Enter');
@@ -28,7 +30,7 @@ const viewports = [
 test('Home “Calm my body” routes to Guided Practices', async ({ page }) => {
   await page.goto('/');
   await ackMedicalNotice(page);
-  await expect(page.getByRole('heading', { name: /Why did you open BodySignal right now\?/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What feels most important today?' })).toBeVisible();
   await page.getByRole('button', { name: 'Calm my body' }).click();
   await expect(page.getByRole('heading', { name: /What could help right now\?/ })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Help me pick' })).toBeVisible();

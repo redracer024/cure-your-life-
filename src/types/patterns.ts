@@ -1,3 +1,5 @@
+import type { MediaProgressPolicy } from '../lib/media/progressPolicy';
+
 export interface PatternSubPattern {
   id?: string;
   name: string;
@@ -147,7 +149,19 @@ export interface PatternVisualAsset {
 export interface PatternAudioOverview {
   src: string;
   title?: string;
+  /** Human-readable duration label, as authored (e.g. "22:45"). */
   duration?: string;
+  /**
+   * Machine-readable duration, when it is known ahead of time. Optional: the
+   * player falls back to the audio element's own metadata.
+   */
+  durationSeconds?: number;
+  /**
+   * Explicit progress policy override. Narrated pattern overviews default to
+   * `resume` (they are long-form teaching); set `restart` or `none` for a short
+   * overview that should not accumulate resume state.
+   */
+  progressPolicy?: MediaProgressPolicy;
 }
 
 export type PatternAudioOverviews = PatternAudioOverview[];

@@ -13,7 +13,7 @@ export const DictionarySearchHeader: React.FC<DictionarySearchHeaderProps> = ({
     setSearchQuery
 }) => {
     return (
-        <div className={`${selectedCategory ? "hidden" : ""} glass-panel p-6 md:p-8 rounded-[2.5rem] space-y-6 relative z-10`}>
+        <div className={`${selectedCategory ? "hidden" : ""} glass-panel p-5 md:p-6 rounded-[2rem] space-y-4 relative z-10`}>
             <div className="relative font-mono">
                 <Search className="w-4 h-4 text-indigo-400 absolute left-4 top-4" />
                 <input

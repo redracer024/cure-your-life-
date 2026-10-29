@@ -826,10 +826,12 @@ glowColor: 'rgba(255, 138, 0, 0.15)',
 audioOverviews: [
   {
     src: '/audio/patterns/The-Physical-Toll-of-Extreme-Com.mp3',
+    durationSeconds: 238,
     title: 'The Physical Toll',
   },
   {
     src: '/audio/patterns/Why-you-carry-everyone-else-s-lo.mp3',
+    durationSeconds: 326,
     title: 'Why You Carry Everyone Else',
   },
 ],

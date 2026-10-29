@@ -1,0 +1,312 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { HeartHandshake, Skull } from 'lucide-react';
+import type { TabType } from '../../../hooks/useDictionaryNavigation';
+import { AppBackButton } from '../../common/AppBackButton';
+import { GuideModeToggle } from '../../common/GuideModeToggle';
+import { useActiveSection } from '../../../hooks/useActiveSection';
+import { useGuideReaderPosition } from '../../../hooks/useGuideReaderPosition';
+import { useAuth } from '../../../context/AuthContext';
+import { resolveListOwner } from '../../../lib/storage/ownerScopedStorage';
+import { resolveToggleTarget, recordBrutalOrigin } from '../../../lib/guideLinks/resolve';
+import { getGuidePivot, resolveLinkPatternId } from '../../../lib/guideLinks/registry';
+import { writeGuideSectionUrlState } from '../../../lib/guideMode/guideUrlState';
+import { isBrowserRuntime } from '../../../lib/env';
+import { getBrutalGuideBySlug, getPatternById, getPatternsForGuide, getRecoveryGuideForPattern } from '../../../lib/patterns/catalog';
+import { EDITORIAL_STAGE_LABELS, resolveGuideDisplayStatus, REVIEW_PENDING_STAGES } from '../../../lib/patterns/editorialPromotion';
+import { getDraftBrutalGuideBySlug, getDraftRecoveryGuideForPattern } from '../../../lib/patterns/draftRegistry';
+import type { BrutalGuide, ContentBlock, RecoveryGuide } from '../../../lib/patterns/canonicalPattern';
+import { ACCOUNTABILITY_LINE, EPISTEMIC_LABEL_LABELS } from '../../../lib/patterns/taxonomy';
+
+interface BrutalGuideReaderProps {
+  slug: string;
+  onBack: () => void;
+  onOpenRecovery: (slug: string, options?: { sectionId?: string | null; preview?: boolean; resume?: boolean }) => void;
+  onOpenPattern: (slug: string) => void;
+  onNavigate: (tab: TabType) => void;
+  /** Editorial preview: allows rendering an unpublished draft with honest badges. Never set in production paths. */
+  preview?: boolean;
+  /** Ledger stage label for the preview badge (Draft / Needs review / ...). Resolved by the parent from the editorial ledger. */
+  stageLabel?: string;
+  /** Section to land on after a Brutal → Recovery → Brutal return trip. */
+  initialSectionId?: string | null;
+  /** Opened by the Brutal ⇄ Recovery switch: restore where this mode was left. */
+  resumeAtSavedPosition?: boolean;
+}
+
+const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Labels whose editorial review is genuinely still pending (derived from the
+// central resolver's stage set — no duplicated display rules here).
+const REVIEW_PENDING_STAGE_LABELS = new Set<string>([...REVIEW_PENDING_STAGES].map((stage) => EDITORIAL_STAGE_LABELS[stage]));
+
+export function BrutalGuideReader({ slug, onBack, onOpenRecovery, onOpenPattern, onNavigate, preview = false, stageLabel = 'Draft', initialSectionId = null, resumeAtSavedPosition = false }: BrutalGuideReaderProps) {
+  // The synchronous draft lookup returns only what the DEV-guarded loader has
+  // already parsed; production builds never populate it.
+  const draftGuide = getDraftBrutalGuideBySlug(slug);
+  const guide: BrutalGuide | null = preview ? (getBrutalGuideBySlug(slug) ?? draftGuide) : getBrutalGuideBySlug(slug);
+  // Editorial preview resolves the pattern behind a draft guide without the
+  // published-only filter; production keeps the published-only resolution.
+  const patterns = useMemo(
+    () => (guide ? (preview ? guide.patternIds.map((id) => getPatternById(id)).filter((pattern): pattern is NonNullable<typeof pattern> => pattern !== null) : getPatternsForGuide(guide)) : []),
+    [guide, preview],
+  );
+  const [acknowledged, setAcknowledged] = useState(false);
+
+  // Arriving through an explicit in-session mode switch (§16): the reader is
+  // already framed by the satire notice in the header, so the confirmation
+  // gate — which exists for first exposure — is pre-acknowledged and the
+  // mapped section can actually be shown and focused.
+  useEffect(() => {
+    if (initialSectionId) setAcknowledged(true);
+  }, [initialSectionId]);
+
+  const sectionIds = useMemo(() => (guide ? guide.sections.map((section) => section.id) : []), [guide]);
+  const activeSectionId = useActiveSection(acknowledged ? sectionIds : []);
+  const appliedInitialSection = useRef(false);
+  const auth = useAuth();
+  const owner = useMemo(
+    () => resolveListOwner(auth.authResolved, auth.authUser),
+    [auth.authResolved, auth.authUser],
+  );
+  const linkPatternId = guide ? resolveLinkPatternId(guide.patternIds) : null;
+
+  // Where the person actually stopped, not where a heading-slug mapping
+  // guessed they should be. Saved per pattern + mode, so the switch and a
+  // later revisit land on the same paragraph.
+  useGuideReaderPosition({
+    enabled: Boolean(guide) && acknowledged,
+    owner,
+    guideKey: linkPatternId ?? guide?.slug ?? null,
+    mode: 'brutal',
+    resume: resumeAtSavedPosition,
+    fallbackSectionId: initialSectionId,
+    sectionIds,
+  });
+
+  // Keep ?section= current while reading (deep link / restore after navigation).
+  useEffect(() => {
+    if (!guide || !acknowledged || !activeSectionId) return;
+    writeGuideSectionUrlState(guide.slug, 'brutal', activeSectionId);
+  }, [guide, acknowledged, activeSectionId]);
+
+  // Land on the section a reviewed link selected when arriving back here (§16).
+  useEffect(() => {
+    // A restored reading position outranks the mapped counterpart section.
+    if (!initialSectionId || resumeAtSavedPosition || appliedInitialSection.current || !acknowledged) return;
+    const element = document.getElementById(`guide-section-${initialSectionId}`);
+    if (!element) return;
+    appliedInitialSection.current = true;
+    const reduce = isBrowserRuntime() && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    element.focus({ preventScroll: true });
+    element.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }, [initialSectionId, acknowledged, resumeAtSavedPosition]);
+
+  if (!guide || (!guide.published && !preview)) {
+    return (
+      <main className="mx-auto w-full max-w-3xl space-y-4 p-4 sm:p-6 md:p-10">
+        <AppBackButton onBack={onBack} ariaLabel="Back to previous view" />
+      </main>
+    );
+  }
+
+  // Brutal -> Recovery: the same central derived lookup the pattern page uses.
+  // guide.patternIds[] is the relationship source (an explicit
+  // pattern.recoveryGuideId still wins when it names a published guide), so a
+  // published counterpart is never hidden by a missing canonical pointer.
+  const publishedRecovery = patterns
+    .map((pattern) => getRecoveryGuideForPattern(pattern))
+    .find((candidate): candidate is RecoveryGuide => candidate !== null) ?? null;
+  // Editorial preview: when the guide being read is itself UNPUBLISHED, its own
+  // draft counterpart is the pairing under review and outranks a published guide
+  // that merely shares a pattern — flipping a draft manuscript to an unrelated
+  // published handbook would review the wrong pair. Published guides always use
+  // the published lookup above.
+  const draftRecovery = preview
+    ? guide.patternIds.map((id) => getDraftRecoveryGuideForPattern(id)).find((candidate): candidate is NonNullable<typeof candidate> => candidate !== null) ?? null
+    : null;
+  const recovery = guide.published ? publishedRecovery : draftRecovery ?? publishedRecovery;
+  const pivot = linkPatternId ? getGuidePivot(linkPatternId) : null;
+  // One voice line per guide, in the header — not a caption repeated under
+  // every section, which turned a long handbook into a stack of labels.
+  const guideVoiceLine = Array.from(
+    new Set(
+      guide.sections
+        .map((section) => section.epistemicLabel)
+        .filter((label): label is NonNullable<typeof label> => Boolean(label)),
+    ),
+  )
+    .map((label) => EPISTEMIC_LABEL_LABELS[label])
+    .join(' · ');
+
+  return (
+    <main className="mx-auto w-full max-w-3xl space-y-6 overflow-y-auto p-4 sm:p-6 md:p-10">
+      <AppBackButton onBack={onBack} label="All patterns" ariaLabel="Back to previous view" />
+
+      <header className="space-y-3">
+        <p className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-amber-300"><Skull size={14} aria-hidden="true" /> Brutal guide · satirical recognition</p>
+        <h1 className="text-3xl font-black uppercase text-white sm:text-4xl">{guide.title}</h1>
+        {guide.subtitle && <p className="max-w-2xl text-sm text-slate-300">{guide.subtitle}</p>}
+        {guideVoiceLine && <p className="text-[10px] uppercase tracking-wider text-slate-500">{guideVoiceLine}</p>}
+        <p role="note" aria-label="Satire notice" className="rounded-xl border border-amber-300/30 bg-amber-300/[0.05] p-4 text-sm font-semibold leading-relaxed text-amber-100">
+          This is satire. It exaggerates a pattern on purpose so it is easier to recognize. It is not medical guidance, not a description of any person, and not advice to act this way.
+        </p>
+        {(() => {
+          // ONE central display rule (editorialPromotion.resolveGuideDisplayStatus):
+          // runtime publication outranks record metadata, so a published runtime
+          // guide NEVER renders a Draft/review-pending badge from stale import
+          // metadata; editorial-preview records render their real ledger stage.
+          const display = resolveGuideDisplayStatus({ published: guide.published, contentStatus: guide.contentStatus });
+          if (preview) {
+            return (
+              <p className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-200">
+                <span className="rounded-full border border-amber-300/40 bg-amber-300/10 px-2.5 py-1">{stageLabel}</span>
+                {REVIEW_PENDING_STAGE_LABELS.has(stageLabel) && <span className="rounded-full border border-amber-300/40 px-2.5 py-1">Editorial review required</span>}
+                {display.unpublished && <span className="rounded-full border border-amber-300/40 px-2.5 py-1">Not published</span>}
+              </p>
+            );
+          }
+          if (display.reviewPending) {
+            return <p className="text-xs text-slate-500">Draft — editorial review pending.</p>;
+          }
+          return null;
+        })()}
+      </header>
+
+      {/* The same two-position switch on every guide surface: Brutal is where
+          you are; Recovery is the same pattern's other view. */}
+      <GuideModeToggle
+        mode="brutal"
+        onChange={(next) => {
+          if (next !== 'recovery' || !recovery) return;
+          const resolution = linkPatternId
+            ? resolveToggleTarget({
+                patternId: linkPatternId,
+                fromMode: 'brutal',
+                activeSectionId: acknowledged ? activeSectionId : null,
+                targetSectionIds: recovery.sections.map((section) => section.id),
+                sourceSectionIds: sectionIds,
+              })
+            : { targetSectionId: recovery.sections[0]?.id ?? null, strategy: 'top' as const, consideredSectionIds: [] };
+          if (linkPatternId) recordBrutalOrigin(linkPatternId, acknowledged ? activeSectionId : null);
+          onOpenRecovery(recovery.slug, { sectionId: resolution.targetSectionId, preview: !recovery.published, resume: true });
+        }}
+      />
+      {!recovery && (
+        <p className="rounded-xl border border-dashed border-emerald-300/25 p-3 text-xs leading-relaxed text-slate-400">
+          The Recovery counterpart for this guide is still being written, so that side of the switch has nothing to open yet.
+        </p>
+      )}
+
+      {!acknowledged && (
+        <div className="space-y-3 rounded-2xl border border-white/10 bg-black/25 p-5">
+          <p className="text-sm text-slate-300">The next sections are deliberately exaggerated bad advice. Keep that frame in mind while reading.</p>
+          <button type="button" onClick={() => setAcknowledged(true)} className="min-h-11 rounded-xl bg-amber-700 px-5 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
+            Got it — show the satire
+          </button>
+        </div>
+      )}
+
+      {acknowledged && guide.sections.length > 6 && (
+        <nav aria-label="Chapters" className="space-y-2 rounded-xl border border-white/10 bg-black/25 px-3 py-2.5">
+          <h2 className="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400">Chapters</h2>
+          <ul className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:thin]">
+            {guide.sections.filter((section) => section.level !== 3).map((section) => (
+              <li key={section.id} className="shrink-0">
+                <a
+                  href={`#brutal-${section.id}-heading`}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    document.getElementById(`brutal-${section.id}-heading`)?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+                  }}
+                  title={section.heading}
+                  className="inline-flex min-h-9 items-center whitespace-nowrap rounded-lg border border-white/10 px-2.5 text-xs leading-tight text-slate-300 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                >
+                  {section.heading}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
+      {acknowledged && (
+        <div className="space-y-5">
+          {guide.sections.map((section) => {
+            const SubHeading = section.level === 3 ? 'h3' : 'h2';
+            // Imported long-form sections carry ordered blocks (bullets stay
+            // exactly where the approved prose puts them); seed sections use
+            // the compact paragraphs/bullets form.
+            const blockItems = section.blocks ?? [
+              ...(section.paragraphs ?? []).map((text): ContentBlock => ({ kind: 'paragraph', text })),
+              ...(section.bullets ?? []).map((text): ContentBlock => ({ kind: 'bullet', text })),
+            ];
+            const rendered: React.ReactNode[] = [];
+            let bulletRun: string[] = [];
+            const flushBulletRun = () => {
+              if (bulletRun.length > 0) {
+                rendered.push(
+                  <ul key={`bullets-${rendered.length}`} className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-300">
+                    {bulletRun.map((bullet, index) => <li key={index}>{bullet}</li>)}
+                  </ul>,
+                );
+                bulletRun = [];
+              }
+            };
+            blockItems.forEach((block, index) => {
+              if (block.kind === 'bullet') {
+                bulletRun.push(block.text);
+                return;
+              }
+              flushBulletRun();
+              rendered.push(<p key={`p-${index}`} className="text-sm leading-relaxed text-slate-300">{block.text}</p>);
+            });
+            flushBulletRun();
+            return (
+              <section
+                key={section.id}
+                id={`guide-section-${section.id}`}
+                data-section-id={section.id}
+                tabIndex={-1}
+                aria-labelledby={`brutal-${section.id}-heading`}
+                className="space-y-2 rounded-2xl border border-white/10 bg-black/25 p-5 focus-visible:outline-none"
+              >
+                <SubHeading id={`brutal-${section.id}-heading`} className={section.level === 3 ? 'text-base font-bold text-slate-100' : 'text-lg font-bold text-white'}>{section.heading}</SubHeading>
+                {rendered}
+              </section>
+            );
+          })}
+        </div>
+      )}
+
+      <section aria-labelledby="flip-heading" className="space-y-3 rounded-2xl border border-emerald-300/25 bg-emerald-300/[0.04] p-5">
+        {/* §67: pivot metadata is optional and editorial-authored. With no
+            pivot on file the neutral recognition→recovery line stays here —
+            Builder never writes production pivot copy. */}
+        <h2 id="flip-heading" className="text-lg font-bold text-white">{pivot?.heading ?? 'Okay. What do I do instead?'}</h2>
+        {pivot && <p className="text-sm leading-relaxed text-slate-300">{pivot.body}</p>}
+        {recovery ? (
+          <button type="button" onClick={() => onOpenRecovery(recovery.slug)} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-800 px-5 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300">
+            Open the recovery guide: {recovery.title} <HeartHandshake size={15} aria-hidden="true" />
+          </button>
+        ) : (
+          <p className="text-sm text-slate-300">A recovery counterpart for this guide is still being written. The pattern page and its related practices are the honest next step for now.</p>
+        )}
+        <p className="text-xs leading-relaxed text-slate-500">{ACCOUNTABILITY_LINE}</p>
+      </section>
+
+      {patterns.length > 0 && (
+        <section aria-labelledby="brutal-patterns-heading" className="space-y-2 rounded-2xl border border-white/10 bg-black/25 p-5">
+          <h2 id="brutal-patterns-heading" className="text-lg font-bold text-white">The pattern behind the satire</h2>
+          <ul className="flex flex-wrap gap-2">
+            {patterns.map((pattern) => (
+              <li key={pattern.id}>
+                <button type="button" onClick={() => onOpenPattern(pattern.slug)} className="min-h-11 rounded-xl border border-white/10 px-3 text-sm text-slate-200 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">{pattern.title}</button>
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs text-slate-500">The factual, non-satirical description lives on the pattern page — satire is never used as explanation.</p>
+        </section>
+      )}
+    </main>
+  );
+}

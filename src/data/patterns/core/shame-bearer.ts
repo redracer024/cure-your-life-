@@ -1010,6 +1010,7 @@ glowColor: 'rgba(147, 112, 219, 0.15)',
 audioOverviews: [
   {
     src: '/audio/patterns/Why-You-Feel-Fundamentally-Defec.mp3',
+    durationSeconds: 312,
     title: 'Why You Feel Defective',
   },
 ],

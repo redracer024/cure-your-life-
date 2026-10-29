@@ -1,0 +1,218 @@
+{
+  "generatedAt": "2026-10-15T07:50:31.625Z",
+  "packages": [
+    {
+      "dynamicId": "demand-withdraw",
+      "packageFile": "BodySignal_Demand_Withdraw_Relationship_Dynamic_Package.md",
+      "packageSha256": "cea1c609117239d0834c7c0522d97e86d526609011749e9d52ab9986587c120f",
+      "recordSourceMaterialStatus": "written",
+      "modules": [
+        {
+          "kind": "understand",
+          "file": "demand-withdraw.understand.md",
+          "moduleBodySha256": "f46c702d06b2ef881298c2961c987bb2e3e0dd403ffd6fcb51d77c9e890347a2",
+          "normalizedBodySha256": "4f747d4b544a2149bbb595e6cab278a078e0c2d80771e58b9c93211b18853245",
+          "contentStatus": "needs-review"
+        },
+        {
+          "kind": "loop-map",
+          "file": "demand-withdraw.loop-map.md",
+          "moduleBodySha256": "b9c2171f2b4fa46fedc72656057c53d64d9b1520b42fac54707f85162338aaa3",
+          "normalizedBodySha256": "889a5dbb12ed8cdc18c166f674d27762a9e064d6a06b5d24f47fc94b28ef4b02",
+          "contentStatus": "needs-review"
+        },
+        {
+          "kind": "positions",
+          "file": "demand-withdraw.positions.md",
+          "moduleBodySha256": "b7fffdb9aba62910084f8ca9d8f0c9c97c942c71195d8f46eb34a4970651da12",
+          "normalizedBodySha256": "c9bb88a2649110f09d209ffa7b62953c221dac06258bf72e4e676b05f8ffa7ee",
+          "contentStatus": "needs-review"
+        },
+        {
+          "kind": "reality-check",
+          "file": "demand-withdraw.reality-check.md",
+          "moduleBodySha256": "51ae49c184a45f5d64326e596b6898da720baf51027c23bb117fdb68df772339",
+          "normalizedBodySha256": "2d4bdec255b847b77e5bb0b8e0037e9bd4e3c78f8b225992f3eeffd1ce76c6d0",
+          "contentStatus": "needs-review"
+        },
+        {
+          "kind": "repair",
+          "file": "demand-withdraw.repair.md",
+          "moduleBodySha256": "791781739c79edb8c4b94fb9029d769b38c43bec520baee32cde039cfda14df5",
+          "normalizedBodySha256": "78eba4989a74588c08647adedf579d5f1c5a1b820cfa7307f360cde18c89455d",
+          "contentStatus": "needs-review"
+        },
+        {
+          "kind": "safety",
+          "file": "demand-withdraw.safety.md",
+          "moduleBodySha256": "143d127ed4226ff6a2011b28dc3775577926335484786bb9382a22457632057d",
+          "normalizedBodySha256": "338c061c116dc0698b4f9f8a8c71e53f216af6d724470c6c3fe663f566e42fb6",
+          "contentStatus": "needs-review"
+        },
+        {
+          "kind": "satirical-dynamic",
+          "file": "demand-withdraw.satirical-dynamic.md",
+          "moduleBodySha256": "f76803538a2e39b3e2ff1378e4272f2862c2da159589ceaa17dce1beb0e1b32c",
+          "normalizedBodySha256": "c9f8cfb4addbc9a671c80eac6de203fb98e59e61806e68dce874023c4db6b2aa",
+          "contentStatus": "needs-review"
+        },
+        {
+          "kind": "conversation-examples",
+          "file": "demand-withdraw.conversation-examples.md",
+          "moduleBodySha256": "f08a6923dcb456015794d548e849e909082188f132496301cb08c6ceaa9f993b",
+          "normalizedBodySha256": "df4a0a1ffeecfd57e35b6bf40b98b90f647f71f9aae98e610a1380a9a94b5b67",
+          "contentStatus": "needs-review"
+        },
+        {
+          "kind": "practice",
+          "file": "demand-withdraw.practice.md",
+          "moduleBodySha256": "f991d00cf4b8973b40bd237fcce1e659b322707944c91eca91154c80e6696592",
+          "normalizedBodySha256": "e0f87e1bf29a4b480c62ecf1961654f5f5265b871e3bdbff8d31f43e6e068197",
+          "contentStatus": "needs-review"
+        }
+      ]
+    },
+    {
+      "dynamicId": "drama-triangle",
+      "packageFile": "BodySignal_Drama_Triangle_Relationship_Dynamic_Package.md",
+      "packageSha256": "dba48a7aae6766cd728f12152f04cbefc57ece2fa583bcdd7f656046e3449021",
+      "recordSourceMaterialStatus": "written",
+      "modules": [
+        {
+          "kind": "understand",
+          "file": "drama-triangle.understand.md",
+          "moduleBodySha256": "4b5581145a883f906f0b4c3cc74ff4a0a94b03f847e9fc9bd46b66a67f8d8cfa",
+          "normalizedBodySha256": "9f703ca6ff396b8aeb60a8b246c6cefdbbc15527bf51063ce9fd3e9543f48125",
+          "contentStatus": "needs-review"
+        },
+        {
+          "kind": "loop-map",
+          "file": "drama-triangle.loop-map.md",
+          "moduleBodySha256": "fdf8052447c27247f5c0dc896c058eb4db8f69d63d402effa9788eb07cf923a1",
+          "normalizedBodySha256": "f2a04581881c1469e99cf3a5cc430c976ac37398e565c06fbd56bef112cf6e8b",
+          "contentStatus": "needs-review"
+        },
+        {
+          "kind": "positions",
+          "file": "drama-triangle.positions.md",
+          "moduleBodySha256": "8970d41381451d1e36a775daef6fc185c472f0a48527cebcab3bb25fe158f68b",
+          "normalizedBodySha256": "a6e1226ef8a4023bab5342f16e0ef645a45229e707a133fd9eb168125af3a135",
+          "contentStatus": "needs-review"
+        },
+        {
+          "kind": "reality-check",
+          "file": "drama-triangle.reality-check.md",
+          "moduleBodySha256": "92af9b8c592bf0f55b98cd82c9c434cc38bb38cee76945d82caba42034264278",
+          "normalizedBodySha256": "2ac7f8b1011d127af10e1e51cf7a1a73f44d8b837ffca7e7e5ac9c16eb364146",
+          "contentStatus": "needs-review"
+        },
+        {
+          "kind": "repair",
+          "file": "drama-triangle.repair.md",
+          "moduleBodySha256": "2a7a6c4538121ee4c5cc20607023028151c56d310c042eca2233e61b733a7158",
+          "normalizedBodySha256": "6ad13d248d887f5ad7a9cfc3333185f1a5d39a5e36818b56b8bb60cee6caa3c9",
+          "contentStatus": "needs-review"
+        },
+        {
+          "kind": "safety",
+          "file": "drama-triangle.safety.md",
+          "moduleBodySha256": "81fb541081c1f62f0824ebb97697e185853cb2a828786957a2910d275303820a",
+          "normalizedBodySha256": "9453082e1fff84567bbc04db1d1928c0e78043d8d1aa515426d2cc02311cef15",
+          "contentStatus": "needs-review"
+        },
+        {
+          "kind": "satirical-dynamic",
+          "file": "drama-triangle.satirical-dynamic.md",
+          "moduleBodySha256": "b52193d827c29e77bc56b02e28cdef54f3da8bc99b548812d778f605c1e2bcb1",
+          "normalizedBodySha256": "c6a98c593345003af7a5a8dc67aa3598d4ddc25130b3e4267e4a59f3d5a4b347",
+          "contentStatus": "needs-review"
+        },
+        {
+          "kind": "conversation-examples",
+          "file": "drama-triangle.conversation-examples.md",
+          "moduleBodySha256": "71429a7e15b326b08d2e7f2a6e5042737ebe0566f0403eba3d8bdf500fb58920",
+          "normalizedBodySha256": "1c13cbe19683e3e098dc4014f64364b411e73337857bb62ed92353f2d97932f4",
+          "contentStatus": "needs-review"
+        },
+        {
+          "kind": "practice",
+          "file": "drama-triangle.practice.md",
+          "moduleBodySha256": "5104c3b1667f056f55feeca934c813a5f0606851ce6bef84c7bd7bd30dda6c7b",
+          "normalizedBodySha256": "121b4a8f8573a8091a62da0a3cc8fd17747263f2eaa88cbdd89f5456e9e9b3c3",
+          "contentStatus": "needs-review"
+        }
+      ]
+    },
+    {
+      "dynamicId": "pursuer-distancer",
+      "packageFile": "BodySignal_Pursuer_Distancer_Relationship_Dynamic_Package.md",
+      "packageSha256": "f40fb09d57168920d33cccd9276f398cea0c0abfe74010a67d313c4e1c2c7a93",
+      "recordSourceMaterialStatus": "written",
+      "modules": [
+        {
+          "kind": "understand",
+          "file": "pursuer-distancer.understand.md",
+          "moduleBodySha256": "54324838e03a5d1094c323819c6c9932b73bdff4fb17b0208d607e21d1e855af",
+          "normalizedBodySha256": "0f4b91b79d98a3cc0e224151b3825ed72f3b7de5dc96c04fdd73e9268bd8efd3",
+          "contentStatus": "needs-review"
+        },
+        {
+          "kind": "loop-map",
+          "file": "pursuer-distancer.loop-map.md",
+          "moduleBodySha256": "e3b751979ada8e8eca3b2b79c8e4273281b1f3faa56ea9097c58e11e970e28f6",
+          "normalizedBodySha256": "53337182991d9e3e46974819513271d966b013bdd67cbeaccc25fdc5b0cf10cc",
+          "contentStatus": "needs-review"
+        },
+        {
+          "kind": "positions",
+          "file": "pursuer-distancer.positions.md",
+          "moduleBodySha256": "f5d6be0784b5d4f8e935c1b5b416871a6ea1859bd5f4baf5a5743c974f0c6ddf",
+          "normalizedBodySha256": "86ead02775dcc4691336c42433d9a1ad945921f6102687ae91eeafcfdca6068e",
+          "contentStatus": "needs-review"
+        },
+        {
+          "kind": "reality-check",
+          "file": "pursuer-distancer.reality-check.md",
+          "moduleBodySha256": "194833c2d49bbaa18d9fafa3c3ecb997eb38944b8591c5ada2caa67c8e093e36",
+          "normalizedBodySha256": "b8b079f5927376f3f0cc8536b41792aba1cfe53ec7c3987d991959d22fb66bb2",
+          "contentStatus": "needs-review"
+        },
+        {
+          "kind": "repair",
+          "file": "pursuer-distancer.repair.md",
+          "moduleBodySha256": "a18e44c5d738804a0c7d36717392416a2757b93c9d0f0a2a27ad45d6b0aed836",
+          "normalizedBodySha256": "b7b96d99a1c3f4f04698e5bb4c02c15fedaa9a85285f1c8aa2f6143c4922c740",
+          "contentStatus": "needs-review"
+        },
+        {
+          "kind": "safety",
+          "file": "pursuer-distancer.safety.md",
+          "moduleBodySha256": "630c2289972c9353d21bdce191aa2308ca08edbe045ca2bc7420d5b7d893d20d",
+          "normalizedBodySha256": "34e8ba67e3a1e39cea54c81cbb485e75b0c84ad512023a2e06409bd7e8180fec",
+          "contentStatus": "needs-review"
+        },
+        {
+          "kind": "satirical-dynamic",
+          "file": "pursuer-distancer.satirical-dynamic.md",
+          "moduleBodySha256": "a7573124bad96c39315f639995cebd89ff46ba8da59dc1b04bcf1651a5d969ca",
+          "normalizedBodySha256": "dbacc13e6fb81e5c68b25726e1b6d20f6688ab240556730ddfe5396b9d3fd646",
+          "contentStatus": "needs-review"
+        },
+        {
+          "kind": "conversation-examples",
+          "file": "pursuer-distancer.conversation-examples.md",
+          "moduleBodySha256": "408a7ee43d57b09189a4d83cdcca756bd7d3cb20ab81f7eaee6ce3b97cf5f99e",
+          "normalizedBodySha256": "536c752cc5ff735d603b22d8d67d9cf36509a98c3ea1fbf11c36db703a141a57",
+          "contentStatus": "needs-review"
+        },
+        {
+          "kind": "practice",
+          "file": "pursuer-distancer.practice.md",
+          "moduleBodySha256": "0caf375fbd31661ce39176ff3ee97a66e322d994f46e75d2a31f0ca04d80aadb",
+          "normalizedBodySha256": "9c6c2603a6e6a471a7e105302d8b99a8d90dde8ad7c4ecf82c92c78e6ff7ba2e",
+          "contentStatus": "needs-review"
+        }
+      ]
+    }
+  ]
+}

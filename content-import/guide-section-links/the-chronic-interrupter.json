@@ -1,0 +1,82 @@
+{
+  "patternId": "the-chronic-interrupter",
+  "note": "Seed example pair for the section-link format (Guide Experience Foundation §20). Pairings were read against the actual imported Satirical and Recovery manuscripts for this pattern. Nothing here was derived from chapter indexes; where the correspondence was genuinely uncertain it stays 'suggested' instead of pretending certainty. Notes are paraphrases — no manuscript prose lives in this file.",
+  "links": [
+    {
+      "brutal": "chapter-1-predict-the-ending",
+      "recovery": [
+        "chapter-5-hear-enough-to-check-your-prediction",
+        "chapter-1-notice-which-interruption-you-use"
+      ],
+      "primary": "chapter-5-hear-enough-to-check-your-prediction",
+      "note": "Recovery chapter 5 addresses the guessing-the-ending move directly; chapter 1 names sentence-completing as the interruption act.",
+      "status": "reviewed"
+    },
+    {
+      "brutal": "chapter-2-treat-a-pause-as-abandonment-of-the-floor",
+      "recovery": [
+        "chapter-3-check-whether-the-person-is-finished",
+        "chapter-4-hold-the-thought-without-taking-the-floor"
+      ],
+      "primary": "chapter-3-check-whether-the-person-is-finished",
+      "note": "Recovery chapter 3 answers the silence-is-the-end move (asking rather than assuming); chapter 4 covers keeping your own thought while waiting.",
+      "status": "reviewed"
+    },
+    {
+      "brutal": "chapter-3-share-a-similar-story-before-hearing-this-one",
+      "recovery": [
+        "chapter-6-share-without-replacing"
+      ],
+      "primary": "chapter-6-share-without-replacing",
+      "status": "reviewed"
+    },
+    {
+      "brutal": "chapter-4-correct-before-the-meaning-arrives",
+      "recovery": [
+        "chapter-1-notice-which-interruption-you-use",
+        "chapter-10-repair-the-lost-point"
+      ],
+      "primary": "chapter-1-notice-which-interruption-you-use",
+      "note": "Recovery chapter 1 lists correcting-before-the-point-finished among the acts to notice; chapter 10 covers repairing a point that got answered in its place.",
+      "status": "reviewed"
+    },
+    {
+      "brutal": "chapter-5-outtalk-the-overlap",
+      "recovery": [
+        "chapter-11-protect-shared-access-not-unlimited-monologues",
+        "chapter-12-practice-returning-a-turn"
+      ],
+      "primary": "chapter-11-protect-shared-access-not-unlimited-monologues",
+      "note": "Candidates only: the Recovery book covers overlap through turn-returning and shared access, but no chapter addresses winning an overlap by volume. Needs a human read before it is treated as authoritative.",
+      "status": "suggested"
+    },
+    {
+      "brutal": "chapter-6-apologize-while-retaining-the-turn",
+      "recovery": [
+        "chapter-2-stop-when-you-catch-it",
+        "chapter-10-repair-the-lost-point"
+      ],
+      "primary": "chapter-2-stop-when-you-catch-it",
+      "note": "Chapter 2 covers stopping in the moment without bolting the point onto the apology; chapter 10 covers keeping a repair brief enough that it does not take the floor again.",
+      "status": "reviewed"
+    },
+    {
+      "brutal": "chapter-7-wonder-why-nobody-has-anything-to-say",
+      "recovery": [
+        "chapter-9-ask-about-impact-without-defending-it-away"
+      ],
+      "primary": "chapter-9-ask-about-impact-without-defending-it-away",
+      "status": "reviewed"
+    },
+    {
+      "brutal": "chapter-8-let-the-message-reach-the-end",
+      "recovery": [
+        "chapter-3-check-whether-the-person-is-finished",
+        "chapter-12-practice-returning-a-turn"
+      ],
+      "primary": "chapter-3-check-whether-the-person-is-finished",
+      "note": "The chapter's own instruction about letting silence stay a pause matches Recovery chapter 3; chapter 12 is the practice counterpart.",
+      "status": "reviewed"
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { sectionDestination } from './helpers/nav';
 
 const ackMedicalNotice = async (page: import('@playwright/test').Page) => {
   const dialog = page.getByRole('dialog', { name: 'Medical & Health Disclaimer' });
@@ -9,7 +10,8 @@ const ackMedicalNotice = async (page: import('@playwright/test').Page) => {
 };
 
 const navigate = async (page: import('@playwright/test').Page, label: string) => {
-  const button = page.getByRole('navigation', { name: 'Section navigation' }).getByRole('button', { name: label, exact: true });
+  // The compact strip is grouped; the helper opens the owning group's sheet.
+  const button = await sectionDestination(page, label);
   await expect(button).toBeVisible();
   await button.focus();
   await button.press('Enter');

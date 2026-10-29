@@ -525,10 +525,12 @@ glowColor: 'rgba(46, 204, 113, 0.15)',
 audioOverviews: [
   {
     src: '/audio/patterns/Perfectionism-is-a-survival-stra.mp3',
+    durationSeconds: 341,
     title: 'Perfectionism Is A Survival Strategy',
   },
   {
     src: '/audio/patterns/Perfectionism-is-a-heavy-protect.mp3',
+    durationSeconds: 105,
     title: 'Perfectionism Is A Heavy Protective Mechanism',
   },
 ],

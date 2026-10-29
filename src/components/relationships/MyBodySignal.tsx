@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { BookOpen, Clock3, Compass, HeartHandshake, MessageCircle, Pencil, Users } from 'lucide-react';
 import type { TabType } from '../../hooks/useDictionaryNavigation';
 import { useAuth } from '../../context/AuthContext';
+import { useAccountSync } from '../../hooks/useAccountSync';
 import { resolveListOwner } from '../../lib/storage/ownerScopedStorage';
 import { loadJournalEntries } from '../../lib/storage/journalStorage';
 import { listAttachmentSnapshots } from '../../lib/storage/attachmentJourneyStorage';
@@ -14,6 +15,11 @@ import { PRACTICE_LIBRARY, getLibraryPracticeById } from '../../lib/practices/li
 import { useProfile } from '../../hooks/useProfile';
 import { FOCUS_AREA_LABELS } from '../../lib/profile/userProfile';
 import { latestAssessmentSnapshot } from '../../lib/profile/assessmentSnapshots';
+import { listGenericAssessmentSnapshots } from '../../lib/assessments/snapshotStorage';
+import { getAssessmentDefinition, isAssessmentFamilyId } from '../../lib/assessments/registry';
+import { listSavedPatterns } from '../../lib/patterns/savedPatternStorage';
+import { getPatternById } from '../../lib/patterns/catalog';
+import { PATTERN_FAMILIES } from '../../lib/patterns/taxonomy';
 
 const RELATIONSHIP_LABELS: Record<RelationshipType, string> = { dating:'Dating',partner:'Partner',spouse:'Spouse',situationship:'Situationship','long-distance':'Long-distance',ex:'Ex',friend:'Friend',family:'Family',coworker:'Coworker',other:'Other' };
 export function MyBodySignal({ onNavigate, onOpenMessage }: { onNavigate: (tab: TabType) => void; onOpenMessage?: (recordId?: string, personId?: string) => void }) {
@@ -28,6 +34,7 @@ export function MyBodySignal({ onNavigate, onOpenMessage }: { onNavigate: (tab: 
   const [messages,setMessages]=useState<MessageLabRecord[]>([]);
   const [timelineEvents,setTimelineEvents]=useState<RelationshipTimelineEvent[]>([]);
   const [practiceFavoriteIds,setPracticeFavoriteIds]=useState<string[]>([]);
+  const [savedPatternIds,setSavedPatternIds]=useState<string[]>([]);
   const [practiceRecentIds,setPracticeRecentIds]=useState<string[]>([]);
   const [personFilter,setPersonFilter]=useState('');
   const [editing,setEditing]=useState('');
@@ -35,7 +42,12 @@ export function MyBodySignal({ onNavigate, onOpenMessage }: { onNavigate: (tab: 
   const [editType,setEditType]=useState<RelationshipType>('other');
   const [status,setStatus]=useState('');
   const [initialized,setInitialized]=useState(false);
-  const reload=useCallback(()=>{if(!owner){setJournalCount(0);setSnapshotCount(0);setPeople([]);setMessages([]);setPracticeFavoriteIds([]);setPracticeRecentIds([]);setInitialized(true);return;}const j=loadJournalEntries(owner);const s=listAttachmentSnapshots(owner);const p=listPersonContexts(owner);const m=listMessageLabRecords(owner,personFilter?{personId:personFilter}:{});setJournalCount(j.status==='loaded'?j.items.length:0);setSnapshotCount(s.status==='loaded'?s.snapshots.length:0);setPeople(p.status==='ok'?p.value:[]);setMessages(m.status==='ok'?m.value:[]);setTimelineEvents(loadTimeline(owner,{}).events);const favs=listPracticeFavorites(owner);setPracticeFavoriteIds(favs.status==='ok'?favs.value.map((f)=>f.practiceId):[]);const hist=listPracticeHistory(owner);if(hist.status==='ok'){const seen=new Set<string>();const ordered:string[]=[];for(const entry of hist.value){if(seen.has(entry.practiceId))continue;seen.add(entry.practiceId);ordered.push(entry.practiceId);}setPracticeRecentIds(ordered.slice(0,4));}else setPracticeRecentIds([]);setInitialized(true);},[owner,personFilter]);
+  // Cross-device continuity: state only, no rendering decisions. Cleared state is
+  // continuity state (Continue + listening progress), never journal/assessments.
+  const sync = useAccountSync();
+  const [confirmClearSynced,setConfirmClearSynced]=useState(false);
+  const [clearSyncedStatus,setClearSyncedStatus]=useState('');
+  const reload=useCallback(()=>{if(!owner){setJournalCount(0);setSnapshotCount(0);setPeople([]);setMessages([]);setPracticeFavoriteIds([]);setPracticeRecentIds([]);setSavedPatternIds([]);setInitialized(true);return;}const sp=listSavedPatterns(owner);setSavedPatternIds(sp.status==='ok'?sp.value.map((entry)=>entry.patternId):[]);const j=loadJournalEntries(owner);const s=listAttachmentSnapshots(owner);const p=listPersonContexts(owner);const m=listMessageLabRecords(owner,personFilter?{personId:personFilter}:{});setJournalCount(j.status==='loaded'?j.items.length:0);setSnapshotCount(s.status==='loaded'?s.snapshots.length:0);setPeople(p.status==='ok'?p.value:[]);setMessages(m.status==='ok'?m.value:[]);setTimelineEvents(loadTimeline(owner,{}).events);const favs=listPracticeFavorites(owner);setPracticeFavoriteIds(favs.status==='ok'?favs.value.map((f)=>f.practiceId):[]);const hist=listPracticeHistory(owner);if(hist.status==='ok'){const seen=new Set<string>();const ordered:string[]=[];for(const entry of hist.value){if(seen.has(entry.practiceId))continue;seen.add(entry.practiceId);ordered.push(entry.practiceId);}setPracticeRecentIds(ordered.slice(0,4));}else setPracticeRecentIds([]);setInitialized(true);},[owner,personFilter]);
   useEffect(()=>{reload();},[reload]);
   const recent=messages.slice(0,8);
   const latestTimeline=timelineEvents[0];
@@ -45,7 +57,12 @@ export function MyBodySignal({ onNavigate, onOpenMessage }: { onNavigate: (tab: 
   const archive=(person:BodySignalPersonContext)=>{if(!owner)return;const result=archivePersonContext(owner,person.id);setStatus(result.status==='ok'?'Person archived. Past message records remain available.':'Could not archive this person.');reload();};
   const practiceFavorites=practiceFavoriteIds.map((id)=>getLibraryPracticeById(id)).filter((practice):practice is (typeof PRACTICE_LIBRARY)[number]=>Boolean(practice));
   const practiceRecent=practiceRecentIds.map((id)=>getLibraryPracticeById(id)).filter((practice):practice is (typeof PRACTICE_LIBRARY)[number]=>Boolean(practice));
-  const hasSaved=(journalCount??0)+(snapshotCount??0)+people.length+messages.length+practiceFavoriteIds.length+practiceRecentIds.length>0;
+  const hasSaved=(journalCount??0)+(snapshotCount??0)+people.length+messages.length+practiceFavoriteIds.length+practiceRecentIds.length+savedPatternIds.length>0;
+  const savedPatterns=savedPatternIds.map((id)=>getPatternById(id)).filter((pattern)=>Boolean(pattern)&&pattern!.published);
+  // Assessment history (§53): versioned snapshots, newest first, each with a
+  // retake route. Older snapshots are never rewritten by later ones.
+  const attachmentHistoryRows = owner ? (() => { const s = listAttachmentSnapshots(owner); return s.status === 'loaded' ? s.snapshots : []; })() : [];
+  const genericHistoryRows = owner ? (() => { const g = listGenericAssessmentSnapshots(owner); return g.status === 'loaded' ? g.snapshots : []; })() : [];
   return <main className="mx-auto w-full max-w-5xl space-y-6 overflow-y-auto p-4 sm:p-6 md:p-10">
     <header className="space-y-3"><p className="text-xs font-mono uppercase tracking-widest text-emerald-300">Your private workspace</p><h1 className="text-3xl font-black uppercase text-white sm:text-5xl">My BodySignal</h1><p className="max-w-2xl text-sm leading-relaxed text-slate-300">Your saved work on this device. Nothing here is invented or populated with example activity.</p></header>
     <section aria-labelledby="about-you-compact-heading" className="grid gap-4 lg:grid-cols-2">
@@ -61,6 +78,67 @@ export function MyBodySignal({ onNavigate, onOpenMessage }: { onNavigate: (tab: 
           {[['attachment', 'Attachment Dynamics — take the assessment'],['patterns', 'Pattern Dictionary — name repeating loops'],['eventReflection', 'Event Reflection — slow one moment down'],['guidedPractices', 'Guided Practices — notice what helps you regulate']].map(([tab, label]) => <li key={tab}><button type="button" onClick={() => onNavigate(tab as TabType)} className="min-h-11 w-full rounded-xl border border-white/10 px-3 text-left text-xs text-slate-200 focus-visible:ring-2 focus-visible:ring-cyan-300">{label}</button></li>)}
         </ul>
       </div>
+    </section>
+    <section aria-labelledby="continuity-heading" data-testid="continuity-section" className="space-y-3 rounded-2xl border border-white/10 bg-black/25 p-4 sm:p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 id="continuity-heading" className="text-lg font-bold text-white">Across your devices</h2>
+          <p className="max-w-2xl text-xs leading-relaxed text-slate-400">
+            {sync.signedIn
+              ? 'Signed in, your Home priorities and listening progress follow you. Continue items travel only while the switch below is on.'
+              : 'Sign in to carry your Home priorities and listening progress to your other devices. Everything on this device keeps working without an account.'}
+          </p>
+        </div>
+        <span data-testid="continuity-status" className="rounded-full border border-white/15 px-3 py-1 text-[10px] font-mono uppercase tracking-widest text-slate-300">
+          {sync.status === 'reconciling' ? 'Syncing' : sync.status === 'pending' ? 'Will retry' : sync.status === 'synced' ? 'Up to date' : sync.signedIn ? 'On this device' : 'Local only'}
+        </span>
+      </div>
+      <label className="flex items-start gap-3 rounded-xl border border-white/10 p-3">
+        <input
+          type="checkbox"
+          className="mt-0.5 h-5 w-5 accent-cyan-400"
+          checked={sync.recentActivitySyncEnabled}
+          disabled={!sync.signedIn}
+          onChange={(event)=>{ void sync.setRecentActivitySync(event.target.checked); setClearSyncedStatus(event.target.checked ? 'Recent activity will follow you to your other devices.' : 'Recent activity will stay on this device from now on. Local history is unchanged.'); }}
+          aria-describedby="recent-activity-sync-help"
+        />
+        <span className="space-y-1">
+          <span className="block text-sm font-semibold text-white">Sync recent activity across devices</span>
+          <span id="recent-activity-sync-help" className="block text-xs leading-relaxed text-slate-400">
+            Controls whether your Continue items appear on your other signed-in devices. Turning it off stops future syncing and keeps what is already saved here.
+          </span>
+        </span>
+      </label>
+      {sync.pendingWork&&<p role="status" className="text-xs text-amber-200">Some recent activity hasn’t synced yet. BodySignal retries on its own.</p>}
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={()=>{setConfirmClearSynced(true);setClearSyncedStatus('');}} className="min-h-11 rounded-xl border border-white/15 px-4 text-xs font-bold text-slate-100 focus-visible:ring-2 focus-visible:ring-cyan-300">Clear synced activity</button>
+        {clearSyncedStatus&&<p role="status" className="text-xs text-slate-300">{clearSyncedStatus}</p>}
+      </div>
+      {confirmClearSynced&&<div className="space-y-2 rounded-xl border border-amber-300/30 bg-amber-500/5 p-3">
+        <p className="text-xs leading-relaxed text-amber-100">This removes synced Continue items and listening progress from your account and this device. Journal entries, assessments, saved patterns, and your profile are not touched.</p>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={async()=>{const result=await sync.clearSyncedActivity();setConfirmClearSynced(false);setClearSyncedStatus(result.status==='cleared'?'Synced activity cleared.':result.status==='pending-remote'?'This device is clear. Your account will be cleared when it can be reached.':result.status==='local-only'?'This device is clear. Sign in again to clear your account.':'Could not clear synced activity right now.');reload();}} className="min-h-11 rounded-xl bg-amber-700 px-4 text-xs font-bold text-white focus-visible:ring-2 focus-visible:ring-amber-300">Yes, clear synced activity</button>
+          <button type="button" onClick={()=>setConfirmClearSynced(false)} className="min-h-11 rounded-xl border border-white/10 px-4 text-xs text-slate-200 focus-visible:ring-2 focus-visible:ring-cyan-300">Cancel</button>
+        </div>
+      </div>}
+    </section>
+    <section aria-labelledby="saved-patterns-heading" className="space-y-3 rounded-2xl border border-white/10 bg-black/25 p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="saved-patterns-heading" className="text-lg font-bold text-white">Patterns I’m exploring</h2>
+          <p className="text-xs text-slate-500">Only patterns you explicitly saved. Reading a pattern never saves it, and saving is never a diagnosis.</p>
+        </div>
+        <button type="button" onClick={()=>onNavigate('patternDynamics')} className="min-h-11 rounded-xl border border-cyan-300/20 px-4 text-xs font-bold text-cyan-100 focus-visible:ring-2 focus-visible:ring-cyan-300">Open Pattern Dynamics</button>
+      </div>
+      {savedPatterns.length===0?<p className="rounded-xl border border-dashed border-white/10 p-4 text-sm text-slate-400">No saved patterns yet. In Pattern Dynamics, use “Save to My BodySignal” on a pattern that feels worth exploring.</p>:<ul className="space-y-2">{savedPatterns.map((pattern)=>pattern&&<li key={pattern.id}><button type="button" onClick={()=>{window.dispatchEvent(new CustomEvent('bodysignal:dynamics-open',{detail:pattern.slug}));}} className="min-h-11 w-full rounded-xl border border-white/10 px-3 text-left text-sm text-slate-200 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">{pattern.title}<span className="block text-xs text-slate-500">{pattern.families.length>0?`Families: ${pattern.families.map((id)=>PATTERN_FAMILIES[id]?.label??id).join(', ')}`:'Pattern Dynamics'}</span></button></li>)}</ul>}
+    </section>
+    <section aria-labelledby="assessment-history-heading" className="space-y-3 rounded-2xl border border-white/10 bg-black/25 p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div><h2 id="assessment-history-heading" className="text-lg font-bold text-white">Assessment history</h2><p className="text-xs text-slate-500">Versioned snapshots from earlier completions. A new completion adds a snapshot; it never rewrites one.</p></div>
+        <button type="button" onClick={()=>onNavigate('assessments')} className="min-h-11 rounded-xl border border-cyan-300/20 px-4 text-xs font-bold text-cyan-100 focus-visible:ring-2 focus-visible:ring-cyan-300">Open Assessments</button>
+      </div>
+      {attachmentHistoryRows.length===0&&genericHistoryRows.length===0?<p className="rounded-xl border border-dashed border-white/10 p-4 text-sm text-slate-400">No assessment snapshots saved yet. Saving is always a separate, explicit step after you see a result.</p>:<ul className="space-y-2">{attachmentHistoryRows.map((snapshot)=><li key={snapshot.snapshotId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 p-3"><span className="text-xs text-slate-300"><strong className="text-white">Attachment Dynamics</strong> · {snapshot.assessmentVersion} · {new Date(snapshot.createdAt).toLocaleDateString()}<span className="block text-[11px] text-slate-500">{snapshot.scope==='general'?'General scope':'Current-relationship scope'} · scoring {snapshot.scoringVersion}</span></span><button type="button" onClick={()=>window.dispatchEvent(new CustomEvent('bodysignal:attachment-section',{detail:'assessment'}))} className="min-h-9 rounded-lg border border-white/15 px-3 text-[11px] font-bold text-slate-200 focus-visible:ring-2 focus-visible:ring-cyan-300">Retake</button></li>)}{genericHistoryRows.map((snapshot)=>{const definition=isAssessmentFamilyId(snapshot.assessmentId)?getAssessmentDefinition(snapshot.assessmentId):null;return <li key={snapshot.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 p-3"><span className="text-xs text-slate-300"><strong className="text-white">{definition?.title ?? snapshot.assessmentId}</strong> · {snapshot.version} · {new Date(snapshot.completedAt).toLocaleDateString()} · {snapshot.tier==='quick'?'Quick':'Deep'}<span className="block text-[11px] text-slate-500">{snapshot.summary}</span></span><button type="button" onClick={()=>onNavigate('assessments')} className="min-h-9 rounded-lg border border-white/15 px-3 text-[11px] font-bold text-slate-200 focus-visible:ring-2 focus-visible:ring-cyan-300">Retake</button></li>;})}</ul>}
+      <p className="text-[10px] leading-relaxed text-slate-500">These describe responses you gave to named prompts at a moment in time — not who you are.</p>
     </section>
     {(journalCount===null||snapshotCount===null||!initialized)&&<p role="status" className="rounded-xl border border-white/10 p-4 text-sm text-slate-400">Checking saved work…</p>}
     {!hasSaved&&journalCount!==null&&snapshotCount!==null&&initialized&&<section className="space-y-3 rounded-2xl border border-dashed border-white/15 bg-white/[0.02] p-5 sm:p-7"><Clock3 className="text-cyan-200"/><h2 className="text-lg font-bold text-white">Nothing saved here yet</h2><p className="max-w-xl text-sm leading-relaxed text-slate-400">You can explore without saving anything. Save a message check or add a private relationship label whenever you choose.</p><div className="flex flex-wrap gap-2"><button type="button" onClick={()=>onOpenMessage?.()} className="min-h-11 rounded-xl bg-cyan-800 px-4 text-xs font-bold text-white focus-visible:ring-2 focus-visible:ring-cyan-300">Check a message</button><button type="button" onClick={()=>onNavigate('dictionary')} className="min-h-11 rounded-xl border border-white/10 px-4 text-xs text-slate-200 focus-visible:ring-2 focus-visible:ring-cyan-300">Explore</button></div></section>}

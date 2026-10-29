@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { openSectionDestination } from './helpers/nav';
 
 test.describe('SplitRevealHeading visual effect', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
@@ -8,7 +9,9 @@ test.describe('SplitRevealHeading visual effect', () => {
     await page.waitForLoadState('networkidle');
     const acknowledge = page.getByRole('button', { name: /I understand and acknowledge/i });
     if (await acknowledge.isVisible().catch(() => false)) await acknowledge.click();
-    await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('button', { name: 'Psychosomatic Dictionary' }).click();
+    // The compact Section navigation is the visible model below the 2xl
+    // breakpoint (1280 viewport here); full labels only show at >=1536px.
+    await openSectionDestination(page, 'Dictionary');
   });
 
   const heading = (page: import('@playwright/test').Page) =>

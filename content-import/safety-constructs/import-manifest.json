@@ -1,0 +1,185 @@
+{
+  "generatedAt": "2026-10-15T22:37:47.532Z",
+  "packages": [
+    {
+      "constructId": "trauma-bonder",
+      "packageFile": "BodySignal_Trauma_Bonder_Companion_Editorial_Package.md",
+      "packageSha256": "934f4d2bad92dddddc141efc243a7f9a3ff0973f50690a5bb5b50c1d99445127",
+      "sourceProposedId": "trauma_bonding_relationship_companion",
+      "visibleTitle": "Trauma Bonder",
+      "characterId": "moth-promise-clerk",
+      "characterName": "Moth",
+      "precisionSubtitle": "Attachment within abusive dynamics",
+      "summary": "This is a relationship-safety companion, not a personality defect, diagnostic category, or finding that the reader created the abuse. “Trauma-Bonder” is retained as a recognizable source title. It does not mean somebody voluntarily manufactures trauma or must have had a particular childhood. Intensity, chemistry, conflict, grief, or an inconsistent relationship alone does not establish the subject.",
+      "responsibilityParagraphs": 1,
+      "safetyContextParagraphs": 2,
+      "distinctions": 6,
+      "reflectionPrompts": 6,
+      "reflectionSectionSha256": "e9918a1c597178d406a6f6660406cad433be847e2127289f0c23f217f899620b",
+      "aliases": [
+        {
+          "alias": "The Trauma-Bonder",
+          "inSource": true
+        },
+        {
+          "alias": "trauma bond",
+          "inSource": true
+        },
+        {
+          "alias": "traumatic bonding",
+          "inSource": false
+        }
+      ],
+      "searchTerms": [
+        {
+          "term": "trauma bond",
+          "inSource": true
+        },
+        {
+          "term": "abuse",
+          "inSource": true
+        },
+        {
+          "term": "promise",
+          "inSource": true
+        },
+        {
+          "term": "repair",
+          "inSource": true
+        },
+        {
+          "term": "attachment",
+          "inSource": true
+        },
+        {
+          "term": "coercion",
+          "inSource": true
+        },
+        {
+          "term": "grief",
+          "inSource": true
+        },
+        {
+          "term": "support",
+          "inSource": true
+        }
+      ],
+      "relatedPersonPatternIds": [
+        "anxious-clinger",
+        "the-avoidant-anxious-pendulum",
+        "the-enabler"
+      ],
+      "guides": [
+        {
+          "guideType": "satirical",
+          "file": "trauma-bonder.satirical.md",
+          "guideId": "safety-trauma-bonder-satirical",
+          "guideTitle": "The Promise Has Been Filed as Completed Repair",
+          "bodySha256": "8e8e20932ad721e4550c3f7a56d988b6aa2ddcf3ea62a25001ec2d9257ae794a",
+          "normalizedBodySha256": "e7c49137d27114a53d32a31f7d44cb0433cd0da4a6f1e7263ef1799a4a720208"
+        },
+        {
+          "guideType": "recovery",
+          "file": "trauma-bonder.recovery.md",
+          "guideId": "safety-trauma-bonder-recovery",
+          "guideTitle": "You Can Love Them and Still Review the Harm",
+          "bodySha256": "516d5821e57b7d4b7d658ac6ffa74220084f0d71cfd6da150a80d8cd3b880b13",
+          "normalizedBodySha256": "9abdb98d7b48df569c8fffd9e53122120b0009cec757dd4fdc109a3a569c89dc"
+        }
+      ],
+      "status": "needs-review",
+      "published": false,
+      "humanSafetyReviewRequired": true
+    },
+    {
+      "constructId": "predatory-exploitation",
+      "packageFile": "BodySignal_Predator_Companion_Editorial_Package.md",
+      "packageSha256": "4430997f4d133f6b2da91b9bb8d122a9e6acfd1dff947324dd59683c19249983",
+      "sourceProposedId": "predatory_exploitation",
+      "visibleTitle": "Predator",
+      "characterId": "angler-welcome-desk",
+      "characterName": "Angler",
+      "precisionSubtitle": "Deceptive Intimacy and Coercive Exploitation",
+      "summary": "This is a companion about deceptive exploitation and coercive conduct, not a new diagnostic type or an assertion that every intense relationship is a calculated hunt. The narrator's claimed intent is fictional. Real-world assessment requires actual conduct and context; secret motives cannot be read from attraction, generosity, vulnerability, or speed alone.",
+      "responsibilityParagraphs": 1,
+      "safetyContextParagraphs": 2,
+      "distinctions": 5,
+      "reflectionPrompts": 6,
+      "reflectionSectionSha256": "87ff015168f1b407d9d174f74fe299040c4a2ff8e2e510f07337943d7f080398",
+      "aliases": [
+        {
+          "alias": "The Predator",
+          "inSource": true
+        },
+        {
+          "alias": "predatory exploitation",
+          "inSource": true
+        }
+      ],
+      "searchTerms": [
+        {
+          "term": "predator",
+          "inSource": true
+        },
+        {
+          "term": "predatory exploitation",
+          "inSource": true
+        },
+        {
+          "term": "coercion",
+          "inSource": true
+        },
+        {
+          "term": "control",
+          "inSource": true
+        },
+        {
+          "term": "intimacy",
+          "inSource": true
+        },
+        {
+          "term": "disclosure",
+          "inSource": true
+        },
+        {
+          "term": "isolation",
+          "inSource": true
+        },
+        {
+          "term": "freedom",
+          "inSource": true
+        },
+        {
+          "term": "threats",
+          "inSource": true
+        }
+      ],
+      "relatedPersonPatternIds": [
+        "controller",
+        "the-user",
+        "emotional-manipulator"
+      ],
+      "guides": [
+        {
+          "guideType": "satirical",
+          "file": "predatory-exploitation.satirical.md",
+          "guideId": "safety-predatory-exploitation-satirical",
+          "guideTitle": "The Welcome Light Has Terms and Conditions",
+          "bodySha256": "1dd1b0b8a7865a187679f235c73da8deae7703a126c0e79e547b887282697c5d",
+          "normalizedBodySha256": "1b8a5b08dd6d0cf1903354ffc95d353c70a0a35c6126d7bdecc2f6a88616298a"
+        },
+        {
+          "guideType": "recovery",
+          "file": "predatory-exploitation.recovery.md",
+          "guideId": "safety-predatory-exploitation-recovery",
+          "guideTitle": "Stop the Leverage. Restore the Choice.",
+          "bodySha256": "e46595a50f224304621f36122357e45c291d471184b465839c5c6c276dff6296",
+          "normalizedBodySha256": "04307101cdc143b91e9e0b392ff53b35938688f321b7b17b17493c081f715acf"
+        }
+      ],
+      "status": "needs-review",
+      "published": false,
+      "humanSafetyReviewRequired": true
+    }
+  ]
+}

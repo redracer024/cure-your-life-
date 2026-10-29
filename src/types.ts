@@ -1,3 +1,26 @@
+import type {
+  BodySignalObservation,
+  JournalConnectionSnapshot,
+  JournalEntryContext,
+  JournalEntryType,
+  JournalQuestionSnapshot,
+  JournalSource,
+} from './types/journal';
+
+export type {
+  BodySignalObservation,
+  ConnectionCandidate,
+  ConnectionCertainty,
+  ConnectionTargetType,
+  JournalConnectionSnapshot,
+  JournalEntryContext,
+  JournalEntryType,
+  JournalQuestionSnapshot,
+  JournalResponseType,
+  JournalSource,
+  JournalSourceType,
+} from './types/journal';
+
 export interface MedicalSafety {
   critical_alerts: string[];
   seek_immediate_care_if: string[];
@@ -107,6 +130,33 @@ export interface SomaticJournalEntry {
   reflectionResponse?: string;
   sourcePatternId?: string;
   sourcePatternName?: string;
+
+  // ── Connected Exploration observation model (Parts IV–V, XI, XXXIV) ───────
+  // All optional: entries written before this model behave as legacy somatic
+  // check-ins. See src/types/journal.ts for the canonical types and the
+  // no-causal-claim invariant on BodySignalObservation.
+  /** Absent on legacy entries (treated as 'somatic-checkin'). */
+  entryType?: JournalEntryType;
+  /** Stable ISO creation time (used for observation clustering windows). */
+  createdAt?: string;
+  /** Stable ISO last update time when an observation is extended. */
+  updatedAt?: string;
+  /** Free text / note belonging to this observation (freeform entries, cluster notes). */
+  text?: string;
+  /** Where the user was when this observation was saved (the door they entered through). */
+  source?: JournalSource;
+  /** One or more question answers captured in this observation cluster. */
+  questions?: JournalQuestionSnapshot[];
+  /** Optional context tags for the moment. */
+  context?: JournalEntryContext;
+  /** Body observations attached to this entry — observations only, never causal claims. */
+  bodySignals?: BodySignalObservation[];
+  /** Versioned AI connection candidates (optional; saving never requires AI). */
+  aiConnections?: JournalConnectionSnapshot[];
+  /** Connection target ids the user marked "Not relevant". Dismissal is feedback, never denial. */
+  dismissedConnections?: string[];
+  /** Groups answers/notices captured in one user moment into a single observation card. */
+  clusterId?: string;
 }
 
 export type { CurrentSignal, CurrentSignalPatch, SignalStatus, CreateCurrentSignalInput } from './types/currentSignal';

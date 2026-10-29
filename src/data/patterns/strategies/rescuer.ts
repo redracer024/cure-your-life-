@@ -1082,10 +1082,12 @@ whereItOftenStarts: [
   audioOverviews: [
     {
       src: '/audio/patterns/Why-Saving-Everyone-Is-Breaking.mp3',
+      durationSeconds: 316,
       title: 'Why Saving Everyone Is Breaking',
     },
     {
       src: '/audio/patterns/Being-needed-is-not-being-loved.mp3',
+      durationSeconds: 322,
       title: 'Being Needed Is Not Being Loved',
     },
   ],

@@ -1,4 +1,5 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
+import { openDestination, sectionDestination } from './helpers/nav';
 
 const closeoutViewports = [
   { name: '360x800', width: 360, height: 800 },
@@ -13,17 +14,27 @@ async function dismissDisclosure(page: Page) {
   if (await acknowledge.isVisible().catch(() => false)) await acknowledge.click();
 }
 
-async function openTab(page: Page, shortName: string, longName: string) {
-  const compact = page.getByRole('navigation', { name: 'Section navigation' }).getByRole('button', { name: shortName, exact: true });
-  if (await compact.isVisible().catch(() => false)) await compact.click();
-  else await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('button', { name: longName, exact: true }).click();
-}
+// The primary navigation is grouped into five menus (§ nav simplification); this
+// helper opens the owning group when the compact strip is not visible.
+const openTab = openDestination;
 
 async function noHorizontalOverflow(page: Page) {
   return page.evaluate(() => ({
     width: document.documentElement.clientWidth,
     scrollWidth: document.documentElement.scrollWidth,
   }));
+}
+
+// The grouped section strip collapses behind the "All topics" toggle, so the
+// grouped tablists ("Tools sections", "Reflection sections") only exist once
+// it is expanded. Expand on demand instead of assuming either state.
+async function clickSectionTab(page: Page, groupLabel: 'Tools' | 'Reflection', tabName: string) {
+  const tablist = page.getByRole('tablist', { name: `${groupLabel} sections` });
+  if (!(await tablist.isVisible().catch(() => false))) {
+    await page.getByRole('button', { name: 'All topics', exact: true }).click();
+    await expect(tablist).toBeVisible();
+  }
+  await tablist.getByRole('tab', { name: tabName }).click();
 }
 
 for (const viewport of closeoutViewports) {
@@ -35,7 +46,7 @@ for (const viewport of closeoutViewports) {
     const nav = page.getByRole('navigation', { name: 'Section navigation' });
     const primary = page.getByRole('navigation', { name: 'Primary navigation' });
     await expect((viewport.width < 1280 ? nav : primary)).toBeVisible();
-    await expect(page.getByRole('heading', { name: /Notice the signal/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'What feels most important today?' })).toBeVisible();
     expect((await noHorizontalOverflow(page)).scrollWidth).toBeLessThanOrEqual((await noHorizontalOverflow(page)).width + 1);
 
     await openTab(page, 'Dictionary', 'Psychosomatic Dictionary');
@@ -45,12 +56,15 @@ for (const viewport of closeoutViewports) {
     await page.getByRole('button', { name: /Bedwetting \/ Nocturnal Enuresis/ }).first().click();
     await page.getByRole('button', { name: /Reflection Worksheet/i }).click();
     await expect(page.getByText('Reflection Session')).toBeVisible();
+    // Sections collapse by default (single-open accordion); expand Childhood
+    // to reach its first prompt, mirroring the dedicated reflection specs.
+    await page.getByRole('button', { name: /CHILDHOOD.*answered/i }).click();
     await expect(page.getByRole('textbox', { name: /What helps this child feel calm and supported before sleep/i })).toBeVisible();
     expect((await noHorizontalOverflow(page)).scrollWidth).toBeLessThanOrEqual((await noHorizontalOverflow(page)).width + 1);
 
     await openTab(page, 'Attachment', 'Attachment Dynamics');
     await expect(page.getByRole('tabpanel', { name: 'OVERVIEW' })).toBeVisible();
-    await page.getByRole('tablist', { name: 'Tools sections' }).getByRole('tab', { name: 'Assessment' }).click();
+    await clickSectionTab(page, 'Tools', 'Assessment');
     await expect(page.getByRole('heading', { name: /Explore relationship patterns as dimensions/ })).toBeVisible();
     await expect(page.getByRole('button', { name: /Quick reflection/ })).toBeVisible();
     expect((await noHorizontalOverflow(page)).scrollWidth).toBeLessThanOrEqual((await noHorizontalOverflow(page)).width + 1);
@@ -103,11 +117,11 @@ async function answerStep(page: Page, allowSkipOptional = false) {
   if (allowSkipOptional) return;
 }
 
-async function goToAssessment(page: Page) {
-  await page.goto('/');
+async function goToAssessment(page: Page, search = '') {
+  await page.goto(`/${search}`);
   await dismissDisclosure(page);
   await openTab(page, 'Attachment', 'Attachment Dynamics');
-  await page.getByRole('tablist', { name: 'Tools sections' }).getByRole('tab', { name: 'Assessment' }).click();
+  await clickSectionTab(page, 'Tools', 'Assessment');
 }
 
 async function completeRequiredSections(page: Page) {
@@ -162,27 +176,31 @@ test('Quick assessment completes, explicitly saves one Journey snapshot, and pre
   await expect(page.getByText('Assessment snapshots')).toBeVisible();
   await expect(page.getByText('No assessment snapshots yet')).toHaveCount(0);
 
-  await page.getByRole('tablist', { name: 'Tools sections' }).getByRole('tab', { name: 'Assessment' }).click();
+  await clickSectionTab(page, 'Tools', 'Assessment');
   await page.getByRole('button', { name: /Start a new reflection/ }).click();
   await expect(page.getByRole('button', { name: /Quick reflection/ })).toBeVisible();
   await page.getByRole('button', { name: /Quick reflection/ }).click();
   await expect(page.getByText('1 · Your dimensions')).toHaveCount(0);
-  await page.getByRole('tablist', { name: 'Reflection sections' }).getByRole('tab', { name: 'Journey Across Time' }).click();
+  await clickSectionTab(page, 'Reflection', 'Journey Across Time');
   await expect(page.getByRole('heading', { name: 'Your Attachment Journey' })).toBeVisible();
   await expect(page.getByText('No matching snapshots are saved yet')).toHaveCount(0);
 });
 
 test('Deep optional relationship branch, context gating, recent Back, results, and Journey remain available', async ({ page }) => {
   test.setTimeout(120_000);
-  await goToAssessment(page);
+  // Deep is a Premium tier; the DEV-only entitlement fixture (§63,
+  // ?entitlement=premium) opens the app in the premium entitlement without
+  // touching billing or auth. It is inert in production builds.
+  await goToAssessment(page, '?entitlement=premium');
   await chooseMode(page, 'Deep');
   await expect(page.getByText('General tendency · Anxiety')).toBeVisible();
   await completeRequiredSections(page);
 
   const recentHeading = page.getByRole('heading', { name: /Optional · One recent interaction/ });
   await expect(recentHeading).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Back' })).toBeVisible();
-  await page.getByRole('button', { name: 'Back' }).click();
+  // exact: true — substring name matching also hits "Feedback & Ideas".
+  await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   // Back returns to the required context/state section. Complete both context
   // controls explicitly to verify an incomplete context cannot dead-end.
   await expect(page.getByText('Context and state check', { exact: true })).toBeVisible();
@@ -206,7 +224,7 @@ test('Deep optional relationship branch, context gating, recent Back, results, a
   expect((await noHorizontalOverflow(page)).scrollWidth).toBeLessThanOrEqual((await noHorizontalOverflow(page)).width + 1);
   await expect(page.getByText(/current relationship · anxiety/i)).toBeVisible();
   await expect(page.getByRole('button', { name: /Save result and snapshot/ })).toBeVisible();
-  await page.getByRole('tablist', { name: 'Reflection sections' }).getByRole('tab', { name: 'Journey Across Time' }).click();
+  await clickSectionTab(page, 'Reflection', 'Journey Across Time');
   await expect(page.getByRole('heading', { name: 'Your Attachment Journey' })).toBeVisible();
 });
 
@@ -215,7 +233,7 @@ test('200% reflow smoke: Home, Auth, Dictionary, Ailment Reflection, Attachment,
   await page.setViewportSize({ width: 640, height: 720 });
   await page.goto('/');
   await dismissDisclosure(page);
-  await expect(page.getByRole('heading', { name: /Notice the signal/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What feels most important today?' })).toBeVisible();
   expect((await noHorizontalOverflow(page)).scrollWidth).toBeLessThanOrEqual((await noHorizontalOverflow(page)).width + 1);
 
   const signIn = page.getByRole('button', { name: 'Sign in', exact: true }).first();
@@ -233,7 +251,7 @@ test('200% reflow smoke: Home, Auth, Dictionary, Ailment Reflection, Attachment,
   expect((await noHorizontalOverflow(page)).scrollWidth).toBeLessThanOrEqual((await noHorizontalOverflow(page)).width + 1);
 
   await openTab(page, 'Attachment', 'Attachment Dynamics');
-  await page.getByRole('tablist', { name: 'Tools sections' }).getByRole('tab', { name: 'Assessment' }).click();
+  await clickSectionTab(page, 'Tools', 'Assessment');
   await expect(page.getByRole('button', { name: /Quick reflection/ })).toBeVisible();
   expect((await noHorizontalOverflow(page)).scrollWidth).toBeLessThanOrEqual((await noHorizontalOverflow(page)).width + 1);
 
@@ -252,11 +270,18 @@ test('keyboard-only navigation and media controls; legal dialog closes with Esca
   const home = nav.getByRole('button', { name: 'Home', exact: true });
   await home.focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: /Notice the signal/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What feels most important today?' })).toBeVisible();
 
-  const dictionary = nav.getByRole('button', { name: 'Dictionary', exact: true });
-  await dictionary.focus();
+  // Keyboard-only path through the grouped strip: open the owning group's sheet
+  // with the keyboard, then activate the destination inside it.
+  const exploreDoor = nav.getByRole('button', { name: 'Explore', exact: true });
+  await exploreDoor.focus();
   await page.keyboard.press('Space');
+  const dictionary = nav.getByRole('button', { name: 'Psychosomatic Dictionary', exact: true });
+  await expect(dictionary).toBeVisible();
+  await dictionary.focus();
+  await page.keyboard.press('Enter');
+  await expect(nav.getByRole('button', { name: 'Psychosomatic Dictionary', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: /Pelvic, Urinary & Reproductive/ }).first().focus();
   await page.keyboard.press('Enter');
   await page.getByRole('button', { name: /Bedwetting \/ Nocturnal Enuresis/ }).first().focus();
@@ -272,10 +297,21 @@ test('keyboard-only navigation and media controls; legal dialog closes with Esca
   await page.keyboard.type('Keyboard draft response.');
   await expect(answer).toHaveValue('Keyboard draft response.');
 
-  const attachment = nav.getByRole('button', { name: 'Attachment', exact: true });
+  // The compact strip is grouped, so the destination is one tap deeper; the
+  // helper returns the same locator a keyboard user would land on.
+  const attachment = await sectionDestination(page, 'Attachment');
   await attachment.focus();
   await page.keyboard.press('Enter');
-  const assessmentTab = page.getByRole('tablist', { name: 'Tools sections' }).getByRole('tab', { name: 'Assessment' });
+  // Keyboard-only: expand the collapsed grouped strip the same way a keyboard
+  // user would, then operate the Assessment tab itself.
+  const sectionTablist = page.getByRole('tablist', { name: 'Tools sections' });
+  if (!(await sectionTablist.isVisible().catch(() => false))) {
+    const allTopics = page.getByRole('button', { name: 'All topics', exact: true });
+    await allTopics.focus();
+    await page.keyboard.press('Enter');
+    await expect(sectionTablist).toBeVisible();
+  }
+  const assessmentTab = sectionTablist.getByRole('tab', { name: 'Assessment' });
   await assessmentTab.focus();
   await page.keyboard.press('Enter');
   const quick = page.getByRole('button', { name: /Quick reflection/ });
@@ -289,7 +325,7 @@ test('keyboard-only navigation and media controls; legal dialog closes with Esca
   await page.keyboard.press('Enter');
   await expect(score).toHaveAttribute('aria-pressed', 'true');
 
-  const journal = nav.getByRole('button', { name: 'Journal', exact: true });
+  const journal = await sectionDestination(page, 'Journal');
   await journal.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Somatic Journal' })).toBeVisible();
@@ -302,7 +338,7 @@ test('keyboard-only navigation and media controls; legal dialog closes with Esca
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
 
-  const patterns = nav.getByRole('button', { name: 'Patterns', exact: true });
+  const patterns = await sectionDestination(page, 'Patterns');
   await patterns.focus();
   await page.keyboard.press('Enter');
   const invisiblePattern = page.getByRole('button', { name: /The Invisible One/ }).first();
@@ -310,5 +346,16 @@ test('keyboard-only navigation and media controls; legal dialog closes with Esca
   await invisiblePattern.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'The Invisible One', exact: true })).toBeVisible();
-  await expect(page.getByText('No audio overview is currently available for this pattern.')).toBeVisible();
+  // Media controls (this pattern has development audio fixtures): the floating
+  // play control is keyboard-operable and opens the expanded player with its
+  // track controls. Reconciled 2026-10-16 — the earlier empty-state copy only
+  // appears for patterns whose audio entries are missing or unsafe, which no
+  // longer includes The Invisible One.
+  const playControl = page.getByRole('button', { name: 'Play audio overview for The Invisible One' });
+  await expect(playControl).toBeVisible();
+  await playControl.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText(/Why Being Low Maintenance Kills — Audio Overview/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Previous track' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Next track' })).toBeVisible();
 });

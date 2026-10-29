@@ -17,7 +17,9 @@ import { clearTimelineEvents } from '../relationships/timelineStorage';
 import { clearPracticeData } from '../practices/practiceStorage';
 import { clearProfileData } from '../profile/profileStorage';
 import { clearOnboardingData } from '../profile/onboarding';
+import { clearSetupState } from '../profile/setupState';
 import { clearFeedbackData } from '../profile/feedbackStorage';
+import { clearSavedPatternData } from '../patterns/savedPatternStorage';
 import type { AttachmentEventClearStatus } from '../storage/attachmentEventStorage';
 import type { AttachmentSnapshotClearStatus } from '../storage/attachmentJourneyStorage';
 import type { AttachmentResultClearStatus } from '../storage/attachmentAssessmentStorage';
@@ -56,7 +58,9 @@ export interface DeleteAccountDependencies {
   clearPractices: (owner: StorageOwner) => 'cleared' | 'unavailable' | 'remove-failed';
   clearProfile: (owner: StorageOwner) => 'cleared' | 'unavailable' | 'remove-failed';
   clearOnboarding: (owner: StorageOwner) => 'cleared' | 'unavailable' | 'remove-failed';
+  clearSetup: (owner: StorageOwner) => 'cleared' | 'unavailable' | 'remove-failed';
   clearFeedback: (owner: StorageOwner) => 'cleared' | 'unavailable' | 'remove-failed';
+  clearSavedPatterns: (owner: StorageOwner) => 'cleared' | 'unavailable' | 'remove-failed';
   signOut: () => Promise<void>;
   getCurrentUserId: () => string | null;
 };
@@ -81,7 +85,9 @@ const defaultDependencies: DeleteAccountDependencies = {
   clearPractices: clearPracticeData,
   clearProfile: clearProfileData,
   clearOnboarding: clearOnboardingData,
+  clearSetup: clearSetupState,
   clearFeedback: clearFeedbackData,
+  clearSavedPatterns: clearSavedPatternData,
   signOut: async () => {},
   getCurrentUserId: () => null,
 };
@@ -175,7 +181,9 @@ export async function deleteCurrentAccount(
     deps.clearPractices,
     deps.clearProfile,
     deps.clearOnboarding,
+    deps.clearSetup,
     deps.clearFeedback,
+    deps.clearSavedPatterns,
   ]) {
     try {
       const status = clearOwnerData(deletedStorageOwner);

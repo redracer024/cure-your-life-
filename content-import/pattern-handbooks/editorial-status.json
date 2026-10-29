@@ -1,0 +1,3719 @@
+{
+  "version": 1,
+  "description": "Editorial lifecycle ledger for imported handbooks. Written ONLY by scripts/promote-pattern-handbook.ts after full validation. Stage reflects the highest validated editorial transition; the .md source files stay at import defaults (draft, not published) — promotion never rewrites prose.",
+  "entries": [
+    {
+      "guideId": "brutal-martyr-ledger",
+      "contentType": "brutal-guide",
+      "sourceFile": "look-what-i-did-for-you.md",
+      "stage": "approved",
+      "promotedAt": "2026-10-04T15:05:30.281Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-04T00:00:00.000Z",
+          "note": "First real handbook; substantive human editorial pass completed (copy fidelity, safety scans, voice markers, import validation all verified). Not approved for publication."
+        },
+        {
+          "stage": "approved",
+          "at": "2026-10-04T15:05:30.281Z",
+          "note": "Human editorial approval completed: identity, satire labeling, clinical/medical/assessment boundaries, distinctions, canonical model, practice mappings, backlink, and production isolation all verified; approval dry-run passed with zero writes. Approved, not published; recovery counterpart pending."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial review",
+        "reviewedAt": "2026-10-04T15:05:30.281Z",
+        "note": "Human editorial approval completed: identity, satire labeling, clinical/medical/assessment boundaries, distinctions, canonical model, practice mappings, backlink, and production isolation all verified; approval dry-run passed with zero writes. Approved, not published; recovery counterpart pending."
+      },
+      "canonicalBacklink": {
+        "patternId": "martyr",
+        "guideId": "brutal-martyr-ledger",
+        "establishedAt": "2026-10-04T00:00:00.000Z"
+      }
+    },
+    {
+      "guideId": "brutal-perfectionist-measure-twice-cut-never",
+      "contentType": "brutal-guide",
+      "sourceFile": "measure-twice-cut-never.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T19:01:37.415Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T19:01:37.415Z"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "note": "imported as needs-review"
+      },
+      "canonicalBacklink": {
+        "patternId": "perfectionist",
+        "guideId": "brutal-perfectionist-measure-twice-cut-never",
+        "establishedAt": "2026-10-13T19:01:37.415Z"
+      }
+    },
+    {
+      "guideId": "recovery-perfectionist-set-the-standard",
+      "contentType": "recovery-guide",
+      "sourceFile": "set-the-standard-finish-the-work.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T19:01:37.415Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T19:01:37.415Z"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "note": "imported as needs-review"
+      },
+      "canonicalBacklink": {
+        "patternId": "perfectionist",
+        "guideId": "recovery-perfectionist-set-the-standard",
+        "establishedAt": "2026-10-13T19:01:37.415Z"
+      }
+    },
+    {
+      "guideId": "brutal-shame-bearer-i-apologize-for-my-own-reflection",
+      "contentType": "brutal-guide",
+      "sourceFile": "i-apologize-for-my-own-reflection.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T19:01:37.415Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T19:01:37.415Z"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "note": "imported as needs-review"
+      },
+      "canonicalBacklink": {
+        "patternId": "shame-bearer",
+        "guideId": "brutal-shame-bearer-i-apologize-for-my-own-reflection",
+        "establishedAt": "2026-10-13T19:01:37.415Z"
+      }
+    },
+    {
+      "guideId": "recovery-shame-bearer-name-the-act",
+      "contentType": "recovery-guide",
+      "sourceFile": "name-the-act-drop-the-life-sentence.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T19:01:37.415Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T19:01:37.415Z"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "note": "imported as needs-review"
+      },
+      "canonicalBacklink": {
+        "patternId": "shame-bearer",
+        "guideId": "recovery-shame-bearer-name-the-act",
+        "establishedAt": "2026-10-13T19:01:37.415Z"
+      }
+    },
+    {
+      "guideId": "brutal-people-pleaser-waffles",
+      "contentType": "brutal-guide",
+      "sourceFile": "sure-whatever-you-want.md",
+      "stage": "approved",
+      "promotedAt": "2026-10-13T12:16:29.676Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-04T18:30:49.224Z",
+          "note": "Second real handbook pair: structural import validation passed; editorial copy provided as approved artifact; satirical voice + safety boundaries verified by automated battery; awaiting substantive human editorial pass."
+        },
+        {
+          "stage": "approved",
+          "at": "2026-10-04T19:24:03.532Z",
+          "note": "Human editorial approval completed: identity, satire labeling, developmental/medical/assessment boundaries, breed-fiction framing, Pleaser-vs-Martyr distinction, and production isolation all verified; approval dry-run passed with zero writes. Approved, not published."
+        },
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T11:43:38.470Z",
+          "note": "Genre 3 verified review"
+        },
+        {
+          "stage": "approved",
+          "at": "2026-10-13T12:16:29.676Z",
+          "note": "Restored approved stage after accidental batch rollback (recorded by the Genre 2 closeout)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Editorial Review",
+        "reviewedAt": "2026-10-13T12:16:29.676Z",
+        "note": "Restored approved stage after accidental batch rollback (recorded by the Genre 2 closeout)"
+      },
+      "canonicalBacklink": {
+        "patternId": "people-pleaser",
+        "guideId": "brutal-people-pleaser-waffles",
+        "establishedAt": "2026-10-04T18:30:49.224Z"
+      }
+    },
+    {
+      "guideId": "recovery-people-pleaser-waffles",
+      "contentType": "recovery-guide",
+      "sourceFile": "waffles-guide-to-having-a-damn-preference.md",
+      "stage": "approved",
+      "promotedAt": "2026-10-04T19:24:05.165Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-04T18:30:50.692Z",
+          "note": "Second real handbook pair: structural import validation passed; editorial copy provided as approved artifact; recovery arc + safety boundaries verified by automated battery; awaiting substantive human editorial pass."
+        },
+        {
+          "stage": "approved",
+          "at": "2026-10-04T19:24:05.165Z",
+          "note": "Human editorial approval completed: recovery arc (setback, self-correction, repair/accountability), non-linear framing, boundary and identity-encouragement checks, and production isolation all verified; approval dry-run passed with zero writes. Approved, not published."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial review",
+        "reviewedAt": "2026-10-04T19:24:05.165Z",
+        "note": "Human editorial approval completed: recovery arc (setback, self-correction, repair/accountability), non-linear framing, boundary and identity-encouragement checks, and production isolation all verified; approval dry-run passed with zero writes. Approved, not published."
+      },
+      "canonicalBacklink": {
+        "patternId": "people-pleaser",
+        "guideId": "recovery-people-pleaser-waffles",
+        "establishedAt": "2026-10-04T18:30:50.692Z"
+      }
+    },
+    {
+      "guideId": "brutal-chronic-liar-echo",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-version-you-told-last-time.md",
+      "stage": "approved",
+      "promotedAt": "2026-10-05T05:02:13.807Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-05T01:36:22.990Z",
+          "note": "Chronic Liar brutal guide imported from approved editorial source; satire preserved; no clinical mappings; copy-fidelity note: three markdown emphasis markers stripped as import-format adaptation"
+        },
+        {
+          "stage": "approved",
+          "at": "2026-10-05T05:02:13.807Z",
+          "note": "Chronic Liar brutal guide approved after editorial checklist: satire/identity/distinctions (memory, privacy, gaslighting, manipulation), body boundary, non-assessment reflection, no clinical mappings, no deception instructions; prose byte-identical since import"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial review",
+        "reviewedAt": "2026-10-05T05:02:13.807Z",
+        "note": "Chronic Liar brutal guide approved after editorial checklist: satire/identity/distinctions (memory, privacy, gaslighting, manipulation), body boundary, non-assessment reflection, no clinical mappings, no deception instructions; prose byte-identical since import"
+      },
+      "canonicalBacklink": {
+        "patternId": "chronic-liar",
+        "guideId": "brutal-chronic-liar-echo",
+        "establishedAt": "2026-10-05T01:36:22.990Z"
+      }
+    },
+    {
+      "guideId": "recovery-chronic-liar-echo",
+      "contentType": "recovery-guide",
+      "sourceFile": "echos-guide-to-having-only-one-version.md",
+      "stage": "approved",
+      "promotedAt": "2026-10-05T05:02:25.369Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-05T01:36:31.044Z",
+          "note": "Chronic Liar recovery guide imported from approved editorial source; accountability/privacy/disclosure framing preserved; no clinical mappings; no guaranteed-forgiveness claims"
+        },
+        {
+          "stage": "approved",
+          "at": "2026-10-05T05:02:25.369Z",
+          "note": "Chronic Liar recovery guide approved after editorial checklist: honesty-without-guarantees, privacy/third-option, trust-as-consistency, repair-without-control, disclosure safety (violence/coercion/stalking/retaliation), setback realism, no forgiveness promises, no clinical mappings; prose byte-identical since import"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial review",
+        "reviewedAt": "2026-10-05T05:02:25.369Z",
+        "note": "Chronic Liar recovery guide approved after editorial checklist: honesty-without-guarantees, privacy/third-option, trust-as-consistency, repair-without-control, disclosure safety (violence/coercion/stalking/retaliation), setback realism, no forgiveness promises, no clinical mappings; prose byte-identical since import"
+      },
+      "canonicalBacklink": {
+        "patternId": "chronic-liar",
+        "guideId": "recovery-chronic-liar-echo",
+        "establishedAt": "2026-10-05T01:36:31.044Z"
+      }
+    },
+    {
+      "guideId": "brutal-invisible-one-claude",
+      "contentType": "brutal-guide",
+      "sourceFile": "sorry-did-you-say-something.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-10T11:28:36.775Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-10T11:28:36.775Z",
+          "note": "Fourth real handbook pair (Invisible One brutal guide, approved editorial copy provided verbatim); copy fidelity verified exact against source; satire/identity, introversion/privacy distinctions, body boundary, unscored reflection, and production isolation all validated; no approval, no publication"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial import",
+        "reviewedAt": "2026-10-10T11:28:36.775Z",
+        "note": "Fourth real handbook pair (Invisible One brutal guide, approved editorial copy provided verbatim); copy fidelity verified exact against source; satire/identity, introversion/privacy distinctions, body boundary, unscored reflection, and production isolation all validated; no approval, no publication"
+      },
+      "canonicalBacklink": {
+        "patternId": "invisible-one",
+        "guideId": "brutal-invisible-one-claude",
+        "establishedAt": "2026-10-10T11:28:36.775Z"
+      }
+    },
+    {
+      "guideId": "recovery-invisible-one-claude",
+      "contentType": "recovery-guide",
+      "sourceFile": "claudes-guide-to-taking-up-a-little-space.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-10T11:28:38.969Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-10T11:28:38.969Z",
+          "note": "Fourth real handbook pair (Invisible One recovery guide, approved editorial copy provided verbatim); copy fidelity verified exact against source; no-guaranteed-outcomes, disclosure-safety, secret-test distinction, and non-performative recovery framing all validated; no approval, no publication"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial import",
+        "reviewedAt": "2026-10-10T11:28:38.969Z",
+        "note": "Fourth real handbook pair (Invisible One recovery guide, approved editorial copy provided verbatim); copy fidelity verified exact against source; no-guaranteed-outcomes, disclosure-safety, secret-test distinction, and non-performative recovery framing all validated; no approval, no publication"
+      },
+      "canonicalBacklink": {
+        "patternId": "invisible-one",
+        "guideId": "recovery-invisible-one-claude",
+        "establishedAt": "2026-10-10T11:28:38.969Z"
+      }
+    },
+    {
+      "guideId": "brutal-avoider-phantom-exit",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-phantom-exit.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-12T19:51:56.729Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-12T19:51:56.729Z",
+          "note": "Fifth real handbook pair (Avoider definitive editorial package: brutal guide 'The Phantom Exit', authoritative copy imported verbatim); mechanical adaptations disclosed in sourceNote: frontmatter + table rows as line-per-row paragraph blocks + epistemic voice markers + mixed straight/smart quotes preserved. Copy fidelity verified against the package body; no clinical mappings; production isolation validated. Not approved, not published."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial import",
+        "reviewedAt": "2026-10-12T19:51:56.729Z",
+        "note": "Fifth real handbook pair (Avoider definitive editorial package: brutal guide 'The Phantom Exit', authoritative copy imported verbatim); mechanical adaptations disclosed in sourceNote: frontmatter + table rows as line-per-row paragraph blocks + epistemic voice markers + mixed straight/smart quotes preserved. Copy fidelity verified against the package body; no clinical mappings; production isolation validated. Not approved, not published."
+      },
+      "canonicalBacklink": {
+        "patternId": "avoider",
+        "guideId": "brutal-avoider-phantom-exit",
+        "establishedAt": "2026-10-12T19:51:56.729Z"
+      }
+    },
+    {
+      "guideId": "recovery-avoider-door-you-can-choose",
+      "contentType": "recovery-guide",
+      "sourceFile": "the-door-you-can-choose.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-12T19:52:21.298Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-12T19:52:21.298Z",
+          "note": "Fifth real handbook pair (Avoider definitive editorial package: recovery guide 'The Door You Can Choose', authoritative copy imported verbatim); mechanical adaptations disclosed in sourceNote: frontmatter + epistemic voice markers (recovery-narrative) + mixed straight/smart quotes preserved. Recovery arc verified: no guaranteed outcomes, leaving can be the responsible decision, accountability and unsafe-context caveats preserved; no clinical mappings; production isolation validated. Not approved, not published."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial import",
+        "reviewedAt": "2026-10-12T19:52:21.298Z",
+        "note": "Fifth real handbook pair (Avoider definitive editorial package: recovery guide 'The Door You Can Choose', authoritative copy imported verbatim); mechanical adaptations disclosed in sourceNote: frontmatter + epistemic voice markers (recovery-narrative) + mixed straight/smart quotes preserved. Recovery arc verified: no guaranteed outcomes, leaving can be the responsible decision, accountability and unsafe-context caveats preserved; no clinical mappings; production isolation validated. Not approved, not published."
+      },
+      "canonicalBacklink": {
+        "patternId": "avoider",
+        "guideId": "recovery-avoider-door-you-can-choose",
+        "establishedAt": "2026-10-12T19:52:21.297Z"
+      }
+    },
+    {
+      "guideId": "brutal-self-silencer-art-of-the-void",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-art-of-the-void.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-12T23:30:27.989Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-12T23:30:27.989Z",
+          "note": "Distance/Withdrawal batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial import",
+        "reviewedAt": "2026-10-12T23:30:27.989Z",
+        "note": "Distance/Withdrawal batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-self-silencer",
+        "guideId": "brutal-self-silencer-art-of-the-void",
+        "establishedAt": "2026-10-12T23:30:27.989Z"
+      }
+    },
+    {
+      "guideId": "recovery-self-silencer-voice-with-choices",
+      "contentType": "recovery-guide",
+      "sourceFile": "a-voice-with-choices.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-12T23:30:30.854Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-12T23:30:30.854Z",
+          "note": "Distance/Withdrawal batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial import",
+        "reviewedAt": "2026-10-12T23:30:30.854Z",
+        "note": "Distance/Withdrawal batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-self-silencer",
+        "guideId": "recovery-self-silencer-voice-with-choices",
+        "establishedAt": "2026-10-12T23:30:30.853Z"
+      }
+    },
+    {
+      "guideId": "brutal-withdrawn-one-human-ghost",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-human-ghost.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-12T23:30:34.316Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-12T23:30:34.316Z",
+          "note": "Distance/Withdrawal batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial import",
+        "reviewedAt": "2026-10-12T23:30:34.316Z",
+        "note": "Distance/Withdrawal batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-withdrawn-one",
+        "guideId": "brutal-withdrawn-one-human-ghost",
+        "establishedAt": "2026-10-12T23:30:34.316Z"
+      }
+    },
+    {
+      "guideId": "recovery-withdrawn-one-way-back-that-fits",
+      "contentType": "recovery-guide",
+      "sourceFile": "a-way-back-that-fits.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-12T23:30:37.869Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-12T23:30:37.869Z",
+          "note": "Distance/Withdrawal batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial import",
+        "reviewedAt": "2026-10-12T23:30:37.869Z",
+        "note": "Distance/Withdrawal batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-withdrawn-one",
+        "guideId": "recovery-withdrawn-one-way-back-that-fits",
+        "establishedAt": "2026-10-12T23:30:37.866Z"
+      }
+    },
+    {
+      "guideId": "brutal-conflict-avoidant-hard-conversation",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-hard-conversation-that-never-happens.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-12T23:30:40.871Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-12T23:30:40.871Z",
+          "note": "Distance/Withdrawal batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial import",
+        "reviewedAt": "2026-10-12T23:30:40.871Z",
+        "note": "Distance/Withdrawal batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-conflict-avoidant",
+        "guideId": "brutal-conflict-avoidant-hard-conversation",
+        "establishedAt": "2026-10-12T23:30:40.871Z"
+      }
+    },
+    {
+      "guideId": "recovery-conflict-avoidant-peace-with-room",
+      "contentType": "recovery-guide",
+      "sourceFile": "peace-with-room-for-disagreement.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-12T23:30:44.104Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-12T23:30:44.104Z",
+          "note": "Distance/Withdrawal batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial import",
+        "reviewedAt": "2026-10-12T23:30:44.104Z",
+        "note": "Distance/Withdrawal batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-conflict-avoidant",
+        "guideId": "recovery-conflict-avoidant-peace-with-room",
+        "establishedAt": "2026-10-12T23:30:44.104Z"
+      }
+    },
+    {
+      "guideId": "brutal-stonewaller-house-with-no-door",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-house-with-no-door.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-12T23:30:46.581Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-12T23:30:46.581Z",
+          "note": "Distance/Withdrawal batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial import",
+        "reviewedAt": "2026-10-12T23:30:46.581Z",
+        "note": "Distance/Withdrawal batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+      },
+      "canonicalBacklink": {
+        "patternId": "stonewaller",
+        "guideId": "brutal-stonewaller-house-with-no-door",
+        "establishedAt": "2026-10-12T23:30:46.581Z"
+      }
+    },
+    {
+      "guideId": "recovery-stonewaller-door-a-pause-a-way-back",
+      "contentType": "recovery-guide",
+      "sourceFile": "a-door-a-pause-a-way-back.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-12T23:30:48.752Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-12T23:30:48.752Z",
+          "note": "Distance/Withdrawal batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial import",
+        "reviewedAt": "2026-10-12T23:30:48.752Z",
+        "note": "Distance/Withdrawal batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+      },
+      "canonicalBacklink": {
+        "patternId": "stonewaller",
+        "guideId": "recovery-stonewaller-door-a-pause-a-way-back",
+        "establishedAt": "2026-10-12T23:30:48.752Z"
+      }
+    },
+    {
+      "guideId": "brutal-chronic-withholder-door-that-never-opens",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-door-that-never-opens.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-12T23:30:51.041Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-12T23:30:51.041Z",
+          "note": "Distance/Withdrawal batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial import",
+        "reviewedAt": "2026-10-12T23:30:51.041Z",
+        "note": "Distance/Withdrawal batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-chronic-withholder",
+        "guideId": "brutal-chronic-withholder-door-that-never-opens",
+        "establishedAt": "2026-10-12T23:30:51.040Z"
+      }
+    },
+    {
+      "guideId": "recovery-chronic-withholder-make-your-participation-real",
+      "contentType": "recovery-guide",
+      "sourceFile": "make-your-participation-real.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-12T23:30:53.303Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-12T23:30:53.303Z",
+          "note": "Distance/Withdrawal batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial import",
+        "reviewedAt": "2026-10-12T23:30:53.303Z",
+        "note": "Distance/Withdrawal batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-chronic-withholder",
+        "guideId": "recovery-chronic-withholder-make-your-participation-real",
+        "establishedAt": "2026-10-12T23:30:53.302Z"
+      }
+    },
+    {
+      "guideId": "brutal-undersharer-vault-with-no-visitor-policy",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-vault-with-no-visitor-policy.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-12T23:30:55.627Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-12T23:30:55.627Z",
+          "note": "Distance/Withdrawal batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial import",
+        "reviewedAt": "2026-10-12T23:30:55.627Z",
+        "note": "Distance/Withdrawal batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-undersharer",
+        "guideId": "brutal-undersharer-vault-with-no-visitor-policy",
+        "establishedAt": "2026-10-12T23:30:55.625Z"
+      }
+    },
+    {
+      "guideId": "recovery-undersharer-choose-what-they-need-to-know",
+      "contentType": "recovery-guide",
+      "sourceFile": "choose-what-they-need-to-know.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-12T23:30:57.882Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-12T23:30:57.882Z",
+          "note": "Distance/Withdrawal batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial import",
+        "reviewedAt": "2026-10-12T23:30:57.882Z",
+        "note": "Distance/Withdrawal batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-undersharer",
+        "guideId": "recovery-undersharer-choose-what-they-need-to-know",
+        "establishedAt": "2026-10-12T23:30:57.882Z"
+      }
+    },
+    {
+      "guideId": "brutal-deflector-every-question",
+      "contentType": "brutal-guide",
+      "sourceFile": "every-question-except-the-one-asked.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T00:32:41.745Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T00:32:41.745Z",
+          "note": "Genre 1 final batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial import",
+        "reviewedAt": "2026-10-13T00:32:41.745Z",
+        "note": "Genre 1 final batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-deflector",
+        "guideId": "brutal-deflector-every-question",
+        "establishedAt": "2026-10-13T00:32:41.744Z"
+      }
+    },
+    {
+      "guideId": "recovery-deflector-answer-decline",
+      "contentType": "recovery-guide",
+      "sourceFile": "answer-decline-or-name-what-you-dont-know.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T00:32:43.929Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T00:32:43.929Z",
+          "note": "Genre 1 final batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial import",
+        "reviewedAt": "2026-10-13T00:32:43.929Z",
+        "note": "Genre 1 final batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-deflector",
+        "guideId": "recovery-deflector-answer-decline",
+        "establishedAt": "2026-10-13T00:32:43.929Z"
+      }
+    },
+    {
+      "guideId": "brutal-commitment-phobe-next-clearing",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-next-clearing.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T00:32:46.273Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T00:32:46.273Z",
+          "note": "Genre 1 final batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial import",
+        "reviewedAt": "2026-10-13T00:32:46.273Z",
+        "note": "Genre 1 final batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+      },
+      "canonicalBacklink": {
+        "patternId": "commitment-phobe",
+        "guideId": "brutal-commitment-phobe-next-clearing",
+        "establishedAt": "2026-10-13T00:32:46.272Z"
+      }
+    },
+    {
+      "guideId": "recovery-commitment-phobe-choose-negotiate-or-end",
+      "contentType": "recovery-guide",
+      "sourceFile": "choose-it-negotiate-it-or-end-it.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T00:32:48.455Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T00:32:48.455Z",
+          "note": "Genre 1 final batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial import",
+        "reviewedAt": "2026-10-13T00:32:48.455Z",
+        "note": "Genre 1 final batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+      },
+      "canonicalBacklink": {
+        "patternId": "commitment-phobe",
+        "guideId": "recovery-commitment-phobe-choose-negotiate-or-end",
+        "establishedAt": "2026-10-13T00:32:48.454Z"
+      }
+    },
+    {
+      "guideId": "brutal-chronic-escapist-leave-every-room",
+      "contentType": "brutal-guide",
+      "sourceFile": "how-to-leave-every-room-youre-standing-in.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T00:32:50.673Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T00:32:50.673Z",
+          "note": "Genre 1 final batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial import",
+        "reviewedAt": "2026-10-13T00:32:50.673Z",
+        "note": "Genre 1 final batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-chronic-escapist",
+        "guideId": "brutal-chronic-escapist-leave-every-room",
+        "establishedAt": "2026-10-13T00:32:50.673Z"
+      }
+    },
+    {
+      "guideId": "recovery-chronic-escapist-finish-the-decision",
+      "contentType": "recovery-guide",
+      "sourceFile": "finish-the-decision-before-you-change-the-scenery.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T00:32:52.953Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T00:32:52.953Z",
+          "note": "Genre 1 final batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial import",
+        "reviewedAt": "2026-10-13T00:32:52.953Z",
+        "note": "Genre 1 final batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-chronic-escapist",
+        "guideId": "recovery-chronic-escapist-finish-the-decision",
+        "establishedAt": "2026-10-13T00:32:52.953Z"
+      }
+    },
+    {
+      "guideId": "brutal-pendulum-forever-until-the-flicker",
+      "contentType": "brutal-guide",
+      "sourceFile": "forever-until-the-flicker.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T00:32:55.228Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T00:32:55.228Z",
+          "note": "Genre 1 final batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial import",
+        "reviewedAt": "2026-10-13T00:32:55.228Z",
+        "note": "Genre 1 final batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-avoidant-anxious-pendulum",
+        "guideId": "brutal-pendulum-forever-until-the-flicker",
+        "establishedAt": "2026-10-13T00:32:55.228Z"
+      }
+    },
+    {
+      "guideId": "recovery-pendulum-stop-promising-from-the-top",
+      "contentType": "recovery-guide",
+      "sourceFile": "stop-promising-from-the-top-of-the-swing.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T00:32:57.435Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T00:32:57.435Z",
+          "note": "Genre 1 final batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial import",
+        "reviewedAt": "2026-10-13T00:32:57.435Z",
+        "note": "Genre 1 final batch: definitive editorial package imported verbatim; copy fidelity, satire/recovery safety boundaries, distinctions, and production isolation validated; no approval, no publication"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-avoidant-anxious-pendulum",
+        "guideId": "recovery-pendulum-stop-promising-from-the-top",
+        "establishedAt": "2026-10-13T00:32:57.435Z"
+      }
+    },
+    {
+      "guideId": "brutal-over-responsible-human-safety-net",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-human-safety-net.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T02:11:29.251Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T02:11:29.251Z",
+          "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Buffy (editorial import, authorized Genre 2 closeout)",
+        "reviewedAt": "2026-10-13T02:11:29.251Z",
+        "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+      },
+      "canonicalBacklink": {
+        "patternId": "over-responsible-one",
+        "guideId": "brutal-over-responsible-human-safety-net",
+        "establishedAt": "2026-10-13T02:11:29.251Z"
+      }
+    },
+    {
+      "guideId": "recovery-over-responsible-carry-your-part",
+      "contentType": "recovery-guide",
+      "sourceFile": "carry-your-part.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T02:11:32.025Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T02:11:32.025Z",
+          "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Buffy (editorial import, authorized Genre 2 closeout)",
+        "reviewedAt": "2026-10-13T02:11:32.025Z",
+        "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+      },
+      "canonicalBacklink": {
+        "patternId": "over-responsible-one",
+        "guideId": "recovery-over-responsible-carry-your-part",
+        "establishedAt": "2026-10-13T02:11:32.025Z"
+      }
+    },
+    {
+      "guideId": "brutal-compulsive-caretaker-i-swear-im-not-your-mother",
+      "contentType": "brutal-guide",
+      "sourceFile": "i-swear-im-not-your-mother.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T02:11:34.759Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T02:11:34.759Z",
+          "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Buffy (editorial import, authorized Genre 2 closeout)",
+        "reviewedAt": "2026-10-13T02:11:34.759Z",
+        "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+      },
+      "canonicalBacklink": {
+        "patternId": "the-compulsive-caretaker",
+        "guideId": "brutal-compulsive-caretaker-i-swear-im-not-your-mother",
+        "establishedAt": "2026-10-13T02:11:34.759Z"
+      }
+    },
+    {
+      "guideId": "recovery-compulsive-caretaker-help-without-taking-over",
+      "contentType": "recovery-guide",
+      "sourceFile": "help-without-taking-over.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T02:11:37.227Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T02:11:37.227Z",
+          "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Buffy (editorial import, authorized Genre 2 closeout)",
+        "reviewedAt": "2026-10-13T02:11:37.227Z",
+        "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+      },
+      "canonicalBacklink": {
+        "patternId": "the-compulsive-caretaker",
+        "guideId": "recovery-compulsive-caretaker-help-without-taking-over",
+        "establishedAt": "2026-10-13T02:11:37.227Z"
+      }
+    },
+    {
+      "guideId": "brutal-enabler-co-pilot-of-the-crash",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-co-pilot-of-the-crash.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T02:11:40.131Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T02:11:40.131Z",
+          "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Buffy (editorial import, authorized Genre 2 closeout)",
+        "reviewedAt": "2026-10-13T02:11:40.131Z",
+        "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+      },
+      "canonicalBacklink": {
+        "patternId": "the-enabler",
+        "guideId": "brutal-enabler-co-pilot-of-the-crash",
+        "establishedAt": "2026-10-13T02:11:40.131Z"
+      }
+    },
+    {
+      "guideId": "recovery-enabler-stop-covering-for-the-damage",
+      "contentType": "recovery-guide",
+      "sourceFile": "stop-covering-for-the-damage.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T02:11:42.919Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T02:11:42.919Z",
+          "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Buffy (editorial import, authorized Genre 2 closeout)",
+        "reviewedAt": "2026-10-13T02:11:42.919Z",
+        "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+      },
+      "canonicalBacklink": {
+        "patternId": "the-enabler",
+        "guideId": "recovery-enabler-stop-covering-for-the-damage",
+        "establishedAt": "2026-10-13T02:11:42.919Z"
+      }
+    },
+    {
+      "guideId": "brutal-white-knight-i-can-fix-them",
+      "contentType": "brutal-guide",
+      "sourceFile": "i-can-fix-them.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T02:11:45.556Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T02:11:45.556Z",
+          "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Buffy (editorial import, authorized Genre 2 closeout)",
+        "reviewedAt": "2026-10-13T02:11:45.556Z",
+        "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+      },
+      "canonicalBacklink": {
+        "patternId": "the-white-knight",
+        "guideId": "brutal-white-knight-i-can-fix-them",
+        "establishedAt": "2026-10-13T02:11:45.556Z"
+      }
+    },
+    {
+      "guideId": "recovery-white-knight-put-down-the-cape",
+      "contentType": "recovery-guide",
+      "sourceFile": "put-down-the-cape.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T02:11:48.809Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T02:11:48.809Z",
+          "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Buffy (editorial import, authorized Genre 2 closeout)",
+        "reviewedAt": "2026-10-13T02:11:48.809Z",
+        "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+      },
+      "canonicalBacklink": {
+        "patternId": "the-white-knight",
+        "guideId": "recovery-white-knight-put-down-the-cape",
+        "establishedAt": "2026-10-13T02:11:48.809Z"
+      }
+    },
+    {
+      "guideId": "brutal-boundary-less-house-with-no-doors",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-house-with-no-doors.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T02:11:51.791Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T02:11:51.791Z",
+          "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Buffy (editorial import, authorized Genre 2 closeout)",
+        "reviewedAt": "2026-10-13T02:11:51.791Z",
+        "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+      },
+      "canonicalBacklink": {
+        "patternId": "the-boundary-less-one",
+        "guideId": "brutal-boundary-less-house-with-no-doors",
+        "establishedAt": "2026-10-13T02:11:51.791Z"
+      }
+    },
+    {
+      "guideId": "recovery-boundary-less-put-a-door-on-it",
+      "contentType": "recovery-guide",
+      "sourceFile": "put-a-door-on-it.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T02:11:54.715Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T02:11:54.715Z",
+          "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Buffy (editorial import, authorized Genre 2 closeout)",
+        "reviewedAt": "2026-10-13T02:11:54.715Z",
+        "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+      },
+      "canonicalBacklink": {
+        "patternId": "the-boundary-less-one",
+        "guideId": "recovery-boundary-less-put-a-door-on-it",
+        "establishedAt": "2026-10-13T02:11:54.715Z"
+      }
+    },
+    {
+      "guideId": "brutal-overloaded-atlas-accepted-another-meeting",
+      "contentType": "brutal-guide",
+      "sourceFile": "atlas-accepted-another-meeting.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T02:11:57.258Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T02:11:57.258Z",
+          "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Buffy (editorial import, authorized Genre 2 closeout)",
+        "reviewedAt": "2026-10-13T02:11:57.258Z",
+        "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+      },
+      "canonicalBacklink": {
+        "patternId": "overloaded-one",
+        "guideId": "brutal-overloaded-atlas-accepted-another-meeting",
+        "establishedAt": "2026-10-13T02:11:57.258Z"
+      }
+    },
+    {
+      "guideId": "recovery-overloaded-make-the-load-fit",
+      "contentType": "recovery-guide",
+      "sourceFile": "make-the-load-fit.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T02:12:00.044Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T02:12:00.044Z",
+          "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Buffy (editorial import, authorized Genre 2 closeout)",
+        "reviewedAt": "2026-10-13T02:12:00.044Z",
+        "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+      },
+      "canonicalBacklink": {
+        "patternId": "overloaded-one",
+        "guideId": "recovery-overloaded-make-the-load-fit",
+        "establishedAt": "2026-10-13T02:12:00.044Z"
+      }
+    },
+    {
+      "guideId": "brutal-approval-seeker-clapping-for-your-own-captivity",
+      "contentType": "brutal-guide",
+      "sourceFile": "clapping-for-your-own-captivity.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T02:12:08.012Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T02:12:08.012Z",
+          "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Buffy (editorial import, authorized Genre 2 closeout)",
+        "reviewedAt": "2026-10-13T02:12:08.012Z",
+        "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+      },
+      "canonicalBacklink": {
+        "patternId": "approval-seeker",
+        "guideId": "brutal-approval-seeker-clapping-for-your-own-captivity",
+        "establishedAt": "2026-10-13T02:12:08.010Z"
+      }
+    },
+    {
+      "guideId": "recovery-approval-seeker-without-a-standing-ovation",
+      "contentType": "recovery-guide",
+      "sourceFile": "a-life-that-does-not-need-a-standing-ovation.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T02:12:10.913Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T02:12:10.913Z",
+          "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Buffy (editorial import, authorized Genre 2 closeout)",
+        "reviewedAt": "2026-10-13T02:12:10.913Z",
+        "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+      },
+      "canonicalBacklink": {
+        "patternId": "approval-seeker",
+        "guideId": "recovery-approval-seeker-without-a-standing-ovation",
+        "establishedAt": "2026-10-13T02:12:10.913Z"
+      }
+    },
+    {
+      "guideId": "brutal-chronic-apologizer-sorry-about-the-apology",
+      "contentType": "brutal-guide",
+      "sourceFile": "sorry-about-the-apology.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T02:12:13.738Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T02:12:13.738Z",
+          "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Buffy (editorial import, authorized Genre 2 closeout)",
+        "reviewedAt": "2026-10-13T02:12:13.738Z",
+        "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+      },
+      "canonicalBacklink": {
+        "patternId": "the-chronic-apologizer",
+        "guideId": "brutal-chronic-apologizer-sorry-about-the-apology",
+        "establishedAt": "2026-10-13T02:12:13.737Z"
+      }
+    },
+    {
+      "guideId": "recovery-chronic-apologizer-apologize-for-the-actual-thing",
+      "contentType": "recovery-guide",
+      "sourceFile": "apologize-for-the-actual-thing.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T02:12:16.674Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T02:12:16.674Z",
+          "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Buffy (editorial import, authorized Genre 2 closeout)",
+        "reviewedAt": "2026-10-13T02:12:16.674Z",
+        "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+      },
+      "canonicalBacklink": {
+        "patternId": "the-chronic-apologizer",
+        "guideId": "recovery-chronic-apologizer-apologize-for-the-actual-thing",
+        "establishedAt": "2026-10-13T02:12:16.673Z"
+      }
+    },
+    {
+      "guideId": "brutal-serial-fixer-in-love-with-the-blueprint",
+      "contentType": "brutal-guide",
+      "sourceFile": "in-love-with-the-blueprint.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T02:12:19.528Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T02:12:19.528Z",
+          "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Buffy (editorial import, authorized Genre 2 closeout)",
+        "reviewedAt": "2026-10-13T02:12:19.528Z",
+        "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+      },
+      "canonicalBacklink": {
+        "patternId": "serial-fixer",
+        "guideId": "brutal-serial-fixer-in-love-with-the-blueprint",
+        "establishedAt": "2026-10-13T02:12:19.527Z"
+      }
+    },
+    {
+      "guideId": "recovery-serial-fixer-their-life-is-not-your-draft",
+      "contentType": "recovery-guide",
+      "sourceFile": "their-life-is-not-your-draft.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T02:12:22.172Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T02:12:22.172Z",
+          "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Buffy (editorial import, authorized Genre 2 closeout)",
+        "reviewedAt": "2026-10-13T02:12:22.172Z",
+        "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+      },
+      "canonicalBacklink": {
+        "patternId": "serial-fixer",
+        "guideId": "recovery-serial-fixer-their-life-is-not-your-draft",
+        "establishedAt": "2026-10-13T02:12:22.172Z"
+      }
+    },
+    {
+      "guideId": "brutal-chronic-rescuer-of-strays-no-one-left-behind-except-the-care-plan",
+      "contentType": "brutal-guide",
+      "sourceFile": "no-one-left-behind-except-the-care-plan.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T02:12:24.667Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T02:12:24.667Z",
+          "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Buffy (editorial import, authorized Genre 2 closeout)",
+        "reviewedAt": "2026-10-13T02:12:24.667Z",
+        "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+      },
+      "canonicalBacklink": {
+        "patternId": "the-chronic-rescuer-of-strays",
+        "guideId": "brutal-chronic-rescuer-of-strays-no-one-left-behind-except-the-care-plan",
+        "establishedAt": "2026-10-13T02:12:24.667Z"
+      }
+    },
+    {
+      "guideId": "recovery-chronic-rescuer-of-strays-make-the-rescue-real",
+      "contentType": "recovery-guide",
+      "sourceFile": "make-the-rescue-real.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T02:12:27.297Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T02:12:27.297Z",
+          "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Buffy (editorial import, authorized Genre 2 closeout)",
+        "reviewedAt": "2026-10-13T02:12:27.297Z",
+        "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+      },
+      "canonicalBacklink": {
+        "patternId": "the-chronic-rescuer-of-strays",
+        "guideId": "recovery-chronic-rescuer-of-strays-make-the-rescue-real",
+        "establishedAt": "2026-10-13T02:12:27.296Z"
+      }
+    },
+    {
+      "guideId": "recovery-martyr-giving-without-a-receipt",
+      "contentType": "recovery-guide",
+      "sourceFile": "ledgers-guide-to-giving-without-a-receipt.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T02:12:30.126Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T02:12:30.126Z",
+          "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Buffy (editorial import, authorized Genre 2 closeout)",
+        "reviewedAt": "2026-10-13T02:12:30.126Z",
+        "note": "Genre 2 editorial batch: definitive manuscript imported verbatim from the approved editorial package (mechanical frontmatter/epistemic markers/schema-cap heading normalization only); registered needs-review, not published."
+      },
+      "canonicalBacklink": {
+        "patternId": "martyr",
+        "guideId": "recovery-martyr-giving-without-a-receipt",
+        "establishedAt": "2026-10-13T02:12:30.126Z"
+      }
+    },
+    {
+      "guideId": "brutal-self-abandoner-house-with-someone-elses-furniture",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-house-with-someone-elses-furniture.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T03:09:17.484Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T03:09:17.484Z",
+          "note": "Genre 2: Self-Abandoner definitive satirical manuscript imported verbatim (mechanical frontmatter/epistemic markers/schema-cap heading normalization only). Registered as CANDIDATE REPLACEMENT backlink: production slots still point at the published seed pair (brutal-self-abandoner); no published content changed; human slot hand-off required before any approval/publication."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Buffy (editorial import, authorized Genre 2 closeout)",
+        "reviewedAt": "2026-10-13T03:09:17.484Z",
+        "note": "Genre 2: Self-Abandoner definitive satirical manuscript imported verbatim (mechanical frontmatter/epistemic markers/schema-cap heading normalization only). Registered as CANDIDATE REPLACEMENT backlink: production slots still point at the published seed pair (brutal-self-abandoner); no published content changed; human slot hand-off required before any approval/publication."
+      },
+      "canonicalBacklink": {
+        "patternId": "self-abandoner",
+        "guideId": "brutal-self-abandoner-house-with-someone-elses-furniture",
+        "establishedAt": "2026-10-13T03:09:17.483Z",
+        "candidate": true
+      }
+    },
+    {
+      "guideId": "recovery-self-abandoner-put-yourself-back-in-the-decision",
+      "contentType": "recovery-guide",
+      "sourceFile": "put-yourself-back-in-the-decision.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T03:09:22.043Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T03:09:22.043Z",
+          "note": "Genre 2: Self-Abandoner definitive recovery manuscript imported verbatim (mechanical frontmatter/epistemic markers only). Registered as CANDIDATE REPLACEMENT backlink: production slots still point at the published seed pair (recovery-self-abandoner); no published content changed; human slot hand-off required before any approval/publication."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Buffy (editorial import, authorized Genre 2 closeout)",
+        "reviewedAt": "2026-10-13T03:09:22.043Z",
+        "note": "Genre 2: Self-Abandoner definitive recovery manuscript imported verbatim (mechanical frontmatter/epistemic markers only). Registered as CANDIDATE REPLACEMENT backlink: production slots still point at the published seed pair (recovery-self-abandoner); no published content changed; human slot hand-off required before any approval/publication."
+      },
+      "canonicalBacklink": {
+        "patternId": "self-abandoner",
+        "guideId": "recovery-self-abandoner-put-yourself-back-in-the-decision",
+        "establishedAt": "2026-10-13T03:09:22.043Z",
+        "candidate": true
+      }
+    },
+    {
+      "guideId": "brutal-chronic-rescuer-dispatch-is-on-his-way",
+      "contentType": "brutal-guide",
+      "sourceFile": "dispatch-is-on-his-way.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T04:29:37.105Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T04:29:37.105Z",
+          "note": "Genre 2 final closeout: definitive generic Chronic Rescuer package imported; satirical half registered for review (not approved, not published)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial review",
+        "reviewedAt": "2026-10-13T04:29:37.105Z",
+        "note": "Genre 2 final closeout: definitive generic Chronic Rescuer package imported; satirical half registered for review (not approved, not published)"
+      },
+      "canonicalBacklink": {
+        "patternId": "chronic-rescuer",
+        "guideId": "brutal-chronic-rescuer-dispatch-is-on-his-way",
+        "establishedAt": "2026-10-13T04:29:37.105Z"
+      }
+    },
+    {
+      "guideId": "recovery-chronic-rescuer-check-the-scene",
+      "contentType": "recovery-guide",
+      "sourceFile": "check-the-scene-before-you-launch.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T04:29:39.220Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T04:29:39.220Z",
+          "note": "Genre 2 final closeout: definitive generic Chronic Rescuer package imported; recovery half registered for review (not approved, not published)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "BodySignal editorial review",
+        "reviewedAt": "2026-10-13T04:29:39.220Z",
+        "note": "Genre 2 final closeout: definitive generic Chronic Rescuer package imported; recovery half registered for review (not approved, not published)"
+      },
+      "canonicalBacklink": {
+        "patternId": "chronic-rescuer",
+        "guideId": "recovery-chronic-rescuer-check-the-scene",
+        "establishedAt": "2026-10-13T04:29:39.219Z"
+      }
+    },
+    {
+      "guideId": "brutal-anxious-clinger-do-you-hate-me-now",
+      "contentType": "brutal-guide",
+      "sourceFile": "do-you-hate-me-now.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T10:43:27.221Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T10:43:27.221Z",
+          "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Genre 3 corrected import (editorial batch)",
+        "reviewedAt": "2026-10-13T10:43:27.221Z",
+        "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+      },
+      "canonicalBacklink": {
+        "patternId": "anxious-clinger",
+        "guideId": "brutal-anxious-clinger-do-you-hate-me-now",
+        "establishedAt": "2026-10-13T10:43:27.221Z"
+      }
+    },
+    {
+      "guideId": "recovery-anxious-clinger-let-the-answer-count",
+      "contentType": "recovery-guide",
+      "sourceFile": "let-the-answer-count.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T10:43:36.555Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T10:43:36.555Z",
+          "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Genre 3 corrected import (editorial batch)",
+        "reviewedAt": "2026-10-13T10:43:36.555Z",
+        "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+      },
+      "canonicalBacklink": {
+        "patternId": "anxious-clinger",
+        "guideId": "recovery-anxious-clinger-let-the-answer-count",
+        "establishedAt": "2026-10-13T10:43:36.554Z"
+      }
+    },
+    {
+      "guideId": "brutal-unheld-fortress-of-solitude",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-fortress-of-solitude.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T10:43:42.696Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T10:43:42.696Z",
+          "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Genre 3 corrected import (editorial batch)",
+        "reviewedAt": "2026-10-13T10:43:42.696Z",
+        "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+      },
+      "canonicalBacklink": {
+        "patternId": "the-unheld-one",
+        "guideId": "brutal-unheld-fortress-of-solitude",
+        "establishedAt": "2026-10-13T10:43:42.696Z"
+      }
+    },
+    {
+      "guideId": "recovery-unheld-let-useful-help-through",
+      "contentType": "recovery-guide",
+      "sourceFile": "let-useful-help-through.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T10:43:46.396Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T10:43:46.396Z",
+          "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Genre 3 corrected import (editorial batch)",
+        "reviewedAt": "2026-10-13T10:43:46.396Z",
+        "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+      },
+      "canonicalBacklink": {
+        "patternId": "the-unheld-one",
+        "guideId": "recovery-unheld-let-useful-help-through",
+        "establishedAt": "2026-10-13T10:43:46.395Z"
+      }
+    },
+    {
+      "guideId": "brutal-chronic-comparer-keeping-score",
+      "contentType": "brutal-guide",
+      "sourceFile": "keeping-score-in-a-game-nobody-else-is-playing.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T10:43:49.194Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T10:43:49.194Z",
+          "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Genre 3 corrected import (editorial batch)",
+        "reviewedAt": "2026-10-13T10:43:49.194Z",
+        "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+      },
+      "canonicalBacklink": {
+        "patternId": "chronic-comparer",
+        "guideId": "brutal-chronic-comparer-keeping-score",
+        "establishedAt": "2026-10-13T10:43:49.194Z"
+      }
+    },
+    {
+      "guideId": "recovery-chronic-comparer-your-life-your-measures",
+      "contentType": "recovery-guide",
+      "sourceFile": "your-life-your-measures.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T10:43:52.631Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T10:43:52.631Z",
+          "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Genre 3 corrected import (editorial batch)",
+        "reviewedAt": "2026-10-13T10:43:52.631Z",
+        "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+      },
+      "canonicalBacklink": {
+        "patternId": "chronic-comparer",
+        "guideId": "recovery-chronic-comparer-your-life-your-measures",
+        "establishedAt": "2026-10-13T10:43:52.631Z"
+      }
+    },
+    {
+      "guideId": "brutal-jealous-search-warrant",
+      "contentType": "brutal-guide",
+      "sourceFile": "love-with-a-search-warrant.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T10:43:55.863Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T10:43:55.863Z",
+          "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Genre 3 corrected import (editorial batch)",
+        "reviewedAt": "2026-10-13T10:43:55.863Z",
+        "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+      },
+      "canonicalBacklink": {
+        "patternId": "the-jealous-one",
+        "guideId": "brutal-jealous-search-warrant",
+        "establishedAt": "2026-10-13T10:43:55.863Z"
+      }
+    },
+    {
+      "guideId": "recovery-jealous-your-fear-is-not-a-warrant",
+      "contentType": "recovery-guide",
+      "sourceFile": "your-fear-is-not-a-warrant.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T10:43:58.765Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T10:43:58.765Z",
+          "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Genre 3 corrected import (editorial batch)",
+        "reviewedAt": "2026-10-13T10:43:58.765Z",
+        "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+      },
+      "canonicalBacklink": {
+        "patternId": "the-jealous-one",
+        "guideId": "recovery-jealous-your-fear-is-not-a-warrant",
+        "establishedAt": "2026-10-13T10:43:58.764Z"
+      }
+    },
+    {
+      "guideId": "brutal-envious-next-nest",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-next-nest.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T10:44:01.849Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T10:44:01.849Z",
+          "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Genre 3 corrected import (editorial batch)",
+        "reviewedAt": "2026-10-13T10:44:01.849Z",
+        "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+      },
+      "canonicalBacklink": {
+        "patternId": "the-envious-one",
+        "guideId": "brutal-envious-next-nest",
+        "establishedAt": "2026-10-13T10:44:01.849Z"
+      }
+    },
+    {
+      "guideId": "recovery-envious-want-something-you-actually-want",
+      "contentType": "recovery-guide",
+      "sourceFile": "want-something-you-actually-want.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T10:44:05.415Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T10:44:05.415Z",
+          "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Genre 3 corrected import (editorial batch)",
+        "reviewedAt": "2026-10-13T10:44:05.415Z",
+        "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+      },
+      "canonicalBacklink": {
+        "patternId": "the-envious-one",
+        "guideId": "recovery-envious-want-something-you-actually-want",
+        "establishedAt": "2026-10-13T10:44:05.415Z"
+      }
+    },
+    {
+      "guideId": "brutal-resentful-museum-of-every-wrong",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-museum-of-every-wrong.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T10:44:09.100Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T10:44:09.100Z",
+          "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Genre 3 corrected import (editorial batch)",
+        "reviewedAt": "2026-10-13T10:44:09.100Z",
+        "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+      },
+      "canonicalBacklink": {
+        "patternId": "the-resentful-one",
+        "guideId": "brutal-resentful-museum-of-every-wrong",
+        "establishedAt": "2026-10-13T10:44:09.100Z"
+      }
+    },
+    {
+      "guideId": "recovery-resentful-stop-living-in-the-evidence-room",
+      "contentType": "recovery-guide",
+      "sourceFile": "stop-living-in-the-evidence-room.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T10:44:12.298Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T10:44:12.298Z",
+          "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Genre 3 corrected import (editorial batch)",
+        "reviewedAt": "2026-10-13T10:44:12.298Z",
+        "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+      },
+      "canonicalBacklink": {
+        "patternId": "the-resentful-one",
+        "guideId": "recovery-resentful-stop-living-in-the-evidence-room",
+        "establishedAt": "2026-10-13T10:44:12.298Z"
+      }
+    },
+    {
+      "guideId": "brutal-emotional-flooder-house-with-no-drain",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-house-with-no-drain.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T10:44:15.562Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T10:44:15.562Z",
+          "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Genre 3 corrected import (editorial batch)",
+        "reviewedAt": "2026-10-13T10:44:15.562Z",
+        "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+      },
+      "canonicalBacklink": {
+        "patternId": "emotional-flooder",
+        "guideId": "brutal-emotional-flooder-house-with-no-drain",
+        "establishedAt": "2026-10-13T10:44:15.562Z"
+      }
+    },
+    {
+      "guideId": "recovery-emotional-flooder-stop-adding-water",
+      "contentType": "recovery-guide",
+      "sourceFile": "stop-adding-water.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T10:44:18.711Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T10:44:18.711Z",
+          "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Genre 3 corrected import (editorial batch)",
+        "reviewedAt": "2026-10-13T10:44:18.711Z",
+        "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+      },
+      "canonicalBacklink": {
+        "patternId": "emotional-flooder",
+        "guideId": "recovery-emotional-flooder-stop-adding-water",
+        "establishedAt": "2026-10-13T10:44:18.711Z"
+      }
+    },
+    {
+      "guideId": "brutal-fearful-avoidant-door-no-answer",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-door-that-never-gives-an-answer.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T10:44:23.792Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T10:44:23.792Z",
+          "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Genre 3 corrected import (editorial batch)",
+        "reviewedAt": "2026-10-13T10:44:23.792Z",
+        "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+      },
+      "canonicalBacklink": {
+        "patternId": "fearful-avoidant",
+        "guideId": "brutal-fearful-avoidant-door-no-answer",
+        "establishedAt": "2026-10-13T10:44:23.792Z"
+      }
+    },
+    {
+      "guideId": "recovery-fearful-avoidant-choice-both-survive",
+      "contentType": "recovery-guide",
+      "sourceFile": "make-a-choice-both-signals-can-survive.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T10:44:30.033Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T10:44:30.033Z",
+          "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Genre 3 corrected import (editorial batch)",
+        "reviewedAt": "2026-10-13T10:44:30.033Z",
+        "note": "Genre 3 editorial batch: definitive editorial package imported verbatim; copy fidelity verified exact against source; satire/identity, safety boundaries, and production isolation validated; canonical center + distinctions applied to the seed record."
+      },
+      "canonicalBacklink": {
+        "patternId": "fearful-avoidant",
+        "guideId": "recovery-fearful-avoidant-choice-both-survive",
+        "establishedAt": "2026-10-13T10:44:30.033Z"
+      }
+    },
+    {
+      "guideId": "brutal-angry-one-human-hand-grenade",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-human-hand-grenade.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T11:53:29.115Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T11:53:29.115Z",
+          "note": "Genre 4 editorial batch: full package verified, backlink established"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Editorial Review",
+        "reviewedAt": "2026-10-13T11:53:29.115Z",
+        "note": "Genre 4 editorial batch: full package verified, backlink established"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-angry-one",
+        "guideId": "brutal-angry-one-human-hand-grenade",
+        "establishedAt": "2026-10-13T11:53:29.115Z"
+      }
+    },
+    {
+      "guideId": "recovery-angry-one-keep-the-anger",
+      "contentType": "recovery-guide",
+      "sourceFile": "keep-the-anger-stop-the-damage.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T11:53:31.420Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T11:53:31.420Z",
+          "note": "Genre 4 editorial batch: full package verified, backlink established"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Editorial Review",
+        "reviewedAt": "2026-10-13T11:53:31.420Z",
+        "note": "Genre 4 editorial batch: full package verified, backlink established"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-angry-one",
+        "guideId": "recovery-angry-one-keep-the-anger",
+        "establishedAt": "2026-10-13T11:53:31.420Z"
+      }
+    },
+    {
+      "guideId": "brutal-defensive-drawbridge",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-drawbridge-goes-up-before-the-sentence-ends.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T11:53:33.913Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T11:53:33.913Z",
+          "note": "Genre 4 editorial batch: full package verified, backlink established"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Editorial Review",
+        "reviewedAt": "2026-10-13T11:53:33.913Z",
+        "note": "Genre 4 editorial batch: full package verified, backlink established"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-defensive-one",
+        "guideId": "brutal-defensive-drawbridge",
+        "establishedAt": "2026-10-13T11:53:33.913Z"
+      }
+    },
+    {
+      "guideId": "recovery-defensive-hear-the-point",
+      "contentType": "recovery-guide",
+      "sourceFile": "hear-the-point-before-you-fight-it.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T11:53:36.226Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T11:53:36.226Z",
+          "note": "Genre 4 editorial batch: full package verified, backlink established"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Editorial Review",
+        "reviewedAt": "2026-10-13T11:53:36.226Z",
+        "note": "Genre 4 editorial batch: full package verified, backlink established"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-defensive-one",
+        "guideId": "recovery-defensive-hear-the-point",
+        "establishedAt": "2026-10-13T11:53:36.226Z"
+      }
+    },
+    {
+      "guideId": "brutal-pasagg-smiling-standoff",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-smiling-standoff.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T11:53:38.474Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T11:53:38.474Z",
+          "note": "Genre 4 editorial batch: full package verified, backlink established"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Editorial Review",
+        "reviewedAt": "2026-10-13T11:53:38.474Z",
+        "note": "Genre 4 editorial batch: full package verified, backlink established"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-passive-aggressive-one",
+        "guideId": "brutal-pasagg-smiling-standoff",
+        "establishedAt": "2026-10-13T11:53:38.474Z"
+      }
+    },
+    {
+      "guideId": "recovery-pasagg-say-the-no",
+      "contentType": "recovery-guide",
+      "sourceFile": "say-the-no-drop-the-penalty.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T11:53:40.962Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T11:53:40.962Z",
+          "note": "Genre 4 editorial batch: full package verified, backlink established"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Editorial Review",
+        "reviewedAt": "2026-10-13T11:53:40.962Z",
+        "note": "Genre 4 editorial batch: full package verified, backlink established"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-passive-aggressive-one",
+        "guideId": "recovery-pasagg-say-the-no",
+        "establishedAt": "2026-10-13T11:53:40.962Z"
+      }
+    },
+    {
+      "guideId": "brutal-im-not-angry-thermostat",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-thermostat-says-fine.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T11:53:43.577Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T11:53:43.577Z",
+          "note": "Genre 4 editorial batch: full package verified, backlink established"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Editorial Review",
+        "reviewedAt": "2026-10-13T11:53:43.577Z",
+        "note": "Genre 4 editorial batch: full package verified, backlink established"
+      },
+      "canonicalBacklink": {
+        "patternId": "im-not-angry-one",
+        "guideId": "brutal-im-not-angry-thermostat",
+        "establishedAt": "2026-10-13T11:53:43.576Z"
+      }
+    },
+    {
+      "guideId": "recovery-im-not-angry-admit",
+      "contentType": "recovery-guide",
+      "sourceFile": "admit-the-feeling-choose-the-response.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T11:53:45.860Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T11:53:45.860Z",
+          "note": "Genre 4 editorial batch: full package verified, backlink established"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Editorial Review",
+        "reviewedAt": "2026-10-13T11:53:45.860Z",
+        "note": "Genre 4 editorial batch: full package verified, backlink established"
+      },
+      "canonicalBacklink": {
+        "patternId": "im-not-angry-one",
+        "guideId": "recovery-im-not-angry-admit",
+        "establishedAt": "2026-10-13T11:53:45.859Z"
+      }
+    },
+    {
+      "guideId": "brutal-controller-my-way",
+      "contentType": "brutal-guide",
+      "sourceFile": "my-way-or-the-lonely-way.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T11:53:48.114Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T11:53:48.114Z",
+          "note": "Genre 4 editorial batch: full package verified, backlink established"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Editorial Review",
+        "reviewedAt": "2026-10-13T11:53:48.114Z",
+        "note": "Genre 4 editorial batch: full package verified, backlink established"
+      },
+      "canonicalBacklink": {
+        "patternId": "controller",
+        "guideId": "brutal-controller-my-way",
+        "establishedAt": "2026-10-13T11:53:48.113Z"
+      }
+    },
+    {
+      "guideId": "recovery-controller-not-a-permit",
+      "contentType": "recovery-guide",
+      "sourceFile": "your-preference-is-not-a-permit.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T11:53:50.392Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T11:53:50.392Z",
+          "note": "Genre 4 editorial batch: full package verified, backlink established"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Editorial Review",
+        "reviewedAt": "2026-10-13T11:53:50.392Z",
+        "note": "Genre 4 editorial batch: full package verified, backlink established"
+      },
+      "canonicalBacklink": {
+        "patternId": "controller",
+        "guideId": "recovery-controller-not-a-permit",
+        "establishedAt": "2026-10-13T11:53:50.392Z"
+      }
+    },
+    {
+      "guideId": "brutal-hypervig-radar",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-radar-that-reports-everything.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T11:53:52.839Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T11:53:52.839Z",
+          "note": "Genre 4 editorial batch: full package verified, backlink established"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Editorial Review",
+        "reviewedAt": "2026-10-13T11:53:52.839Z",
+        "note": "Genre 4 editorial batch: full package verified, backlink established"
+      },
+      "canonicalBacklink": {
+        "patternId": "hypervigilant-one",
+        "guideId": "brutal-hypervig-radar",
+        "establishedAt": "2026-10-13T11:53:52.839Z"
+      }
+    },
+    {
+      "guideId": "recovery-hypervig-alarm-information",
+      "contentType": "recovery-guide",
+      "sourceFile": "an-alarm-is-information-not-a-verdict.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T11:53:55.414Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T11:53:55.414Z",
+          "note": "Genre 4 editorial batch: full package verified, backlink established"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Editorial Review",
+        "reviewedAt": "2026-10-13T11:53:55.414Z",
+        "note": "Genre 4 editorial batch: full package verified, backlink established"
+      },
+      "canonicalBacklink": {
+        "patternId": "hypervigilant-one",
+        "guideId": "recovery-hypervig-alarm-information",
+        "establishedAt": "2026-10-13T11:53:55.414Z"
+      }
+    },
+    {
+      "guideId": "brutal-guilt-tripper-everyone-owes",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-house-where-everyone-owes-you.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T11:53:57.737Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T11:53:57.737Z",
+          "note": "Genre 4 editorial batch: full package verified, backlink established"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Editorial Review",
+        "reviewedAt": "2026-10-13T11:53:57.737Z",
+        "note": "Genre 4 editorial batch: full package verified, backlink established"
+      },
+      "canonicalBacklink": {
+        "patternId": "guilt-tripper",
+        "guideId": "brutal-guilt-tripper-everyone-owes",
+        "establishedAt": "2026-10-13T11:53:57.737Z"
+      }
+    },
+    {
+      "guideId": "recovery-guilt-tripper-ask",
+      "contentType": "recovery-guide",
+      "sourceFile": "ask-without-putting-their-character-on-trial.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T11:54:00.107Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T11:54:00.107Z",
+          "note": "Genre 4 editorial batch: full package verified, backlink established"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Editorial Review",
+        "reviewedAt": "2026-10-13T11:54:00.107Z",
+        "note": "Genre 4 editorial batch: full package verified, backlink established"
+      },
+      "canonicalBacklink": {
+        "patternId": "guilt-tripper",
+        "guideId": "recovery-guilt-tripper-ask",
+        "establishedAt": "2026-10-13T11:54:00.106Z"
+      }
+    },
+    {
+      "guideId": "brutal-persecutor-on-trial",
+      "contentType": "brutal-guide",
+      "sourceFile": "everyone-else-is-on-trial.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T11:54:02.476Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T11:54:02.476Z",
+          "note": "Genre 4 editorial batch: full package verified, backlink established"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Editorial Review",
+        "reviewedAt": "2026-10-13T11:54:02.476Z",
+        "note": "Genre 4 editorial batch: full package verified, backlink established"
+      },
+      "canonicalBacklink": {
+        "patternId": "persecutor",
+        "guideId": "brutal-persecutor-on-trial",
+        "establishedAt": "2026-10-13T11:54:02.476Z"
+      }
+    },
+    {
+      "guideId": "recovery-persecutor-address-the-act",
+      "contentType": "recovery-guide",
+      "sourceFile": "address-the-act-stop-prosecuting-the-person.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T11:54:04.802Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T11:54:04.802Z",
+          "note": "Genre 4 editorial batch: full package verified, backlink established"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Editorial Review",
+        "reviewedAt": "2026-10-13T11:54:04.802Z",
+        "note": "Genre 4 editorial batch: full package verified, backlink established"
+      },
+      "canonicalBacklink": {
+        "patternId": "persecutor",
+        "guideId": "recovery-persecutor-address-the-act",
+        "establishedAt": "2026-10-13T11:54:04.802Z"
+      }
+    },
+    {
+      "guideId": "brutal-self-righteous-above-review",
+      "contentType": "brutal-guide",
+      "sourceFile": "correct-certified-and-above-review.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T11:54:07.093Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T11:54:07.093Z",
+          "note": "Genre 4 editorial batch: full package verified, backlink established"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Editorial Review",
+        "reviewedAt": "2026-10-13T11:54:07.093Z",
+        "note": "Genre 4 editorial batch: full package verified, backlink established"
+      },
+      "canonicalBacklink": {
+        "patternId": "self-righteous-one",
+        "guideId": "brutal-self-righteous-above-review",
+        "establishedAt": "2026-10-13T11:54:07.093Z"
+      }
+    },
+    {
+      "guideId": "recovery-self-righteous-lose-exemption",
+      "contentType": "recovery-guide",
+      "sourceFile": "keep-your-principles-lose-the-exemption.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T11:54:11.112Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T11:54:11.112Z",
+          "note": "Genre 4 editorial batch: full package verified, backlink established"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Editorial Review",
+        "reviewedAt": "2026-10-13T11:54:11.112Z",
+        "note": "Genre 4 editorial batch: full package verified, backlink established"
+      },
+      "canonicalBacklink": {
+        "patternId": "self-righteous-one",
+        "guideId": "recovery-self-righteous-lose-exemption",
+        "establishedAt": "2026-10-13T11:54:11.112Z"
+      }
+    },
+    {
+      "guideId": "brutal-chronic-interrupter-sentence-ends",
+      "contentType": "brutal-guide",
+      "sourceFile": "i-know-how-your-sentence-ends.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T11:54:22.613Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T11:54:22.613Z",
+          "note": "Genre 4 editorial batch: full package verified, backlink established"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Editorial Review",
+        "reviewedAt": "2026-10-13T11:54:22.613Z",
+        "note": "Genre 4 editorial batch: full package verified, backlink established"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-chronic-interrupter",
+        "guideId": "brutal-chronic-interrupter-sentence-ends",
+        "establishedAt": "2026-10-13T11:54:22.613Z"
+      }
+    },
+    {
+      "guideId": "recovery-chronic-interrupter-give-the-floor",
+      "contentType": "recovery-guide",
+      "sourceFile": "give-the-floor-back.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T11:54:24.877Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T11:54:24.877Z",
+          "note": "Genre 4 editorial batch: full package verified, backlink established"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Editorial Review",
+        "reviewedAt": "2026-10-13T11:54:24.877Z",
+        "note": "Genre 4 editorial batch: full package verified, backlink established"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-chronic-interrupter",
+        "guideId": "recovery-chronic-interrupter-give-the-floor",
+        "establishedAt": "2026-10-13T11:54:24.877Z"
+      }
+    },
+    {
+      "guideId": "brutal-negative-nelly-forecast",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-forecast-is-terrible-regardless-of-the-weather.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T11:57:53.663Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T11:57:53.663Z",
+          "note": "Genre 4 editorial batch: full package verified, backlink established"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Editorial Review",
+        "reviewedAt": "2026-10-13T11:57:53.663Z",
+        "note": "Genre 4 editorial batch: full package verified, backlink established"
+      },
+      "canonicalBacklink": {
+        "patternId": "negative-nelly",
+        "guideId": "brutal-negative-nelly-forecast",
+        "establishedAt": "2026-10-13T11:57:53.663Z"
+      }
+    },
+    {
+      "guideId": "recovery-negative-nelly-whole-truth",
+      "contentType": "recovery-guide",
+      "sourceFile": "tell-the-whole-truth-including-what-is-going-right.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T11:57:55.866Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T11:57:55.866Z",
+          "note": "Genre 4 editorial batch: full package verified, backlink established"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Editorial Review",
+        "reviewedAt": "2026-10-13T11:57:55.866Z",
+        "note": "Genre 4 editorial batch: full package verified, backlink established"
+      },
+      "canonicalBacklink": {
+        "patternId": "negative-nelly",
+        "guideId": "recovery-negative-nelly-whole-truth",
+        "establishedAt": "2026-10-13T11:57:55.866Z"
+      }
+    },
+    {
+      "guideId": "brutal-cynic-must-be-a-catch",
+      "contentType": "brutal-guide",
+      "sourceFile": "there-must-be-a-catch-even-if-i-have-to-supply-it.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T11:57:58.085Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T11:57:58.085Z",
+          "note": "Genre 4 editorial batch: full package verified, backlink established"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Editorial Review",
+        "reviewedAt": "2026-10-13T11:57:58.085Z",
+        "note": "Genre 4 editorial batch: full package verified, backlink established"
+      },
+      "canonicalBacklink": {
+        "patternId": "cynic",
+        "guideId": "brutal-cynic-must-be-a-catch",
+        "establishedAt": "2026-10-13T11:57:58.084Z"
+      }
+    },
+    {
+      "guideId": "recovery-cynic-check-evidence",
+      "contentType": "recovery-guide",
+      "sourceFile": "check-the-evidence-stop-rigging-the-verdict.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T11:58:00.472Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T11:58:00.472Z",
+          "note": "Genre 4 editorial batch: full package verified, backlink established"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Editorial Review",
+        "reviewedAt": "2026-10-13T11:58:00.472Z",
+        "note": "Genre 4 editorial batch: full package verified, backlink established"
+      },
+      "canonicalBacklink": {
+        "patternId": "cynic",
+        "guideId": "recovery-cynic-check-evidence",
+        "establishedAt": "2026-10-13T11:58:00.472Z"
+      }
+    },
+    {
+      "guideId": "brutal-over-explainer-appendix",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-statement-is-somewhere-in-the-appendix.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T11:58:02.779Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T11:58:02.779Z",
+          "note": "Genre 4 editorial batch: full package verified, backlink established"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Editorial Review",
+        "reviewedAt": "2026-10-13T11:58:02.779Z",
+        "note": "Genre 4 editorial batch: full package verified, backlink established"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-over-explainer",
+        "guideId": "brutal-over-explainer-appendix",
+        "establishedAt": "2026-10-13T11:58:02.778Z"
+      }
+    },
+    {
+      "guideId": "recovery-over-explainer-make-the-point",
+      "contentType": "recovery-guide",
+      "sourceFile": "make-the-point-let-them-answer.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T11:58:05.193Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T11:58:05.193Z",
+          "note": "Genre 4 editorial batch: full package verified, backlink established"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "Editorial Review",
+        "reviewedAt": "2026-10-13T11:58:05.193Z",
+        "note": "Genre 4 editorial batch: full package verified, backlink established"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-over-explainer",
+        "guideId": "recovery-over-explainer-make-the-point",
+        "establishedAt": "2026-10-13T11:58:05.193Z"
+      }
+    },
+    {
+      "guideId": "brutal-performer-the-show-is-excellent",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-show-is-excellent-the-answer-is-missing.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T19:39:07.788Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T19:39:07.788Z"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "note": "imported as needs-review"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-performer",
+        "guideId": "brutal-performer-the-show-is-excellent",
+        "establishedAt": "2026-10-13T19:39:07.788Z"
+      }
+    },
+    {
+      "guideId": "recovery-performer-give-an-accurate-answer",
+      "contentType": "recovery-guide",
+      "sourceFile": "give-an-accurate-answer-even-if-it-does-not-land.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T19:39:07.788Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T19:39:07.788Z"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "note": "imported as needs-review"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-performer",
+        "guideId": "recovery-performer-give-an-accurate-answer",
+        "establishedAt": "2026-10-13T19:39:07.788Z"
+      }
+    },
+    {
+      "guideId": "brutal-mask-fine-is-the-costume",
+      "contentType": "brutal-guide",
+      "sourceFile": "fine-is-the-costume.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T19:39:07.788Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T19:39:07.788Z"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "note": "imported as needs-review"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-mask",
+        "guideId": "brutal-mask-fine-is-the-costume",
+        "establishedAt": "2026-10-13T19:39:07.788Z"
+      }
+    },
+    {
+      "guideId": "recovery-mask-let-the-relevant-truth-in",
+      "contentType": "recovery-guide",
+      "sourceFile": "let-the-relevant-truth-into-the-room.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-13T19:39:07.788Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-13T19:39:07.788Z"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "note": "imported as needs-review"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-mask",
+        "guideId": "recovery-mask-let-the-relevant-truth-in",
+        "establishedAt": "2026-10-13T19:39:07.788Z"
+      }
+    },
+    {
+      "guideId": "brutal-workaholic-one-more-thing",
+      "contentType": "brutal-guide",
+      "sourceFile": "one-more-thing-until-there-is-nothing-else.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T04:33:26.373Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T04:33:26.373Z",
+          "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T04:33:26.373Z",
+        "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-workaholic",
+        "guideId": "brutal-workaholic-one-more-thing",
+        "establishedAt": "2026-10-14T04:33:26.372Z"
+      }
+    },
+    {
+      "guideId": "recovery-workaholic-give-an-ending",
+      "contentType": "recovery-guide",
+      "sourceFile": "give-work-an-ending.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T04:33:29.925Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T04:33:29.925Z",
+          "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T04:33:29.925Z",
+        "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-workaholic",
+        "guideId": "recovery-workaholic-give-an-ending",
+        "establishedAt": "2026-10-14T04:33:29.920Z"
+      }
+    },
+    {
+      "guideId": "brutal-procrastinator-excellent-business-plan",
+      "contentType": "brutal-guide",
+      "sourceFile": "tomorrow-has-an-excellent-business-plan.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T04:33:32.941Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T04:33:32.941Z",
+          "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T04:33:32.941Z",
+        "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "chronic-procrastinator",
+        "guideId": "brutal-procrastinator-excellent-business-plan",
+        "establishedAt": "2026-10-14T04:33:32.940Z"
+      }
+    },
+    {
+      "guideId": "recovery-procrastinator-next-action",
+      "contentType": "recovery-guide",
+      "sourceFile": "name-the-next-action-do-that-part.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T04:33:35.269Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T04:33:35.269Z",
+          "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T04:33:35.269Z",
+        "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "chronic-procrastinator",
+        "guideId": "recovery-procrastinator-next-action",
+        "establishedAt": "2026-10-14T04:33:35.269Z"
+      }
+    },
+    {
+      "guideId": "brutal-binger-one-more-tomorrow",
+      "contentType": "brutal-guide",
+      "sourceFile": "one-more-with-tomorrow-paying.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T04:33:37.548Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T04:33:37.548Z",
+          "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T04:33:37.548Z",
+        "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "chronic-binger",
+        "guideId": "brutal-binger-one-more-tomorrow",
+        "establishedAt": "2026-10-14T04:33:37.548Z"
+      }
+    },
+    {
+      "guideId": "recovery-binger-name-the-behavior",
+      "contentType": "recovery-guide",
+      "sourceFile": "name-the-behavior-use-the-right-help.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T04:33:39.977Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T04:33:39.977Z",
+          "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T04:33:39.977Z",
+        "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "chronic-binger",
+        "guideId": "recovery-binger-name-the-behavior",
+        "establishedAt": "2026-10-14T04:33:39.976Z"
+      }
+    },
+    {
+      "guideId": "brutal-doom-spiraler-sequel",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-sequel-has-not-happened.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T04:33:42.503Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T04:33:42.503Z",
+          "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T04:33:42.503Z",
+        "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-doom-spiraler",
+        "guideId": "brutal-doom-spiraler-sequel",
+        "establishedAt": "2026-10-14T04:33:42.503Z"
+      }
+    },
+    {
+      "guideId": "recovery-doom-spiraler-answer-the-fact",
+      "contentType": "recovery-guide",
+      "sourceFile": "answer-the-fact-not-the-whole-disaster-film.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T04:33:44.999Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T04:33:44.999Z",
+          "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T04:33:44.999Z",
+        "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-doom-spiraler",
+        "guideId": "recovery-doom-spiraler-answer-the-fact",
+        "establishedAt": "2026-10-14T04:33:44.999Z"
+      }
+    },
+    {
+      "guideId": "brutal-restrictor-permission-denied",
+      "contentType": "brutal-guide",
+      "sourceFile": "permission-has-been-denied-again.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T04:33:47.423Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T04:33:47.423Z",
+          "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T04:33:47.423Z",
+        "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-restrictor",
+        "guideId": "brutal-restrictor-permission-denied",
+        "establishedAt": "2026-10-14T04:33:47.423Z"
+      }
+    },
+    {
+      "guideId": "recovery-restrictor-review-the-rule",
+      "contentType": "recovery-guide",
+      "sourceFile": "review-the-rule-meet-the-need.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T04:33:49.886Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T04:33:49.886Z",
+          "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T04:33:49.886Z",
+        "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-restrictor",
+        "guideId": "recovery-restrictor-review-the-rule",
+        "establishedAt": "2026-10-14T04:33:49.885Z"
+      }
+    },
+    {
+      "guideId": "brutal-over-exerciser-rest-day",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-rest-day-has-been-rescheduled-again.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T04:33:52.289Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T04:33:52.289Z",
+          "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T04:33:52.289Z",
+        "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-over-exerciser",
+        "guideId": "brutal-over-exerciser-rest-day",
+        "establishedAt": "2026-10-14T04:33:52.288Z"
+      }
+    },
+    {
+      "guideId": "recovery-over-exerciser-train-for-purpose",
+      "contentType": "recovery-guide",
+      "sourceFile": "train-for-a-purpose-stop-paying-with-yourself.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T04:33:55.243Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T04:33:55.243Z",
+          "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T04:33:55.243Z",
+        "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-over-exerciser",
+        "guideId": "recovery-over-exerciser-train-for-purpose",
+        "establishedAt": "2026-10-14T04:33:55.243Z"
+      }
+    },
+    {
+      "guideId": "brutal-saboteur-fire-plan",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-fire-was-not-in-the-original-plan.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T04:33:57.608Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T04:33:57.608Z",
+          "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T04:33:57.608Z",
+        "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-saboteur",
+        "guideId": "brutal-saboteur-fire-plan",
+        "establishedAt": "2026-10-14T04:33:57.607Z"
+      }
+    },
+    {
+      "guideId": "recovery-saboteur-stop-the-damage",
+      "contentType": "recovery-guide",
+      "sourceFile": "stop-the-damage-make-the-actual-decision.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T04:34:00.070Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T04:34:00.070Z",
+          "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T04:34:00.070Z",
+        "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-saboteur",
+        "guideId": "recovery-saboteur-stop-the-damage",
+        "establishedAt": "2026-10-14T04:34:00.070Z"
+      }
+    },
+    {
+      "guideId": "brutal-self-saboteur-good-explanation",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-obstacle-has-a-very-good-explanation.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T04:34:02.478Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T04:34:02.478Z",
+          "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T04:34:02.478Z",
+        "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "self-saboteur",
+        "guideId": "brutal-self-saboteur-good-explanation",
+        "establishedAt": "2026-10-14T04:34:02.478Z"
+      }
+    },
+    {
+      "guideId": "recovery-self-saboteur-find-the-point",
+      "contentType": "recovery-guide",
+      "sourceFile": "find-the-point-you-can-change.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T04:34:04.944Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T04:34:04.944Z",
+          "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T04:34:04.944Z",
+        "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "self-saboteur",
+        "guideId": "recovery-self-saboteur-find-the-point",
+        "establishedAt": "2026-10-14T04:34:04.944Z"
+      }
+    },
+    {
+      "guideId": "brutal-insomniac-bedside-review",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-bedside-performance-review.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T04:34:07.302Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T04:34:07.302Z",
+          "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T04:34:07.302Z",
+        "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-chronic-insomniac",
+        "guideId": "brutal-insomniac-bedside-review",
+        "establishedAt": "2026-10-14T04:34:07.301Z"
+      }
+    },
+    {
+      "guideId": "recovery-insomniac-stop-prosecuting",
+      "contentType": "recovery-guide",
+      "sourceFile": "stop-prosecuting-your-sleep-get-the-right-help.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T04:34:09.709Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T04:34:09.709Z",
+          "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T04:34:09.709Z",
+        "note": "imported as needs-review (Genre 6 escape/regulation batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-chronic-insomniac",
+        "guideId": "recovery-insomniac-stop-prosecuting",
+        "establishedAt": "2026-10-14T04:34:09.709Z"
+      }
+    },
+    {
+      "guideId": "brutal-naive-one-visitor-approved-access",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-visitor-has-approved-their-own-access.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T12:09:00.063Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T12:09:00.063Z",
+          "note": "imported as needs-review (Genre 7 identity/visibility batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T12:09:00.063Z",
+        "note": "imported as needs-review (Genre 7 identity/visibility batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-naive-one",
+        "guideId": "brutal-naive-one-visitor-approved-access",
+        "establishedAt": "2026-10-14T12:09:00.063Z"
+      }
+    },
+    {
+      "guideId": "recovery-naive-one-keep-the-kindness",
+      "contentType": "recovery-guide",
+      "sourceFile": "keep-the-kindness-check-the-terms.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T12:09:02.537Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T12:09:02.537Z",
+          "note": "imported as needs-review (Genre 7 identity/visibility batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T12:09:02.537Z",
+        "note": "imported as needs-review (Genre 7 identity/visibility batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-naive-one",
+        "guideId": "recovery-naive-one-keep-the-kindness",
+        "establishedAt": "2026-10-14T12:09:02.537Z"
+      }
+    },
+    {
+      "guideId": "brutal-fantasy-prone-nobody-else-received-the-script",
+      "contentType": "brutal-guide",
+      "sourceFile": "nobody-else-received-the-script.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T13:39:44.240Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T13:39:44.240Z",
+          "note": "imported as needs-review (Genre 7 identity/visibility batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T13:39:44.240Z",
+        "note": "imported as needs-review (Genre 7 identity/visibility batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-fantasy-prone-one",
+        "guideId": "brutal-fantasy-prone-nobody-else-received-the-script",
+        "establishedAt": "2026-10-14T13:39:44.239Z"
+      }
+    },
+    {
+      "guideId": "recovery-fantasy-prone-let-the-real-person-answer",
+      "contentType": "recovery-guide",
+      "sourceFile": "let-the-real-person-answer.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T13:39:47.457Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T13:39:47.457Z",
+          "note": "imported as needs-review (Genre 7 identity/visibility batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T13:39:47.457Z",
+        "note": "imported as needs-review (Genre 7 identity/visibility batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-fantasy-prone-one",
+        "guideId": "recovery-fantasy-prone-let-the-real-person-answer",
+        "establishedAt": "2026-10-14T13:39:47.457Z"
+      }
+    },
+    {
+      "guideId": "brutal-intellectualizer-feeling-referred-to-committee",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-feeling-has-been-referred-to-committee.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T14:48:05.722Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T14:48:05.722Z",
+          "note": "imported as needs-review (Genre 8 meta/intellectualization batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T14:48:05.722Z",
+        "note": "imported as needs-review (Genre 8 meta/intellectualization batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "intellectualizer",
+        "guideId": "brutal-intellectualizer-feeling-referred-to-committee",
+        "establishedAt": "2026-10-14T14:48:05.722Z"
+      }
+    },
+    {
+      "guideId": "recovery-intellectualizer-answer-the-question-your-theory-is-avoiding",
+      "contentType": "recovery-guide",
+      "sourceFile": "answer-the-question-your-theory-is-avoiding.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T14:48:05.722Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T14:48:05.722Z",
+          "note": "imported as needs-review (Genre 8 meta/intellectualization batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T14:48:05.722Z",
+        "note": "imported as needs-review (Genre 8 meta/intellectualization batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "intellectualizer",
+        "guideId": "recovery-intellectualizer-answer-the-question-your-theory-is-avoiding",
+        "establishedAt": "2026-10-14T14:48:05.722Z"
+      }
+    },
+    {
+      "guideId": "brutal-handbook-collector-read-the-manual-never-build-the-shelf",
+      "contentType": "brutal-guide",
+      "sourceFile": "read-the-manual-never-build-the-shelf.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T14:48:05.722Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T14:48:05.722Z",
+          "note": "imported as needs-review (Genre 8 meta/intellectualization batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T14:48:05.722Z",
+        "note": "imported as needs-review (Genre 8 meta/intellectualization batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-handbook-collector",
+        "guideId": "brutal-handbook-collector-read-the-manual-never-build-the-shelf",
+        "establishedAt": "2026-10-14T14:48:05.722Z"
+      }
+    },
+    {
+      "guideId": "recovery-handbook-collector-use-one-lesson-before-collecting-the-next",
+      "contentType": "recovery-guide",
+      "sourceFile": "use-one-lesson-before-collecting-the-next.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T14:48:05.722Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T14:48:05.722Z",
+          "note": "imported as needs-review (Genre 8 meta/intellectualization batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T14:48:05.722Z",
+        "note": "imported as needs-review (Genre 8 meta/intellectualization batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-handbook-collector",
+        "guideId": "recovery-handbook-collector-use-one-lesson-before-collecting-the-next",
+        "establishedAt": "2026-10-14T14:48:05.722Z"
+      }
+    },
+    {
+      "guideId": "brutal-handbook-writer-everyone-else-is-in-the-book",
+      "contentType": "brutal-guide",
+      "sourceFile": "everyone-else-is-in-the-book.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T14:48:05.722Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T14:48:05.722Z",
+          "note": "imported as needs-review (Genre 8 meta/intellectualization batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T14:48:05.722Z",
+        "note": "imported as needs-review (Genre 8 meta/intellectualization batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-handbook-writer",
+        "guideId": "brutal-handbook-writer-everyone-else-is-in-the-book",
+        "establishedAt": "2026-10-14T14:48:05.722Z"
+      }
+    },
+    {
+      "guideId": "recovery-handbook-writer-write-the-page-make-the-move",
+      "contentType": "recovery-guide",
+      "sourceFile": "write-the-page-make-the-move.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T14:48:05.722Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T14:48:05.722Z",
+          "note": "imported as needs-review (Genre 8 meta/intellectualization batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T14:48:05.722Z",
+        "note": "imported as needs-review (Genre 8 meta/intellectualization batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-handbook-writer",
+        "guideId": "recovery-handbook-writer-write-the-page-make-the-move",
+        "establishedAt": "2026-10-14T14:48:05.722Z"
+      }
+    },
+    {
+      "guideId": "brutal-spiritual-bypasser-complaint-raised-to-a-higher-vibration",
+      "contentType": "brutal-guide",
+      "sourceFile": "the-complaint-has-been-raised-to-a-higher-vibration.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T14:48:05.722Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T14:48:05.722Z",
+          "note": "imported as needs-review (Genre 8 meta/intellectualization batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T14:48:05.722Z",
+        "note": "imported as needs-review (Genre 8 meta/intellectualization batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-spiritual-bypasser",
+        "guideId": "brutal-spiritual-bypasser-complaint-raised-to-a-higher-vibration",
+        "establishedAt": "2026-10-14T14:48:05.722Z"
+      }
+    },
+    {
+      "guideId": "recovery-spiritual-bypasser-keep-the-practice-answer-the-problem",
+      "contentType": "recovery-guide",
+      "sourceFile": "keep-the-practice-answer-the-problem.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T14:48:05.722Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T14:48:05.722Z",
+          "note": "imported as needs-review (Genre 8 meta/intellectualization batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T14:48:05.722Z",
+        "note": "imported as needs-review (Genre 8 meta/intellectualization batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-spiritual-bypasser",
+        "guideId": "recovery-spiritual-bypasser-keep-the-practice-answer-the-problem",
+        "establishedAt": "2026-10-14T14:48:05.722Z"
+      }
+    },
+    {
+      "guideId": "brutal-chronic-dater-someone-is-always-next",
+      "contentType": "brutal-guide",
+      "sourceFile": "someone-is-always-next.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T21:34:50.664Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T21:34:50.664Z",
+          "note": "imported as needs-review (Genre 9 dating/commitment batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T21:34:50.664Z",
+        "note": "imported as needs-review (Genre 9 dating/commitment batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "chronic-dater",
+        "guideId": "brutal-chronic-dater-someone-is-always-next",
+        "establishedAt": "2026-10-14T21:34:50.664Z"
+      }
+    },
+    {
+      "guideId": "recovery-chronic-dater-choose-the-person",
+      "contentType": "recovery-guide",
+      "sourceFile": "choose-the-person-not-just-the-occupied-evening.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T21:34:53.108Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T21:34:53.108Z",
+          "note": "imported as needs-review (Genre 9 dating/commitment batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T21:34:53.108Z",
+        "note": "imported as needs-review (Genre 9 dating/commitment batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "chronic-dater",
+        "guideId": "recovery-chronic-dater-choose-the-person",
+        "establishedAt": "2026-10-14T21:34:53.108Z"
+      }
+    },
+    {
+      "guideId": "brutal-serial-monogamist-new-life-before-old-decision",
+      "contentType": "brutal-guide",
+      "sourceFile": "a-new-life-before-the-old-decision-is-finished.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T21:34:55.416Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T21:34:55.416Z",
+          "note": "imported as needs-review (Genre 9 dating/commitment batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T21:34:55.416Z",
+        "note": "imported as needs-review (Genre 9 dating/commitment batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "serial-monogamist",
+        "guideId": "brutal-serial-monogamist-new-life-before-old-decision",
+        "establishedAt": "2026-10-14T21:34:55.416Z"
+      }
+    },
+    {
+      "guideId": "recovery-serial-monogamist-build-an-agreement",
+      "contentType": "recovery-guide",
+      "sourceFile": "build-an-agreement-not-a-replacement-life.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T21:34:57.749Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T21:34:57.749Z",
+          "note": "imported as needs-review (Genre 9 dating/commitment batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T21:34:57.749Z",
+        "note": "imported as needs-review (Genre 9 dating/commitment batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "serial-monogamist",
+        "guideId": "recovery-serial-monogamist-build-an-agreement",
+        "establishedAt": "2026-10-14T21:34:57.749Z"
+      }
+    },
+    {
+      "guideId": "brutal-chaotic-one-committee-arrived",
+      "contentType": "brutal-guide",
+      "sourceFile": "nothing-was-wrong-until-the-committee-arrived.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T21:35:00.035Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T21:35:00.035Z",
+          "note": "imported as needs-review (Genre 9 dating/commitment batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T21:35:00.035Z",
+        "note": "imported as needs-review (Genre 9 dating/commitment batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "chaotic-one",
+        "guideId": "brutal-chaotic-one-committee-arrived",
+        "establishedAt": "2026-10-14T21:35:00.033Z"
+      }
+    },
+    {
+      "guideId": "recovery-chaotic-one-stop-adding-to-the-fire",
+      "contentType": "recovery-guide",
+      "sourceFile": "stop-adding-to-the-fire.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-14T21:35:02.352Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-14T21:35:02.352Z",
+          "note": "imported as needs-review (Genre 9 dating/commitment batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-14T21:35:02.352Z",
+        "note": "imported as needs-review (Genre 9 dating/commitment batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "chaotic-one",
+        "guideId": "recovery-chaotic-one-stop-adding-to-the-fire",
+        "establishedAt": "2026-10-14T21:35:02.351Z"
+      }
+    },
+    {
+      "guideId": "brutal-hypochondriac-one-more-check",
+      "contentType": "brutal-guide",
+      "sourceFile": "one-more-check-and-then-ill-relax.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-15T17:00:00.000Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-15T17:00:00.000Z",
+          "note": "imported as needs-review (Genre 11 retained-title batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-15T17:00:00.000Z",
+        "note": "imported as needs-review (Genre 11 retained-title batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "hypochondriac",
+        "guideId": "brutal-hypochondriac-one-more-check",
+        "establishedAt": "2026-10-15T17:00:01.000Z"
+      }
+    },
+    {
+      "guideId": "recovery-hypochondriac-care-plan",
+      "contentType": "recovery-guide",
+      "sourceFile": "get-a-care-plan-stop-asking-for-forever.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-15T17:00:02.000Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-15T17:00:02.000Z",
+          "note": "imported as needs-review (Genre 11 retained-title batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-15T17:00:02.000Z",
+        "note": "imported as needs-review (Genre 11 retained-title batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "hypochondriac",
+        "guideId": "recovery-hypochondriac-care-plan",
+        "establishedAt": "2026-10-15T17:00:03.000Z"
+      }
+    },
+    {
+      "guideId": "brutal-emotional-manipulator-complaint-apology",
+      "contentType": "brutal-guide",
+      "sourceFile": "your-complaint-has-been-returned-as-an-apology.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-15T17:00:04.000Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-15T17:00:04.000Z",
+          "note": "imported as needs-review (Genre 11 retained-title batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-15T17:00:04.000Z",
+        "note": "imported as needs-review (Genre 11 retained-title batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "emotional-manipulator",
+        "guideId": "brutal-emotional-manipulator-complaint-apology",
+        "establishedAt": "2026-10-15T17:00:05.000Z"
+      }
+    },
+    {
+      "guideId": "recovery-emotional-manipulator-answer-directly",
+      "contentType": "recovery-guide",
+      "sourceFile": "answer-without-rewriting-the-other-person.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-15T17:00:06.000Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-15T17:00:06.000Z",
+          "note": "imported as needs-review (Genre 11 retained-title batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-15T17:00:06.000Z",
+        "note": "imported as needs-review (Genre 11 retained-title batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "emotional-manipulator",
+        "guideId": "recovery-emotional-manipulator-answer-directly",
+        "establishedAt": "2026-10-15T17:00:07.000Z"
+      }
+    },
+    {
+      "guideId": "brutal-energy-vampire-friend-infrastructure",
+      "contentType": "brutal-guide",
+      "sourceFile": "your-friend-has-been-promoted-to-infrastructure.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-15T17:00:08.000Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-15T17:00:08.000Z",
+          "note": "imported as needs-review (Genre 11 retained-title batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-15T17:00:08.000Z",
+        "note": "imported as needs-review (Genre 11 retained-title batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "energy-vampire",
+        "guideId": "brutal-energy-vampire-friend-infrastructure",
+        "establishedAt": "2026-10-15T17:00:09.000Z"
+      }
+    },
+    {
+      "guideId": "recovery-energy-vampire-support-without-taking-over",
+      "contentType": "recovery-guide",
+      "sourceFile": "ask-for-support-without-taking-over-the-person.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-15T17:00:10.000Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-15T17:00:10.000Z",
+          "note": "imported as needs-review (Genre 11 retained-title batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-15T17:00:10.000Z",
+        "note": "imported as needs-review (Genre 11 retained-title batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "energy-vampire",
+        "guideId": "recovery-energy-vampire-support-without-taking-over",
+        "establishedAt": "2026-10-15T17:00:11.000Z"
+      }
+    },
+    {
+      "guideId": "brutal-user-paid-in-compliments",
+      "contentType": "brutal-guide",
+      "sourceFile": "paid-in-compliments.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-15T17:00:12.000Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-15T17:00:12.000Z",
+          "note": "imported as needs-review (Genre 11 retained-title batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-15T17:00:12.000Z",
+        "note": "imported as needs-review (Genre 11 retained-title batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-user",
+        "guideId": "brutal-user-paid-in-compliments",
+        "establishedAt": "2026-10-15T17:00:13.000Z"
+      }
+    },
+    {
+      "guideId": "recovery-user-state-the-terms",
+      "contentType": "recovery-guide",
+      "sourceFile": "state-the-terms-meet-the-obligation.md",
+      "stage": "needs-review",
+      "promotedAt": "2026-10-15T17:00:14.000Z",
+      "history": [
+        {
+          "stage": "needs-review",
+          "at": "2026-10-15T17:00:14.000Z",
+          "note": "imported as needs-review (Genre 11 retained-title batch)"
+        }
+      ],
+      "review": {
+        "editorialPass": true,
+        "reviewedBy": "editorial-chat",
+        "reviewedAt": "2026-10-15T17:00:14.000Z",
+        "note": "imported as needs-review (Genre 11 retained-title batch)"
+      },
+      "canonicalBacklink": {
+        "patternId": "the-user",
+        "guideId": "recovery-user-state-the-terms",
+        "establishedAt": "2026-10-15T17:00:15.000Z"
+      }
+    }
+  ]
+}

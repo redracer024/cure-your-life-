@@ -7,6 +7,7 @@ import {
   DEFAULT_PREFERENCES,
   FOCUS_AREA_IDS,
   FOCUS_AREA_LABELS,
+  GUIDE_TONE_PREFERENCES,
   ONBOARDING_GOAL_IDS,
   ONBOARDING_GOAL_LABELS,
   PRACTICE_LENGTH_PREFERENCES,
@@ -18,6 +19,9 @@ import {
   resetPersonalization,
   updateProfile,
 } from '../../lib/profile/profileStorage';
+import { HOME_ENTRIES, HOME_ENTRY_ORDER, HOME_FOCUS_AREAS, HOME_FOCUS_AREA_IDS, type HomeEntryId, type HomeFocusAreaId } from '../../lib/profile/homeLayout';
+import { applyHomePersonalization, resolveHomePreferencesOrDefault } from '../../lib/profile/homePreferencesStorage';
+import { requestAccountSync } from '../../lib/sync/syncSignal';
 import {
   describeLatestSnapshotForProfile,
   listAssessmentSnapshots,
@@ -28,6 +32,7 @@ import type { StorageOwner } from '../../lib/storage/ownerScopedStorage';
 // Labels for optional preferences (kept beside the view; ids live in the domain).
 const PRACTICE_LENGTH_LABELS: Record<string, string> = { short: 'Short', medium: 'Medium', long: 'Long', 'no-preference': 'No preference' };
 const COMMUNICATION_LABELS: Record<string, string> = { plain: 'Plain and practical', direct: 'Direct', gentle: 'Gentle', 'no-preference': 'No preference' };
+const GUIDE_TONE_LABELS: Record<string, string> = { standard: 'Standard', direct: 'Direct', 'dark-humor': 'Dark humor (satire more visible)' };
 
 const GOAL_OPTIONS = ONBOARDING_GOAL_IDS;
 const FOCUS_OPTIONS = FOCUS_AREA_IDS;
@@ -107,6 +112,10 @@ export function AboutMe({ onNavigate }: { onNavigate: (tab: TabType) => void }) 
       )}
 
       {profile && (
+        <PersonalizeHomeCard owner={owner} onChanged={(message) => { setStatus(message); notifyProfileUpdated(); }} />
+      )}
+
+      {profile && (
         <PermissionsCard owner={owner} profile={profile} onChanged={(message) => { setStatus(message); notifyProfileUpdated(); }} />
       )}
 
@@ -167,6 +176,7 @@ function ProfileEditForm({ profile, owner, onSaved, onCancel }: ProfileEditFormP
   const [greetingEnabled, setGreetingEnabled] = useState(profile.preferences.greetingEnabled);
   const [practiceLength, setPracticeLength] = useState(profile.preferences.preferredPracticeLength ?? 'no-preference');
   const [communicationStyle, setCommunicationStyle] = useState(profile.preferences.communicationStyle ?? 'no-preference');
+  const [guideTone, setGuideTone] = useState(profile.preferences.guideTone ?? 'standard');
   const [error, setError] = useState<string | null>(null);
 
   const toggle = <T,>(list: T[], value: T, setList: (next: T[]) => void, limit: number) => {
@@ -189,6 +199,7 @@ function ProfileEditForm({ profile, owner, onSaved, onCancel }: ProfileEditFormP
         personalizationEnabled: profile.preferences.personalizationEnabled,
         preferredPracticeLength: practiceLength === 'no-preference' ? undefined : (practiceLength as never),
         communicationStyle: communicationStyle === 'no-preference' ? undefined : (communicationStyle as never),
+        guideTone: guideTone === 'standard' ? undefined : (guideTone as never),
       },
     });
     if (update.status === 'ok') {
@@ -269,6 +280,13 @@ function ProfileEditForm({ profile, owner, onSaved, onCancel }: ProfileEditFormP
             {COMMUNICATION_STYLES.map((value) => <option key={value} value={value}>{COMMUNICATION_LABELS[value] ?? value}</option>)}
           </select>
         </label>
+        <label className="space-y-1 text-sm text-slate-200 sm:col-span-2">
+          <span className="block font-semibold">Guide tone</span>
+          <select aria-label="Guide tone" value={guideTone} onChange={(event) => setGuideTone(event.target.value)} className="min-h-11 w-full rounded-xl border border-white/15 bg-slate-950 px-3 text-white">
+            {GUIDE_TONE_PREFERENCES.map((value) => <option key={value} value={value}>{GUIDE_TONE_LABELS[value] ?? value}</option>)}
+          </select>
+          <span className="block text-xs text-slate-500">Affects how prominently satirical guides are offered. Never inferred from your activity.</span>
+        </label>
       </div>
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={save} className="min-h-11 rounded-xl bg-emerald-800 px-5 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300">Save changes</button>
@@ -285,6 +303,62 @@ const PERMISSION_ROWS: Array<{ key: keyof BodySignalPersonalizationPermissions; 
   { key: 'usePracticeHistory', label: 'Use my practice history to personalize recommendations', detail: 'Practices you saved or opened can shape suggestions.' },
   { key: 'useTimelineHistory', label: 'Use my Timeline history for future longitudinal insights', detail: 'Off by default. Reserved for a future feature; nothing uses it today.' },
 ];
+
+/**
+ * "Personalize Home" — the short edit surface. Deliberately NOT the onboarding
+ * flow again: two questions, saved immediately, reversible by re-opening this
+ * card. Reordering only; nothing is ever hidden by a choice here.
+ */
+function PersonalizeHomeCard({ owner, onChanged }: { owner: ResolvedOwner; onChanged: (message: string) => void }) {
+  const stored = useMemo(() => resolveHomePreferencesOrDefault(owner), [owner]);
+  const [focusAreas, setFocusAreas] = useState<HomeFocusAreaId[]>(stored.focusAreas);
+  const [preferredEntry, setPreferredEntry] = useState<HomeEntryId>(stored.preferredEntry);
+
+  const toggle = (area: HomeFocusAreaId) => {
+    const next = focusAreas.includes(area) ? focusAreas.filter((entry) => entry !== area) : [...focusAreas, area];
+    setFocusAreas(next);
+    const result = applyHomePersonalization(owner, { focusAreas: next, preferredEntry });
+    if (result.status === 'ok') requestAccountSync();
+    onChanged(result.status === 'ok' ? 'Home updated. Every section stays available.' : 'Could not save your Home preferences.');
+  };
+
+  const chooseEntry = (entry: HomeEntryId) => {
+    setPreferredEntry(entry);
+    const result = applyHomePersonalization(owner, { focusAreas, preferredEntry: entry });
+    if (result.status === 'ok') requestAccountSync();
+    onChanged(result.status === 'ok' ? 'Starting point updated.' : 'Could not save your starting point.');
+  };
+
+  return (
+    <section aria-labelledby="personalize-home-heading" className="space-y-4 rounded-2xl border border-cyan-300/15 bg-cyan-300/[0.03] p-5">
+      <div>
+        <h2 id="personalize-home-heading" className="text-lg font-bold text-white">Personalize Home</h2>
+        <p className="text-xs text-slate-500">Two questions, changeable any time. This only reorders Home — it never hides a tool, and nothing is inferred from your activity.</p>
+      </div>
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-semibold text-slate-200">What feels most important?</legend>
+        {HOME_FOCUS_AREA_IDS.map((area) => (
+          <label key={area} className="flex min-h-11 items-start gap-3 rounded-xl border border-white/10 px-3 py-2 text-sm text-slate-200 focus-within:ring-2 focus-within:ring-cyan-300">
+            {/* aria-label keeps the control's name to the bucket label: the meaning
+                copy below mentions other buckets' words. */}
+            <input type="checkbox" aria-label={HOME_FOCUS_AREAS[area].label} checked={focusAreas.includes(area)} onChange={() => toggle(area)} className="mt-1 h-4 w-4 accent-cyan-400" />
+            <span><strong className="block text-white">{HOME_FOCUS_AREAS[area].label}</strong><span className="text-xs text-slate-500">{HOME_FOCUS_AREAS[area].meaning}</span></span>
+          </label>
+        ))}
+        {focusAreas.length === 0 && <p className="text-xs text-slate-500">Nothing selected — Home uses its default order.</p>}
+      </fieldset>
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-semibold text-slate-200">Where should BodySignal start?</legend>
+        {HOME_ENTRY_ORDER.map((entry) => (
+          <label key={entry} className="flex min-h-11 items-center gap-3 rounded-xl border border-white/10 px-3 py-2 text-sm text-slate-200 focus-within:ring-2 focus-within:ring-cyan-300">
+            <input type="radio" aria-label={HOME_ENTRIES[entry].label} name="personalize-entry" checked={preferredEntry === entry} onChange={() => chooseEntry(entry)} className="h-4 w-4 accent-cyan-400" />
+            <span>{HOME_ENTRIES[entry].label}</span>
+          </label>
+        ))}
+      </fieldset>
+    </section>
+  );
+}
 
 function PermissionsCard({ owner, profile, onChanged }: {
   owner: ResolvedOwner;

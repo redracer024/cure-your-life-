@@ -26,25 +26,80 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
     onOpenQuiz
 }) => {
     const allCat = categories.includes('All') ? 'All' : null;
-    const realCats = categories.filter(c => c !== 'All');
+    // Display order lives here, where the data is. It used to be nine positional
+    // `.category-card:nth-child(n) { order }` rules in CSS, which could not see
+    // the compact "All" row and therefore pushed it below every category.
+    const realCats = [...categories.filter(c => c !== 'All')].sort((a, b) => a.localeCompare(b));
 
-    const renderCard = (cat: string) => {
+    const countFor = (cat: string) => cat === 'All'
+        ? allAilments.length
+        : allAilments.filter(a => a.category === cat).length;
+
+    const selectCategory = (cat: string) => {
+        setSelectedCategory(cat);
+        if (selectedAilment && cat !== 'All' && selectedAilment.category !== cat) {
+            setSelectedAilment(null);
+        }
+    };
+
+    /**
+     * "All" is a way to skip the grouping step, not a destination of its own, so
+     * it is a compact segmented control in the section header — the same visual
+     * family as the category cards, but never a row of its own to scroll past or
+     * a full-height brick. A standalone full-width row cost ~58px of the first
+     * screen and pushed the first real category towards the fold.
+     */
+    const renderAllControl = (cat: string) => {
         const meta = CATEGORY_META[cat] || CATEGORY_META['All'];
         const isSelected = selectedCategory === cat;
-        const count = cat === 'All'
-            ? allAilments.length
-            : allAilments.filter(a => a.category === cat).length;
+        const count = countFor(cat);
 
         return (
             <button
                 key={cat}
-                onClick={() => {
-                    setSelectedCategory(cat);
-                    if (selectedAilment && cat !== 'All' && selectedAilment.category !== cat) {
-                        setSelectedAilment(null);
-                    }
-                }}
-                className={`category-card text-left p-5 rounded-[1.6rem] transition-all duration-500 relative overflow-hidden group cursor-pointer flex flex-col justify-between min-h-[220px] md:min-h-[240px] ${cat === 'All' ? 'md:w-full' : ''} ${isSelected
+                data-category={cat}
+                data-card="all"
+                aria-pressed={isSelected}
+                onClick={() => selectCategory(cat)}
+                className={`category-card group relative flex shrink-0 items-center gap-2 overflow-hidden rounded-full border px-3 py-1.5 text-left transition-all duration-300 min-h-10 cursor-pointer ${isSelected
+                    ? 'border-[var(--system-color)] bg-black/75 shadow-[0_0_30px_var(--system-glow)]'
+                    : 'border-white/5 bg-black/40 hover:border-[var(--system-color)]/40 hover:bg-black/50'
+                    }`}
+                style={{
+                    '--system-color': meta.color,
+                    '--system-glow': meta.glowColor
+                } as React.CSSProperties}
+            >
+                {/* `.icon-shell` is a fixed 56px tile; the control overrides it. */}
+                <div
+                    className="icon-shell relative z-10 flex shrink-0 items-center justify-center"
+                    style={{ width: 26, height: 26, borderRadius: 9 }}
+                >
+                    {renderCategoryIcon(meta.iconName, "w-3.5 h-3.5", meta.color)}
+                </div>
+                <span className={`relative z-10 text-xs font-black uppercase tracking-tight font-display transition-colors ${isSelected ? 'text-[var(--system-color)]' : 'text-white group-hover:text-[var(--system-color)]'}`}>
+                    All symptoms
+                </span>
+                <span className="relative z-10 shrink-0 text-[10px] font-mono font-bold tracking-wider text-slate-500 transition-colors group-hover:text-slate-400">
+                    {count}
+                </span>
+                <ChevronRight className={`relative z-10 h-3 w-3 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 ${isSelected ? 'text-[var(--system-color)]' : 'text-slate-500'}`} />
+            </button>
+        );
+    };
+
+    const renderCard = (cat: string) => {
+        const meta = CATEGORY_META[cat] || CATEGORY_META['All'];
+        const isSelected = selectedCategory === cat;
+        const count = countFor(cat);
+
+        return (
+            <button
+                key={cat}
+                data-category={cat}
+                data-card="category"
+                onClick={() => selectCategory(cat)}
+                className={`category-card text-left p-3.5 rounded-[1.4rem] transition-all duration-500 relative overflow-hidden group cursor-pointer flex flex-col justify-between min-h-[9rem] md:min-h-[9.5rem] ${isSelected
                     ? '-translate-y-1.5 border-[var(--system-color)] bg-black/75 shadow-[0_0_50px_var(--system-glow),inset_0_0_20px_rgba(255,255,255,0.02)] scale-[1.03]'
                     : 'border-white/5 bg-black/40 hover:bg-black/50 hover:-translate-y-1 hover:border-[var(--system-color)]/40'
                     }`}
@@ -56,50 +111,48 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
                 <CategoryBackground category={cat} isSelected={isSelected} color={meta.color} />
 
                 <div className="flex items-start justify-between w-full relative z-10">
-                    <div className="icon-shell flex items-center justify-center shrink-0">
-                        {renderCategoryIcon(meta.iconName, "w-6 h-6", meta.color)}
+                    <div
+                        className="icon-shell flex items-center justify-center shrink-0"
+                        style={{ width: 44, height: 44, borderRadius: 14 }}
+                    >
+                        {renderCategoryIcon(meta.iconName, "w-5 h-5", meta.color)}
                     </div>
-                    <div className="flex flex-col items-end justify-center">
-                        <span className="text-[11px] font-mono text-slate-500 font-bold tracking-wider group-hover:text-slate-400 transition-colors">
-                            {count} {count === 1 ? 'SYMPTOM' : 'SYMPTOMS'}
+                    <span className="text-[10px] font-mono text-slate-500 font-bold tracking-wider group-hover:text-slate-400 transition-colors">
+                        {count} {count === 1 ? 'SYMPTOM' : 'SYMPTOMS'}
+                    </span>
+                </div>
+
+                <div className="space-y-1.5 relative z-10 w-full mt-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                        <h3 className={`text-[15px] font-black uppercase tracking-tight font-display transition-colors ${isSelected ? 'text-[var(--system-color)]' : 'text-white group-hover:text-[var(--system-color)]'}`}>
+                            {cat}
+                        </h3>
+                        {/* One affordance, not two: the chevron used to have its own
+                            bordered footer row under the description. */}
+                        <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${isSelected ? 'bg-[var(--system-color)]/20 text-[var(--system-color)] border border-[var(--system-color)]/30 shadow-[0_0_12px_var(--system-glow)]' : 'bg-white/5 border border-white/5 text-slate-500 group-hover:text-white group-hover:bg-[var(--system-color)]/20 group-hover:border-[var(--system-color)]/40 group-hover:shadow-[0_0_12px_var(--system-glow)] group-hover:translate-x-0.5'}`}>
+                            <ChevronRight className="w-3 h-3" />
                         </span>
                     </div>
-                </div>
-
-                <div className="space-y-3 relative z-10 w-full mt-4">
-                    <h3 className={`text-base font-black uppercase tracking-tight font-display transition-colors ${isSelected ? 'text-[var(--system-color)]' : 'text-white group-hover:text-[var(--system-color)]'}`}>
-                        {cat}
-                    </h3>
-                    <p className="text-[11px] text-[#8A94A6] line-clamp-3 leading-7 font-sans font-light mt-1.5 group-hover:text-slate-300 transition-colors">
+                    <p className="text-[11px] text-[#8A94A6] line-clamp-2 leading-5 font-sans font-light group-hover:text-slate-300 transition-colors">
                         {meta.desc}
                     </p>
-                </div>
-
-                <div className="flex items-center justify-end w-full relative z-10 mt-3 pt-2.5 border-t border-white/[0.03]">
-                    <div className={`w-7 h-7 rounded-full flex items-center justify-center transition-all duration-300 shrink-0 ${isSelected ? 'bg-[var(--system-color)]/20 text-[var(--system-color)] border border-[var(--system-color)]/30 shadow-[0_0_12px_var(--system-glow)]' : 'bg-white/5 border border-white/5 text-slate-500 group-hover:text-white group-hover:bg-[var(--system-color)]/20 group-hover:border-[var(--system-color)]/40 group-hover:shadow-[0_0_12px_var(--system-glow)] group-hover:translate-x-1'}`}>
-                        <ChevronRight className="w-3.5 h-3.5" />
-                    </div>
                 </div>
             </button>
         );
     };
 
     return (
-        <div className="space-y-3.5 relative">
-            <div className="flex items-center gap-1.5 font-mono text-[11px] text-indigo-400 uppercase tracking-wider font-black">
-                <Compass className="w-4 h-4 text-indigo-400 animate-pulse" />
-                <span>1. Choose Somatic Region Grouping</span>
+        <div className="space-y-3 relative">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 font-mono text-[11px] text-indigo-400 uppercase tracking-wider font-black">
+                    <Compass className="w-4 h-4 text-indigo-400 animate-pulse shrink-0" />
+                    <span>1. Choose Somatic Region Grouping</span>
+                </div>
+                {allCat && renderAllControl('All')}
             </div>
 
-            <div className="grid grid-cols-1 gap-4 w-full">
-                {allCat && (
-                    <div className="w-full">
-                        {renderCard('All')}
-                    </div>
-                )}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
-                    {realCats.map(renderCard)}
-                </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 w-full">
+                {realCats.map(renderCard)}
             </div>
 
             <button

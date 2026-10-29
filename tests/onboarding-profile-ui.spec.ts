@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { sectionDestination } from './helpers/nav';
 
 const ackMedicalNotice = async (page: Page) => {
   const dialog = page.getByRole('dialog', { name: 'Medical & Health Disclaimer' });
@@ -9,7 +10,8 @@ const ackMedicalNotice = async (page: Page) => {
 };
 
 const navigate = async (page: Page, label: string) => {
-  const button = page.getByRole('navigation', { name: 'Section navigation' }).getByRole('button', { name: label, exact: true });
+  // The compact strip is grouped; the helper opens the owning group's sheet.
+  const button = await sectionDestination(page, label);
   await expect(button).toBeVisible();
   await button.focus();
   await button.press('Enter');
@@ -25,37 +27,35 @@ const viewports = [
   { width: 1440, height: 900 },
 ];
 
+// Setup is TWO screens by design: what matters most (with copy that teaches the
+// concepts) and where to start. The old five-screen flow asked the same
+// categorisation twice.
 async function startSetup(page: Page) {
   await page.goto('/');
   await ackMedicalNotice(page);
-  await expect(page.getByRole('heading', { name: /Why did you open BodySignal right now\?/ })).toBeVisible();
-  await expect(page.getByRole('heading', { name: /Set up BodySignal/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What feels most important today?' })).toBeVisible();
   await page.getByRole('button', { name: 'Start setup' }).click();
-  await expect(page.getByRole('heading', { name: 'Welcome to BodySignal' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What feels most important to you?' })).toBeVisible();
+  await expect(page.getByText('Step 1 of 2')).toBeVisible();
 }
 
-async function completeOnboarding(page: Page, name = 'Nick') {
+async function completeOnboarding(page: Page, name = 'Nick', options: { entry?: string } = {}) {
   await startSetup(page);
-  await page.getByRole('button', { name: 'Get started' }).click();
-  await expect(page.getByRole('heading', { name: 'What should BodySignal call you?' })).toBeVisible();
   await page.getByLabel('Preferred name').fill(name);
-  await page.getByRole('button', { name: /Continue/ }).first().click();
-  await expect(page.getByRole('heading', { name: 'What brought you here?' })).toBeVisible();
-  await page.getByRole('checkbox', { name: 'Understand myself in relationships' }).check();
+  await page.getByRole('checkbox', { name: 'Relationships' }).check();
+  await page.getByRole('checkbox', { name: 'My own patterns' }).check();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'What feels most important right now?' })).toBeVisible();
-  await page.getByRole('checkbox', { name: 'Attachment' }).check();
-  await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Where would you like to start?' })).toBeVisible();
-  await page.getByRole('radio', { name: /Check a message/ }).check();
-  await page.getByRole('button', { name: 'Finish' }).click();
-  // The chosen destination is honored: Message Lab opens directly.
-  await expect(page.getByRole('heading', { name: /Message Lab|Check an outgoing message/ }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Where should BodySignal start for you?' })).toBeVisible();
+  await expect(page.getByText('Step 2 of 2')).toBeVisible();
+  await page.getByRole('radio', { name: options.entry ?? 'Explore' }).check();
+  await page.getByRole('button', { name: 'Finish', exact: true }).click();
+  // The chosen starting point is honored: Explore lands in the dictionary.
+  await expect(page.getByRole('heading', { name: 'BodySignal', exact: true })).toBeVisible();
   await navigate(page, 'Home');
-  await expect(page.getByRole('heading', { name: /Why did you open BodySignal right now\?/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What feels most important today?' })).toBeVisible();
 }
 
-test('first-run onboarding: banner, five steps, completion, greeting, personalized Home order', async ({ page }) => {
+test('first-run onboarding: banner, two screens, completion, greeting, personalized Home order', async ({ page }) => {
   await completeOnboarding(page, 'Nick');
 
   // Greeting appears (time-based, name-based, restrained above the hero heading).
@@ -66,9 +66,12 @@ test('first-run onboarding: banner, five steps, completion, greeting, personaliz
   await expect(quickTools.first()).toHaveText('Check a message');
   await expect(page.getByText(/Ordered from your saved relationship focus\./)).toBeVisible();
 
+  // The new layout is labeled honestly, and says outright that nothing is hidden.
+  await expect(page.getByText(/only the order changed/)).toBeVisible();
+
   // Personalization is labeled; the offer banner is gone after completion.
   await expect(page.getByRole('heading', { name: /Set up BodySignal/ })).toBeHidden();
-  await expect(page.getByText(/Ordered from your saved/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Change what matters most' })).toBeVisible();
 });
 
 test('completed onboarding is not re-offered and profile shows in My BodySignal', async ({ page }) => {
@@ -76,7 +79,7 @@ test('completed onboarding is not re-offered and profile shows in My BodySignal'
   await navigate(page, 'My Space');
   await expect(page.getByRole('heading', { name: 'About you' })).toBeVisible();
   await expect(page.getByText('Nick')).toBeVisible();
-  await expect(page.getByText(/Focus: Attachment/)).toBeVisible();
+  await expect(page.getByText(/Focus: .*Attachment/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Edit profile' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Help BodySignal understand you' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Attachment Dynamics — take the assessment/ })).toBeVisible();
@@ -86,12 +89,12 @@ test('completed onboarding is not re-offered and profile shows in My BodySignal'
 test('skip onboarding: app fully usable, no nagging after reload', async ({ page }) => {
   await startSetup(page);
   await page.getByRole('button', { name: 'Skip for now' }).click();
-  await expect(page.getByRole('heading', { name: /Why did you open BodySignal right now\?/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What feels most important today?' })).toBeVisible();
   await expect(page.getByRole('heading', { name: /Set up BodySignal/ })).toBeHidden();
   // Not nagged on the next session.
   await page.reload();
   await ackMedicalNotice(page);
-  await expect(page.getByRole('heading', { name: /Why did you open BodySignal right now\?/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What feels most important today?' })).toBeVisible();
   await expect(page.getByRole('heading', { name: /Set up BodySignal/ })).toBeHidden();
   // Default Home order preserved for skipped users.
   const quickTools = page.locator('section:has(#quick-tools-heading)').getByRole('button');
@@ -100,31 +103,29 @@ test('skip onboarding: app fully usable, no nagging after reload', async ({ page
 
 test('resume a partial draft and start over', async ({ page }) => {
   await startSetup(page);
-  await page.getByRole('button', { name: 'Get started' }).click();
   await page.getByLabel('Preferred name').fill('Jordan');
-  await page.getByRole('button', { name: /Continue/ }).first().click();
-  await page.getByRole('checkbox', { name: 'Journal and track what I notice' }).check();
+  await page.getByRole('checkbox', { name: 'Stress & emotions' }).check();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Where should BodySignal start for you?' })).toBeVisible();
   // Leave mid-flow.
   await navigate(page, 'My Space');
   await expect(page.getByRole('heading', { name: 'My BodySignal' })).toBeVisible();
   // Return via the My BodySignal personalization entry.
   await page.getByRole('button', { name: 'Personalize BodySignal' }).click();
-  await expect(page.getByRole('heading', { name: 'What feels most important right now?' })).toBeVisible();
-  await page.getByRole('button', { name: 'Back', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'What brought you here?' })).toBeVisible();
-  await expect(page.getByRole('checkbox', { name: 'Journal and track what I notice' })).toBeChecked();
+  await expect(page.getByRole('heading', { name: 'What feels most important to you?' })).toBeVisible();
+  await expect(page.getByText(/You have an unfinished setup saved on this device\./)).toBeVisible();
+  await expect(page.getByLabel('Preferred name')).toHaveValue('Jordan');
+  await expect(page.getByRole('checkbox', { name: 'Stress & emotions' })).toBeChecked();
+  // Back and forward across the two screens keeps the draft.
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Where should BodySignal start for you?' })).toBeVisible();
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByLabel('Preferred name')).toHaveValue('Jordan');
-  // Back to the welcome step where the resume notice and Start over live.
-  await page.getByRole('button', { name: 'Back', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Welcome to BodySignal' })).toBeVisible();
-  await expect(page.getByText(/You have an unfinished setup saved on this device\./)).toBeVisible();
   // Start over clears the draft.
   await page.getByRole('button', { name: 'Start over' }).click();
-  await expect(page.getByRole('heading', { name: 'Welcome to BodySignal' })).toBeVisible();
-  await page.getByRole('button', { name: 'Get started' }).click();
+  await expect(page.getByRole('heading', { name: 'What feels most important to you?' })).toBeVisible();
   await expect(page.getByLabel('Preferred name')).toHaveValue('');
+  await expect(page.getByRole('checkbox', { name: 'Stress & emotions' })).not.toBeChecked();
 });
 
 test('existing user offer wording is non-destructive (personalize, not reset)', async ({ page }) => {
@@ -137,13 +138,13 @@ test('existing user offer wording is non-destructive (personalize, not reset)', 
   });
   await page.reload();
   await ackMedicalNotice(page);
-  await expect(page.getByRole('heading', { name: 'Personalize BodySignal' })).toBeVisible();
-  await expect(page.getByText(/Your existing data is never touched\./)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Personalize Home' })).toBeVisible();
+  await expect(page.getByText(/Your existing data is never touched/)).toBeVisible();
   await page.getByRole('button', { name: 'Not now' }).click();
-  await expect(page.getByRole('heading', { name: 'Personalize BodySignal' })).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Personalize Home' })).toBeHidden();
   await page.reload();
   await ackMedicalNotice(page);
-  await expect(page.getByRole('heading', { name: 'Personalize BodySignal' })).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Personalize Home' })).toBeHidden();
 });
 
 test('edit profile: name, greeting preference, goals, reset personalization', async ({ page }) => {
@@ -286,11 +287,11 @@ test('responsive QA: onboarding, About me, and Feedback usable at all four sizes
     await page.setViewportSize(viewport);
     // Onboarding page.
     await page.getByRole('button', { name: 'Start setup' }).click();
-    await expect(page.getByRole('heading', { name: 'Welcome to BodySignal' })).toBeVisible();
-    await expect(page.getByText('Step 1 of 5')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'What feels most important to you?' })).toBeVisible();
+    await expect(page.getByText('Step 1 of 2')).toBeVisible();
     await overflow(page);
-    await page.getByRole('button', { name: 'Get started' }).click();
-    await expect(page.getByRole('heading', { name: 'What should BodySignal call you?' })).toBeVisible();
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Where should BodySignal start for you?' })).toBeVisible();
     await overflow(page);
     // Profile edit usable.
     await navigate(page, 'My Space');
@@ -298,7 +299,7 @@ test('responsive QA: onboarding, About me, and Feedback usable at all four sizes
     await overflow(page);
     // Feedback form usable (button inside main, not the footer one).
     await navigate(page, 'Home');
-    await page.getByRole('navigation', { name: 'Section navigation' }).getByRole('button', { name: 'My Space' }).press('Enter');
+    await (await sectionDestination(page, 'My Space')).press('Enter');
     await page.getByRole('main').getByRole('button', { name: 'Feedback & Ideas' }).click();
     await expect(page.getByRole('heading', { name: /Tell BodySignal what to fix, add, or clarify/ })).toBeVisible();
     await overflow(page);

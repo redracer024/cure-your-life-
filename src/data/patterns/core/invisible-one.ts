@@ -661,10 +661,12 @@ export const invisibleOnePattern: PatternEntry =   {
   audioOverviews: [
     {
       src: '/audio/patterns/Why-being-low-maintenance-kills.mp3',
+      durationSeconds: 290,
       title: 'Why Being Low Maintenance Kills',
     },
     {
       src: '/audio/patterns/The-Physical-Cost-of-Staying-Inv.mp3',
+      durationSeconds: 381,
       title: 'The Physical Cost Of Staying Invisible',
     },
   ],

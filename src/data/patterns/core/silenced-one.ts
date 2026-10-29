@@ -511,14 +511,17 @@ glowColor: 'rgba(177, 92, 255, 0.15)',
 audioOverviews: [
   {
     src: '/audio/patterns/The-physical-cost-of-swallowed-w.mp3',
+    durationSeconds: 357,
     title: 'Physical Cost Of Swallowed Words',
   },
   {
     src: '/audio/patterns/Why-your-body-traps-your-voice.mp3',
+    durationSeconds: 1365,
     title: 'Why Your Body Traps Your Voice',
   },
   {
     src: '/audio/patterns/The-physical-toll-of-swallowed-w.mp3',
+    durationSeconds: 293,
     title: 'Physical Toll Of Swallowed Words',
   },
 ],

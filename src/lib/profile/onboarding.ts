@@ -22,6 +22,14 @@ import {
   type OnboardingGoalId,
 } from './userProfile';
 import { createAndSaveProfile, updateProfile } from './profileStorage';
+import {
+  SETUP_STATE_SCHEMA_VERSION,
+  SETUP_STATE_VERSION,
+  emptySetupState,
+  isSetupSettled,
+  loadSetupState,
+  type SetupState,
+} from './setupState';
 
 export const ONBOARDING_STORAGE_KEY = 'bodysignal-onboarding';
 export const ONBOARDING_STORAGE_VERSION = 'v1';
@@ -310,6 +318,59 @@ export function deferOnboarding(owner: StorageOwner, storage?: StorageLike): Onb
 }
 
 // ---------------------------------------------------------------------------
+// Setup continuity
+// ---------------------------------------------------------------------------
+
+/**
+ * The setup fact that Home's first-run offer depends on.
+ *
+ * A stored account-level record wins. When there is none (existing users, or a
+ * device that has never synced), the record is derived from this device's
+ * onboarding state, so v1 users are recognised as already set up without any
+ * migration step. Derivation is read-only: nothing is written until a real
+ * setup event or a remote adoption explicitly saves it.
+ *
+ * "Deferred" ("Not now" on the gentle offer) is treated as a skip: the person
+ * declined setup, and that decision must travel with the account like a skip.
+ */
+export function resolveLocalSetupState(
+  owner: StorageOwner,
+  storage?: StorageLike,
+  now: () => string = () => new Date().toISOString(),
+): SetupState {
+  const stored = loadSetupState(owner, storage);
+  if (stored.status === 'ok') return stored.value;
+
+  const onboarding = loadOnboardingState(owner, storage);
+  if (onboarding.status === 'ok') {
+    const state = onboarding.value;
+    if (state.status === 'completed') {
+      const at = state.completedAt ?? state.updatedAt;
+      return {
+        schemaVersion: SETUP_STATE_SCHEMA_VERSION,
+        version: SETUP_STATE_VERSION,
+        status: 'completed',
+        completedAt: at,
+        updatedAt: at,
+      };
+    }
+    if (state.status === 'skipped' || state.status === 'deferred') {
+      const at = state.skippedAt ?? state.deferredAt ?? state.updatedAt;
+      return {
+        schemaVersion: SETUP_STATE_SCHEMA_VERSION,
+        version: SETUP_STATE_VERSION,
+        status: 'skipped',
+        skippedAt: at,
+        updatedAt: at,
+      };
+    }
+    return emptySetupState(() => state.updatedAt);
+  }
+
+  return emptySetupState(now);
+}
+
+// ---------------------------------------------------------------------------
 // Offer logic (new user vs existing user, never destructive)
 // ---------------------------------------------------------------------------
 
@@ -346,6 +407,15 @@ export type OnboardingOffer = 'none' | 'new-user' | 'personalize';
  *  - owner with existing data but no profile → "Personalize BodySignal"
  */
 export function resolveOnboardingOffer(owner: StorageOwner, storage?: StorageLike): { offer: OnboardingOffer; state: OnboardingState | null } {
+  // Setup completed or skipped on ANOTHER device (adopted into the account-level
+  // setup record) suppresses the first-run offer here too. Without this, a
+  // second device could render a personalized Home while calling the person new.
+  const storedSetup = loadSetupState(owner, storage);
+  if (storedSetup.status === 'ok' && isSetupSettled(storedSetup.value)) {
+    const loaded = readOrEmpty(owner, storage);
+    return { offer: 'none', state: loaded.status === 'ok' ? loaded.value : null };
+  }
+
   const loaded = readOrEmpty(owner, storage);
   if (loaded.status !== 'ok') return { offer: 'none', state: null };
   const state = loaded.value;
@@ -419,6 +489,71 @@ export function suggestedDestinations(draft: Pick<OnboardingDraft, 'primaryGoals
   add('home');
   return matched;
 }
+
+// ---------------------------------------------------------------------------
+// v2 consolidation: five focus buckets → profile + Home selections
+// ---------------------------------------------------------------------------
+//
+// The v2 flow asks ONE personalization question (what feels most important?) and
+// ONE navigation question (where should BodySignal start?). The five buckets are
+// mapped onto the existing, strictly-validated goal/focus catalogs so nothing
+// about the v1 domain or its suites changes, and Home gets the richer v2 focus
+// areas through `homePreferencesStorage`.
+
+export type OnboardingBucketId = 'body' | 'relationships' | 'stress-emotions' | 'patterns' | 'explore';
+export const ONBOARDING_BUCKET_IDS: OnboardingBucketId[] = ['body', 'relationships', 'stress-emotions', 'patterns', 'explore'];
+
+/** Documented, explicit mapping. `explore` deliberately selects nothing. */
+export const BUCKET_TO_GOALS: Record<OnboardingBucketId, OnboardingGoalId[]> = {
+  body: ['understand-body', 'make-sense-of-symptoms'],
+  relationships: ['understand-relationships', 'going-through-something'],
+  'stress-emotions': ['help-when-overwhelmed'],
+  patterns: ['understand-repeating-patterns'],
+  explore: [],
+};
+
+export const BUCKET_TO_FOCUS: Record<OnboardingBucketId, FocusAreaId[]> = {
+  body: ['body-symptoms'],
+  relationships: ['relationships', 'attachment'],
+  'stress-emotions': ['stress-overwhelm', 'emotional-regulation'],
+  patterns: ['repeating-patterns'],
+  explore: ['not-sure-yet'],
+};
+
+export interface BucketSelectionResult {
+  primaryGoals: OnboardingGoalId[];
+  currentFocus: FocusAreaId[];
+}
+
+/**
+ * Expands bucket selections into the v1 goal/focus catalogs, capped at the v1
+ * maximums (4 each) so a saved draft is always valid. `explore` contributes only
+ * the neutral `not-sure-yet` focus, which orders nothing.
+ */
+export function bucketsToProfileSelections(buckets: readonly OnboardingBucketId[]): BucketSelectionResult {
+  const valid = buckets.filter((bucket) => ONBOARDING_BUCKET_IDS.includes(bucket));
+  const makesSense = valid.includes('body') && valid.includes('stress-emotions');
+  const goals: OnboardingGoalId[] = [];
+  const focus: FocusAreaId[] = [];
+  for (const bucket of valid) {
+    for (const goal of BUCKET_TO_GOALS[bucket]) {
+      // `make-sense-of-symptoms` duplicates `understand-body`'s ordering signal;
+      // keep one so the 4-goal cap is not spent on the same emphasis.
+      if (makesSense && goal === 'make-sense-of-symptoms') continue;
+      if (!goals.includes(goal)) goals.push(goal);
+    }
+    for (const area of BUCKET_TO_FOCUS[bucket]) if (!focus.includes(area)) focus.push(area);
+  }
+  return { primaryGoals: goals.slice(0, MAX_GOALS), currentFocus: focus.slice(0, MAX_FOCUS) };
+}
+
+/** v2 "where should BodySignal start" → the v1 destination record. */
+export const ENTRY_TO_DESTINATION: Record<'explore' | 'help-now' | 'journal' | 'home', OnboardingDestinationId> = {
+  explore: 'look-up-symptom',
+  'help-now': 'calm-reset',
+  journal: 'journal',
+  home: 'home',
+};
 
 // ---------------------------------------------------------------------------
 // Account cleanup

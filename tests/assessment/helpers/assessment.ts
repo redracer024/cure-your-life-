@@ -9,6 +9,7 @@ import {
 import type { AssessmentSession } from '../../../src/types/assessmentSession';
 import { resolveAssessmentItem } from '../../../src/lib/quiz/assessmentUiModel';
 import { getAssessmentSessionStorageKey } from '../../../src/lib/quiz/assessmentSessionStorage';
+import { openDestination } from '../../helpers/nav';
 
 export const STORAGE_KEY = getAssessmentSessionStorageKey({ kind: 'anonymous' });
 const LEGACY_STORAGE_KEY = 'cure-life-assessment-session';
@@ -246,13 +247,7 @@ export async function openAssessment(page: Page): Promise<Locator> {
   const acknowledge = page.getByRole('button', { name: /I understand and acknowledge/i });
   if (await acknowledge.isVisible().catch(() => false)) await acknowledge.click();
 
-  const compactNavigation = page.getByRole('navigation', { name: 'Section navigation' });
-  const compactDictionary = compactNavigation.getByRole('button', { name: 'Dictionary', exact: true });
-  if (await compactDictionary.isVisible().catch(() => false)) {
-    await compactDictionary.click();
-  } else {
-    await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('button', { name: 'Psychosomatic Dictionary' }).click();
-  }
+  await openDestination(page, 'Dictionary', 'Psychosomatic Dictionary');
   const cta = page.getByRole('button', { name: /Personality Pattern Quiz/ }).first();
   await expect(cta).toBeVisible();
   await cta.click();

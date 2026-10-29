@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Heart, Pause, Play, RotateCcw, X } from 'lucide-react';
 import type { GuidedPractice } from '../../lib/practices/guidedPractice';
-import { PRACTICE_STEP_TYPE_LABELS, practiceFormatCapabilities } from '../../lib/practices/guidedPractice';
+import { PRACTICE_STEP_TYPE_LABELS, isPacedPracticeStep, practiceFormatCapabilities } from '../../lib/practices/guidedPractice';
 import { getPracticeAudio } from '../../lib/practices/practiceAudio';
 import type { TabType } from '../../hooks/useDictionaryNavigation';
 import { useAuth } from '../../context/AuthContext';
@@ -68,6 +68,9 @@ export function PracticePlayer({ practice, initialMode = 'read', onClose, onNavi
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   const step = practice.steps[stepIndex];
+  // A duration on an instruction/reframe step is a reading pace, not a task to
+  // sit inside. Only paced step types get a countdown.
+  const stepIsPaced = isPacedPracticeStep(step.type);
   const isLastStep = stepIndex >= practice.steps.length - 1;
   const isFirstStep = stepIndex === 0;
   const currentMode: PracticeHistoryMode = mode;
@@ -87,7 +90,7 @@ export function PracticePlayer({ practice, initialMode = 'read', onClose, onNavi
   // Guided pacing. The person can pause or move on at any time.
   useEffect(() => {
     if (mode !== 'guided' || !timerRunning) return;
-    if (!step?.durationSeconds) return;
+    if (!step?.durationSeconds || !isPacedPracticeStep(step.type)) return;
     const id = window.setInterval(() => {
       setSecondsLeft((value) => {
         if (value <= 1) {
@@ -98,7 +101,7 @@ export function PracticePlayer({ practice, initialMode = 'read', onClose, onNavi
       });
     }, 1000);
     return () => window.clearInterval(id);
-  }, [mode, timerRunning, step?.durationSeconds, stepIndex]);
+  }, [mode, timerRunning, step?.durationSeconds, step?.type, stepIndex]);
 
   const goToStep = useCallback((next: number) => {
     const bounded = Math.max(0, Math.min(practice.steps.length - 1, next));
@@ -292,16 +295,25 @@ export function PracticePlayer({ practice, initialMode = 'read', onClose, onNavi
             </ol>
           ) : (
             <section aria-live="polite" className="rounded-2xl border border-white/10 bg-black/30 p-5">
-              <p className="text-[10px] font-mono uppercase tracking-widest text-cyan-300">Step {stepIndex + 1} of {practice.steps.length} · {PRACTICE_STEP_TYPE_LABELS[step.type]}</p>
+              <p className="text-[10px] font-mono uppercase tracking-widest text-cyan-300">
+                Step {stepIndex + 1} of {practice.steps.length} · {PRACTICE_STEP_TYPE_LABELS[step.type]}
+                {step.durationSeconds && !stepIsPaced ? ` · about ${step.durationSeconds}s to read` : ''}
+              </p>
               <p className="mt-3 whitespace-pre-line text-lg leading-relaxed text-white">{step.text}</p>
               {step.prompt && <p className="mt-3 text-base italic text-cyan-200">{step.prompt}</p>}
               {step.options && <ul className="mt-3 space-y-1 text-sm text-slate-300">{step.options.map((option) => <li key={option}>· {option}</li>)}</ul>}
-              {step.durationSeconds ? (
+              {step.durationSeconds && stepIsPaced ? (
                 <div className="mt-4 flex flex-wrap items-center gap-3">
                   <span className="text-2xl font-black tabular-nums text-white">{formatClock(secondsLeft)}</span>
                   <button type="button" onClick={() => setTimerRunning((value) => !value)} className="min-h-10 rounded-xl border border-white/10 px-3 text-xs text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">{timerRunning ? 'Pause pacing' : 'Resume pacing'}</button>
                   <span className="text-xs text-slate-500">Take longer if you want. The timer is a suggestion, not a limit.</span>
                 </div>
+              ) : null}
+              {step.durationSeconds && !stepIsPaced ? (
+                <p className="mt-4 text-xs leading-relaxed text-slate-500">
+                  About {step.durationSeconds}s to read. There is nothing to do for those seconds — no action to hold for the whole time.
+                  When the words land, move on.
+                </p>
               ) : null}
             </section>
           )}

@@ -575,10 +575,12 @@ glowColor: 'rgba(92, 138, 255, 0.15)',
 audioOverviews: [
   {
     src: '/audio/patterns/Why-Grieving-Partners-Shut-Other.mp3',
+    durationSeconds: 342,
     title: 'Why Grieving Partners Shut Others Out',
   },
   {
     src: '/audio/patterns/Why-unwept-grief-causes-back-pai.mp3',
+    durationSeconds: 393,
     title: 'Why Unwept Grief Causes Back Pain',
   },
 ],

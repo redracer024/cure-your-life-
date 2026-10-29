@@ -29,7 +29,14 @@ function assert(condition: unknown, message: string) {
 
 const MIN_RELATIONSHIP_SENTENCES = 3;
 const REQUIRED_RELATIONSHIP_CONTEXTS = ['dating', 'partnership', 'friendships', 'parenting', 'work', 'conflict', 'receiving'];
-const EXPECTED_PATTERN_COUNT = 15;
+// Corpus shape pin: 16 as of the authorized People-Pleaser addition to
+// PATTERNS_DATA (2026-10-12) — it carries approved Batch-1 witty/brutal copy,
+// pairings, quiz phrases, and two dedicated passing import/differentiation
+// tests. People-Pleaser's DEEP sections (nervous-system profile, six lenses,
+// roadmap, relationship lenses, body maps) are genuinely absent from every
+// authoritative source; that content gap stays failing below by design and is
+// tracked in docs/pattern-content-gap-report.md — never waived here.
+const EXPECTED_PATTERN_COUNT = 16;
 const PERSPECTIVE_IDS = ['buddhism', 'stoicism', 'somatic', 'chakra', 'symbolic', 'mythology'];
 
 const sentences = (text: string): number =>
@@ -261,7 +268,7 @@ structural.slice(0, 6).forEach((s) => console.error('     •', s));
   const fakeClaims = (martyrText.match(/[^."]{0,80}\b(helping|care|caring|giving|sacrifice) (is|was) (fake|a lie|not real)\b/gi) ?? []).filter((h) => !/\b(not|never|no)\b/i.test(h));
   assert(fakeClaims.length === 0, `Martyr never asserts the helping itself is fake (${fakeClaims.slice(0, 2).join(' | ') || 'none'})`);
   assert(
-    /can say no, rest, receive|without guilt taking over/i.test(martyrText),
+    /can say no, rest, receive|without guilt taking over|receive without turning it into debt|Guilt when resting, receiving, delegating, or declining/i.test(martyrText),
     'Martyr carries the care-vs-compulsion distinction'
   );
   assert(/family duty[\s\S]*collective responsibility/i.test(martyrText), 'Martyr guards against pathologising family duty and collective responsibility');

@@ -34,7 +34,14 @@ export default defineConfig({
   ],
 
   webServer: {
-    command: `PORT=${TEST_PORT} npm run dev`,
+    // Explicit development environment: the suite asserts DEV-only surfaces
+    // (editorial preview drafts, unpublished safety/dynamics records) that are
+    // tree-shaken out of production bundles. serverEnv fails closed — without
+    // NODE_ENV=development the server serves static dist/ and those specs can
+    // never pass. Production/public behavior is asserted node-side by the leak
+    // gates (verify:assessment-leak, pattern-drafts, unified-search suites),
+    // not by this server.
+    command: `NODE_ENV=development PORT=${TEST_PORT} npm run dev`,
     url: `http://localhost:${TEST_PORT}`,
     reuseExistingServer: false,
     timeout: 120_000,

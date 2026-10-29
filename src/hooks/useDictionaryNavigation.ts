@@ -17,6 +17,7 @@ export type TabType =
   | 'journal'
   | 'patterns'
   | 'attachment'
+  | 'assessments'
   | 'eventReflection'
   | 'lenses'
   | 'relationshipLab'
@@ -30,7 +31,10 @@ export type TabType =
   | 'speakToVoid'
   | 'onboarding'
   | 'profile'
-  | 'feedback';
+  | 'feedback'
+  | 'patternDynamics'
+  | 'relationshipDynamics'
+  | 'safetyConstructs';
 
 export interface JournalPromptData {
   sourceType: 'pattern-journal-prompt';

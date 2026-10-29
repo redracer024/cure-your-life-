@@ -1,0 +1,438 @@
+// Development/editorial CLI: explicit, validated lifecycle promotion for
+// imported handbooks.
+//
+//   npx tsx scripts/promote-pattern-handbook.ts <guide-id> --to <status> [--reviewer <name>] [--note <text>] [--dry-run]
+//
+// Model (see src/lib/patterns/editorialPromotion.ts):
+//   draft → needs-review → approved → published → archived
+//   rollbacks: needs-review → draft, approved → needs-review
+//   Everything else is rejected. No force mode. No silent mutation.
+//
+// What it writes (unless --dry-run, which performs ZERO writes):
+//   1. the editorial ledger (content-import/pattern-handbooks/editorial-status.json)
+//      — atomic temp-file + rename in the same directory
+//   2. the handbook SOURCE FILE, only for transitions that change runtime
+//      publication metadata (published, archived): ONLY the frontmatter
+//      metadata lines it already carries are rewritten, and the normalized
+//      body hash is verified byte-identical before anything is written.
+//      needs-review / approved / rollbacks never touch the source at all.
+//
+// What it refuses (exit 1, nothing written):
+//   - invalid transitions (draft → published, archived → anything, ...)
+//   - any validation failure (parse, unknown ids, provenance, disclaimer,
+//     prohibited claims, satire/recovery integrity, duplicates)
+//   - a backlink whose patternId is not exactly in guide.patternIds
+//   - --to published when the runtime catalog does not yet contain the guide
+//     as published (the deliberate hand-wiring step comes FIRST, code review
+//     included; the tool then stamps source + ledger)
+//
+// The .md frontmatter of unpromoted sources stays at import defaults forever;
+// editorial stage lives in the ledger, so the importer contract is intact and
+// prose is never rewritten.
+
+import { existsSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import {
+  BACKLINK_ESTABLISHMENT_STAGE,
+  EDITORIAL_STATUS_FILE,
+  allowedNextStatuses,
+  buildUpdatedHandbookSource,
+  canPromote,
+  getEditorialStatus,
+  isPatternContentStatus,
+  parseEditorialStatusLedger,
+  validateCanonicalBacklink,
+  validateGuideForPromotion,
+  type EditorialStatusEntry,
+  type EditorialStatusLedger,
+} from '../src/lib/patterns/editorialPromotion';
+import { parseHandbookFile, type HandbookImportContext, type ParsedHandbookRecord } from '../src/lib/patterns/handbookImport';
+import { KNOWN_LEGACY_PATTERN_IDS, KNOWN_PRACTICE_IDS, PATTERN_DYNAMICS_CATALOG, getPatternById } from '../src/lib/patterns/catalog';
+import { PATTERN_CONTENT_STATUSES, PATTERN_TOOL_IDS, validateCatalog, type BrutalGuide, type PatternContentStatus, type RecoveryGuide } from '../src/lib/patterns/canonicalPattern';
+import { findRecoveryIntegrityIssues, findSatireIntegrityIssues, scanCatalogForProhibitedClaims, scanTextForProhibitedClaims } from '../src/lib/patterns/contentIntegrity';
+import { normalizedBodyHash } from '../src/lib/patterns/handbookHash';
+
+const HANDBOOK_FOLDER = join(process.cwd(), 'content-import', 'pattern-handbooks');
+const FIXTURES_FOLDER = join(HANDBOOK_FOLDER, 'fixtures');
+const LEDGER_PATH = join(process.cwd(), EDITORIAL_STATUS_FILE);
+
+const HELP_TEXT = `Editorial promotion for Pattern Dynamics handbooks.
+
+Usage:
+  npx tsx scripts/promote-pattern-handbook.ts <guide-id> --to <status> [--reviewer <name>] [--note <text>] [--dry-run]
+
+Transitions:
+  draft -> needs-review     records the human editorial pass (--reviewer required);
+                            establishes the canonical pattern<->guide backlink
+                            after validating the exact-ID pairing
+  needs-review -> approved  requires --reviewer; still NOT published
+  approved -> published     requires the runtime catalog to already contain the
+                            guide as published (hand-wired, code-reviewed first);
+                            stamps source frontmatter + ledger
+  published -> archived     stamps source frontmatter + ledger
+Rollbacks: needs-review -> draft, approved -> needs-review.
+Everything else is rejected. No force mode.
+
+--dry-run  validate everything and report the outcome, but perform ZERO
+           writes (ledger and source untouched). Exit 0 when promotion would
+           succeed, non-zero when it is blocked.
+--candidate-backlink
+           ONLY for draft -> needs-review when the canonical's production
+           slot is owned by an established published guide: register THIS
+           promotion as the editorial candidate replacement (reviewable in
+           ledger/board) WITHOUT touching the published pair, the slot
+           wiring, or the source frontmatter. The candidate can never be
+           approved past needs-review until the slot hand-off completes.`;
+
+function fail(message: string, detail: string[] = []): never {
+  console.error(`\nRefused: ${message}`);
+  for (const line of detail) console.error(`  - ${line}`);
+  process.exit(1);
+}
+
+// ---------------------------------------------------------------------------
+// Args
+// ---------------------------------------------------------------------------
+
+const args = process.argv.slice(2);
+if (args.includes('--help') || args.length === 0) {
+  console.log(HELP_TEXT);
+  process.exit(args.length === 0 ? 1 : 0);
+}
+
+// --dry-run: run EVERY validation and write-plan computation below, report
+// what would happen, and exit 0 WITHOUT touching the ledger or the source.
+// A refusal (fail()) still exits 1 before any write, so a blocked dry run and
+// a blocked real run behave identically up to the write boundary.
+const dryRun = args.includes('--dry-run');
+
+const VALUE_FLAGS = ['--to', '--reviewer', '--note', '--pattern-id', '--ledger-path', '--sources-root'];
+const flagValue = (name: string): string | undefined => {
+  const index = args.indexOf(name);
+  return index !== -1 ? args[index + 1] : undefined;
+};
+
+// Test/isolation overrides: redirect where the tool reads sources and writes
+// the ledger. They NEVER bypass validation — they only redirect IO so the
+// full CLI flow can be exercised against fixtures. Defaults are the real
+// content-import paths.
+const SOURCES_ROOT = flagValue('--sources-root') ? resolve(process.cwd(), flagValue('--sources-root')) : HANDBOOK_FOLDER;
+const FIXTURES_FOLDER_OVERRIDE = join(SOURCES_ROOT, 'fixtures');
+const LEDGER_PATH_OVERRIDE = flagValue('--ledger-path') ? resolve(process.cwd(), flagValue('--ledger-path')) : LEDGER_PATH;
+
+const targetStatus = flagValue('--to');
+if (!targetStatus) fail('missing --to <status>');
+if (!isPatternContentStatus(targetStatus)) {
+  fail(`unknown status "${targetStatus}"`, [`Valid statuses: ${PATTERN_CONTENT_STATUSES.join(', ')}`]);
+}
+
+const positional = args.filter((arg, index) => !arg.startsWith('--') && !VALUE_FLAGS.includes(args[index - 1] ?? ''));
+if (positional.length === 0) fail('missing <guide-id>');
+if (positional.length > 1) fail(`unexpected extra argument(s): ${positional.slice(1).join(', ')}`);
+const guideId = positional[0]!;
+
+const reviewer = flagValue('--reviewer');
+const note = flagValue('--note');
+
+// ---------------------------------------------------------------------------
+// Ledger
+// ---------------------------------------------------------------------------
+
+const ledgerRaw = existsSync(LEDGER_PATH_OVERRIDE) ? readFileSync(LEDGER_PATH_OVERRIDE, 'utf8') : null;
+const ledgerParsed = parseEditorialStatusLedger(ledgerRaw);
+if (ledgerParsed.status !== 'ok') fail('editorial-status.json is malformed; fix it before promoting', ledgerParsed.errors);
+const ledger: EditorialStatusLedger = ledgerParsed.ledger;
+
+const existingEntry = getEditorialStatus(ledger, guideId);
+const currentStage: PatternContentStatus = existingEntry?.stage ?? 'draft';
+
+if (!canPromote(currentStage, targetStatus)) {
+  fail(
+    `Cannot promote ${guideId} from ${currentStage} to ${targetStatus}.`,
+    [`Allowed next statuses: ${allowedNextStatuses(currentStage).join(', ') || 'none (terminal stage)'}.`],
+  );
+}
+if (existingEntry && existingEntry.stage === targetStatus) {
+  fail(`${guideId} is already at stage ${targetStatus}; nothing to do.`);
+}
+// ---------------------------------------------------------------------------
+// Locate + parse the source
+// ---------------------------------------------------------------------------
+
+function importContext(): HandbookImportContext {
+  return {
+    knownPatternIds: new Set(PATTERN_DYNAMICS_CATALOG.patterns.map((pattern) => pattern.id)),
+    knownAnimalIds: new Set(PATTERN_DYNAMICS_CATALOG.animals.map((animal) => animal.id)),
+    knownPracticeIds: KNOWN_PRACTICE_IDS,
+    existingGuideIds: new Set([...PATTERN_DYNAMICS_CATALOG.brutalGuides, ...PATTERN_DYNAMICS_CATALOG.recoveryGuides].map((guide) => guide.id)),
+    existingGuideSlugs: new Set([...PATTERN_DYNAMICS_CATALOG.brutalGuides, ...PATTERN_DYNAMICS_CATALOG.recoveryGuides].map((guide) => guide.slug)),
+  };
+}
+
+const matches: { fileName: string; path: string; content: string; record: ParsedHandbookRecord }[] = [];
+for (const folder of [SOURCES_ROOT, FIXTURES_FOLDER_OVERRIDE]) {
+  if (!existsSync(folder)) continue;
+  for (const fileName of readdirSync(folder).sort()) {
+    if (!fileName.endsWith('.md') && !fileName.endsWith('.markdown') && !fileName.endsWith('.json')) continue;
+    if (fileName === 'manifest.json' || fileName === 'editorial-status.json') continue;
+    const path = join(folder, fileName);
+    const content = readFileSync(path, 'utf8');
+    const probe = parseHandbookFile(fileName, content, importContext());
+    if (probe.record?.guide.id === guideId && probe.status === 'valid' && probe.record) {
+      matches.push({ fileName, path, content, record: probe.record });
+    }
+  }
+}
+if (matches.length === 0) {
+  fail(`No handbook source with guide id "${guideId}" found in ${SOURCES_ROOT} (or its fixtures/).`);
+}
+if (matches.length > 1) {
+  fail(`Multiple source files claim guide id "${guideId}"`, matches.map((match) => match.fileName));
+}
+const source = matches[0]!;
+
+// ---------------------------------------------------------------------------
+// Validation — every failure below exits BEFORE any write
+// ---------------------------------------------------------------------------
+
+const parse = parseHandbookFile(source.fileName, source.content, importContext());
+const guide = parse.record?.guide;
+if (parse.status !== 'valid' || !guide || !parse.record) {
+  fail(`${source.fileName} no longer parses as a valid handbook`, parse.errors.map((issue) => `${issue.code}: ${issue.detail}`));
+}
+if (guide.published !== false || guide.contentStatus !== 'draft') {
+  fail(`${source.fileName} claims published/non-draft state; the source must stay at import defaults`, [
+    `published: ${guide.published}, contentStatus: ${guide.contentStatus}`,
+  ]);
+}
+
+const issues = validateGuideForPromotion({
+  parse,
+  targetStage: targetStatus,
+  context: {
+    knownPatternIds: importContext().knownPatternIds,
+    knownAnimalIds: importContext().knownAnimalIds,
+    knownPracticeIds: KNOWN_PRACTICE_IDS,
+    catalogGuideIds: new Set([...PATTERN_DYNAMICS_CATALOG.brutalGuides, ...PATTERN_DYNAMICS_CATALOG.recoveryGuides].map((entry) => entry.id)),
+    expectedProvenance: parse.record.contentType === 'brutal-guide' ? 'bodysignal-satire' : 'bodysignal-recovery',
+  },
+});
+
+// Prohibited-claim scan over the built record (parser already scanned the raw
+// text; this scans the canonical shape, including every section).
+const brutal = 'disclaimer' in guide ? (guide as BrutalGuide) : null;
+const recovery = 'coreTheme' in guide ? (guide as RecoveryGuide) : null;
+const claimHits = scanCatalogForProhibitedClaims({ patterns: [], brutalGuides: brutal ? [brutal] : [], recoveryGuides: recovery ? [recovery] : [] });
+for (const hit of claimHits) issues.push({ code: 'prohibited-claim', detail: `"${hit.phrase}" near: ${hit.excerpt.slice(0, 80)}` });
+const claimFieldHits = scanTextForProhibitedClaims(`${guide.title}\n${guide.subtitle ?? ''}`);
+for (const hit of claimFieldHits) issues.push({ code: 'prohibited-claim', detail: `title/subtitle: "${hit.phrase}"` });
+
+// Satire / recovery integrity rules.
+for (const issue of brutal ? findSatireIntegrityIssues([brutal]) : []) issues.push({ code: 'satire-integrity', detail: issue });
+for (const issue of recovery ? findRecoveryIntegrityIssues([recovery]) : []) issues.push({ code: 'recovery-integrity', detail: issue });
+
+// Recovery guides: related tool ids must be known Pattern Dynamics tools.
+if (recovery) {
+  for (const toolId of recovery.relatedToolIds) {
+    if (!PATTERN_TOOL_IDS.includes(toolId as never)) issues.push({ code: 'unknown-tool-id', detail: toolId });
+  }
+}
+
+if (issues.length > 0) {
+  fail(`${source.fileName} failed promotion validation for stage ${targetStatus}`, issues.map((issue) => `${issue.code}: ${issue.detail}`));
+}
+
+// ---------------------------------------------------------------------------
+// Stage-specific requirements
+// ---------------------------------------------------------------------------
+
+if ((targetStatus === 'needs-review' || targetStatus === 'approved') && (!reviewer || reviewer.trim().length === 0)) {
+  fail(`--reviewer <name> is required to record the human editorial pass for ${targetStatus}.`);
+}
+
+// Canonical backlink: establish at needs-review (earliest safe stage), validate
+// on every later transition.
+let canonicalBacklink = existingEntry?.canonicalBacklink;
+if (targetStatus === BACKLINK_ESTABLISHMENT_STAGE && !canonicalBacklink) {
+  // The backlink is CONTENT-TYPE aware: a brutal guide and its recovery
+  // counterpart both pair with the same canonical pattern, so each type has
+  // its own slot on the canonical record (brutalGuideId / recoveryGuideId).
+  // A guide may only be blocked by an existing OWNER of its own type.
+  const guideIsBrutal = 'disclaimer' in guide;
+  let patternId: string | undefined;
+  if (guide.patternIds.length === 1) patternId = guide.patternIds[0];
+  const patternFlagIndex = args.indexOf('--pattern-id');
+  if (patternFlagIndex !== -1 && args[patternFlagIndex + 1]) patternId = args[patternFlagIndex + 1];
+  if (!patternId) {
+    fail('guide lists multiple patternIds; pass --pattern-id <id> to choose the canonical backlink owner', [`guide.patternIds: ${guide.patternIds.join(', ')}`]);
+  }
+  if (!guide.patternIds.includes(patternId)) {
+    fail(`backlink refused: pattern "${patternId}" is not in guide.patternIds (${guide.patternIds.join(', ')}) — exact-ID matching only`);
+  }
+  const canonical = getPatternById(patternId);
+  if (!canonical) fail(`backlink refused: no canonical pattern "${patternId}"`);
+  const owner = guideIsBrutal ? canonical.brutalGuideId : canonical.recoveryGuideId;
+  if (owner && owner !== guide.id) {
+    // CANDIDATE BACKLINK escape (narrow, explicit): when the slot is owned by
+    // an established published guide, a --candidate-backlink registration
+    // records this promotion as the editorial CANDIDATE replacement pair
+    // while production keeps serving the published owner. It never re-points
+    // the slot, never removes published content, and (enforced in
+    // validateCanonicalBacklink) can never carry the candidate past
+    // needs-review. Without the flag the refusal below is unchanged.
+    if (args.includes('--candidate-backlink')) {
+      if (targetStatus !== BACKLINK_ESTABLISHMENT_STAGE) {
+        fail('--candidate-backlink is only valid for a draft -> needs-review promotion', [`target: ${targetStatus}`]);
+      }
+      canonicalBacklink = { patternId, guideId: guide.id, establishedAt: new Date().toISOString(), candidate: true };
+    } else {
+      fail(`backlink refused: canonical pattern ${canonical.id} already points its ${guideIsBrutal ? 'brutal' : 'recovery'} guide slot at ${owner} (this guide is ${guideIsBrutal ? 'brutal' : 'recovery'}; the other type's slot is not in conflict). If this guide is the deliberate REPLACEMENT CANDIDATE for the published slot, re-run with --candidate-backlink to register it as a candidate for human review without touching the published pair.`, []);
+    }
+  }
+  if (!canonicalBacklink) canonicalBacklink = { patternId, guideId: guide.id, establishedAt: new Date().toISOString() };
+}
+
+// Backlink completeness from needs-review upward (approval requires no
+// unresolved required backlink).
+if (targetStatus !== 'draft' && targetStatus !== 'archived') {
+  const backlinkIssues = validateCanonicalBacklink({
+    entry: { guideId: guide.id, stage: targetStatus, canonicalBacklink },
+    guide: { id: guide.id, patternIds: guide.patternIds },
+    knownPatternIds: importContext().knownPatternIds,
+    canonicalPattern: canonicalBacklink ? getPatternById(canonicalBacklink.patternId) ?? undefined : undefined,
+  });
+  if (backlinkIssues.length > 0) {
+    fail('canonical backlink validation failed', backlinkIssues.map((issue) => `${issue.code}: ${issue.detail}`));
+  }
+}
+
+// Publish: runtime catalog must ALREADY contain the guide as published (the
+// deliberate, code-reviewed wiring step), and the full catalog with the
+// published guide must validate cleanly.
+if (targetStatus === 'published') {
+  const runtimeGuide = [...PATTERN_DYNAMICS_CATALOG.brutalGuides, ...PATTERN_DYNAMICS_CATALOG.recoveryGuides].find((entry) => entry.id === guide.id);
+  if (!runtimeGuide || runtimeGuide.published !== true || runtimeGuide.contentStatus !== 'published') {
+    fail(
+      `the runtime catalog does not contain ${guide.id} as published yet`,
+      [
+        'Publication is a two-step: first wire the guide into src/lib/patterns/seed/guides.ts (published, status published) and set pattern.brutalGuideId in seed/catalog.ts — that change goes through normal code review — then re-run this command to stamp the source frontmatter and the ledger.',
+      ],
+    );
+  }
+  const catalogIssues = validateCatalog({
+    patterns: PATTERN_DYNAMICS_CATALOG.patterns,
+    brutalGuides: PATTERN_DYNAMICS_CATALOG.brutalGuides,
+    recoveryGuides: PATTERN_DYNAMICS_CATALOG.recoveryGuides,
+    animals: PATTERN_DYNAMICS_CATALOG.animals,
+    knownPracticeIds: KNOWN_PRACTICE_IDS,
+    knownLegacyPatternIds: KNOWN_LEGACY_PATTERN_IDS,
+  });
+  if (catalogIssues.length > 0) {
+    fail('runtime catalog integrity is not clean', catalogIssues.map((issue) => `${issue.code}: ${issue.detail}`));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Plan writes (source metadata only for published/archived)
+// ---------------------------------------------------------------------------
+
+const now = new Date().toISOString();
+const updatedEntry: EditorialStatusEntry = {
+  guideId: guide.id,
+  contentType: parse.record.contentType,
+  sourceFile: source.fileName,
+  stage: targetStatus,
+  promotedAt: now,
+  history: [...(existingEntry?.history ?? []), ...(note ? [{ stage: targetStatus, at: now, note }] : [{ stage: targetStatus, at: now }])],
+  review: {
+    editorialPass: true,
+    ...(reviewer ?? existingEntry?.review.reviewedBy ? { reviewedBy: reviewer ?? existingEntry?.review.reviewedBy } : {}),
+    reviewedAt: now,
+    ...(note ?? existingEntry?.review.note ? { note: note ?? existingEntry?.review.note } : {}),
+  },
+  ...(canonicalBacklink ? { canonicalBacklink } : {}),
+};
+
+const nextLedger: EditorialStatusLedger = {
+  ...ledger,
+  entries: existingEntry
+    ? ledger.entries.map((entry) => (entry.guideId === guide.id ? updatedEntry : entry))
+    : [...ledger.entries, updatedEntry],
+};
+
+let updatedSource: string | null = null;
+if (targetStatus === 'published' || targetStatus === 'archived') {
+  if (!source.fileName.endsWith('.md') && !source.fileName.endsWith('.markdown')) {
+    fail(`source ${source.fileName} is not markdown; frontmatter publication stamps are only defined for markdown handbooks`);
+  }
+  const bodyHashBefore = normalizedBodyHash(source.content);
+  const rewritten = buildUpdatedHandbookSource({
+    source: source.content,
+    updates:
+      targetStatus === 'published'
+        ? { contentStatus: 'published', published: 'true' }
+        : { contentStatus: 'archived', published: 'false' },
+  });
+  if ('error' in rewritten) fail(`source metadata rewrite refused: ${rewritten.error}`);
+  const bodyHashAfter = normalizedBodyHash(rewritten.source);
+  if (bodyHashAfter !== bodyHashBefore) {
+    fail('ABORT: source rewrite would change body content (hash mismatch); nothing was written');
+  }
+  // Defensive: the rewritten file must still parse to the same guide.
+  const reparse = parseHandbookFile(source.fileName, rewritten.source, importContext());
+  if (reparse.status !== 'valid' || reparse.record?.guide.id !== guide.id || reparse.record?.guide.contentStatus !== targetStatus) {
+    fail('ABORT: rewritten source failed re-validation; nothing was written', reparse.errors.map((issue) => `${issue.code}: ${issue.detail}`));
+  }
+  updatedSource = rewritten.source;
+}
+
+function atomicWrite(path: string, content: string): void {
+  const tempPath = `${path}.tmp-${process.pid}`;
+  try {
+    writeFileSync(tempPath, content, 'utf8');
+    renameSync(tempPath, path);
+  } catch (error) {
+    try {
+      if (existsSync(tempPath)) unlinkSync(tempPath);
+    } catch {
+      // best effort cleanup
+    }
+    throw error;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Write
+// ---------------------------------------------------------------------------
+
+if (dryRun) {
+  console.log(`Dry run: ${guide.id} would be promoted ${currentStage} -> ${targetStatus}. Zero writes performed.`);
+  console.log(`  ledger:    ${LEDGER_PATH_OVERRIDE} (unchanged)`);
+  console.log(`  source:    ${source.fileName} (unchanged; needs-review/approved transitions never rewrite the source)`);
+  if (updatedSource !== null) console.log('  planned:   source frontmatter metadata would be rewritten on the real run; body hash verified identical in this plan');
+  console.log(`  history:   would append stage "${targetStatus}" to the ledger history`);
+  if (canonicalBacklink && !existingEntry?.canonicalBacklink && targetStatus === BACKLINK_ESTABLISHMENT_STAGE) {
+    console.log(`  backlink:  pattern "${canonicalBacklink.patternId}" <-> guide "${guide.id}" would be established (exact-ID match)`);
+  }
+  console.log('  result:    promotable — every validation passed. Re-run without --dry-run to apply.');
+  process.exit(0);
+}
+
+try {
+  if (updatedSource !== null) atomicWrite(source.path, updatedSource);
+  atomicWrite(LEDGER_PATH_OVERRIDE, `${JSON.stringify(nextLedger, null, 2)}\n`);
+} catch (error) {
+  fail(`write failed (${error instanceof Error ? error.message : String(error)}); check the state of ${source.path} and editorial-status.json before retrying`);
+}
+
+console.log(`Promoted ${guide.id}: ${currentStage} -> ${targetStatus}`);
+console.log(`  ledger:    ${LEDGER_PATH_OVERRIDE}`);
+if (canonicalBacklink && !existingEntry?.canonicalBacklink && targetStatus === BACKLINK_ESTABLISHMENT_STAGE) {
+  console.log(`  backlink:  pattern "${canonicalBacklink.patternId}" <-> guide "${guide.id}" established (exact-ID match)`);
+}
+if (updatedSource !== null) {
+  console.log(`  source:    ${source.fileName} frontmatter metadata updated; body verified byte-identical (sha256 of normalized body unchanged)`);
+}
+if (targetStatus === 'needs-review') console.log('  next:      needs-review -> approved (with --reviewer) when review completes; approval is still NOT publication.');
+if (targetStatus === 'approved') console.log('  next:      wire the runtime catalog (seed guides + pattern backlink), then promote to published.');
+console.log('  published remains governed by the runtime catalog; approved != published.');

@@ -1058,6 +1058,7 @@ glowColor: 'rgba(255, 69, 0, 0.15)',
 audioOverviews: [
   {
     src: '/audio/patterns/How-hypervigilance-fuels-the-sub.mp3',
+    durationSeconds: 349,
     title: 'How Hypervigilance Fuels',
   },
 ],

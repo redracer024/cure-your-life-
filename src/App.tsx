@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { AccountSyncProvider } from './hooks/useAccountSync';
 import { PremiumProvider, usePremium } from './context/PremiumContext';
 import { CurrentSignalProvider } from './context/CurrentSignalContext';
 import { AppLayout } from './components/layout/AppLayout';
@@ -15,19 +16,40 @@ import { useDictionaryNavigation } from './hooks/useDictionaryNavigation';
 import type { JournalPromptData, TabType } from './hooks/useDictionaryNavigation';
 import { authFetch } from './lib/supabaseClient';
 import { getCoreAilments } from './data';
+import { openDoor } from './lib/navigation/doorNavigation';
+import type { ExplorationDoor } from './lib/navigation/explorationOrigin';
 import { MedicalDisclosureModal, hasDisclosureAcknowledged, MEDICAL_DISCLOSURE_VERSION } from './components/legal/MedicalDisclosureModal';
+import { resolveListOwner } from './lib/storage/ownerScopedStorage';
+import { recordRecentContent, type RecentContentKind } from './lib/recent/recentContent';
+import { requestAccountSync } from './lib/sync/syncSignal';
+import { getPatternBySlug } from './lib/patterns/catalog';
+import { getRelationshipDynamicBySlug } from './lib/relationshipDynamics/registry';
+import { getLibraryPracticeBySlug } from './lib/practices/library/index';
 
 function AppInner() {
   const auth = useAuth();
   const premium = usePremium();
   const decoder = useDecoderState(premium.isPremium, premium.setShowPaywall);
   const dict = useDictionaryNavigation();
+  // Recent content powers Home's compact "Continue" surface. Only deliberate
+  // opens are recorded (a search selection or an explicit content open) — never
+  // a hover or an incidental tab switch.
+  const recentOwner = React.useMemo(() => resolveListOwner(auth.authResolved, auth.authUser), [auth.authResolved, auth.authUser]);
+  const recordOpen = React.useCallback((kind: RecentContentKind, refId: string, title: string, tab: TabType, extra: { subtitle?: string; progressRef?: string } = {}) => {
+    if (!recentOwner) return;
+    const saved = recordRecentContent(recentOwner, { kind, refId, title, tab, ...extra });
+    // A deliberate open is exactly what "Continue" carries between devices.
+    if (saved.status === 'ok') requestAccountSync();
+  }, [recentOwner]);
   const [showQuiz, setShowQuiz] = useState(false);
   const [pendingMessageRecordId, setPendingMessageRecordId] = useState<string | null>(null);
   const [pendingMessagePersonId, setPendingMessagePersonId] = useState<string | null>(null);
   const [pendingDraftPersonId, setPendingDraftPersonId] = useState<string | null>(null);
   const [pendingAttachmentSection, setPendingAttachmentSection] = useState<string | null>(null);
   const [pendingPracticeSlug, setPendingPracticeSlug] = useState<string | null>(null);
+  const [pendingDynamicsSlug, setPendingDynamicsSlug] = useState<string | null>(null);
+  const [pendingRelationshipDynamicSlug, setPendingRelationshipDynamicSlug] = useState<string | null>(null);
+  const [pendingSafetyConstructSlug, setPendingSafetyConstructSlug] = useState<string | null>(null);
   const [disclosureOpen, setDisclosureOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
   const [disclosureAcknowledged, setDisclosureAcknowledged] = useState(() => hasDisclosureAcknowledged());
@@ -101,9 +123,15 @@ function AppInner() {
   }, [dict]);
 
   React.useEffect(() => {
+    // Allowlist, not a blind `setActiveTab(detail)`: this event is app-wide, and
+    // an unrecognised value must not be able to switch the shell anywhere. Every
+    // tab the door router (`lib/navigation/doorNavigation.ts`) can dispatch is
+    // listed here — 'home' and 'assessments' were missing, which silently
+    // swallowed "Back to Home" and assessment doors.
+    const NAVIGABLE_EVENT_TABS: readonly TabType[] = ['home', 'journal', 'assessments', 'attachment', 'eventReflection', 'regulation', 'guidedPractices', 'messageLab', 'relationshipTimeline', 'safeScripts', 'pause', 'speakToVoid', 'onboarding', 'profile', 'feedback', 'patternDynamics'];
     const navigate = (event: Event) => {
       const tab = (event as CustomEvent<TabType>).detail;
-      if (tab === 'journal' || tab === 'attachment' || tab === 'eventReflection' || tab === 'regulation' || tab === 'guidedPractices' || tab === 'messageLab' || tab === 'relationshipTimeline' || tab === 'safeScripts' || tab === 'pause' || tab === 'speakToVoid' || tab === 'onboarding' || tab === 'profile' || tab === 'feedback') dict.setActiveTab(tab);
+      if (NAVIGABLE_EVENT_TABS.includes(tab)) dict.setActiveTab(tab);
     };
     const receiveMessageDraft = (event: Event) => {
       const detail: unknown = (event as CustomEvent<unknown>).detail;
@@ -124,15 +152,60 @@ function AppInner() {
     const practiceOpen = (event: Event) => {
       const slug = (event as CustomEvent<string>).detail;
       if (typeof slug !== 'string') return;
+      const practice = getLibraryPracticeBySlug(slug);
+      if (practice) recordOpen('practice', practice.id, practice.title, 'guidedPractices', { progressRef: practice.id });
       setPendingPracticeSlug(slug);
       dict.setActiveTab('guidedPractices');
+    };
+    const dynamicsOpen = (event: Event) => {
+      const slug = (event as CustomEvent<string>).detail;
+      if (typeof slug !== 'string') return;
+      const pattern = getPatternBySlug(slug);
+      if (pattern) recordOpen('pattern', pattern.id, pattern.title, 'patternDynamics');
+      setPendingDynamicsSlug(slug);
+      dict.setActiveTab('patternDynamics');
+    };
+    const relationshipDynamicOpen = (event: Event) => {
+      const slug = (event as CustomEvent<string>).detail;
+      if (typeof slug !== 'string') return;
+      const published = getRelationshipDynamicBySlug(slug);
+      if (published) recordOpen('relationship-dynamic', published.id, published.title, 'relationshipDynamics');
+      setPendingRelationshipDynamicSlug(slug);
+      dict.setActiveTab('relationshipDynamics');
+    };
+    const safetyConstructOpen = (event: Event) => {
+      const slug = (event as CustomEvent<string>).detail;
+      if (typeof slug !== 'string') return;
+      setPendingSafetyConstructSlug(slug);
+      dict.setActiveTab('safetyConstructs');
+    };
+    const symptomOpen = (event: Event) => {
+      const id = (event as CustomEvent<string>).detail;
+      if (typeof id !== 'string') return;
+      const match = getCoreAilments().find((item) => item.id === id);
+      if (!match) return;
+      recordOpen('symptom', match.id, match.name, 'dictionary', { subtitle: match.category });
+      dict.setSearchQuery('');
+      dict.setSelectedCategory(match.category);
+      dict.setSelectedAilment(match as import('./types').Ailment);
+      dict.setActiveTab('dictionary');
+    };
+    const originBack = (event: Event) => {
+      const door = (event as CustomEvent<ExplorationDoor>).detail;
+      if (!door || typeof door !== 'object' || typeof door.type !== 'string') return;
+      openDoor(door, { recordOrigin: false });
     };
     window.addEventListener('bodysignal:navigate', navigate);
     window.addEventListener('bodysignal:message-draft', receiveMessageDraft);
     window.addEventListener('bodysignal:attachment-section', attachmentSection);
     window.addEventListener('bodysignal:practice-open', practiceOpen);
-    return () => { window.removeEventListener('bodysignal:navigate', navigate); window.removeEventListener('bodysignal:message-draft', receiveMessageDraft); window.removeEventListener('bodysignal:attachment-section', attachmentSection); window.removeEventListener('bodysignal:practice-open', practiceOpen); };
-  }, [dict.setActiveTab, dict.setPendingMessageDraft]);
+    window.addEventListener('bodysignal:dynamics-open', dynamicsOpen);
+    window.addEventListener('bodysignal:relationship-dynamic-open', relationshipDynamicOpen);
+    window.addEventListener('bodysignal:safety-construct-open', safetyConstructOpen);
+    window.addEventListener('bodysignal:symptom-open', symptomOpen);
+    window.addEventListener('bodysignal:origin-back', originBack);
+    return () => { window.removeEventListener('bodysignal:navigate', navigate); window.removeEventListener('bodysignal:message-draft', receiveMessageDraft); window.removeEventListener('bodysignal:attachment-section', attachmentSection); window.removeEventListener('bodysignal:practice-open', practiceOpen); window.removeEventListener('bodysignal:dynamics-open', dynamicsOpen); window.removeEventListener('bodysignal:relationship-dynamic-open', relationshipDynamicOpen); window.removeEventListener('bodysignal:safety-construct-open', safetyConstructOpen); window.removeEventListener('bodysignal:symptom-open', symptomOpen); window.removeEventListener('bodysignal:origin-back', originBack); };
+  }, [dict.setActiveTab, dict.setPendingMessageDraft, recordOpen]);
 
   return (
     <AppLayout>
@@ -142,7 +215,12 @@ function AppInner() {
         openDecoder={openDecoder}
       />
       <AuthSection />
-      <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden relative z-10">
+      {/* No z-index here: a stacking context on the whole content region would
+          trap every in-page dialog (the practice player, the assessment host)
+          beneath the primary navigation, and make their controls unclickable.
+          The content still paints above the decorative z-0 background layer by
+          document order. */}
+      <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden relative">
         <TabContentRouter
           activeTab={dict.activeTab}
           setActiveTab={handleSetActiveTab}
@@ -183,7 +261,26 @@ function AppInner() {
           onConsumeMessageRecord={() => { setPendingMessageRecordId(null); setPendingMessagePersonId(null); }}
           initialPracticeSlug={pendingPracticeSlug}
           onConsumePracticeSlug={() => setPendingPracticeSlug(null)}
+          initialDynamicsSlug={pendingDynamicsSlug}
+          onConsumeDynamicsSlug={() => setPendingDynamicsSlug(null)}
+          initialRelationshipDynamicSlug={pendingRelationshipDynamicSlug}
+          onConsumeRelationshipDynamicSlug={() => setPendingRelationshipDynamicSlug(null)}
+          initialSafetyConstructSlug={pendingSafetyConstructSlug}
+          onConsumeSafetyConstructSlug={() => setPendingSafetyConstructSlug(null)}
+          onOpenPersonPattern={(patternId) => { setPendingDynamicsSlug(patternId); handleSetActiveTab('patternDynamics'); }}
           onSearch={(result) => {
+            // A deliberate search selection is exactly the kind of open the
+            // "Continue" surface is for. Index/self-referential results are not.
+            if (result.type !== 'profile' && result.type !== 'feedback') {
+              const KIND_BY_SEARCH_TYPE: Partial<Record<string, RecentContentKind>> = {
+                medical: 'symptom', pattern: 'pattern', attachment: 'attachment', practice: 'practice',
+                'pattern-dynamics': 'pattern', 'relationship-dynamic': 'relationship-dynamic', 'safety-construct': 'safety-construct',
+              };
+              const kind = KIND_BY_SEARCH_TYPE[result.type];
+              if (kind && result.destination.id) {
+                recordOpen(kind, result.destination.id, result.title, result.destination.tab, { subtitle: result.subtitle });
+              }
+            }
             dict.setSearchQuery(result.type === 'medical' ? result.title : '');
             dict.setSelectedCategory(result.type === 'medical' ? 'All' : null);
             if (result.type === 'medical' && result.destination.id) {
@@ -193,6 +290,9 @@ function AppInner() {
               dict.setSelectedAilment(null);
             }
             if (result.type === 'pattern' && result.destination.id) dict.setHighlightPatternId(result.destination.id);
+            if (result.type === 'pattern-dynamics' && result.destination.id) { setPendingDynamicsSlug(result.destination.id); }
+            if (result.type === 'relationship-dynamic' && result.destination.id) { setPendingRelationshipDynamicSlug(result.destination.id); }
+            if (result.type === 'safety-construct' && result.destination.id) { setPendingSafetyConstructSlug(result.destination.id); }
             if (result.type === 'attachment' && result.destination.id) setPendingAttachmentSection(result.destination.id);
             if (result.type === 'practice' && result.destination.id) { setPendingPracticeSlug(result.destination.id); }
             handleSetActiveTab(result.destination.tab);
@@ -221,6 +321,9 @@ function AppInner() {
 export default function App() {
   return (
     <AuthProvider>
+      {/* Mounts cross-device sync AFTER auth resolves; renders children
+          immediately and reconciles in the background. */}
+      <AccountSyncProvider>
       <PremiumProvider>
         <CurrentSignalProvider>
           <AppErrorBoundary>
@@ -228,6 +331,7 @@ export default function App() {
           </AppErrorBoundary>
         </CurrentSignalProvider>
       </PremiumProvider>
+      </AccountSyncProvider>
     </AuthProvider>
   );
 }

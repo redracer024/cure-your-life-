@@ -49,7 +49,9 @@ import { clearTimelineEvents, createManualTimelineEvent, listManualTimelineEvent
 import { addPracticeFavorite, listPracticeFavorites, savePracticeReflection, listPracticeReflections, startPracticeHistory, listPracticeHistory, clearPracticeData } from '../src/lib/practices/practiceStorage';
 import { createAndSaveProfile, loadProfile, clearProfileData, PROFILE_STORAGE_KEY, PROFILE_STORAGE_VERSION } from '../src/lib/profile/profileStorage';
 import { saveOnboardingDraft, loadOnboardingState, clearOnboardingData, ONBOARDING_STORAGE_KEY, ONBOARDING_STORAGE_VERSION } from '../src/lib/profile/onboarding';
+import { clearSetupState } from '../src/lib/profile/setupState';
 import { saveProductFeedback, listProductFeedback, saveMicroFeedback, listMicroFeedback, clearFeedbackData, FEEDBACK_STORAGE_KEY, FEEDBACK_STORAGE_VERSION } from '../src/lib/profile/feedbackStorage';
+import { savePattern, listSavedPatterns, clearSavedPatternData } from '../src/lib/patterns/savedPatternStorage';
 import { getOwnerKey, type StorageLike, type StorageOwner } from '../src/lib/storage/ownerScopedStorage';
 
 let passed = 0;
@@ -112,7 +114,9 @@ function makeDeps(storage: StorageLike, deletedIds: string[]): DeleteAccountDepe
     clearPractices: (owner) => clearPracticeData(owner, storage),
     clearProfile: (owner) => clearProfileData(owner, storage),
     clearOnboarding: (owner) => clearOnboardingData(owner, storage),
+    clearSetup: (owner) => clearSetupState(owner, storage),
     clearFeedback: (owner) => clearFeedbackData(owner, storage),
+    clearSavedPatterns: (owner) => clearSavedPatternData(owner, storage),
     signOut: async () => {},
     getCurrentUserId: () => 'user-a',
   };
@@ -171,6 +175,7 @@ function seedOwner(storage: StorageLike, owner: StorageOwner, tag: string): void
     createdAt: '2026-01-01T00:00:00.000Z',
   }, storage);
   saveMicroFeedback(owner, { surfaceId: 'guided-practices-chooser', response: 'useful', createdAt: '2026-01-01T00:00:00.000Z' }, storage);
+  savePattern(owner, 'self-abandoner', undefined, storage);
 }
 
 // ---------------------------------------------------------------------------
@@ -205,6 +210,7 @@ console.log('1. deleting owner A clears A from every owner-scoped store');
   assert('1.20 onboarding state cleared', loadOnboardingState(ownerA, storage).status === 'missing');
   assert('1.21 feedback records cleared', listProductFeedback(ownerA, storage).status === 'missing');
   assert('1.22 micro-feedback cleared', listMicroFeedback(ownerA, storage).status === 'missing');
+  assert('1.23 saved patterns cleared', listSavedPatterns(ownerA, storage).status === 'missing');
 }
 
 // ---------------------------------------------------------------------------
@@ -238,6 +244,7 @@ console.log("2. owner B survives owner A's deletion (shared browser profile)");
   assert('2.19 owner B onboarding survives', loadOnboardingState(ownerB, storage).status === 'ok' && loadOnboardingState(ownerB, storage).value?.draft.preferredName === 'Name b');
   assert('2.20 owner B feedback survives', listProductFeedback(ownerB, storage).status === 'ok' && listProductFeedback(ownerB, storage).value?.length === 1);
   assert('2.21 owner B micro-feedback survives', listMicroFeedback(ownerB, storage).status === 'ok' && listMicroFeedback(ownerB, storage).value?.length === 1);
+  assert('2.22 owner B saved patterns survive', listSavedPatterns(ownerB, storage).status === 'ok' && listSavedPatterns(ownerB, storage).value?.length === 1);
 }
 
 // ---------------------------------------------------------------------------
@@ -275,11 +282,14 @@ console.log('3. malformed storage never breaks deletion');
   storage.setItem(profileKey, '}{not json');
   storage.setItem(onboardingKey, '}{not json');
   storage.setItem(realFeedbackKey, '}{not json');
+  const savedPatternsKey = getOwnerKey('bodysignal-saved-patterns', 'v1', ownerA);
+  storage.setItem(savedPatternsKey, '}{not json');
   const malformedResult = await deleteCurrentAccount('user-a', makeDeps(storage, []));
   assert('3.5 malformed profile/onboarding/feedback data does not block cleanup', malformedResult.status === 'deleted' && malformedResult.cleanupWarning === false);
   assert('3.6 malformed profile key removed', storage.getItem(profileKey) === null);
   assert('3.7 malformed onboarding key removed', storage.getItem(onboardingKey) === null);
   assert('3.8 malformed feedback key removed', storage.getItem(realFeedbackKey) === null);
+  assert('3.8a malformed saved-patterns key removed', storage.getItem(savedPatternsKey) === null);
   assert('3.9 unrelated anonymous feedback key untouched by owner A deletion', storage.getItem(anonymousFeedbackKey) === '}{not json');
 }
 

@@ -1,17 +1,68 @@
-import React, { useRef, useState } from 'react';
-import { AlertCircle } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { AlertCircle, RotateCcw } from 'lucide-react';
 import type { AudioResource } from '../../lib/media/types';
 import { sanitizeMediaUrl } from '../../lib/media/urlSafety';
+import { useMediaProgress } from '../../hooks/useMediaProgress';
 
 interface AudioPlayerProps {
   resource: AudioResource;
   title?: string;
 }
 
+/** "9:14" style timestamp for the resume caption. */
+function formatClock(seconds: number): string {
+  const total = Math.max(0, Math.floor(seconds));
+  return `${Math.floor(total / 60)}:${(total % 60).toString().padStart(2, '0')}`;
+}
+
+/**
+ * Long-form audio player with account-synced progress (§25 of the brief: narrated
+ * teaching and long audio are meaningful media and must survive across devices).
+ * Decorative audio (`resource.decorative`) never writes anything.
+ */
 export const AudioPlayer: React.FC<AudioPlayerProps> = ({ resource, title }) => {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [hasError, setHasError] = useState(false);
+  const [resumedFrom, setResumedFrom] = useState<number | null>(null);
+  const appliedFor = useRef<string | null>(null);
+  // Applying a resume position is itself a seek; it must not be written back as
+  // if the listener had scrubbed there.
+  const suppressResumeSeek = useRef(true);
+  // Browsers emit a `timeupdate` for the seek target before `seeked`, so the
+  // origin of a scrub is tracked here rather than read off the element.
+  const lastPositionRef = useRef(0);
+  const seekingRef = useRef(false);
   const safeUrl = sanitizeMediaUrl(resource.url);
+
+  const progress = useMediaProgress({
+    mediaId: resource.id,
+    mediaType: 'audio',
+    ...(resource.relatedEntityType && resource.relatedEntityId
+      ? { contentRef: { type: resource.relatedEntityType, id: resource.relatedEntityId } }
+      : {}),
+    persistable: !resource.decorative,
+  });
+  const { resumeAt, reportTime, flushNow, reportSeek, reportEnded } = progress;
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio || !safeUrl) return;
+    const onLoadedMetadata = () => {
+      if (appliedFor.current === resource.id) return;
+      appliedFor.current = resource.id;
+      if (resumeAt > 0) {
+        try { audio.currentTime = resumeAt; } catch { /* a non-seekable source keeps 0 */ }
+        setResumedFrom(resumeAt);
+        suppressResumeSeek.current = true;
+        lastPositionRef.current = resumeAt;
+      } else {
+        lastPositionRef.current = 0;
+      }
+    };
+    audio.addEventListener('loadedmetadata', onLoadedMetadata);
+    if (audio.readyState >= 1) onLoadedMetadata();
+    return () => audio.removeEventListener('loadedmetadata', onLoadedMetadata);
+  }, [resource.id, resumeAt, safeUrl]);
 
   const handleError = () => {
     setHasError(true);
@@ -57,14 +108,62 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({ resource, title }) => 
             preload="metadata"
             className="w-full h-10"
             onError={handleError}
+            onTimeUpdate={(event) => {
+              // A timeupdate produced by a seek is not playback: ignoring it keeps
+              // the scrub origin accurate.
+              if (seekingRef.current) return;
+              lastPositionRef.current = event.currentTarget.currentTime;
+              reportTime(event.currentTarget.currentTime, event.currentTarget.duration);
+            }}
+            onSeeking={() => { seekingRef.current = true; }}
+            onPause={(event) => {
+              lastPositionRef.current = event.currentTarget.currentTime;
+              flushNow(event.currentTarget.currentTime, event.currentTarget.duration);
+            }}
+            onSeeked={(event) => {
+              seekingRef.current = false;
+              const position = event.currentTarget.currentTime;
+              if (suppressResumeSeek.current && resumedFrom !== null && Math.abs(position - resumedFrom) < 1) {
+                suppressResumeSeek.current = false;
+                lastPositionRef.current = position;
+                return;
+              }
+              suppressResumeSeek.current = false;
+              reportSeek(lastPositionRef.current, position, event.currentTarget.duration);
+              lastPositionRef.current = position;
+            }}
+            onEnded={(event) => reportEnded(event.currentTarget.duration)}
             aria-label={resource.title}
             title={resource.title}
+            data-media-id={resource.id}
+            data-resume-from={resumedFrom ?? undefined}
           >
             <source key={safeUrl} src={safeUrl} type="audio/mpeg" />
             Your browser does not support the audio element.
           </audio>
         )}
       </div>
+      {(resumedFrom !== null || progress.hasResume) && !hasError && (
+        <p role="status" className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-slate-400 font-sans">
+          {resumedFrom !== null ? `Resumed at ${formatClock(resumedFrom)}` : `Continue at ${formatClock(progress.resumeAt)}`}
+          {progress.remaining && <span className="text-slate-500">· {progress.remaining}</span>}
+          <button
+            type="button"
+            onClick={() => {
+              const audio = audioRef.current;
+              appliedFor.current = resource.id;
+              setResumedFrom(null);
+              if (audio) {
+                try { audio.currentTime = 0; } catch { /* ignore */ }
+              }
+              flushNow(0, audio?.duration ?? 0);
+            }}
+            className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2 py-1 text-[10px] font-mono uppercase tracking-widest text-slate-300 hover:border-white/25 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+          >
+            <RotateCcw size={11} aria-hidden="true" /> Start over
+          </button>
+        </p>
+      )}
       {resource.description && (
         <p className="mt-2 text-[11px] text-slate-500 font-sans font-light leading-6">
           {resource.description}

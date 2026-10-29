@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { searchBodySignal, type UnifiedSearchResult, type UnifiedSearchType } from '../../lib/search/unifiedSearch';
 
-const TYPE_LABELS: Record<UnifiedSearchType, string> = { medical: 'Medical Dictionary', pattern: 'Pattern Dictionary', attachment: 'Attachment Dynamics', 'relationship-tool': 'Relationship tool', 'regulation-tool': 'Regulation', 'reflection-tool': 'Reflection', practice: 'Practice', profile: 'Profile & privacy', feedback: 'Feedback' };
+const TYPE_LABELS: Record<UnifiedSearchType, string> = { medical: 'Medical Dictionary', pattern: 'Pattern Dictionary', attachment: 'Attachment Dynamics', 'relationship-tool': 'Relationship tool', 'regulation-tool': 'Regulation', 'reflection-tool': 'Reflection', practice: 'Practice', profile: 'Profile & privacy', feedback: 'Feedback', 'pattern-dynamics': 'Pattern Dynamics', 'relationship-dynamic': 'Relationship Dynamic', 'safety-construct': 'Safety Construct' };
 
 export function HomeUnifiedSearch({ onSelect }: { onSelect: (result: UnifiedSearchResult) => void }) {
   const [query, setQuery] = useState('');
@@ -19,7 +19,10 @@ export function HomeUnifiedSearch({ onSelect }: { onSelect: (result: UnifiedSear
     if (event.key === 'Escape') { setQuery(''); setActiveIndex(0); }
     if (event.key === 'Tab' && listOpen) { setQuery(''); setActiveIndex(0); }
   };
-  return <div className="relative flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-white/15 bg-black/55 px-3 focus-within:ring-2 focus-within:ring-cyan-300">
+  // role=search gives Home a real search landmark; the landmark name is kept
+  // distinct from the input's "Search BodySignal" label so label lookups stay
+  // unambiguous (specs address the combobox by that name).
+  return <div role="search" aria-label="BodySignal site search" className="relative flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-white/15 bg-black/55 px-3 focus-within:ring-2 focus-within:ring-cyan-300">
     <Search size={18} aria-hidden="true" className="shrink-0 text-cyan-200" />
     <input ref={inputRef} id="home-global-search" role="combobox" aria-autocomplete="list" aria-expanded={listOpen} aria-controls="home-search-results" aria-activedescendant={results[activeIndex] ? `home-search-result-${activeIndex}` : undefined} value={query} onKeyDown={onKeyDown} onChange={(event) => setQuery(event.target.value)} placeholder="Search a symptom, condition, pattern, attachment topic, or tool…" className="min-w-0 flex-1 bg-transparent py-3 text-sm text-white placeholder:text-slate-400 focus:outline-none" />
     {query && <button type="button" aria-label="Clear search" onClick={() => { setQuery(''); inputRef.current?.focus(); }} className="grid min-h-10 min-w-10 place-items-center rounded-lg text-slate-400 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"><X size={16}/></button>}

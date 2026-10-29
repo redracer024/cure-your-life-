@@ -565,14 +565,17 @@ glowColor: 'rgba(78, 205, 196, 0.15)',
 audioOverviews: [
   {
     src: '/audio/patterns/Why-fighting-feels-safer-than-si.mp3',
+    durationSeconds: 290,
     title: 'Why Fighting Feels Safer',
   },
   {
     src: '/audio/patterns/Why-testing-love-sabotages-relat.mp3',
+    durationSeconds: 93,
     title: 'Why Testing Love Sabotages Relationships',
   },
   {
     src: '/audio/patterns/When-the-Unheld-One-Sabotages-Lo.mp3',
+    durationSeconds: 358,
     title: 'When The Unheld One Sabotages Love',
   },
 ],

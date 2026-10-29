@@ -1,0 +1,49 @@
+{
+  "generatedAt": "2026-10-16T08:37:05.012Z",
+  "pairedPatternCount": 1,
+  "unpairedBrutalGuideIds": [],
+  "unpairedRecoveryGuideIds": [],
+  "malformedLinkFiles": [],
+  "parseWarnings": [],
+  "patterns": [
+    {
+      "patternId": "the-chronic-interrupter",
+      "patternTitle": "The Chronic Interrupter",
+      "brutalGuideIds": [
+        "brutal-chronic-interrupter-sentence-ends"
+      ],
+      "recoveryGuideIds": [
+        "recovery-chronic-interrupter-give-the-floor"
+      ],
+      "brutalSectionCount": 10,
+      "recoverySectionCount": 13,
+      "reviewedMappings": 7,
+      "suggestedMappings": 1,
+      "unmappedLinks": 0,
+      "unmappedBrutalSectionIds": [
+        "how-to-participate-so-enthusiastically-that-nobody-else-gets-a-turn",
+        "chatter-speaks"
+      ],
+      "unmappedRecoverySectionIds": [
+        "keep-your-voice-and-stop-replacing-someone-else-s-contribution-with-it",
+        "chapter-7-make-necessary-interruptions-clear",
+        "chapter-8-agree-on-an-accessible-format"
+      ],
+      "invalidRefs": [],
+      "duplicateMappings": [],
+      "orphanLinks": []
+    }
+  ],
+  "totals": {
+    "brutalSections": 10,
+    "recoverySections": 13,
+    "reviewedMappings": 7,
+    "suggestedMappings": 1,
+    "unmappedLinks": 0,
+    "unmappedBrutalSections": 2,
+    "unmappedRecoverySections": 3,
+    "invalidRefs": 0,
+    "duplicateMappings": 0,
+    "orphanLinks": 0
+  }
+}

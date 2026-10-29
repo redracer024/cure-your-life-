@@ -1072,6 +1072,7 @@ glowColor: 'rgba(255, 105, 180, 0.15)',
 audioOverviews: [
   {
     src: '/audio/patterns/Stop-being-everyone-s-emotional.mp3',
+    durationSeconds: 342,
     title: 'Stop Being Everyones Emotional',
   },
 ],
