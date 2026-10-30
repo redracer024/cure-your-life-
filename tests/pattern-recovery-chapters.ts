@@ -229,6 +229,30 @@ console.log('8. production isolation (unpublished recovery prose stays out of di
 }
 
 // ---------------------------------------------------------------------------
+console.log('9. chapter navigator entries are derived, unique, and reachable');
+{
+  const chapters = buildGuideChapters(guide.sections, { title: guide.title, subtitle: guide.subtitle });
+  const numbered = chapters.filter((chapter) => chapter.kind === 'chapter');
+  const opening = chapters.filter((chapter) => chapter.kind === 'opening');
+  assert('exactly 12 numbered navigator entries', numbered.length === 12 && numbered.every((chapter) => typeof chapter.number === 'number'));
+  assert('exactly one unnumbered introduction entry', opening.length === 1 && opening[0].number === null);
+  const targets = chapters.map((chapter) => `guide-section-${chapter.lead.id}`);
+  assert('every entry targets a unique id that exists in the guide', new Set(targets).size === 13 && chapters.every((chapter) => guide.sections.some((section) => section.id === chapter.lead.id)));
+  assert('entry ids match the rendered cards one-for-one', chapters.every((chapter) => chapter.anchors.every((anchor) => !targets.includes(`guide-section-${anchor}`))));
+
+  const reader = readFileSync('src/components/patterns/dynamics/RecoveryGuideReader.tsx', 'utf8');
+  assert('the navigator maps the parsed groups (no hardcoded chapter list)', /chapters\.map\(\(chapter\) =>/.test(reader) && reader.includes('data-chapter-nav-entry'));
+  assert('the active entry is exposed with aria-current', /aria-current=\{active \? 'true' : undefined\}/.test(reader));
+  const chapterHeadings = guide.sections.filter((section) => /^\s*chapter\s+\d+/i.test(section.heading)).map((section) => section.heading);
+  assert('no chapter heading is hardcoded in the reader', chapterHeadings.length === 12 && chapterHeadings.every((heading) => !reader.includes(heading)));
+  assert('the introduction is labelled Introduction, never Chapter 1', reader.includes("'Introduction'") && !/Chapter 1(?![0-9])/.test(reader));
+  assert('jumps respect the reduced-motion preference', reader.includes("prefersReducedMotion() ? 'auto' : 'smooth'"));
+  assert('jumps move focus to the target card', /element\.focus\(\{ preventScroll: true \}\)/.test(reader));
+  assert('the navigator renders only for chapter-card guides', /\{chapters && \(\s*<ChapterNav/.test(reader));
+  assert('the flat reader is untouched by the navigator', reader.includes('guide.sections.map((section, index) =>') && !/ChapterNav[\s\S]{0,200}guide\.sections\.map\(/.test(reader));
+}
+
+// ---------------------------------------------------------------------------
 console.log(`\n${passed} passed, ${failed} failed`);
 if (errors.length > 0) {
   console.error(errors.join('\n'));

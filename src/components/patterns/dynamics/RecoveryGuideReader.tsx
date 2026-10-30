@@ -25,11 +25,128 @@ import {
   hasOwnChapterNumber,
   sectionBlocks,
   shouldRenderChapterCards,
+  type GuideChapterGroup,
 } from '../../../lib/patterns/guideChapters';
 import { resolveGuideDisplayStatus } from '../../../lib/patterns/editorialPromotion';
 import { getDraftBrutalGuideForPattern, getDraftRecoveryGuideBySlug } from '../../../lib/patterns/draftRegistry';
 import { PracticeLinkList } from './PracticeLinks';
 import { ACCOUNTABILITY_LINE, EPISTEMIC_LABEL_LABELS } from '../../../lib/patterns/taxonomy';
+
+const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** "Chapter 3: Stop Saying Yes…" → "Stop Saying Yes…" (visible chip label only). */
+function chapterChipLabel(heading: string): string {
+  return heading.replace(/^\s*chapter\s+\d+\s*:?\s*/i, '').trim() || heading;
+}
+
+/**
+ * The chapter card currently being read, measured from scroll geometry.
+ *
+ * Deliberately NOT the shared section observer: that observer's reading band
+ * sits above the point a chapter jump lands on (the sticky mode switch and the
+ * `scroll-mt` offset push the card's top below it), so a jump would leave the
+ * PREVIOUS chapter marked current. Measuring "the last card whose top has
+ * passed the reading line" is correct for both a jump and a slow scroll, and it
+ * only re-renders when the chapter actually changes.
+ */
+function useActiveChapter(chapters: readonly GuideChapterGroup[] | null): string | null {
+  const [activeId, setActiveId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!chapters || chapters.length === 0) {
+      setActiveId(null);
+      return;
+    }
+    const firstCard = document.getElementById(`guide-section-${chapters[0].lead.id}`);
+    // The app shell owns the scroll container; `main` is the chapter list.
+    let scroller: HTMLElement | null = firstCard?.parentElement ?? null;
+    while (scroller && !/auto|scroll/.test(getComputedStyle(scroller).overflowY)) {
+      scroller = scroller.parentElement;
+    }
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const viewportTop = scroller ? scroller.getBoundingClientRect().top : 0;
+      const height = scroller ? scroller.clientHeight : window.innerHeight;
+      const readingLine = viewportTop + height * 0.33;
+      let current = chapters[0].lead.id;
+      for (const chapter of chapters) {
+        const element = document.getElementById(`guide-section-${chapter.lead.id}`);
+        if (element && element.getBoundingClientRect().top <= readingLine) current = chapter.lead.id;
+      }
+      // Equality bail-out: no re-render on every scroll frame of a long guide.
+      setActiveId((previous) => (previous === current ? previous : current));
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    measure();
+    // Capture phase: scroll does not bubble, but it is observable here.
+    document.addEventListener('scroll', schedule, true);
+    window.addEventListener('resize', schedule);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      document.removeEventListener('scroll', schedule, true);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [chapters]);
+  return activeId;
+}
+
+interface ChapterNavProps {
+  chapters: readonly GuideChapterGroup[];
+  /** Lead section id of the card currently being read, or null. */
+  activeChapterId: string | null;
+  onJump: (chapter: GuideChapterGroup) => void;
+}
+
+/**
+ * Compact chapter navigator for the long-form Recovery reader.
+ *
+ * One horizontally scrollable row of anchors — same control the Brutal reader
+ * already uses for its long handbook — so it never covers the prose and never
+ * pushes the first chapter down the page. Entries are derived from the parsed
+ * chapter groups; nothing here names a chapter.
+ */
+function ChapterNav({ chapters, activeChapterId, onJump }: ChapterNavProps) {
+  return (
+    <nav aria-label="Chapters" data-chapter-nav className="space-y-2 rounded-xl border border-white/10 bg-black/25 px-3 py-2.5">
+      <h2 className="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400">Chapters</h2>
+      <ul className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:thin]">
+        {chapters.map((chapter) => {
+          const active = chapter.lead.id === activeChapterId;
+          return (
+            <li key={chapter.lead.id} className="shrink-0">
+              <a
+                href={`#guide-section-${chapter.lead.id}`}
+                data-chapter-nav-entry={chapter.kind === 'chapter' ? chapter.number : undefined}
+                data-chapter-nav-intro={chapter.kind === 'opening' ? 'true' : undefined}
+                aria-current={active ? 'true' : undefined}
+                aria-label={chapter.lead.heading}
+                title={chapter.lead.heading}
+                onClick={(event) => {
+                  event.preventDefault();
+                  onJump(chapter);
+                }}
+                className={`inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-xs leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 ${
+                  active
+                    ? 'border-emerald-300/50 bg-emerald-300/10 font-bold text-emerald-100'
+                    : 'border-white/10 text-slate-300 hover:bg-white/5'
+                }`}
+              >
+                {chapter.kind === 'chapter' ? (
+                  <span aria-hidden="true" className="font-mono text-[10px] text-emerald-200">{chapter.number}</span>
+                ) : null}
+                <span aria-hidden="true" className="max-w-[9rem] truncate">
+                  {chapter.kind === 'opening' ? 'Introduction' : chapterChipLabel(chapter.lead.heading)}
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
 
 const TOOL_LABELS: Record<string, { label: string; tab: TabType }> = {
   'guided-practices': { label: 'Guided Practices', tab: 'guidedPractices' },
@@ -227,6 +344,15 @@ export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern,
     const result = listFieldNotes(owner, { patternId: linkPatternId, guideMode: 'recovery' });
     setStoredNotes(result.status === 'loaded' ? result.notes : []);
   }, [owner, linkPatternId, chapters]);
+  // Which card the reader is in, for the navigator's aria-current.
+  const activeChapterId = useActiveChapter(chapters);
+  const jumpToChapter = (chapter: GuideChapterGroup) => {
+    const element = document.getElementById(`guide-section-${chapter.lead.id}`);
+    if (!element) return;
+    // Keyboard and AT position follow the jump, not just the visual scroll.
+    element.focus({ preventScroll: true });
+    element.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  };
 
   // Where the person actually stopped, saved per pattern + mode. This is what
   // the Brutal/Recovery switch restores, instead of a guessed section id.
@@ -241,10 +367,15 @@ export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern,
   });
 
   // Keep ?section= current while reading (deep link / restore after navigation).
+  // Chapter-card guides name the CHAPTER the navigator shows: the shared section
+  // observer reports the previous section right after a jump, so using it here
+  // would advertise a chapter one behind the one on screen.
   useEffect(() => {
-    if (!guide || !activeSectionId) return;
-    writeGuideSectionUrlState(guide.slug, 'recovery', activeSectionId);
-  }, [guide, activeSectionId]);
+    if (!guide) return;
+    const target = activeChapterId ?? activeSectionId;
+    if (!target) return;
+    writeGuideSectionUrlState(guide.slug, 'recovery', target);
+  }, [guide, activeSectionId, activeChapterId]);
 
   // Land on the section the reviewed link selected (§16): focus first so the
   // keyboard/AT position follows, then scroll — respecting reduced motion.
@@ -345,6 +476,11 @@ export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern,
         </p>
       )}
 
+      {/* Chapter-card guides only: the flat published reader keeps its own layout. */}
+      {chapters && (
+        <ChapterNav chapters={chapters} activeChapterId={activeChapterId} onJump={jumpToChapter} />
+      )}
+
       {chapters ? (
         <div className="space-y-5">
           {chapters.map((chapter) => (
@@ -356,7 +492,7 @@ export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern,
               data-guide-opening={chapter.kind === 'opening' ? 'true' : undefined}
               tabIndex={-1}
               aria-labelledby={`recovery-${chapter.lead.id}-heading`}
-              className="space-y-2 rounded-2xl border border-white/10 bg-black/25 p-5 focus-visible:outline-none"
+              className="scroll-mt-24 space-y-2 rounded-2xl border border-white/10 bg-black/25 p-5 focus-visible:outline-none"
             >
               {/* A heading that only echoed the title/subtitle keeps its id here
                   so deep links, saved reading positions, and older Field Notes

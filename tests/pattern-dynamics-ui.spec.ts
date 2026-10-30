@@ -1059,6 +1059,8 @@ test('published recovery guides keep their flat section cards (no chapter groupi
   // subsections, and the section-level note affordances still exist.
   await expect(page.locator('[data-guide-chapter]')).toHaveCount(0);
   await expect(page.locator('[data-guide-opening]')).toHaveCount(0);
+  // The chapter navigator belongs to the chapter-card presentation only.
+  await expect(page.locator('[data-chapter-nav]')).toHaveCount(0);
   await expect(page.locator('main [data-subsection-of]')).toHaveCount(0);
   await expect(page.locator('main section[data-section-id]').first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add Field Note', exact: true }).first()).toBeVisible();
@@ -1071,11 +1073,19 @@ test('published recovery guides keep their flat section cards (no chapter groupi
  * same section id and store, with its text intact.
  */
 test('field note on the guide heading reopens from the opening card and keeps one identity', async ({ page }) => {
+  // Three full app boots (save, reload, reload) — past the default per-test budget.
+  test.setTimeout(180_000);
   const ECHO_ID = 'state-the-terms-stop-retroactive-billing-and-change-what-is-actually-unfair';
   const ECHO_HEADING = 'State the terms, stop retroactive billing, and change what is actually unfair';
 
+  // Second and later visits start from a RELOADED document, so anything shown
+  // about a stored note comes from storage, not from in-memory state.
+  let firstVisit = true;
   const openMartyrRecovery = async () => {
-    await page.goto('/');
+    if (firstVisit) await page.goto('/');
+    else await page.reload();
+    firstVisit = false;
+    await expect(page.getByRole('heading', { name: 'What feels most important today?' })).toBeVisible();
     await goDynamics(page);
     await page.locator('section:has(#editorial-drafts-heading)').getByRole('button', { name: 'Look What I Did For You' }).click();
     await page.getByRole('button', { name: 'Got it — show the satire' }).click();
@@ -1129,4 +1139,105 @@ test('field note on the guide heading reopens from the opening card and keeps on
       .filter((card) => (card.textContent ?? '').trim().length < 40).length,
   );
   expect(emptyCards).toBe(0);
+});
+
+/**
+ * Batch 2B — chapter navigation for the Martyr Recovery chapter cards.
+ *
+ * Derived from the parsed chapters (never a copied list), one row that scrolls
+ * horizontally so it cannot cover the prose, aria-current for the chapter being
+ * read, real jumps with focus moved to the target card, reduced-motion respect,
+ * and a compact mobile layout.
+ */
+test('chapter navigator: 12 entries, real jumps, active state, keyboard and mobile', async ({ page }) => {
+  const openMartyrRecovery = async () => {
+    await page.goto('/');
+    await goDynamics(page);
+    await page.locator('section:has(#editorial-drafts-heading)').getByRole('button', { name: 'Look What I Did For You' }).click();
+    await page.getByRole('button', { name: 'Got it — show the satire' }).click();
+    await page.getByRole('button', { name: /Open the recovery guide: Ledger/ }).click();
+    await expect(page.getByRole('heading', { name: "Ledger's Guide to Giving Without a Receipt" })).toBeVisible();
+  };
+
+  await openMartyrRecovery();
+
+  const nav = page.locator('[data-chapter-nav]');
+  await expect(nav).toBeVisible();
+  const entries = page.locator('[data-chapter-nav-entry]');
+  await expect(entries).toHaveCount(12);
+  await expect(page.locator('[data-chapter-nav-intro]')).toHaveCount(1);
+
+  // Every entry points at a unique anchor that actually exists.
+  const hrefs = await entries.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href') ?? ''));
+  expect(hrefs).toHaveLength(12);
+  expect(new Set(hrefs).size).toBe(12);
+  const resolved = await page.evaluate(
+    (list) => list.map((href) => Boolean(document.querySelector(href))),
+    hrefs,
+  );
+  expect(resolved).toEqual(Array(12).fill(true));
+
+  // The introduction stays reachable without being called Chapter 1.
+  const intro = page.locator('[data-chapter-nav-intro]');
+  await expect(intro).toHaveAttribute('aria-label', 'Introduction: Read the Receipt Before You Hand Over the Gift');
+  expect(await intro.textContent()).toContain('Introduction');
+  expect(await intro.getAttribute('data-chapter-nav-entry')).toBeNull();
+
+  // Exactly one chapter is current at any moment, announced with aria-current.
+  await expect(page.locator('[data-chapter-nav] [aria-current="true"]')).toHaveCount(1);
+
+  // Clicking a chapter performs a real jump to that card.
+  await page.locator('[data-chapter-nav-entry="5"]').click();
+  await expect(page.locator('[data-guide-chapter="5"]')).toBeInViewport();
+  await expect(page.locator('[data-chapter-nav-entry="5"]')).toHaveAttribute('aria-current', 'true');
+  await expect(page.locator('[data-chapter-nav] [aria-current="true"]')).toHaveCount(1);
+  // The address bar names the chapter the navigator shows, not the section the
+  // shared observer was still reporting when the jump started.
+  await expect
+    .poll(() => new URL(page.url()).searchParams.get('section'))
+    .toBe('chapter-5-ask-for-recognition-and-reciprocity-without-buying-compliance');
+
+  // Scrolling updates the active chapter.
+  await page.locator('[data-guide-chapter="9"]').evaluate((element) => element.scrollIntoView({ block: 'start' }));
+  await expect(page.locator('[data-chapter-nav-entry="9"]')).toHaveAttribute('aria-current', 'true');
+
+  // Keyboard: focus a chip, press Enter, and the reading position follows the
+  // focus rather than only the scroll.
+  const third = page.locator('[data-chapter-nav-entry="3"]');
+  await third.focus();
+  await expect(third).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-guide-chapter="3"]')).toBeFocused();
+  await expect(page.locator('[data-guide-chapter="3"]')).toBeInViewport();
+  await expect(third).toHaveAttribute('aria-current', 'true');
+
+  // Reduced motion: the jump still lands (instantly instead of smoothly).
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('[data-chapter-nav-entry="2"]').click();
+  await expect(page.locator('[data-guide-chapter="2"]')).toBeInViewport();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+
+  // Field Notes and card structure are untouched by the navigator.
+  await expect(page.locator('[data-guide-chapter]')).toHaveCount(12);
+  await expect(page.locator('main [data-section-id]')).toHaveCount(48);
+  await expect(page.getByRole('button', { name: 'Add a note on the guide heading', exact: true })).toHaveCount(1);
+
+  // Mobile: compact, one scrollable row, no page-level horizontal overflow.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(nav).toBeVisible();
+  const mobile = await page.evaluate(() => {
+    const row = document.querySelector('[data-chapter-nav] ul');
+    return {
+      documentWidth: document.documentElement.scrollWidth,
+      viewportWidth: window.innerWidth,
+      rowScrolls: row ? row.scrollWidth > row.clientWidth : false,
+      rowWidth: row ? row.getBoundingClientRect().width : 0,
+    };
+  });
+  expect(mobile.documentWidth).toBeLessThanOrEqual(mobile.viewportWidth + 1);
+  expect(mobile.rowScrolls).toBe(true);
+  expect(mobile.rowWidth).toBeLessThanOrEqual(mobile.viewportWidth);
+  await expect(page.locator('[data-guide-chapter="12"]')).toBeAttached();
+  await page.locator('[data-chapter-nav-entry="12"]').scrollIntoViewIfNeeded();
+  await expect(page.locator('[data-chapter-nav-entry="12"]')).toBeVisible();
 });
