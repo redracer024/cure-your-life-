@@ -8,7 +8,7 @@ import { useGuideReaderPosition } from '../../../hooks/useGuideReaderPosition';
 import { getLastBrutalOrigin, resolveReverseToggleTarget } from '../../../lib/guideLinks/resolve';
 import { resolveLinkPatternId } from '../../../lib/guideLinks/registry';
 import { writeGuideSectionUrlState } from '../../../lib/guideMode/guideUrlState';
-import { FIELD_NOTE_MAX_LENGTH, saveFieldNote } from '../../../lib/guideMode/fieldNotesStorage';
+import { FIELD_NOTE_MAX_LENGTH, listFieldNotes, saveFieldNote, type FieldNoteRecord } from '../../../lib/guideMode/fieldNotesStorage';
 import { useAuth } from '../../../context/AuthContext';
 import { resolveListOwner } from '../../../lib/storage/ownerScopedStorage';
 import { isBrowserRuntime } from '../../../lib/env';
@@ -19,7 +19,13 @@ import {
   getPatternsForGuide,
   getRecoveryGuideBySlug,
 } from '../../../lib/patterns/catalog';
-import type { BrutalGuide, ContentBlock } from '../../../lib/patterns/canonicalPattern';
+import type { BrutalGuide, ContentSections } from '../../../lib/patterns/canonicalPattern';
+import {
+  buildGuideChapters,
+  hasOwnChapterNumber,
+  sectionBlocks,
+  shouldRenderChapterCards,
+} from '../../../lib/patterns/guideChapters';
 import { resolveGuideDisplayStatus } from '../../../lib/patterns/editorialPromotion';
 import { getDraftBrutalGuideForPattern, getDraftRecoveryGuideBySlug } from '../../../lib/patterns/draftRegistry';
 import { PracticeLinkList } from './PracticeLinks';
@@ -33,6 +39,97 @@ const TOOL_LABELS: Record<string, { label: string; tab: TabType }> = {
   'attachment-dynamics': { label: 'Attachment Dynamics', tab: 'attachment' },
   'relationship-timeline': { label: 'Relationship Timeline', tab: 'relationshipTimeline' },
 };
+
+/** Ordered body blocks for one parsed section (shared by chapter cards and subsections). */
+function GuideSectionBody({ section }: { section: ContentSections }) {
+  const rendered: React.ReactNode[] = [];
+  let bulletRun: string[] = [];
+  const flushBulletRun = () => {
+    if (bulletRun.length > 0) {
+      rendered.push(
+        <ul key={`bullets-${rendered.length}`} className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-300">
+          {bulletRun.map((bullet, bulletIndex) => <li key={bulletIndex}>{bullet}</li>)}
+        </ul>,
+      );
+      bulletRun = [];
+    }
+  };
+  sectionBlocks(section).forEach((block, blockIndex) => {
+    if (block.kind === 'bullet') {
+      bulletRun.push(block.text);
+      return;
+    }
+    flushBulletRun();
+    rendered.push(<p key={`p-${blockIndex}`} className="text-sm leading-relaxed text-slate-300">{block.text}</p>);
+  });
+  flushBulletRun();
+  return <>{rendered}</>;
+}
+
+interface FieldNoteAffordanceProps {
+  section: ContentSections;
+  editing: boolean;
+  text: string;
+  saved: boolean;
+  canSave: boolean;
+  /** Overrides the idle button text when two affordances sit in one card. */
+  label?: string;
+  onStart: () => void;
+  onChange: (value: string) => void;
+  onSave: () => void;
+  onCancel: () => void;
+}
+
+/**
+ * One Field Note affordance, bound to exactly ONE section id — the same id the
+ * flat reader used, so chapter grouping never reassigns or hides stored notes.
+ */
+function FieldNoteAffordance({ section, editing, text, saved, canSave, label, onStart, onChange, onSave, onCancel }: FieldNoteAffordanceProps) {
+  if (!editing) {
+    return (
+      <button
+        type="button"
+        onClick={onStart}
+        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/10 px-2.5 text-[11px] text-slate-400 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+      >
+        {label ?? (saved ? 'Add another field note' : 'Add Field Note')}
+        {saved && <span className="text-emerald-300">· saved</span>}
+      </button>
+    );
+  }
+  return (
+    <div className="space-y-2">
+      <label className="block space-y-1 text-xs text-slate-300">
+        <span>Field note for “{section.heading}”</span>
+        <textarea
+          value={text}
+          onChange={(event) => onChange(event.target.value)}
+          rows={2}
+          maxLength={FIELD_NOTE_MAX_LENGTH}
+          aria-label={`Field note for ${section.heading}`}
+          className="w-full rounded-lg border border-white/15 bg-slate-950 px-3 py-2 text-sm text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+        />
+      </label>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          disabled={!canSave}
+          onClick={onSave}
+          className="min-h-10 rounded-lg bg-cyan-800 px-4 text-xs font-bold text-white disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+        >
+          Save field note
+        </button>
+        <button
+          type="button"
+          onClick={onCancel}
+          className="min-h-10 rounded-lg border border-white/15 px-4 text-xs text-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+}
 
 interface RecoveryGuideReaderProps {
   slug: string;
@@ -73,9 +170,63 @@ export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern,
   const [noteText, setNoteText] = useState('');
   const [noteStatus, setNoteStatus] = useState<string | null>(null);
   const [savedNotes, setSavedNotes] = useState<Set<string>>(new Set());
+  // Notes already stored against a section id. Loaded read-only, and only for
+  // chapter-card guides, so a note written before this presentation existed can
+  // be seen again (see the opening-heading affordance below).
+  const [storedNotes, setStoredNotes] = useState<FieldNoteRecord[]>([]);
+  const noteAffordance = (section: ContentSections, label?: string) => (
+    <FieldNoteAffordance
+      section={section}
+      editing={noteSectionId === section.id}
+      text={noteSectionId === section.id ? noteText : ''}
+      saved={savedNotes.has(section.id)}
+      label={label}
+      canSave={Boolean(owner) && noteText.trim().length > 0}
+      onStart={() => { setNoteSectionId(section.id); setNoteStatus(null); setNoteText(''); }}
+      onChange={setNoteText}
+      onCancel={() => { setNoteSectionId(null); setNoteText(''); }}
+      onSave={() => {
+        if (!owner || !linkPatternId) return;
+        const saved = saveFieldNote(owner, {
+          patternId: linkPatternId,
+          guideMode: 'recovery',
+          sectionId: section.id,
+          note: noteText,
+        });
+        if (saved.status === 'saved') {
+          setSavedNotes((previous) => new Set(previous).add(section.id));
+          // Keep the visible list honest within this session; a reload re-reads
+          // the same owner-scoped store instead of trusting local state.
+          setStoredNotes((previous) => [...previous, saved.note]);
+          setNoteText('');
+          setNoteSectionId(null);
+          setNoteStatus('Field note saved on this device. Only you can see it.');
+        } else {
+          setNoteStatus(`Field note was not saved (${saved.status}).`);
+        }
+      }}
+    />
+  );
   const sectionIds = useMemo(() => (guide ? guide.sections.map((section) => section.id) : []), [guide]);
   const activeSectionId = useActiveSection(sectionIds);
   const linkPatternId = guide ? resolveLinkPatternId(guide.patternIds) : null;
+  // Chapter cards for the long-form pilot (see ./guideChapters): one card per
+  // manuscript chapter, its `###` subsections inside it. Guides outside the
+  // explicit opt-in keep the existing per-section cards untouched.
+  const chapters = useMemo(
+    () => (guide && shouldRenderChapterCards(guide) ? buildGuideChapters(guide.sections, { title: guide.title, subtitle: guide.subtitle }) : null),
+    [guide],
+  );
+  // Read-only: never writes. Skipped entirely for guides outside the chapter
+  // pilot, whose rendering is unchanged.
+  useEffect(() => {
+    if (!owner || !linkPatternId || !chapters) {
+      setStoredNotes([]);
+      return;
+    }
+    const result = listFieldNotes(owner, { patternId: linkPatternId, guideMode: 'recovery' });
+    setStoredNotes(result.status === 'loaded' ? result.notes : []);
+  }, [owner, linkPatternId, chapters]);
 
   // Where the person actually stopped, saved per pattern + mode. This is what
   // the Brutal/Recovery switch restores, instead of a guessed section id.
@@ -194,113 +345,104 @@ export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern,
         </p>
       )}
 
-      <div className="space-y-5">
-        {guide.sections.map((section, index) => (
-          <section
-            key={section.id}
-            id={`guide-section-${section.id}`}
-            data-section-id={section.id}
-            tabIndex={-1}
-            aria-labelledby={`recovery-${section.id}-heading`}
-            className="space-y-2 rounded-2xl border border-white/10 bg-black/25 p-5 focus-visible:outline-none"
-          >
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="grid h-7 w-7 place-items-center rounded-full border border-emerald-300/30 text-xs font-bold text-emerald-200" aria-hidden="true">{index + 1}</span>
-              <h2 id={`recovery-${section.id}-heading`} className="text-lg font-bold text-white">{section.heading}</h2>
-              {section.arcStage && <span className="rounded-full border border-emerald-300/25 px-2 py-0.5 text-[10px] uppercase tracking-wider text-emerald-200">{section.arcStage.replace(/-/g, ' ')}</span>}
-            </div>
-            {(() => {
-              // Imported sections carry ordered blocks (bullets stay where the
-              // prose puts them); seed sections use the compact form.
-              const blockItems = section.blocks ?? [
-                ...(section.paragraphs ?? []).map((text): ContentBlock => ({ kind: 'paragraph', text })),
-                ...(section.bullets ?? []).map((text): ContentBlock => ({ kind: 'bullet', text })),
-              ];
-              const rendered: React.ReactNode[] = [];
-              let bulletRun: string[] = [];
-              const flushBulletRun = () => {
-                if (bulletRun.length > 0) {
-                  rendered.push(
-                    <ul key={`bullets-${rendered.length}`} className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-300">
-                      {bulletRun.map((bullet, bulletIndex) => <li key={bulletIndex}>{bullet}</li>)}
-                    </ul>,
+      {chapters ? (
+        <div className="space-y-5">
+          {chapters.map((chapter) => (
+            <section
+              key={chapter.lead.id}
+              id={`guide-section-${chapter.lead.id}`}
+              data-section-id={chapter.lead.id}
+              data-guide-chapter={chapter.kind === 'chapter' ? chapter.number : undefined}
+              data-guide-opening={chapter.kind === 'opening' ? 'true' : undefined}
+              tabIndex={-1}
+              aria-labelledby={`recovery-${chapter.lead.id}-heading`}
+              className="space-y-2 rounded-2xl border border-white/10 bg-black/25 p-5 focus-visible:outline-none"
+            >
+              {/* A heading that only echoed the title/subtitle keeps its id here
+                  so deep links, saved reading positions, and older Field Notes
+                  still resolve — without becoming an empty card. */}
+              {chapter.anchors.map((anchorId) => (
+                <span
+                  key={anchorId}
+                  id={`guide-section-${anchorId}`}
+                  data-section-id={anchorId}
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  className="block h-0"
+                />
+              ))}
+              <div className="flex flex-wrap items-center gap-2">
+                {chapter.kind === 'chapter' && !hasOwnChapterNumber(chapter.lead.heading) && (
+                  <span className="grid h-7 w-7 place-items-center rounded-full border border-emerald-300/30 text-xs font-bold text-emerald-200" aria-hidden="true">{chapter.number}</span>
+                )}
+                <h2 id={`recovery-${chapter.lead.id}-heading`} className={chapter.kind === 'opening' ? 'text-base font-bold text-white' : 'text-lg font-bold text-white'}>{chapter.lead.heading}</h2>
+                {chapter.lead.arcStage && <span className="rounded-full border border-emerald-300/25 px-2 py-0.5 text-[10px] uppercase tracking-wider text-emerald-200">{chapter.lead.arcStage.replace(/-/g, ' ')}</span>}
+              </div>
+              <GuideSectionBody section={chapter.lead} />
+              <div className="space-y-2 border-t border-white/5 pt-2">
+                {noteAffordance(chapter.lead)}
+                {/* A title-echo heading no longer gets a card of its own, but its
+                    Field Notes must stay reachable: same section id, same store,
+                    and any note already written there is shown back. */}
+                {chapter.echoes.map((echo) => {
+                  const stored = storedNotes.filter((note) => note.sectionId === echo.id);
+                  return (
+                    <div key={`echo-note-${echo.id}`} className="space-y-1 rounded-lg border border-white/5 bg-white/[0.02] px-3 py-2">
+                      <p className="text-[10px] uppercase tracking-wider text-slate-500">Notes on the guide heading</p>
+                      {stored.length > 0 && (
+                        <ul data-field-notes-for={echo.id} className="space-y-1 text-xs leading-relaxed text-slate-400">
+                          {stored.map((note) => <li key={note.id}>{note.note}</li>)}
+                        </ul>
+                      )}
+                      {noteAffordance(echo, stored.length > 0 ? 'Add another note on the guide heading' : 'Add a note on the guide heading')}
+                    </div>
                   );
-                  bulletRun = [];
-                }
-              };
-              blockItems.forEach((block, blockIndex) => {
-                if (block.kind === 'bullet') {
-                  bulletRun.push(block.text);
-                  return;
-                }
-                flushBulletRun();
-                rendered.push(<p key={`p-${blockIndex}`} className="text-sm leading-relaxed text-slate-300">{block.text}</p>);
-              });
-              flushBulletRun();
-              return rendered;
-            })()}
-            <div className="border-t border-white/5 pt-2">
-              {noteSectionId === section.id ? (
-                <div className="space-y-2">
-                  <label className="block space-y-1 text-xs text-slate-300">
-                    <span>Field note for “{section.heading}”</span>
-                    <textarea
-                      value={noteText}
-                      onChange={(event) => setNoteText(event.target.value)}
-                      rows={2}
-                      maxLength={FIELD_NOTE_MAX_LENGTH}
-                      aria-label={`Field note for ${section.heading}`}
-                      className="w-full rounded-lg border border-white/15 bg-slate-950 px-3 py-2 text-sm text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
-                    />
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      disabled={!owner || noteText.trim().length === 0}
-                      onClick={() => {
-                        if (!owner || !linkPatternId) return;
-                        const saved = saveFieldNote(owner, {
-                          patternId: linkPatternId,
-                          guideMode: 'recovery',
-                          sectionId: section.id,
-                          note: noteText,
-                        });
-                        if (saved.status === 'saved') {
-                          setSavedNotes((previous) => new Set(previous).add(section.id));
-                          setNoteText('');
-                          setNoteSectionId(null);
-                          setNoteStatus('Field note saved on this device. Only you can see it.');
-                        } else {
-                          setNoteStatus(`Field note was not saved (${saved.status}).`);
-                        }
-                      }}
-                      className="min-h-10 rounded-lg bg-cyan-800 px-4 text-xs font-bold text-white disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
-                    >
-                      Save field note
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => { setNoteSectionId(null); setNoteText(''); }}
-                      className="min-h-10 rounded-lg border border-white/15 px-4 text-xs text-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => { setNoteSectionId(section.id); setNoteStatus(null); setNoteText(''); }}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/10 px-2.5 text-[11px] text-slate-400 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                })}
+              </div>
+              {chapter.sections.slice(1).map((sub) => (
+                <section
+                  key={sub.id}
+                  id={`guide-section-${sub.id}`}
+                  data-section-id={sub.id}
+                  data-subsection-of={chapter.lead.id}
+                  tabIndex={-1}
+                  aria-labelledby={`recovery-${sub.id}-heading`}
+                  className="space-y-2 border-t border-white/5 pt-3 focus-visible:outline-none"
                 >
-                  {savedNotes.has(section.id) ? 'Add another field note' : 'Add Field Note'}
-                  {savedNotes.has(section.id) && <span className="text-emerald-300">· saved</span>}
-                </button>
-              )}
-            </div>
-          </section>
-        ))}
-      </div>
+                  <h3 id={`recovery-${sub.id}-heading`} className="text-sm font-bold uppercase tracking-wider text-emerald-100/90">{sub.heading}</h3>
+                  <GuideSectionBody section={sub} />
+                  <div className="pt-1">
+                    {noteAffordance(sub)}
+                  </div>
+                </section>
+              ))}
+            </section>
+          ))}
+        </div>
+      ) : (
+        <div className="space-y-5">
+          {guide.sections.map((section, index) => (
+            <section
+              key={section.id}
+              id={`guide-section-${section.id}`}
+              data-section-id={section.id}
+              tabIndex={-1}
+              aria-labelledby={`recovery-${section.id}-heading`}
+              className="space-y-2 rounded-2xl border border-white/10 bg-black/25 p-5 focus-visible:outline-none"
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="grid h-7 w-7 place-items-center rounded-full border border-emerald-300/30 text-xs font-bold text-emerald-200" aria-hidden="true">{index + 1}</span>
+                <h2 id={`recovery-${section.id}-heading`} className="text-lg font-bold text-white">{section.heading}</h2>
+                {section.arcStage && <span className="rounded-full border border-emerald-300/25 px-2 py-0.5 text-[10px] uppercase tracking-wider text-emerald-200">{section.arcStage.replace(/-/g, ' ')}</span>}
+              </div>
+              <GuideSectionBody section={section} />
+              <div className="border-t border-white/5 pt-2">
+                {noteAffordance(section)}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
 
       {noteStatus && (
         <p role="status" className="rounded-xl border border-white/10 p-3 text-xs text-slate-300">{noteStatus}</p>

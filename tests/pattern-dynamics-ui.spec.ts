@@ -22,6 +22,7 @@
  *    case-sensitive anchored regexes on headings)
  */
 import { test, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { sectionDestination } from './helpers/nav';
 
 /** RegExp-escape a plain-title locator into a name regex. */
@@ -958,4 +959,174 @@ test('avoider pair: editorial preview shows Needs review, guides render, handoff
   // Back exits the reader reliably.
   await page.getByRole('button', { name: 'Back to previous view' }).click();
   await expect(page.getByRole('heading', { name: 'Patterns, guides, and what to do instead' })).toBeVisible();
+});
+
+/**
+ * Martyr Recovery pilot — chapter-card presentation (Batch 2A).
+ *
+ * The 48 parsed sections of the real Recovery manuscript must present as 12
+ * chapter cards (plus one unnumbered opening card for the introduction), with
+ * every `###` subsection inside its parent chapter, in manuscript order, and
+ * without the empty title-echo heading becoming a blank card.
+ *
+ * Expectations are derived from the real manuscript, never from a copied list,
+ * so a re-import that reorders or renames a section fails here instead of
+ * silently changing the reading experience.
+ */
+test('recovery chapter cards: 12 chapters, subsections nested, nothing dropped', async ({ page }) => {
+  const manuscript = readFileSync('content-import/pattern-handbooks/ledgers-guide-to-giving-without-a-receipt.md', 'utf8');
+  const stripLabel = (value: string) => value.replace(/\s*\[epistemic:[^\]]+\]\s*$/, '').trim();
+  const expectedChapters = [...manuscript.matchAll(/^##\s+(.+)$/gm)].map((match) => stripLabel(match[1])).filter((heading) => /^Chapter\s+\d+/i.test(heading));
+  const expectedSubsections = [...manuscript.matchAll(/^###\s+(.+)$/gm)].map((match) => stripLabel(match[1]));
+  expect(expectedChapters).toHaveLength(12);
+  expect(expectedSubsections).toHaveLength(35);
+
+  await goDynamics(page);
+
+  // Reach the real draft pair through the sanctioned development preview.
+  const draftsSection = page.locator('section:has(#editorial-drafts-heading)');
+  await draftsSection.getByRole('button', { name: 'Look What I Did For You' }).click();
+  await expect(page.getByRole('heading', { name: 'Look What I Did For You' })).toBeVisible();
+  await page.getByRole('button', { name: 'Got it — show the satire' }).click();
+  await page.getByRole('button', { name: /Open the recovery guide: Ledger/ }).click();
+
+  // The Recovery reader, still unpublished and still badged as such.
+  await expect(page.getByRole('heading', { name: "Ledger's Guide to Giving Without a Receipt" })).toBeVisible();
+  await expect(page.getByText('Not published', { exact: true })).toBeVisible();
+
+  // A. exactly 12 primary chapter cards (data attribute, not a text guess).
+  const chapterCards = page.locator('[data-guide-chapter]');
+  await expect(chapterCards).toHaveCount(12);
+  await expect(page.locator('[data-guide-opening]')).toHaveCount(1);
+
+  // B. chapter headings are the manuscript's, in order, with no subsection
+  // promoted to a chapter card.
+  const renderedChapters = (await chapterCards.locator('h2').allTextContents()).map((text) => text.trim());
+  expect(renderedChapters).toEqual(expectedChapters);
+
+  // Subsections live inside their parent chapter (section[data-subsection-of]).
+  const subsections = page.locator('main [data-subsection-of]');
+  await expect(subsections).toHaveCount(expectedSubsections.length - 1);
+  const renderedSubsections = (await subsections.locator('h3').allTextContents()).map((text) => text.trim());
+  expect(renderedSubsections).toEqual(expectedSubsections.slice(1));
+  const firstChapter = page.locator('[data-guide-chapter="1"]');
+  await expect(firstChapter.getByRole('heading', { name: 'The cost is not the whole contract' })).toBeVisible();
+
+  // C. the duplicated subtitle heading is not a card and not a heading, but the
+  // subtitle still reaches the page header.
+  const subtitle = 'State the terms, stop retroactive billing, and change what is actually unfair';
+  await expect(page.getByRole('heading', { name: subtitle, exact: true })).toHaveCount(0);
+  await expect(page.getByText(subtitle, { exact: true }).first()).toBeVisible();
+  await expect(page.locator('[data-guide-opening]')).toContainText('Then you worried about it.');
+  await expect(page.locator('[data-guide-opening]').getByRole('heading', { name: expectedSubsections[0] })).toBeVisible();
+
+  // D. Field Notes stay bound to their own section: one affordance per section
+  // (47 for the cards' own headings) plus the guide-heading affordance that
+  // keeps the title-echo section's notes reachable, and starting a note on a
+  // subsection names that subsection.
+  await expect(page.getByRole('button', { name: 'Add Field Note', exact: true })).toHaveCount(47);
+  await expect(page.getByRole('button', { name: 'Add a note on the guide heading', exact: true })).toHaveCount(1);
+  // All 48 original section identities are present in the DOM exactly once.
+  await expect(page.locator('main [data-section-id]')).toHaveCount(48);
+  await subsections.first().getByRole('button', { name: 'Add Field Note', exact: true }).click();
+  await expect(page.getByLabel('Field note for The cost is not the whole contract')).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+
+  // G. the Brutal/Recovery switch and its counterpart link still work.
+  await expect(page.getByRole('heading', { name: 'The satirical counterpart' })).toBeVisible();
+  await page.locator('main').getByRole('button', { name: 'Open “Look What I Did For You”' }).click();
+  await expect(page.getByRole('heading', { name: 'Look What I Did For You' })).toBeVisible();
+  await expect(page.locator('[data-guide-chapter]')).toHaveCount(0);
+
+  // Reading either guide saves nothing.
+  const stored = await page.evaluate((key) => window.localStorage.getItem(key), SAVED_PATTERNS_KEY);
+  expect(stored === null || !stored.includes('martyr')).toBeTruthy();
+});
+
+test('published recovery guides keep their flat section cards (no chapter grouping outside the pilot)', async ({ page }) => {
+  await goDynamics(page);
+  await page
+    .locator('section:has(#library-heading)')
+    .getByRole('button', { name: /The Avoider/ })
+    .first()
+    .click();
+  await expect(page.getByRole('heading', { name: 'The Avoider' }).first()).toBeVisible();
+  await page.getByRole('tab', { name: 'Recovery' }).click();
+  await page.locator('main').getByRole('button', { name: /Recovery guide Staying Within Reach/ }).click();
+  await expect(page.getByRole('heading', { name: 'Staying Within Reach' })).toBeVisible();
+
+  // The flat per-section cards are intact: no chapter cards, no nested
+  // subsections, and the section-level note affordances still exist.
+  await expect(page.locator('[data-guide-chapter]')).toHaveCount(0);
+  await expect(page.locator('[data-guide-opening]')).toHaveCount(0);
+  await expect(page.locator('main [data-subsection-of]')).toHaveCount(0);
+  await expect(page.locator('main section[data-section-id]').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add Field Note', exact: true }).first()).toBeVisible();
+});
+
+/**
+ * The Batch 2A regression this test restores: before chapter cards, the empty
+ * title-echo heading had its own card and its own Field Note affordance. A note
+ * written there must still be reachable from the opening card, under the exact
+ * same section id and store, with its text intact.
+ */
+test('field note on the guide heading reopens from the opening card and keeps one identity', async ({ page }) => {
+  const ECHO_ID = 'state-the-terms-stop-retroactive-billing-and-change-what-is-actually-unfair';
+  const ECHO_HEADING = 'State the terms, stop retroactive billing, and change what is actually unfair';
+
+  const openMartyrRecovery = async () => {
+    await page.goto('/');
+    await goDynamics(page);
+    await page.locator('section:has(#editorial-drafts-heading)').getByRole('button', { name: 'Look What I Did For You' }).click();
+    await page.getByRole('button', { name: 'Got it — show the satire' }).click();
+    await page.getByRole('button', { name: /Open the recovery guide: Ledger/ }).click();
+    await expect(page.getByRole('heading', { name: "Ledger's Guide to Giving Without a Receipt" })).toBeVisible();
+  };
+  const journalKeys = () =>
+    page.evaluate(() => Object.keys(window.localStorage).filter((key) => key.startsWith('somatic_journal_logs')).sort());
+
+  await openMartyrRecovery();
+
+  // The affordance is bound to the original title-echo section, whose heading is
+  // the guide subtitle — not to a new section, and not to a thirteenth card.
+  const headingNoteButton = page.getByRole('button', { name: 'Add a note on the guide heading', exact: true });
+  await expect(headingNoteButton).toHaveCount(1);
+  await headingNoteButton.click();
+  const editor = page.getByLabel(`Field note for ${ECHO_HEADING}`);
+  await expect(editor).toBeVisible();
+  await editor.fill('Written before the chapter cards existed.');
+  await page.getByRole('button', { name: 'Save field note' }).click();
+  await expect(page.getByText('Field note saved on this device. Only you can see it.')).toBeVisible();
+  const keysAfterFirstSave = await journalKeys();
+  expect(keysAfterFirstSave).toHaveLength(1);
+
+  // Reopen after a reload: the note is listed back through the opening card.
+  await openMartyrRecovery();
+  const storedList = page.locator(`[data-field-notes-for="${ECHO_ID}"]`);
+  await expect(storedList).toBeVisible();
+  await expect(storedList.locator('li')).toHaveCount(1);
+  await expect(storedList).toContainText('Written before the chapter cards existed.');
+  await expect(page.getByRole('button', { name: 'Add another note on the guide heading', exact: true })).toHaveCount(1);
+
+  // A second save on the same heading keeps one store, one section identity, and
+  // leaves the earlier note untouched.
+  await page.getByRole('button', { name: 'Add another note on the guide heading', exact: true }).click();
+  await page.getByLabel(`Field note for ${ECHO_HEADING}`).fill('Second pass on the same heading.');
+  await page.getByRole('button', { name: 'Save field note' }).click();
+  await openMartyrRecovery();
+  expect(await journalKeys()).toEqual(keysAfterFirstSave);
+  await expect(page.locator(`[data-field-notes-for="${ECHO_ID}"] li`)).toHaveCount(2);
+  await expect(page.locator(`[data-field-notes-for="${ECHO_ID}"]`)).toContainText('Written before the chapter cards existed.');
+  await expect(page.locator(`[data-field-notes-for="${ECHO_ID}"]`)).toContainText('Second pass on the same heading.');
+
+  // Structure is unchanged by the affordance: 12 chapters, one opening card, no
+  // empty card, and all 48 section ids in the DOM exactly once.
+  await expect(page.locator('[data-guide-chapter]')).toHaveCount(12);
+  await expect(page.locator('[data-guide-opening]')).toHaveCount(1);
+  await expect(page.locator('main [data-section-id]')).toHaveCount(48);
+  const emptyCards = await page.evaluate(() =>
+    [...document.querySelectorAll('[data-guide-chapter],[data-guide-opening]')]
+      .filter((card) => (card.textContent ?? '').trim().length < 40).length,
+  );
+  expect(emptyCards).toBe(0);
 });
