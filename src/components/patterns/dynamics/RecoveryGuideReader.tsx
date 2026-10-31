@@ -148,6 +148,62 @@ function ChapterNav({ chapters, activeChapterId, onJump }: ChapterNavProps) {
   );
 }
 
+/** Stable-environment timestamp rendering: fixed locale/calendar, UTC clock. */
+const NOTE_TIME_FORMAT = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
+
+/** ISO timestamp → readable UTC label; a malformed date renders nothing. */
+function formatNoteTimestamp(iso: string): string | null {
+  const ms = Date.parse(iso);
+  return Number.isNaN(ms) ? null : NOTE_TIME_FORMAT.format(new Date(ms));
+}
+
+interface FieldNoteReadBackProps {
+  sectionId: string;
+  notes: readonly FieldNoteRecord[];
+}
+
+/**
+ * Read-back for ONE section id: the notes already stored under that exact id by
+ * the current owner, most recent first by each note's saved-at timestamp so a
+ * note added later in the same session stays where a later reload will keep it.
+ * Notes never re-parse user text — React text nodes, never
+ * dangerouslySetInnerHTML — and an unusable timestamp renders nothing. Renders
+ * nothing at all when the section has no stored notes, so empty sections stay
+ * visually quiet.
+ */
+function FieldNoteReadBack({ sectionId, notes }: FieldNoteReadBackProps) {
+  if (notes.length === 0) return null;
+  const ordered = [...notes]
+    // Stable sort: notes with equal or missing timestamps keep their loaded
+    // order, and storage is never rewritten.
+    .sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0));
+  return (
+    <ul
+      data-field-notes-for={sectionId}
+      aria-label="Saved field notes"
+      className="space-y-1.5 text-xs leading-relaxed text-slate-300"
+    >
+      {ordered.map((note) => {
+        const formatted = formatNoteTimestamp(note.createdAt);
+        return (
+          <li key={note.id} data-field-note-id={note.id} className="rounded-lg border border-white/5 bg-white/[0.02] px-3 py-2">
+            <p className="whitespace-pre-wrap break-words">{note.note}</p>
+            {formatted && (
+              <time
+                dateTime={note.createdAt}
+                title={`Saved ${NOTE_TIME_FORMAT.format(new Date(Date.parse(note.createdAt)))} (UTC)`}
+                className="mt-1 block text-[10px] font-mono uppercase tracking-wider text-slate-500"
+              >
+                {formatted} UTC
+              </time>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 const TOOL_LABELS: Record<string, { label: string; tab: TabType }> = {
   'guided-practices': { label: 'Guided Practices', tab: 'guidedPractices' },
   'event-reflection': { label: 'Event Reflection', tab: 'eventReflection' },
@@ -325,6 +381,24 @@ export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern,
     />
   );
   const sectionIds = useMemo(() => (guide ? guide.sections.map((section) => section.id) : []), [guide]);
+  // Notes stored under ONE section id used by the read-back lists below.
+  const storedNotesFor = (sectionId: string) => storedNotes.filter((note) => note.sectionId === sectionId);
+  // Read-back block for one section: the stored notes under its exact id, plus
+  // — only while its editor is open with nothing stored yet — an honest empty
+  // state. Sections a reader is not currently writing in show no extra UI.
+  const readBackFor = (section: ContentSections) => {
+    const stored = storedNotesFor(section.id);
+    return (
+      <>
+        <FieldNoteReadBack sectionId={section.id} notes={stored} />
+        {noteSectionId === section.id && stored.length === 0 && (
+          <p className="text-[11px] leading-relaxed text-slate-500">
+            No field notes here yet. Anything you save stays only on this device.
+          </p>
+        )}
+      </>
+    );
+  };
   const activeSectionId = useActiveSection(sectionIds);
   const linkPatternId = guide ? resolveLinkPatternId(guide.patternIds) : null;
   // Chapter cards for the long-form pilot (see ./guideChapters): one card per
@@ -516,20 +590,17 @@ export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern,
               </div>
               <GuideSectionBody section={chapter.lead} />
               <div className="space-y-2 border-t border-white/5 pt-2">
+                {readBackFor(chapter.lead)}
                 {noteAffordance(chapter.lead)}
                 {/* A title-echo heading no longer gets a card of its own, but its
                     Field Notes must stay reachable: same section id, same store,
                     and any note already written there is shown back. */}
                 {chapter.echoes.map((echo) => {
-                  const stored = storedNotes.filter((note) => note.sectionId === echo.id);
+                  const stored = storedNotesFor(echo.id);
                   return (
                     <div key={`echo-note-${echo.id}`} className="space-y-1 rounded-lg border border-white/5 bg-white/[0.02] px-3 py-2">
                       <p className="text-[10px] uppercase tracking-wider text-slate-500">Notes on the guide heading</p>
-                      {stored.length > 0 && (
-                        <ul data-field-notes-for={echo.id} className="space-y-1 text-xs leading-relaxed text-slate-400">
-                          {stored.map((note) => <li key={note.id}>{note.note}</li>)}
-                        </ul>
-                      )}
+                      {readBackFor(echo)}
                       {noteAffordance(echo, stored.length > 0 ? 'Add another note on the guide heading' : 'Add a note on the guide heading')}
                     </div>
                   );
@@ -547,7 +618,8 @@ export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern,
                 >
                   <h3 id={`recovery-${sub.id}-heading`} className="text-sm font-bold uppercase tracking-wider text-emerald-100/90">{sub.heading}</h3>
                   <GuideSectionBody section={sub} />
-                  <div className="pt-1">
+                  <div className="space-y-1 pt-1">
+                    {readBackFor(sub)}
                     {noteAffordance(sub)}
                   </div>
                 </section>

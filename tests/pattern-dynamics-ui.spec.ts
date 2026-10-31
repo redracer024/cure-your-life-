@@ -1064,6 +1064,9 @@ test('published recovery guides keep their flat section cards (no chapter groupi
   await expect(page.locator('main [data-subsection-of]')).toHaveCount(0);
   await expect(page.locator('main section[data-section-id]').first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add Field Note', exact: true }).first()).toBeVisible();
+  // The read-back lists belong to the chapter-card pilot; the published flat
+  // reader renders the same affordances and no note lists at all.
+  await expect(page.locator('main [data-field-notes-for]')).toHaveCount(0);
 });
 
 /**
@@ -1139,6 +1142,142 @@ test('field note on the guide heading reopens from the opening card and keeps on
       .filter((card) => (card.textContent ?? '').trim().length < 40).length,
   );
   expect(emptyCards).toBe(0);
+});
+
+/**
+ * Batch 2C — Field Notes read-back for every chapter and subsection.
+ *
+ * A note written against a chapter lead, a subsection, and twice against the
+ * same subsection survives leaving and re-opening the guide: each note is
+ * listed under its own section id with its text intact and its timestamp, no
+ * note ever surfaces under a different section, and section identities plus the
+ * storage layout stay untouched.
+ */
+test('field notes read back under their own chapter and subsection after leaving the guide', async ({ page }) => {
+  // Two full app boots (saves, then a reload) — past the default per-test budget.
+  test.setTimeout(240_000);
+
+  const openMartyrRecovery = async (fresh: boolean) => {
+    if (fresh) {
+      await page.goto('/');
+    } else {
+      await page.reload();
+      // After a reload the app mounts Home again; nothing below trusts in-memory state.
+    }
+    await expect(page.getByRole('heading', { name: 'What feels most important today?' })).toBeVisible();
+    await goDynamics(page);
+    await page.locator('section:has(#editorial-drafts-heading)').getByRole('button', { name: 'Look What I Did For You' }).click();
+    await page.getByRole('button', { name: 'Got it — show the satire' }).click();
+    await page.getByRole('button', { name: /Open the recovery guide: Ledger/ }).click();
+    await expect(page.getByRole('heading', { name: "Ledger's Guide to Giving Without a Receipt" })).toBeVisible();
+  };
+
+  // After a session save the affordance earns a "· saved" suffix in its
+  // accessible name, so both label states match by regex, not exact string.
+  const saveNoteIn = async (scope: ReturnType<typeof page.locator>, heading: string, text: string, another: boolean) => {
+    await scope
+      .getByRole('button', { name: new RegExp(`^${another ? 'Add another field note' : 'Add Field Note'}( \\· saved)?$`) })
+      .first()
+      .click();
+    await page.getByLabel(`Field note for ${heading}`).fill(text);
+    await page.getByRole('button', { name: 'Save field note' }).click();
+    await expect(page.getByText('Field note saved on this device. Only you can see it.')).toBeVisible();
+  };
+
+  await openMartyrRecovery(true);
+
+  // Section identities come from the DOM, never from a copied list: the chapter
+  // card carries its lead id, each subsection its own id plus the parent pointer.
+  const chapterCard = page.locator('[data-guide-chapter="2"]');
+  const chapterHeading = ((await chapterCard.locator('h2').first().textContent()) ?? '').trim();
+  const chapterId = (await chapterCard.getAttribute('data-section-id')) ?? '';
+  const chapter3Subsections = page.locator('[data-guide-chapter="3"] [data-subsection-of]');
+  const subAId = (await chapter3Subsections.nth(0).getAttribute('data-section-id')) ?? '';
+  const subBId = (await chapter3Subsections.nth(1).getAttribute('data-section-id')) ?? '';
+  const subAHeading = ((await chapter3Subsections.nth(0).locator('h3').first().textContent()) ?? '').trim();
+  const subBHeading = ((await chapter3Subsections.nth(1).locator('h3').first().textContent()) ?? '').trim();
+  expect(chapterId).toBeTruthy();
+  expect(subAId).toBeTruthy();
+  expect(subBId).toBeTruthy();
+
+  const chapterNote = 'Chapter 2 read-back probe — saved against the chapter heading.';
+  const subA1 = 'Subsection probe one, on a nested section of chapter 3.';
+  const subA2 = 'Subsection probe two, same section as probe one, saved right after.';
+  const subBNote = 'Wrong-place probe: this must never appear under any other section.';
+  const chapterScope = page.locator('[data-guide-chapter="2"]');
+  const subAScope = page.locator(`[data-section-id="${subAId}"]`);
+  const subBScope = page.locator(`[data-section-id="${subBId}"]`);
+
+  // A. chapter note · B. subsection note · C. two notes on one subsection stay
+  // separate · E-part 0. a different subsection gets its own note.
+  await saveNoteIn(chapterScope, chapterHeading, chapterNote, false);
+  await saveNoteIn(subAScope, subAHeading, subA1, false);
+  await saveNoteIn(subAScope, subAHeading, subA2, true);
+  await saveNoteIn(subBScope, subBHeading, subBNote, false);
+
+  // Leave the guide entirely and come back; everything below is read from storage.
+  await openMartyrRecovery(false);
+
+  // A. the chapter's note is listed back under the chapter's own id.
+  const chapterList = page.locator(`[data-field-notes-for="${chapterId}"]`);
+  await expect(chapterList).toBeVisible();
+  await expect(chapterList.locator('li')).toHaveCount(1);
+
+  // B + C. both notes on the subsection survive, latest first (the shared
+  // journal store's own order), neither merged nor overwritten.
+  const subAList = page.locator(`[data-field-notes-for="${subAId}"]`);
+  await expect(subAList.locator('li')).toHaveCount(2);
+
+  // F. the stored text is byte-for-byte what was typed — exact node text, and
+  // each probe appears exactly once in the whole reader (never replicated).
+  expect(((await chapterList.locator('li p').first().textContent()) ?? '').trim()).toBe(chapterNote);
+  expect((await subAList.locator('li p').allTextContents()).map((text) => text.trim())).toEqual([subA2, subA1]);
+  const readerText = (await page.locator('main').innerText()) ?? '';
+  for (const probe of [chapterNote, subA1, subA2, subBNote]) {
+    expect(readerText.split(probe).length - 1).toBe(1);
+  }
+
+  // E. the other subsection holds only its own note; nothing leaked across ids.
+  const subBList = page.locator(`[data-field-notes-for="${subBId}"]`);
+  await expect(subBList.locator('li')).toHaveCount(1);
+  expect(((await subBList.locator('li p').first().textContent()) ?? '').trim()).toBe(subBNote);
+  for (const probe of [chapterNote, subA1, subA2]) {
+    expect((await subBList.innerText()).includes(probe)).toBe(false);
+  }
+
+  // Timestamps: every stored note carries its saved-at time, and the value parses.
+  const stamps = await subAList.locator('li time').evaluateAll((nodes) =>
+    nodes.map((node) => ({ dateTime: node.getAttribute('datetime') ?? '', text: (node.textContent ?? '').trim() })),
+  );
+  expect(stamps).toHaveLength(2);
+  for (const stamp of stamps) {
+    expect(Number.isNaN(Date.parse(stamp.dateTime))).toBe(false);
+    expect(stamp.text.length).toBeGreaterThan(0);
+  }
+
+  // G. the visit still carries 48 section identities, all distinct, and one
+  // owner-scoped journal store.
+  const sectionIds = await page.locator('main [data-section-id]').evaluateAll((nodes) =>
+    nodes.map((node) => node.getAttribute('data-section-id') ?? ''),
+  );
+  expect(sectionIds).toHaveLength(48);
+  expect(new Set(sectionIds).size).toBe(48);
+  const journalKeys = () =>
+    page.evaluate(() => Object.keys(window.localStorage).filter((key) => key.startsWith('somatic_journal_logs')).sort());
+  expect(await journalKeys()).toHaveLength(1);
+
+  // I (light). the navigator is untouched by read-back.
+  await expect(page.locator('[data-chapter-nav-entry]')).toHaveCount(12);
+  await expect(page.locator('[data-guide-chapter]')).toHaveCount(12);
+
+  // Spanning the reload: another note on the same subsection appends — it does
+  // not overwrite or move the earlier two, and stays in the correct section.
+  const subA3 = 'Subsection probe three, written after the reload.';
+  await saveNoteIn(subAScope, subAHeading, subA3, false);
+  await expect(subAList.locator('li')).toHaveCount(3);
+  expect((await subAList.locator('li p').allTextContents()).map((text) => text.trim())).toEqual([subA3, subA2, subA1]);
+  await expect(chapterList.locator('li')).toHaveCount(1);
+  expect(await journalKeys()).toHaveLength(1);
 });
 
 /**
