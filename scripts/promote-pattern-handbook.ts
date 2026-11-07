@@ -51,7 +51,7 @@ import { parseHandbookFile, type HandbookImportContext, type ParsedHandbookRecor
 import { KNOWN_LEGACY_PATTERN_IDS, KNOWN_PRACTICE_IDS, PATTERN_DYNAMICS_CATALOG, getPatternById } from '../src/lib/patterns/catalog';
 import { PATTERN_CONTENT_STATUSES, PATTERN_TOOL_IDS, validateCatalog, type BrutalGuide, type PatternContentStatus, type RecoveryGuide } from '../src/lib/patterns/canonicalPattern';
 import { findRecoveryIntegrityIssues, findSatireIntegrityIssues, scanCatalogForProhibitedClaims, scanTextForProhibitedClaims } from '../src/lib/patterns/contentIntegrity';
-import { normalizedBodyHash, reviewFingerprintFor } from '../src/lib/patterns/handbookHash';
+import { normalizedBodyHash, reviewFingerprintFieldsFor, reviewFingerprintFor } from '../src/lib/patterns/handbookHash';
 
 const HANDBOOK_FOLDER = join(process.cwd(), 'content-import', 'pattern-handbooks');
 const FIXTURES_FOLDER = join(HANDBOOK_FOLDER, 'fixtures');
@@ -79,10 +79,13 @@ Transitions:
   published -> archived     stamps source frontmatter + ledger
 
 Review evidence: only a human-editorial decision with reviewer, timestamp,
-and matching content fingerprint releases a guide. Import registration,
-legacy bare editorialPass flags, and restored approvals without a fingerprint
-are refused at publication. Editing the manuscript after approval invalidates
-the approval; re-approve the new revision before publishing.
+and matching content fingerprint releases a guide. The fingerprint binds the
+body, reader-facing metadata (title, version, disclaimer, ...), and the
+pattern association; workflow-only publication fields stay out. Import
+registration, legacy bare editorialPass flags, and restored approvals
+without a fingerprint are refused at publication. Editing the manuscript —
+body, metadata, or association — after approval invalidates the approval;
+re-approve the new revision before publishing.
 Rollbacks: needs-review -> draft, approved -> needs-review.
 Everything else is rejected. No force mode.
 
@@ -204,11 +207,6 @@ if (matches.length > 1) {
 }
 const source = matches[0]!;
 
-// Review-evidence fingerprint of the exact revision being acted on. Approval
-// stores it in the ledger; publication refuses when the manuscript no longer
-// matches, so any post-approval edit invalidates the approval.
-const sourceFingerprint = reviewFingerprintFor(source.content);
-
 // ---------------------------------------------------------------------------
 // Validation — every failure below exits BEFORE any write
 // ---------------------------------------------------------------------------
@@ -223,6 +221,22 @@ if (guide.published !== false || guide.contentStatus !== 'draft') {
     `published: ${guide.published}, contentStatus: ${guide.contentStatus}`,
   ]);
 }
+
+// Review-evidence fingerprint of the exact revision being acted on: the body
+// plus reader-facing metadata and the pattern association (workflow-only
+// publication fields stay out, so the publish stamp itself never
+// invalidates). Approval stores it in the ledger; publication refuses when
+// the current source no longer matches, so any post-approval edit — body,
+// metadata, or association — invalidates the approval.
+const sourceFingerprint = reviewFingerprintFor(
+  source.content,
+  reviewFingerprintFieldsFor({
+    contentType: parse.record.contentType,
+    guide,
+    relatedGuideIds: parse.record.relatedGuideIds,
+    sourceNote: parse.record.sourceNote,
+  }),
+);
 
 const issues = validateGuideForPromotion({
   parse,

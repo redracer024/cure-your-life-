@@ -56,7 +56,7 @@ import {
   validateReviewEvidence,
   type EditorialStatusLedger,
 } from '../src/lib/patterns/editorialPromotion';
-import { normalizedBodyHash, reviewFingerprintFor } from '../src/lib/patterns/handbookHash';
+import { normalizedBodyHash, reviewFingerprintFieldsFor, reviewFingerprintFor } from '../src/lib/patterns/handbookHash';
 import { parseHandbookFile, type HandbookImportContext } from '../src/lib/patterns/handbookImport';
 import { KNOWN_LEGACY_PATTERN_IDS, KNOWN_PRACTICE_IDS, PATTERN_DYNAMICS_CATALOG, buildPatternDynamicsSearchIndex, getPatternById } from '../src/lib/patterns/catalog';
 import { PATTERN_CONTENT_STATUSES, validateCatalog, type PatternContentStatus } from '../src/lib/patterns/canonicalPattern';
@@ -87,6 +87,22 @@ function parseRealHandbook() {
   const content = readFileSync('content-import/pattern-handbooks/the-complete-morons-handbook-to-behavioral-martyrdom.md', 'utf8');
   return parseHandbookFile('the-complete-morons-handbook-to-behavioral-martyrdom.md', content, importContext, NOW);
 }
+
+/** Approval fingerprint for a source file: body + reader-facing metadata + association. */
+function fingerprintForSource(source: string, fileName: string): string {
+  const parsed = parseHandbookFile(fileName, source, importContext, NOW);
+  if (parsed.status !== 'valid' || !parsed.record) throw new Error(`fingerprint fixture no longer parses: ${fileName}`);
+  return reviewFingerprintFor(source, reviewFingerprintFieldsFor({
+    contentType: parsed.record.contentType,
+    guide: parsed.record.guide,
+    relatedGuideIds: parsed.record.relatedGuideIds,
+    sourceNote: parsed.record.sourceNote,
+  }));
+}
+
+const REAL_SOURCE_FILE = 'the-complete-morons-handbook-to-behavioral-martyrdom.md';
+const REAL_SOURCE = readFileSync(`content-import/pattern-handbooks/${REAL_SOURCE_FILE}`, 'utf8');
+const REAL_FINGERPRINT = fingerprintForSource(REAL_SOURCE, REAL_SOURCE_FILE);
 
 // ---------------------------------------------------------------------------
 console.log('1. transition table: forward edges, rollbacks, and rejections');
@@ -372,9 +388,9 @@ console.log('11. central display-status resolver (publication outranks stale see
 // ---------------------------------------------------------------------------
 console.log('12. review evidence gate: import stamps no pass; release needs a tied decision');
 {
-  const realSource = readFileSync('content-import/pattern-handbooks/the-complete-morons-handbook-to-behavioral-martyrdom.md', 'utf8');
-  const realFingerprint = reviewFingerprintFor(realSource);
-  assert('12.0 fingerprint is deterministic and prefixed', reviewFingerprintFor(realSource) === realFingerprint && realFingerprint.startsWith('normalized-body-sha256:'));
+  const realSource = REAL_SOURCE;
+  const realFingerprint = REAL_FINGERPRINT;
+  assert('12.0 fingerprint is deterministic and prefixed', fingerprintForSource(realSource, REAL_SOURCE_FILE) === realFingerprint && realFingerprint.startsWith('review-sha256:'));
 
   // Pure gate: legacy bare pass, restored approvals, and import intake all fail.
   const legacyEntry = { guideId: 'legacy-guide', stage: 'approved' as const, review: { editorialPass: true, reviewedBy: 'BodySignal editorial review', reviewedAt: NOW, note: 'approved after editorial checklist' } };
@@ -390,8 +406,20 @@ console.log('12. review evidence gate: import stamps no pass; release needs a ti
 
   const goodEntry = { guideId: 'reviewed-guide', stage: 'approved' as const, review: { editorialPass: true, reviewKind: 'human-editorial' as const, reviewedBy: 'Test Reviewer', reviewedAt: NOW, contentFingerprint: realFingerprint } };
   assert('12.5 a properly reviewed revision can proceed', hasSufficientReviewEvidence({ entry: goodEntry, sourceFingerprint: realFingerprint }));
-  const editedIssues = validateReviewEvidence({ entry: goodEntry, sourceFingerprint: reviewFingerprintFor(`${realSource}\nExtra line.\n`) }).map((issue) => issue.code);
+  const editedIssues = validateReviewEvidence({ entry: goodEntry, sourceFingerprint: fingerprintForSource(`${realSource}\nExtra line.\n`, REAL_SOURCE_FILE) }).map((issue) => issue.code);
   assert('12.6 changing the content invalidates its prior approval', editedIssues.includes('review-content-changed'));
+
+  // Fingerprint scope: body + reader-facing metadata + association are bound;
+  // workflow-only publication fields are not.
+  const retitled = fingerprintForSource(realSource.replace(/^title: .*$/m, 'title: A Completely Different Title'), REAL_SOURCE_FILE);
+  assert('12.6b a title change binds a new revision', retitled !== realFingerprint && validateReviewEvidence({ entry: goodEntry, sourceFingerprint: retitled }).some((issue) => issue.code === 'review-content-changed'));
+  const reassociated = fingerprintForSource(realSource.replace(/^patternIds: .*$/m, 'patternIds: people-pleaser'), REAL_SOURCE_FILE);
+  assert('12.6c a pattern-association change binds a new revision', reassociated !== realFingerprint && validateReviewEvidence({ entry: goodEntry, sourceFingerprint: reassociated }).some((issue) => issue.code === 'review-content-changed'));
+  const orderA = reviewFingerprintFor(realSource, reviewFingerprintFieldsFor({ contentType: 'brutal-guide', guide: { id: 'g', slug: 'g', title: 'T', version: '1', patternIds: ['a', 'b'] } }));
+  const orderB = reviewFingerprintFor(realSource, reviewFingerprintFieldsFor({ contentType: 'brutal-guide', guide: { id: 'g', slug: 'g', title: 'T', version: '1', patternIds: ['b', 'a'] } }));
+  assert('12.6d association order is significant', orderA !== orderB);
+  const boundKeys = Object.keys(reviewFingerprintFieldsFor({ contentType: 'brutal-guide', guide: { id: 'g', slug: 'g', title: 'T', version: '1', patternIds: ['m'] } })).sort();
+  assert('12.6e workflow-only fields stay outside the bound set', !boundKeys.some((key) => ['contentStatus', 'published', 'provenance', 'editorialReviewRequired', 'importedAt'].includes(key)) && boundKeys.includes('title') && boundKeys.includes('patternIds') && boundKeys.includes('contentType'), boundKeys.join(','));
 
   // Real command path in a sandbox: intake -> approve -> edit -> publish.
   const sandbox = mkdtempSync(join(tmpdir(), 'bodysignal-promo-evidence-'));
@@ -415,7 +443,7 @@ console.log('12. review evidence gate: import stamps no pass; release needs a ti
   const approve = runPromote(['brutal-martyr-ledger', '--to', 'approved', '--reviewer', 'Test Reviewer', '--note', 'Sandbox evidence test']);
   assert('12.10 approval with a reviewer records the decision', approve.status === 0, `status=${approve.status} stderr=${approve.stderr.slice(0, 300)}`);
   const approvedReview = sandboxLedger().entries[0]?.review;
-  assert('12.11 the recorded decision ties reviewer + timestamp + exact-revision fingerprint', approvedReview?.editorialPass === true && (approvedReview as { reviewKind?: string })?.reviewKind === 'human-editorial' && approvedReview?.reviewedBy === 'Test Reviewer' && typeof approvedReview?.reviewedAt === 'string' && approvedReview?.contentFingerprint === reviewFingerprintFor(readFileSync(sandboxSourcePath, 'utf8')));
+  assert('12.11 the recorded decision ties reviewer + timestamp + exact-revision fingerprint', approvedReview?.editorialPass === true && (approvedReview as { reviewKind?: string })?.reviewKind === 'human-editorial' && approvedReview?.reviewedBy === 'Test Reviewer' && typeof approvedReview?.reviewedAt === 'string' && approvedReview?.contentFingerprint === fingerprintForSource(readFileSync(sandboxSourcePath, 'utf8'), REAL_SOURCE_FILE));
 
   // Properly reviewed revision: publish gets PAST the evidence gate (it stops
   // at the runtime-catalog wiring step, which the sandbox deliberately lacks).
@@ -446,13 +474,35 @@ console.log('12. review evidence gate: import stamps no pass; release needs a ti
 
   rmSync(sandbox, { recursive: true, force: true });
 
+  // Metadata change on the real command path: approve, retitle, publish refused.
+  const metaSandbox = mkdtempSync(join(tmpdir(), 'bodysignal-promo-meta-'));
+  const metaSourcePath = join(metaSandbox, REAL_SOURCE_FILE);
+  copyFileSync(join(process.cwd(), 'content-import', 'pattern-handbooks', REAL_SOURCE_FILE), metaSourcePath);
+  const metaLedgerPath = join(metaSandbox, 'editorial-status.json');
+  writeFileSync(metaLedgerPath, `${JSON.stringify({ version: 1, description: 'Metadata-change sandbox.', entries: [] })}\n`, 'utf8');
+  const runMetaPromote = (extraArgs: string[]) =>
+    spawnSync('npx', ['tsx', 'scripts/promote-pattern-handbook.ts', ...extraArgs, '--ledger-path', metaLedgerPath, '--sources-root', metaSandbox], { cwd: process.cwd(), encoding: 'utf8' });
+  assert('12.16a metadata sandbox intake succeeds', runMetaPromote(['brutal-martyr-ledger', '--to', 'needs-review', '--reviewer', 'Meta Test']).status === 0);
+  assert('12.16b metadata sandbox approval succeeds', runMetaPromote(['brutal-martyr-ledger', '--to', 'approved', '--reviewer', 'Meta Test']).status === 0);
+  writeFileSync(metaSourcePath, readFileSync(metaSourcePath, 'utf8').replace(/^title: .*$/m, 'title: A Completely Different Title'));
+  const publishRetitled = runMetaPromote(['brutal-martyr-ledger', '--to', 'published', '--dry-run']);
+  assert('12.16c publishing after a title change is refused on evidence', publishRetitled.status !== 0 && publishRetitled.stderr.includes('insufficient editorial review evidence') && publishRetitled.stderr.includes('review-content-changed'), `status=${publishRetitled.status} stderr=${publishRetitled.stderr.slice(0, 300)}`);
+  rmSync(metaSandbox, { recursive: true, force: true });
+
   // Real ledger: identify approved records that still lack sufficient evidence.
   // (No approvals are invented here — this only reports the evidence gap.)
   const insufficientOnDisk: string[] = [];
   for (const entry of ledgerOnDisk.entries) {
     if (entry.stage !== 'approved') continue;
     const sourcePath = join(process.cwd(), 'content-import', 'pattern-handbooks', entry.sourceFile);
-    const fingerprint = existsSync(sourcePath) ? reviewFingerprintFor(readFileSync(sourcePath, 'utf8')) : '__source-missing__';
+    let fingerprint = '__source-missing__';
+    if (existsSync(sourcePath)) {
+      try {
+        fingerprint = fingerprintForSource(readFileSync(sourcePath, 'utf8'), entry.sourceFile);
+      } catch {
+        fingerprint = '__source-unparseable__';
+      }
+    }
     if (!hasSufficientReviewEvidence({ entry, sourceFingerprint: fingerprint })) insufficientOnDisk.push(entry.guideId);
   }
   console.log(`    approved records lacking sufficient review evidence: ${insufficientOnDisk.join(', ') || 'none'}`);
