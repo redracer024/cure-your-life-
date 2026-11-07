@@ -18,10 +18,15 @@
  *    eligible for the runtime catalog (tested on a fixture, never on Martyr)
  *  - ledger on disk: matches the domain model, real Martyr = approved (still
  *    published:false) + valid backlink + recorded reviewer, importer contract
- *    intact
- *  - dry-run: `--dry-run` on the promotion CLI validates end to end and
- *    performs ZERO writes (source, ledger, history all unchanged), exiting 0
- *    when promotable and non-zero when blocked (sandboxed subprocess)
+ *    intact * - dry-run: `--dry-run` on the promotion CLI validates end to end and
+ *   performs ZERO writes (source, ledger, history all unchanged), exiting 0
+ *   when promotable and non-zero when blocked (sandboxed subprocess)
+ * - review evidence gate (§12): intake stamps import-validation, never a
+ *   pass; approval records reviewer + timestamp + content fingerprint;
+ *   publication refuses legacy bare flags, restored approvals, and
+ *   post-approval manuscript edits — all exercised on the real CLI path
+ *   in a sandbox, plus identification of on-disk approved records that
+ *   still lack sufficient evidence
  *
  * This suite never writes to the repository: promotion state changes go
  * through scripts/promote-pattern-handbook.ts only, and the §10 dry-run proof
@@ -43,13 +48,15 @@ import {
   getEditorialStatus,
   isRuntimeEligible,
   meetsStageRequirements,
+  hasSufficientReviewEvidence,
   parseEditorialStatusLedger,
   resolveGuideDisplayStatus,
   validateCanonicalBacklink,
   validateGuideForPromotion,
+  validateReviewEvidence,
   type EditorialStatusLedger,
 } from '../src/lib/patterns/editorialPromotion';
-import { normalizedBodyHash } from '../src/lib/patterns/handbookHash';
+import { normalizedBodyHash, reviewFingerprintFor } from '../src/lib/patterns/handbookHash';
 import { parseHandbookFile, type HandbookImportContext } from '../src/lib/patterns/handbookImport';
 import { KNOWN_LEGACY_PATTERN_IDS, KNOWN_PRACTICE_IDS, PATTERN_DYNAMICS_CATALOG, buildPatternDynamicsSearchIndex, getPatternById } from '../src/lib/patterns/catalog';
 import { PATTERN_CONTENT_STATUSES, validateCatalog, type PatternContentStatus } from '../src/lib/patterns/canonicalPattern';
@@ -77,8 +84,8 @@ const importContext: HandbookImportContext = {
 };
 
 function parseRealHandbook() {
-  const content = readFileSync('content-import/pattern-handbooks/look-what-i-did-for-you.md', 'utf8');
-  return parseHandbookFile('look-what-i-did-for-you.md', content, importContext, NOW);
+  const content = readFileSync('content-import/pattern-handbooks/the-complete-morons-handbook-to-behavioral-martyrdom.md', 'utf8');
+  return parseHandbookFile('the-complete-morons-handbook-to-behavioral-martyrdom.md', content, importContext, NOW);
 }
 
 // ---------------------------------------------------------------------------
@@ -184,7 +191,7 @@ console.log('5. promotion validation blocks unsafe content');
 // ---------------------------------------------------------------------------
 console.log('6. prose preservation: metadata-only rewrite + body hash');
 {
-  const source = readFileSync('content-import/pattern-handbooks/look-what-i-did-for-you.md', 'utf8');
+  const source = readFileSync('content-import/pattern-handbooks/the-complete-morons-handbook-to-behavioral-martyrdom.md', 'utf8');
   const beforeHash = normalizedBodyHash(source);
   const rewritten = buildUpdatedHandbookSource({ source, updates: { contentStatus: 'published', published: 'true' } });
   assert('6.1 metadata rewrite succeeds when fields exist', !('error' in rewritten) && rewritten.updatedFields.sort().join(',') === 'contentStatus,published');
@@ -209,7 +216,7 @@ console.log('7. unpublished exclusion holds at needs-review AND approved');
   assert('7.1 real guide parses', guide !== undefined);
   assert('7.2 still draft + unpublished at source level (ledger carries the stage)', guide?.contentStatus === 'draft' && guide?.published === false);
   const searchIndex = buildPatternDynamicsSearchIndex();
-  assert('7.3 not in unified search', searchIndex.every((entry) => !entry.id.includes('look-what-i-did-for-you') && !entry.title.toLowerCase().includes('look what i did for you')));
+  assert('7.3 not in unified search', searchIndex.every((entry) => !entry.id.includes('the-complete-morons-handbook-to-behavioral-martyrdom') && !entry.title.toLowerCase().includes('complete moron')));
   assert('7.4 not in published accessors', !PATTERN_DYNAMICS_CATALOG.brutalGuides.some((entry) => entry.id === 'brutal-martyr-ledger'));
   assert('7.5 approved-stage fixture is excluded from runtime-published accessors too', (() => {
     const approvedFixture = { ...guide!, id: 'fixture-approved', published: false, contentStatus: 'approved' as PatternContentStatus };
@@ -266,10 +273,10 @@ console.log('9. ledger on disk matches the domain and the real guide state');
 // ---------------------------------------------------------------------------
 console.log('10. --dry-run: full validation, zero writes (sandboxed CLI subprocess)');
 {
-  const realSource = readFileSync('content-import/pattern-handbooks/look-what-i-did-for-you.md', 'utf8');
+  const realSource = readFileSync('content-import/pattern-handbooks/the-complete-morons-handbook-to-behavioral-martyrdom.md', 'utf8');
   const sandbox = mkdtempSync(join(tmpdir(), 'bodysignal-promo-dry-run-'));
-  const sandboxSourcePath = join(sandbox, 'look-what-i-did-for-you.md');
-  copyFileSync(join(process.cwd(), 'content-import/pattern-handbooks/look-what-i-did-for-you.md'), sandboxSourcePath);
+  const sandboxSourcePath = join(sandbox, 'the-complete-morons-handbook-to-behavioral-martyrdom.md');
+  copyFileSync(join(process.cwd(), 'content-import/pattern-handbooks/the-complete-morons-handbook-to-behavioral-martyrdom.md'), sandboxSourcePath);
   // Mirror of the real PRE-approval ledger state: needs-review + backlink.
   const sandboxLedgerPath = join(sandbox, 'editorial-status.json');
   const sandboxLedger = {
@@ -279,7 +286,7 @@ console.log('10. --dry-run: full validation, zero writes (sandboxed CLI subproce
       {
         guideId: 'brutal-martyr-ledger',
         contentType: 'brutal-guide',
-        sourceFile: 'look-what-i-did-for-you.md',
+        sourceFile: 'the-complete-morons-handbook-to-behavioral-martyrdom.md',
         stage: 'needs-review',
         promotedAt: NOW,
         history: [{ stage: 'needs-review', at: NOW }],
@@ -362,6 +369,97 @@ console.log('11. central display-status resolver (publication outranks stale see
   assert('11.16 no published seed guide resolves to Draft/review-pending', errors.length === 0);
 }
 
+// ---------------------------------------------------------------------------
+console.log('12. review evidence gate: import stamps no pass; release needs a tied decision');
+{
+  const realSource = readFileSync('content-import/pattern-handbooks/the-complete-morons-handbook-to-behavioral-martyrdom.md', 'utf8');
+  const realFingerprint = reviewFingerprintFor(realSource);
+  assert('12.0 fingerprint is deterministic and prefixed', reviewFingerprintFor(realSource) === realFingerprint && realFingerprint.startsWith('normalized-body-sha256:'));
+
+  // Pure gate: legacy bare pass, restored approvals, and import intake all fail.
+  const legacyEntry = { guideId: 'legacy-guide', stage: 'approved' as const, review: { editorialPass: true, reviewedBy: 'BodySignal editorial review', reviewedAt: NOW, note: 'approved after editorial checklist' } };
+  const legacyIssues = validateReviewEvidence({ entry: legacyEntry, sourceFingerprint: realFingerprint }).map((issue) => issue.code);
+  assert('12.1 legacy bare true flag is insufficient (kind + fingerprint missing)', legacyIssues.includes('review-not-human-editorial') && legacyIssues.includes('review-missing-fingerprint'));
+  assert('12.2 legacy entry without a fingerprint is not sufficient evidence', !hasSufficientReviewEvidence({ entry: legacyEntry, sourceFingerprint: realFingerprint }));
+
+  const restoredEntry = { guideId: 'brutal-people-pleaser-waffles', stage: 'approved' as const, review: { editorialPass: true, reviewedBy: 'Editorial Review', reviewedAt: NOW, note: 'Restored approved stage after accidental batch rollback (recorded by the Genre 2 closeout)' } };
+  assert('12.3 a restored approval without a fingerprint fails the gate', validateReviewEvidence({ entry: restoredEntry, sourceFingerprint: realFingerprint }).some((issue) => issue.code === 'review-missing-fingerprint'));
+
+  const importEntry = { guideId: 'fresh-import', stage: 'needs-review' as const, review: { editorialPass: false, reviewKind: 'import-validation' as const } };
+  assert('12.4 import registration alone is not sufficient evidence', !hasSufficientReviewEvidence({ entry: importEntry, sourceFingerprint: realFingerprint }));
+
+  const goodEntry = { guideId: 'reviewed-guide', stage: 'approved' as const, review: { editorialPass: true, reviewKind: 'human-editorial' as const, reviewedBy: 'Test Reviewer', reviewedAt: NOW, contentFingerprint: realFingerprint } };
+  assert('12.5 a properly reviewed revision can proceed', hasSufficientReviewEvidence({ entry: goodEntry, sourceFingerprint: realFingerprint }));
+  const editedIssues = validateReviewEvidence({ entry: goodEntry, sourceFingerprint: reviewFingerprintFor(`${realSource}\nExtra line.\n`) }).map((issue) => issue.code);
+  assert('12.6 changing the content invalidates its prior approval', editedIssues.includes('review-content-changed'));
+
+  // Real command path in a sandbox: intake -> approve -> edit -> publish.
+  const sandbox = mkdtempSync(join(tmpdir(), 'bodysignal-promo-evidence-'));
+  const sandboxSourcePath = join(sandbox, 'the-complete-morons-handbook-to-behavioral-martyrdom.md');
+  copyFileSync(join(process.cwd(), 'content-import/pattern-handbooks/the-complete-morons-handbook-to-behavioral-martyrdom.md'), sandboxSourcePath);
+  const sandboxLedgerPath = join(sandbox, 'editorial-status.json');
+  const writeSandboxLedger = (entries: unknown[]) => writeFileSync(sandboxLedgerPath, `${JSON.stringify({ version: 1, description: 'Evidence sandbox ledger.', entries })}\n`, 'utf8');
+  writeSandboxLedger([]);
+  const runPromote = (extraArgs: string[]) =>
+    spawnSync('npx', ['tsx', 'scripts/promote-pattern-handbook.ts', ...extraArgs, '--ledger-path', sandboxLedgerPath, '--sources-root', sandbox], { cwd: process.cwd(), encoding: 'utf8' });
+  const sandboxLedger = () => JSON.parse(readFileSync(sandboxLedgerPath, 'utf8')) as EditorialStatusLedger;
+
+  const intake = runPromote(['brutal-martyr-ledger', '--to', 'needs-review', '--reviewer', 'Import Bot']);
+  assert('12.7 intake promotes draft -> needs-review', intake.status === 0, `status=${intake.status} stderr=${intake.stderr.slice(0, 300)}`);
+  const intakeReview = sandboxLedger().entries[0]?.review;
+  assert('12.8 intake stamps NO editorial pass (import-validation only)', intakeReview?.editorialPass === false && (intakeReview as { reviewKind?: string })?.reviewKind === 'import-validation');
+
+  const approveBlocked = runPromote(['brutal-martyr-ledger', '--to', 'approved']);
+  assert('12.9 approval without a recorded decision is blocked', approveBlocked.status !== 0);
+
+  const approve = runPromote(['brutal-martyr-ledger', '--to', 'approved', '--reviewer', 'Test Reviewer', '--note', 'Sandbox evidence test']);
+  assert('12.10 approval with a reviewer records the decision', approve.status === 0, `status=${approve.status} stderr=${approve.stderr.slice(0, 300)}`);
+  const approvedReview = sandboxLedger().entries[0]?.review;
+  assert('12.11 the recorded decision ties reviewer + timestamp + exact-revision fingerprint', approvedReview?.editorialPass === true && (approvedReview as { reviewKind?: string })?.reviewKind === 'human-editorial' && approvedReview?.reviewedBy === 'Test Reviewer' && typeof approvedReview?.reviewedAt === 'string' && approvedReview?.contentFingerprint === reviewFingerprintFor(readFileSync(sandboxSourcePath, 'utf8')));
+
+  // Properly reviewed revision: publish gets PAST the evidence gate (it stops
+  // at the runtime-catalog wiring step, which the sandbox deliberately lacks).
+  const publishReady = runPromote(['brutal-martyr-ledger', '--to', 'published', '--dry-run']);
+  assert('12.12 reviewed revision clears the evidence gate (blocked only on catalog wiring)', publishReady.status !== 0 && publishReady.stderr.includes('runtime catalog') && !publishReady.stderr.includes('insufficient editorial review evidence'), `status=${publishReady.status} stderr=${publishReady.stderr.slice(0, 300)}`);
+
+  // Edit the manuscript: the prior approval no longer releases it.
+  writeFileSync(sandboxSourcePath, `${readFileSync(sandboxSourcePath, 'utf8')}\nSandbox edit invalidates approval.\n`, 'utf8');
+  const publishEdited = runPromote(['brutal-martyr-ledger', '--to', 'published', '--dry-run']);
+  assert('12.13 publishing after a manuscript edit is refused on evidence', publishEdited.status !== 0 && publishEdited.stderr.includes('insufficient editorial review evidence'), `status=${publishEdited.status} stderr=${publishEdited.stderr.slice(0, 300)}`);
+
+  // Legacy + restored approval shapes on the command path (neither can publish).
+  const legacySandboxEntry = {
+    guideId: 'brutal-martyr-ledger',
+    contentType: 'brutal-guide',
+    sourceFile: 'the-complete-morons-handbook-to-behavioral-martyrdom.md',
+    stage: 'approved',
+    promotedAt: NOW,
+    history: [{ stage: 'approved', at: NOW }],
+    canonicalBacklink: { patternId: 'martyr', guideId: 'brutal-martyr-ledger', establishedAt: NOW },
+  };
+  writeSandboxLedger([{ ...legacySandboxEntry, review: { editorialPass: true, reviewedBy: 'BodySignal editorial review', reviewedAt: NOW, note: 'approved after editorial checklist' } }]);
+  const publishLegacy = runPromote(['brutal-martyr-ledger', '--to', 'published', '--dry-run']);
+  assert('12.14 legacy bare pass alone cannot publish', publishLegacy.status !== 0 && publishLegacy.stderr.includes('insufficient editorial review evidence'), `status=${publishLegacy.status} stderr=${publishLegacy.stderr.slice(0, 300)}`);
+  writeSandboxLedger([{ ...legacySandboxEntry, review: { editorialPass: true, reviewedBy: 'Editorial Review', reviewedAt: NOW, note: 'Restored approved stage after accidental batch rollback (recorded by the Genre 2 closeout)' } }]);
+  const publishRestored = runPromote(['brutal-martyr-ledger', '--to', 'published', '--dry-run']);
+  assert('12.15 a restored approval cannot publish', publishRestored.status !== 0 && publishRestored.stderr.includes('insufficient editorial review evidence'), `status=${publishRestored.status} stderr=${publishRestored.stderr.slice(0, 300)}`);
+
+  rmSync(sandbox, { recursive: true, force: true });
+
+  // Real ledger: identify approved records that still lack sufficient evidence.
+  // (No approvals are invented here — this only reports the evidence gap.)
+  const insufficientOnDisk: string[] = [];
+  for (const entry of ledgerOnDisk.entries) {
+    if (entry.stage !== 'approved') continue;
+    const sourcePath = join(process.cwd(), 'content-import', 'pattern-handbooks', entry.sourceFile);
+    const fingerprint = existsSync(sourcePath) ? reviewFingerprintFor(readFileSync(sourcePath, 'utf8')) : '__source-missing__';
+    if (!hasSufficientReviewEvidence({ entry, sourceFingerprint: fingerprint })) insufficientOnDisk.push(entry.guideId);
+  }
+  console.log(`    approved records lacking sufficient review evidence: ${insufficientOnDisk.join(', ') || 'none'}`);
+  assert('12.16 Echo + martyr + waffles approvals are flagged insufficient (no recorded fingerprint)', ['brutal-chronic-liar-echo', 'recovery-chronic-liar-echo', 'brutal-martyr-ledger', 'brutal-people-pleaser-waffles', 'recovery-people-pleaser-waffles'].every((id) => insufficientOnDisk.includes(id)), insufficientOnDisk.join(', '));
+}
+
+// ---------------------------------------------------------------------------
 console.log(`\n${passed} passed, ${failed} failed`);
 if (errors.length > 0) {
   for (const error of errors) console.error(error);

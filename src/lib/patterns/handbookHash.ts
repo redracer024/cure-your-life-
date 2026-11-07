@@ -29,3 +29,16 @@ export function normalizedBodyHash(source: string): string {
   }
   return createHash('sha256').update(kept.join(' ').replace(/\s+/g, ' ').trim(), 'utf8').digest('hex');
 }
+
+/**
+ * Review-evidence fingerprint: identifies the EXACT source revision an
+ * editorial decision was recorded against. Approval stores it in the ledger
+ * (review.contentFingerprint); publication refuses when the current source
+ * no longer matches, so any manuscript edit invalidates the prior approval.
+ * Frontmatter-excluded by construction (promotion stamps metadata only).
+ */
+export const REVIEW_FINGERPRINT_PREFIX = 'normalized-body-sha256:';
+
+export function reviewFingerprintFor(source: string): string {
+  return `${REVIEW_FINGERPRINT_PREFIX}${normalizedBodyHash(source)}`;
+}

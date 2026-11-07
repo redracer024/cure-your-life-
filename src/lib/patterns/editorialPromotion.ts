@@ -71,12 +71,29 @@ export interface EditorialStatusEntry {
   promotedAt: string;
   /** Ordered stage history for auditability. */
   history: { stage: PatternContentStatus; at: string; note?: string }[];
-  /** Review metadata required before approved (see REVIEW_REQUIRED_FIELDS). */
+  /**
+   * Review metadata. Import registration and legacy bare `editorialPass`
+   * flags are NOT review evidence (see validateReviewEvidence): approval
+   * and publication require a recorded human-editorial decision tied to
+   * the exact revision reviewed (reviewer + timestamp + contentFingerprint).
+   */
   review: {
     editorialPass: boolean;
     reviewedBy?: string;
     reviewedAt?: string;
     note?: string;
+    /**
+     * How this review record was produced. `import-validation` marks an
+     * automated intake registration; `registration` marks a rollback reset.
+     * Only `human-editorial` counts as an editorial decision.
+     */
+    reviewKind?: 'human-editorial' | 'import-validation' | 'registration';
+    /**
+     * Fingerprint of the exact source revision reviewed (see
+     * reviewFingerprintFor in ./handbookHash, node-only). A manuscript edit
+     * after approval changes the fingerprint and invalidates the approval.
+     */
+    contentFingerprint?: string;
   };
   /**
    * Canonical pattern ↔ guide backlink, established ONLY through explicit
@@ -104,7 +121,7 @@ export interface EditorialStatusLedger {
   entries: EditorialStatusEntry[];
 }
 
-export const REVIEW_REQUIRED_FIELDS = ['editorialPass'] as const;
+export const REVIEW_REQUIRED_FIELDS = ['editorialPass', 'reviewedBy', 'reviewedAt', 'reviewKind', 'contentFingerprint'] as const;
 
 /** Source-controlled default: nothing is promoted until the tool says so. */
 export function emptyEditorialStatusLedger(): EditorialStatusLedger {
@@ -196,6 +213,11 @@ export function parseEditorialStatusLedger(raw: string | null): LedgerParseResul
         }
       }
     }
+    // Review evidence fields are allowlisted explicitly: unknown keys are
+    // dropped, and a bare legacy `editorialPass: true` parses fine but is
+    // NOT sufficient evidence (see validateReviewEvidence).
+    const reviewObj = (typeof review === 'object' && review !== null ? review : {}) as Record<string, unknown>;
+    const reviewKind = reviewObj.reviewKind;
     entries.push({
       guideId,
       contentType: e.contentType as EditorialStatusEntry['contentType'],
@@ -203,7 +225,14 @@ export function parseEditorialStatusLedger(raw: string | null): LedgerParseResul
       stage: e.stage as PatternContentStatus,
       promotedAt: e.promotedAt as string,
       history: Array.isArray(e.history) ? (e.history as EditorialStatusEntry['history']) : [],
-      review: (typeof review === 'object' && review !== null ? review : {}) as EditorialStatusEntry['review'],
+      review: {
+        editorialPass: reviewObj.editorialPass === true,
+        ...(typeof reviewObj.reviewedBy === 'string' ? { reviewedBy: reviewObj.reviewedBy } : {}),
+        ...(typeof reviewObj.reviewedAt === 'string' ? { reviewedAt: reviewObj.reviewedAt } : {}),
+        ...(typeof reviewObj.note === 'string' ? { note: reviewObj.note } : {}),
+        ...(reviewKind === 'human-editorial' || reviewKind === 'import-validation' || reviewKind === 'registration' ? { reviewKind } : {}),
+        ...(typeof reviewObj.contentFingerprint === 'string' ? { contentFingerprint: reviewObj.contentFingerprint } : {}),
+      },
       ...(canonicalBacklink ? { canonicalBacklink } : {}),
     });
   }
@@ -344,6 +373,79 @@ export function resolveGuideDisplayStatus(input: {
 export function meetsStageRequirements(entry: Pick<EditorialStatusEntry, 'stage' | 'review'>, stage: PatternContentStatus): boolean {
   if (stage === 'needs-review') return entry.review.editorialPass === true;
   return true;
+}
+
+// ---------------------------------------------------------------------------
+// Review evidence gate (approval and publication)
+// ---------------------------------------------------------------------------
+
+/**
+ * A recorded editorial decision is sufficient evidence to release a guide
+ * only when ALL of these hold:
+ *   - the entry is at the approved stage (approval and publication both
+ *     require a completed, non-withdrawn approval),
+ *   - editorialPass is true AND the record was produced by a human
+ *     editorial decision (import-validation intake and rollback
+ *     registrations never count, and neither does a legacy bare
+ *     editorialPass flag with no decision attached),
+ *   - the reviewer and timestamp are recorded,
+ *   - the content fingerprint matches the exact source revision being
+ *     released (any manuscript edit after approval invalidates it).
+ *
+ * This is pure string comparison: the caller computes the fingerprint with
+ * reviewFingerprintFor (node-only ./handbookHash) so this module stays
+ * browser-safe.
+ */
+export interface ReviewEvidenceIssue {
+  code: string;
+  detail: string;
+}
+
+export function validateReviewEvidence(input: {
+  entry: Pick<EditorialStatusEntry, 'guideId' | 'stage' | 'review'>;
+  /** Fingerprint of the exact source revision being released. */
+  sourceFingerprint: string;
+}): ReviewEvidenceIssue[] {
+  const issues: ReviewEvidenceIssue[] = [];
+  const review = input.entry.review;
+  if (input.entry.stage !== 'approved') {
+    issues.push({ code: 'review-stage-not-approved', detail: `guide ${input.entry.guideId} is at stage "${input.entry.stage}", not approved; release requires a completed approval` });
+  }
+  if (review.editorialPass !== true) {
+    issues.push({ code: 'review-not-passed', detail: `guide ${input.entry.guideId} has no recorded editorial pass (import validation is not a review)` });
+  }
+  if (review.reviewKind !== 'human-editorial') {
+    issues.push({
+      code: 'review-not-human-editorial',
+      detail: `guide ${input.entry.guideId} carries no human editorial decision (kind is "${review.reviewKind ?? 'unset'}"); imported content and legacy bare editorialPass flags do not count as proof of review`,
+    });
+  }
+  if (!review.reviewedBy || review.reviewedBy.trim().length === 0) {
+    issues.push({ code: 'review-missing-reviewer', detail: `guide ${input.entry.guideId} records no reviewer` });
+  }
+  if (!review.reviewedAt || Number.isNaN(Date.parse(review.reviewedAt))) {
+    issues.push({ code: 'review-missing-timestamp', detail: `guide ${input.entry.guideId} records no valid review timestamp` });
+  }
+  if (!review.contentFingerprint) {
+    issues.push({
+      code: 'review-missing-fingerprint',
+      detail: `guide ${input.entry.guideId} was approved without a recorded content fingerprint (legacy or restored approval); the decision must be re-recorded against the exact revision being released`,
+    });
+  } else if (review.contentFingerprint !== input.sourceFingerprint) {
+    issues.push({
+      code: 'review-content-changed',
+      detail: `guide ${input.entry.guideId} manuscript changed since editorial approval (fingerprint mismatch); the prior approval is invalid — re-approval of the current revision is required`,
+    });
+  }
+  return issues;
+}
+
+/** True only when the recorded decision suffices to release the exact revision. */
+export function hasSufficientReviewEvidence(input: {
+  entry: Pick<EditorialStatusEntry, 'guideId' | 'stage' | 'review'>;
+  sourceFingerprint: string;
+}): boolean {
+  return validateReviewEvidence(input).length === 0;
 }
 
 // ---------------------------------------------------------------------------

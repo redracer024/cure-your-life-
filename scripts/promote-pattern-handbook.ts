@@ -43,6 +43,7 @@ import {
   parseEditorialStatusLedger,
   validateCanonicalBacklink,
   validateGuideForPromotion,
+  validateReviewEvidence,
   type EditorialStatusEntry,
   type EditorialStatusLedger,
 } from '../src/lib/patterns/editorialPromotion';
@@ -50,7 +51,7 @@ import { parseHandbookFile, type HandbookImportContext, type ParsedHandbookRecor
 import { KNOWN_LEGACY_PATTERN_IDS, KNOWN_PRACTICE_IDS, PATTERN_DYNAMICS_CATALOG, getPatternById } from '../src/lib/patterns/catalog';
 import { PATTERN_CONTENT_STATUSES, PATTERN_TOOL_IDS, validateCatalog, type BrutalGuide, type PatternContentStatus, type RecoveryGuide } from '../src/lib/patterns/canonicalPattern';
 import { findRecoveryIntegrityIssues, findSatireIntegrityIssues, scanCatalogForProhibitedClaims, scanTextForProhibitedClaims } from '../src/lib/patterns/contentIntegrity';
-import { normalizedBodyHash } from '../src/lib/patterns/handbookHash';
+import { normalizedBodyHash, reviewFingerprintFor } from '../src/lib/patterns/handbookHash';
 
 const HANDBOOK_FOLDER = join(process.cwd(), 'content-import', 'pattern-handbooks');
 const FIXTURES_FOLDER = join(HANDBOOK_FOLDER, 'fixtures');
@@ -62,14 +63,26 @@ Usage:
   npx tsx scripts/promote-pattern-handbook.ts <guide-id> --to <status> [--reviewer <name>] [--note <text>] [--dry-run]
 
 Transitions:
-  draft -> needs-review     records the human editorial pass (--reviewer required);
-                            establishes the canonical pattern<->guide backlink
-                            after validating the exact-ID pairing
-  needs-review -> approved  requires --reviewer; still NOT published
-  approved -> published     requires the runtime catalog to already contain the
-                            guide as published (hand-wired, code-reviewed first);
-                            stamps source frontmatter + ledger
+  draft -> needs-review     registers the import for review (--reviewer required);
+                            records import-validation only, NEVER an editorial
+                            pass; establishes the canonical pattern<->guide
+                            backlink after validating the exact-ID pairing
+  needs-review -> approved  requires --reviewer; records a review DECISION
+                            (reviewer + timestamp + fingerprint of the exact
+                            source revision reviewed); still NOT published
+  approved -> published     requires recorded human review evidence tied to
+                            the CURRENT source revision (any manuscript edit
+                            since approval invalidates it) plus the runtime
+                            catalog already containing the guide as published
+                            (hand-wired, code-reviewed first); stamps source
+                            frontmatter + ledger
   published -> archived     stamps source frontmatter + ledger
+
+Review evidence: only a human-editorial decision with reviewer, timestamp,
+and matching content fingerprint releases a guide. Import registration,
+legacy bare editorialPass flags, and restored approvals without a fingerprint
+are refused at publication. Editing the manuscript after approval invalidates
+the approval; re-approve the new revision before publishing.
 Rollbacks: needs-review -> draft, approved -> needs-review.
 Everything else is rejected. No force mode.
 
@@ -191,6 +204,11 @@ if (matches.length > 1) {
 }
 const source = matches[0]!;
 
+// Review-evidence fingerprint of the exact revision being acted on. Approval
+// stores it in the ledger; publication refuses when the manuscript no longer
+// matches, so any post-approval edit invalidates the approval.
+const sourceFingerprint = reviewFingerprintFor(source.content);
+
 // ---------------------------------------------------------------------------
 // Validation — every failure below exits BEFORE any write
 // ---------------------------------------------------------------------------
@@ -306,6 +324,23 @@ if (targetStatus !== 'draft' && targetStatus !== 'archived') {
   }
 }
 
+// Publication requires recorded human review evidence tied to THIS revision.
+// Import registration, legacy bare flags, restored approvals without a
+// fingerprint, and post-approval manuscript edits all fail here — before the
+// runtime-catalog check, so a blocked release names the evidence gap first.
+if (targetStatus === 'published') {
+  const evidenceIssues = validateReviewEvidence({
+    entry: { guideId: guide.id, stage: existingEntry?.stage ?? 'draft', review: existingEntry?.review ?? { editorialPass: false } },
+    sourceFingerprint,
+  });
+  if (evidenceIssues.length > 0) {
+    fail(
+      `publication refused: insufficient editorial review evidence for ${guide.id}`,
+      [...evidenceIssues.map((issue) => `${issue.code}: ${issue.detail}`), 'Re-record the approval decision against the exact current revision (needs-review -> approved with --reviewer), then re-run.'],
+    );
+  }
+}
+
 // Publish: runtime catalog must ALREADY contain the guide as published (the
 // deliberate, code-reviewed wiring step), and the full catalog with the
 // published guide must validate cleanly.
@@ -337,6 +372,35 @@ if (targetStatus === 'published') {
 // ---------------------------------------------------------------------------
 
 const now = new Date().toISOString();
+/**
+ * Review evidence written per target stage. Intake and rollbacks register
+ * WITHOUT an editorial pass (import validation is not a review); only an
+ * explicit approval records a human-editorial decision with the fingerprint
+ * of the exact revision reviewed. Publication/archival carry the existing
+ * decision forward (publication already verified it above).
+ */
+function reviewForTransition(): EditorialStatusEntry['review'] {
+  if (targetStatus === 'approved') {
+    return {
+      editorialPass: true,
+      reviewKind: 'human-editorial',
+      reviewedBy: reviewer!,
+      reviewedAt: now,
+      contentFingerprint: sourceFingerprint,
+      ...(note ? { note } : {}),
+    };
+  }
+  if (targetStatus === 'published' || targetStatus === 'archived') {
+    return existingEntry!.review;
+  }
+  const rollback = existingEntry != null && existingEntry.stage !== 'draft';
+  return {
+    editorialPass: false,
+    reviewKind: rollback ? 'registration' : 'import-validation',
+    ...(reviewer ? { reviewedBy: reviewer, reviewedAt: now } : {}),
+    ...(note ? { note } : {}),
+  };
+}
 const updatedEntry: EditorialStatusEntry = {
   guideId: guide.id,
   contentType: parse.record.contentType,
@@ -344,12 +408,7 @@ const updatedEntry: EditorialStatusEntry = {
   stage: targetStatus,
   promotedAt: now,
   history: [...(existingEntry?.history ?? []), ...(note ? [{ stage: targetStatus, at: now, note }] : [{ stage: targetStatus, at: now }])],
-  review: {
-    editorialPass: true,
-    ...(reviewer ?? existingEntry?.review.reviewedBy ? { reviewedBy: reviewer ?? existingEntry?.review.reviewedBy } : {}),
-    reviewedAt: now,
-    ...(note ?? existingEntry?.review.note ? { note: note ?? existingEntry?.review.note } : {}),
-  },
+  review: reviewForTransition(),
   ...(canonicalBacklink ? { canonicalBacklink } : {}),
 };
 
