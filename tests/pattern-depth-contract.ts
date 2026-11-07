@@ -29,14 +29,17 @@ function assert(condition: unknown, message: string) {
 
 const MIN_RELATIONSHIP_SENTENCES = 3;
 const REQUIRED_RELATIONSHIP_CONTEXTS = ['dating', 'partnership', 'friendships', 'parenting', 'work', 'conflict', 'receiving'];
-// Corpus shape pin: 16 as of the authorized People-Pleaser addition to
-// PATTERNS_DATA (2026-10-12) — it carries approved Batch-1 witty/brutal copy,
-// pairings, quiz phrases, and two dedicated passing import/differentiation
-// tests. People-Pleaser's DEEP sections (nervous-system profile, six lenses,
-// roadmap, relationship lenses, body maps) are genuinely absent from every
-// authoritative source; that content gap stays failing below by design and is
-// tracked in docs/pattern-content-gap-report.md — never waived here.
-const EXPECTED_PATTERN_COUNT = 16;
+// Corpus shape pin: 17 as of the authorized Chronic Liar classic addition —
+// the needs-review long-form classic entry briefed from the attached
+// editorial markdown (guides kept as separate destinations; publication and
+// ledger untouched). Prior pin was 16 as of the People-Pleaser addition
+// (2026-10-12). The Chronic Liar's DEEP sections (nervous-system profile,
+// wisdom perspectives, body maps, dating/parenting/conflict/receiving
+// lenses) are genuinely absent from the source — the source file itself
+// records those omissions as deliberate — so that content gap stays failing
+// below by design, same precedent as the People-Pleaser gaps tracked in
+// docs/pattern-content-gap-report.md — never waived here.
+const EXPECTED_PATTERN_COUNT = 17;
 const PERSPECTIVE_IDS = ['buddhism', 'stoicism', 'somatic', 'chakra', 'symbolic', 'mythology'];
 
 const sentences = (text: string): number =>

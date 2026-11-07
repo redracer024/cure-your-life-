@@ -98,7 +98,7 @@ console.log('2. canonical identity and multi-family deduplication');
   assert('2.3 appears in both family filters without duplication', byFawn.some((pattern) => pattern.id === 'self-abandoner') && byIdentity.some((pattern) => pattern.id === 'self-abandoner'));
   assert('2.4 canonical count does not grow with family membership', PATTERN_DYNAMICS_CATALOG.patterns.length === new Set(PATTERN_DYNAMICS_CATALOG.patterns.map((pattern) => pattern.id)).size);
   assert('2.5 slug lookup agrees with id lookup', getPatternBySlug('self-abandoner')?.id === 'self-abandoner');
-  assert('2.6 legacy dictionary link resolves where declared', (selfAbandoner?.legacyPatternId === undefined) && getPatternById('avoider')?.legacyPatternId === 'avoidant-one' && KNOWN_LEGACY_PATTERN_IDS.has('avoidant-one'));
+  assert('2.6 legacy dictionary link resolves where declared', selfAbandoner?.legacyPatternId === 'self-abandoner' && getPatternById('avoider')?.legacyPatternId === 'avoidant-one' && KNOWN_LEGACY_PATTERN_IDS.has('avoidant-one'));
   assert('2.7 dimensions populated where meaningful, optional elsewhere', PATTERN_DYNAMICS_CATALOG.patterns.every((pattern) => pattern.directions.length > 0 && pattern.expressions.length > 0));
   assert('2.8 not every pattern carries an animal', PATTERN_DYNAMICS_CATALOG.patterns.some((pattern) => pattern.animals.length === 0) && PATTERN_DYNAMICS_CATALOG.patterns.some((pattern) => pattern.animals.length > 0));
   const animal = getAnimalById('animal-chameleon');

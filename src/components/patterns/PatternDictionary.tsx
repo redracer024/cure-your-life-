@@ -4,6 +4,8 @@ import { Sparkles, ChevronRight, Search } from 'lucide-react';
 import { PATTERNS_DATA } from '../../data/patterns';
 import type { PatternEntry } from '../../types/patterns';
 import { PatternDetailPanel } from './PatternDetailPanel';
+import { getLegacyMapping } from '../../lib/patterns/unifiedPatternSystem';
+import { getPatternById } from '../../lib/patterns/catalog';
 
 interface PatternDictionaryProps {
   onOpenQuiz: () => void;
@@ -134,7 +136,7 @@ export const PatternDictionary: React.FC<PatternDictionaryProps> = ({
             Pattern<span className="text-indigo-500"> Dictionary</span>
           </h1>
           <p className="text-sm text-slate-400 max-w-xl font-sans font-light leading-7">
-            7 core patterns. 19 sub-patterns. Each one a learned survival strategy your body still carries.
+            The classic Dictionary view of the unified pattern system — same canonical patterns as Pattern Dynamics, genres, and the Handbook Library. Where a card names its canonical twin, one tap opens the single pattern page.
           </p>
         </div>
 
@@ -254,6 +256,16 @@ export const PatternDictionary: React.FC<PatternDictionaryProps> = ({
                         </span>
                       ))}
                     </div>
+                    {(() => {
+                      const mapping = getLegacyMapping(pattern.id);
+                      const canonical = mapping?.canonicalId ? getPatternById(mapping.canonicalId) : null;
+                      if (!mapping) return null;
+                      return (
+                        <p className="text-[10px] font-mono text-slate-500">
+                          {canonical ? `Unified pattern → ${canonical.title} (${mapping.relation})` : `Distinct classic entry — no canonical equivalent (${mapping.relation})`}
+                        </p>
+                      );
+                    })()}
                   </div>
                   <div className="w-7 h-7 rounded-full flex items-center justify-center bg-white/5 border border-white/5 text-slate-500 group-hover:text-white group-hover:bg-white/10 group-hover:border-white/10 transition-all shrink-0 mt-1">
                     <ChevronRight className="w-3.5 h-3.5" />

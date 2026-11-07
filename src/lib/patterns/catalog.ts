@@ -43,8 +43,22 @@ export const PATTERN_DYNAMICS_CATALOG: PatternDynamicsCatalog = {
 /** Known practice ids for reference validation (published library only). */
 export const KNOWN_PRACTICE_IDS: ReadonlySet<string> = new Set(PRACTICE_LIBRARY.map((practice) => practice.id));
 
-/** Legacy rich-pattern ids from the classic Pattern Dictionary. */
-export const KNOWN_LEGACY_PATTERN_IDS: ReadonlySet<string> = new Set(PATTERNS_DATA.map((pattern) => pattern.id));
+/**
+ * Classic ids with authored records that are intentionally bundle-gated
+ * (needs-review DEV previews, registered in src/data/patterns behind the
+ * DEV guard). They are known link targets in every build, so a canonical
+ * self-link validates in production too; rendering guards (hasLegacyEntry)
+ * keep an unregistered entry from producing a dead crosslink where the
+ * preview prose is excluded. Remove an id here when its preview graduates
+ * into the shipped registry.
+ */
+export const PREVIEW_LEGACY_PATTERN_IDS: ReadonlySet<string> = new Set(['self-abandoner']);
+
+/** Legacy rich-pattern ids from the classic Pattern Dictionary, plus previews. */
+export const KNOWN_LEGACY_PATTERN_IDS: ReadonlySet<string> = new Set([
+  ...PATTERNS_DATA.map((pattern) => pattern.id),
+  ...PREVIEW_LEGACY_PATTERN_IDS,
+]);
 
 /**
  * Canonical ids that also exist in the classic Pattern Dictionary but are
@@ -107,6 +121,17 @@ export function getBrutalGuideBySlug(slug: string): BrutalGuide | null {
 
 export function getRecoveryGuideBySlug(slug: string): RecoveryGuide | null {
   return PATTERN_DYNAMICS_CATALOG.recoveryGuides.find((guide) => guide.slug === slug) ?? null;
+}
+
+/**
+ * True for the SHORT architecture fixtures (`version: 'seed-N'`) that prove
+ * the pairing architecture. Seeds are honest demo content, not complete
+ * handbooks: every surface that names a guide's completeness must branch on
+ * this, because `published` alone cannot distinguish a fixture from a
+ * fully reviewed manuscript.
+ */
+export function isSeedFixtureGuide(guide: { version?: unknown } | null | undefined): boolean {
+  return !!guide && typeof guide.version === 'string' && guide.version.startsWith('seed-');
 }
 
 export function getAnimalById(id: string): PatternAnimal | null {

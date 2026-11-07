@@ -1129,6 +1129,9 @@ export const SEED_PATTERN_DEFINITIONS: PatternDefinition[] = [
     expressions: ['behavioral', 'relational', 'cognitive'],
     themes: ['control', 'communication', 'self-worth'],
     animals: ['echo-parrot'],
+    // Same concept, same name in both registries (never merged): the classic
+    // chronic-liar entry is this record's rich authored source.
+    legacyPatternId: 'chronic-liar',
     observed: {
       looksLike: [
         'Changing details depending on the audience',
@@ -1186,6 +1189,11 @@ export const SEED_PATTERN_DEFINITIONS: PatternDefinition[] = [
     expressions: ['internal', 'relational'],
     themes: ['self-worth', 'approval'],
     animals: ['animal-chameleon'],
+    // Same concept, same name in both registries (never merged): the classic
+    // self-abandoner entry is this record's rich authored source. The classic
+    // record is a needs-review DEV preview — it never ships to production —
+    // while this canonical seed stays published on the seed handbook pair.
+    legacyPatternId: 'self-abandoner',
     brutalGuideId: 'brutal-self-abandoner',
     recoveryGuideId: 'recovery-self-abandoner',
     observed: {
