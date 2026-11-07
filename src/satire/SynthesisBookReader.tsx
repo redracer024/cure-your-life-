@@ -919,17 +919,17 @@ export function recoveryFooterNote(title: string): string {
  * published-first, then draft. Both hooks run unconditionally and the config
  * picks the result. */
 function useReaderBook(config: HandbookReaderConfig) {
+  // The Martyr pair resolves only in development: the id comparison below
+  // folds away in production, so the unpublished guide id never ships.
+  const isDevMartyr =
+    import.meta.env.DEV && config.contentType === 'brutal-guide' && config.guideId === MARTYR_SATIRE_CONFIG.guideId;
   const martyr = useSatireBook();
-  const generic = useLibraryBook(
-    config.contentType,
-    config.guideId,
-    !(config.contentType === 'brutal-guide' && config.guideId === MARTYR_SATIRE_CONFIG.guideId),
-  );
-  if (config.contentType === 'brutal-guide' && config.guideId === MARTYR_SATIRE_CONFIG.guideId) return martyr;
+  const generic = useLibraryBook(config.contentType, config.guideId, !isDevMartyr);
+  if (isDevMartyr) return martyr;
   return generic;
 }
 
-export function SynthesisBookReader({ config = MARTYR_SATIRE_CONFIG }: { config?: HandbookReaderConfig } = {}) {
+export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }) {
   const state = useReaderBook(config);
   const book: Book | null = state.status === 'ready' ? state.book : null;
   const chapters = useMemo(() => book?.chapters ?? [], [book]);

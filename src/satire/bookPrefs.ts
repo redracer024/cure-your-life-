@@ -61,7 +61,9 @@ export function placeKeyForGuide(guideId: string): string {
  * other handbook get their own prefs and place, so reading positions are
  * independent per book. */
 export function storageScopeForGuide(guideId: string): BookStorageScope {
-  if (guideId === 'brutal-martyr-ledger') return {};
+  // Development-only key continuity for the approved second edition. The
+  // comparison folds away in production so the unpublished id never ships.
+  if (import.meta.env.DEV && guideId === 'brutal-martyr-ledger') return {};
   const safe = guideId.replace(/[^a-z0-9-]/gi, '-').toLowerCase();
   return {
     prefsKey: `bodysignal.book.prefs.${safe}.v1`,

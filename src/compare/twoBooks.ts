@@ -20,8 +20,8 @@ import { CHAPTER_PREFIX, type ManuscriptChapter, type ManuscriptSection } from '
 
 export type BookKind = 'satire' | 'recovery';
 
-export const SATIRE_ID = 'brutal-martyr-ledger';
-export const RECOVERY_ID = 'recovery-martyr-giving-without-a-receipt';
+const SATIRE_ID = 'brutal-martyr-ledger';
+const RECOVERY_ID = 'recovery-martyr-giving-without-a-receipt';
 
 export interface Book {
   kind: BookKind;
@@ -53,12 +53,6 @@ export type SingleBookState =
   | { status: 'ready'; book: Book }
   | { status: 'empty'; reason: string }
   | { status: 'error'; message: string };
-
-/** Editorial stage by guide id, as recorded by the promotion ledger. */
-const STAGE: Record<string, Book['stage']> = {
-  [SATIRE_ID]: 'approved',
-  [RECOVERY_ID]: 'needs-review',
-};
 
 function words(text: string): number {
   return text.split(/\s+/).filter(Boolean).length;
@@ -136,7 +130,7 @@ interface ParsedGuideLike {
  * two, not a special case. Shared by the comparison gallery, the Handbook
  * Library, and the Media Center so one manuscript never gets two paginations.
  */
-export function toBook(guide: ParsedGuideLike, kind: BookKind): Book {
+export function toBook(guide: ParsedGuideLike, kind: BookKind, stage: Book['stage'] = 'draft'): Book {
   const groups = buildGuideChapters(guide.sections, { title: guide.title, subtitle: guide.subtitle });
   const chapters = toChapters(groups, kind);
   const disclaimer = typeof guide.disclaimer === 'string' ? guide.disclaimer : null;
@@ -151,7 +145,7 @@ export function toBook(guide: ParsedGuideLike, kind: BookKind): Book {
         ? 'The satirical book · a story, not a softer wording'
         : 'The recovery book · direct guidance for the same pattern',
     mascotId: typeof guide.animalId === 'string' ? guide.animalId : null,
-    stage: STAGE[guide.id] ?? 'draft',
+    stage,
     disclaimer,
     chapters,
     /** Numbered chapters only: front matter and closing reflections are not chapters. */
@@ -193,8 +187,8 @@ export function preloadTwoBooks(): Promise<TwoBookState> {
         }
         return {
           status: 'ready',
-          satire: toBook(satireRecord.guide as unknown as ParsedGuideLike, 'satire'),
-          recovery: toBook(recoveryRecord.guide as unknown as ParsedGuideLike, 'recovery'),
+          satire: toBook(satireRecord.guide as unknown as ParsedGuideLike, 'satire', 'approved'),
+          recovery: toBook(recoveryRecord.guide as unknown as ParsedGuideLike, 'recovery', 'needs-review'),
         };
       } catch (caught) {
         return { status: 'error', message: caught instanceof Error ? caught.message : String(caught) };

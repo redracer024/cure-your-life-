@@ -66,10 +66,14 @@ export function LibraryExperience({
   }, [section, initialBookId, initialMediaId]);
 
   const navigateBar = (next: LibrarySection) => {
+    // Development-only showcase for the approved second edition: the branch
+    // folds away in production so the unpublished guide id never ships.
     if (next === 'martyr') {
-      setOpenMediaId(null);
-      setOpenBookId('brutal-martyr-ledger');
-      if (section !== 'library') onSelectSection('library');
+      if (import.meta.env.DEV) {
+        setOpenMediaId(null);
+        setOpenBookId('brutal-martyr-ledger');
+        if (section !== 'library') onSelectSection('library');
+      }
       return;
     }
     onSelectSection(next === 'media' ? 'mediaCenter' : 'library');

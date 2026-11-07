@@ -2,8 +2,7 @@ import { getCoreAilments } from '../../data';
 import { PATTERNS_DATA } from '../../data/patterns';
 import { ATTACHMENT_AUTHORED_MODULES, ATTACHMENT_SECTIONS } from '../../data/attachment';
 import { PRACTICE_LIBRARY } from '../practices/library/index';
-import { buildPatternDynamicsSearchIndex, getPatternById } from '../patterns/catalog';
-import { LEGACY_TO_CANONICAL } from '../patterns/unifiedPatternSystem';
+import { buildPatternDynamicsSearchIndex } from '../patterns/catalog';
 import { buildRelationshipDynamicSearchIndex } from '../relationshipDynamics/search';
 import { buildSafetyConstructSearchIndex } from '../safetyConstructs/search';
 import type { TabType } from '../../hooks/useDictionaryNavigation';
@@ -37,17 +36,7 @@ const tools: UnifiedSearchResult[] = [
 function words(value: string): string[] { return value.toLowerCase().trim().split(/\s+/).filter(Boolean); }
 function buildIndex(): UnifiedSearchResult[] {
   const medical = getCoreAilments().map((item) => ({ id: `medical:${item.id}`, type: 'medical' as const, title: item.name, subtitle: item.category, keywords: [item.id, item.category, ...(item.tags ?? []), item.physiologicalDescription ?? '', item.emotionalRoot ?? ''], destination: { tab: 'dictionary' as const, id: item.id }, priority: 0 }));
-  // Unified identity: legacy Dictionary entries with a canonical equivalent
-  // resolve to the ONE canonical pattern page; entries without an equivalent
-  // keep their legacy Dictionary destination. No duplicate definitions.
-  const patterns = PATTERNS_DATA.map((item) => {
-    const mapped = LEGACY_TO_CANONICAL.get(item.id)?.canonicalId;
-    const canonical = mapped ? getPatternById(mapped) : undefined;
-    if (canonical && canonical.published) {
-      return { id: `pattern:${item.id}`, type: 'pattern-dynamics' as const, title: item.name, subtitle: `Classic view → ${canonical.title}`, keywords: [item.id, item.coreBelief, item.relationshipPattern, ...item.emotionalSignature, canonical.title, canonical.id], destination: { tab: 'patternDynamics' as const, id: canonical.slug }, priority: 2 };
-    }
-    return { id: `pattern:${item.id}`, type: 'pattern' as const, title: item.name, subtitle: item.shortDescription, keywords: [item.id, item.coreBelief, item.relationshipPattern, ...item.emotionalSignature], destination: { tab: 'patterns' as const, id: item.id }, priority: 0 };
-  });
+  const patterns = PATTERNS_DATA.map((item) => ({ id: `pattern:${item.id}`, type: 'pattern' as const, title: item.name, subtitle: item.shortDescription, keywords: [item.id, item.coreBelief, item.relationshipPattern, ...item.emotionalSignature], destination: { tab: 'patterns' as const, id: item.id }, priority: 0 }));
   const attachment = ATTACHMENT_AUTHORED_MODULES.map((item) => ({ id: `attachment:${item.id}`, type: 'attachment' as const, title: item.title, subtitle: item.body[0], keywords: [item.id, item.title, item.summary, ...item.body, ...item.subsections.map((section) => section.title)], destination: { tab: 'attachment' as const, id: item.sectionId }, priority: 0 }));
   const sections = ATTACHMENT_SECTIONS.filter((item) => !ATTACHMENT_AUTHORED_MODULES.some((module) => module.sectionId === item.id)).map((item) => ({ id: `attachment-section:${item.id}`, type: 'attachment' as const, title: item.label, subtitle: item.blurb, keywords: [item.id, item.group, item.blurb], destination: { tab: 'attachment' as const, id: item.id }, priority: 0 }));
   // Pattern Dynamics: published canonical patterns, aliases, families, and

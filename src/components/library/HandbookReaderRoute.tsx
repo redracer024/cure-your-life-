@@ -41,7 +41,9 @@ function configForEntry(
     { href: '/library', label: 'Handbook Library', onOpen: () => nav.onNavigateBar('library') },
     { href: '/library/media', label: 'Media Center', onOpen: () => nav.onNavigateBar('media') },
   ];
-  if (entry.guideId === MARTYR_SATIRE_CONFIG.guideId) {
+  // Development-only showcase for the approved second edition: the branch
+  // folds away in production so the unpublished guide id never ships.
+  if (import.meta.env.DEV && entry.guideId === MARTYR_SATIRE_CONFIG.guideId) {
     return {
       ...MARTYR_SATIRE_CONFIG,
       backHref: '/library',

@@ -13,7 +13,9 @@ export type LibrarySection = 'library' | 'media' | 'martyr' | 'book';
 const LINKS: { id: LibrarySection; label: string }[] = [
   { id: 'library', label: 'Handbook Library' },
   { id: 'media', label: 'Media Center' },
-  { id: 'martyr', label: 'Martyr reader' },
+  // Development-only showcase for the approved second edition. The entry is
+  // eliminated in production so the room never offers an unpublished book.
+  ...(import.meta.env.DEV ? [{ id: 'martyr', label: 'Martyr reader' } as const] : []),
 ];
 
 export function LibraryBar({ current, onNavigate }: { current: LibrarySection; onNavigate: (section: LibrarySection) => void }) {

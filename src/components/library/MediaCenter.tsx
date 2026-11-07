@@ -103,7 +103,9 @@ export function MediaCenter({ onOpenBook, onOpenMedia, onOpenPattern: _onOpenPat
     loadHandbookCatalog().then(({ entries: next }) => {
       if (!live) return;
       setEntries(next);
-      const martyr = next.find((entry) => entry.guideId === 'brutal-martyr-ledger');
+      // Development-only films for the approved second edition: the lookup
+      // folds away in production so the unpublished guide id never ships.
+      const martyr = import.meta.env.DEV ? next.find((entry) => entry.guideId === 'brutal-martyr-ledger') : undefined;
       setItems(allMediaItems(martyr ? martyrFilmItems(martyr.book) : []));
     });
     return () => {
