@@ -94,20 +94,44 @@ test('switching modes returns to the paragraph each mode was left at', async ({ 
   expect(Math.abs(restoredRecovery - recoveryPosition), `recovery saved ${recoveryPosition} restored ${restoredRecovery}`).toBeLessThan(40);
 });
 
-test('the epistemic voice is one line per guide, never a caption under every section', async ({ page }) => {
+test('the epistemic voice is captioned per section in the brutal guide', async ({ page }) => {
   await openPublishedBrutalGuide(page);
 
   const reader = page.locator('main');
-  await expect(reader.getByText('Satirical interpretation', { exact: true })).toHaveCount(1);
-  // No section card ends with a voice caption.
-  const trailingVoiceCaptions = await page.evaluate(() =>
-    [...document.querySelectorAll('section[id^="guide-section-"]')]
-      .filter((section) => {
-        const last = section.lastElementChild;
-        return last !== null && /^(satirical interpretation|recovery narrative|bodysignal reflection lens)$/i.test((last.textContent ?? '').trim());
-      }).length,
-  );
-  expect(trailingVoiceCaptions).toBe(0);
+  // Reviewed mixed voices: every section wears exactly one of the four
+  // allowed voices at the point of reading (grounding never scans as
+  // explanation), while the header keeps the aggregate voice line.
+  const voiceReport = await page.evaluate(() => {
+    const allowed = new Set([
+      'satirical-interpretation',
+      'bodysignal-reflection-lens',
+      'observed-behavior',
+      'possible-function',
+    ]);
+    const sections = [...document.querySelectorAll('section[id^="guide-section-"]')];
+    const perSection = sections.map(
+      (section) => section.querySelectorAll(':scope [data-voice]').length,
+    );
+    const voices = [...document.querySelectorAll('[data-voice]')].map((el) =>
+      el.getAttribute('data-voice'),
+    );
+    return {
+      sectionCount: sections.length,
+      perSection,
+      voices,
+      allAllowed: voices.every((voice) => voice !== null && allowed.has(voice)),
+    };
+  });
+  expect(voiceReport.sectionCount).toBeGreaterThan(1);
+  expect(
+    voiceReport.perSection,
+    'every section carries exactly one voice caption',
+  ).toEqual(new Array(voiceReport.sectionCount).fill(1));
+  expect(voiceReport.allAllowed).toBe(true);
+  expect(
+    voiceReport.voices,
+    'the satirical voice is still present among the captions',
+  ).toContain('satirical-interpretation');
 
   await switchMode(page, 'Recovery');
   await expect(reader.getByText('Recovery narrative', { exact: true })).toHaveCount(1);

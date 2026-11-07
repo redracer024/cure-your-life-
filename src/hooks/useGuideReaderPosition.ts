@@ -3,6 +3,7 @@ import {
   loadGuideReadingPosition,
   saveGuideReadingPosition,
   type GuideReaderMode,
+  type GuideReadingPosition,
 } from '../lib/guideMode/readingPosition';
 import type { StorageOwner } from '../lib/storage/ownerScopedStorage';
 
@@ -99,13 +100,23 @@ export function useGuideReaderPosition({
   const ownerRef = useRef<StorageOwner | null>(owner);
   ownerRef.current = owner;
   const sectionKey = sectionIds.join('|');
+  // A scroll that landed while the section list was still empty (slow draft
+  // parse on a cold start). The effect re-run with sections present commits
+  // it instead of dropping the position, so a fast reader's place survives.
+  const stashedWhileSectionless = useRef(false);
 
   useEffect(() => {
     if (!enabled || !guideKey) return;
     if (restored.current) return;
 
     const saved = resume ? loadGuideReadingPosition(owner, mode, guideKey) : null;
-    const target = saved ?? (fallbackSectionId ? { sectionId: fallbackSectionId, offsetRatio: 0 } : null);
+    // The mapped-section fallback is never persisted, so its timestamp is
+    // irrelevant — only sectionId/ratio are read from it.
+    const target: GuideReadingPosition | null =
+      saved ??
+      (fallbackSectionId
+        ? { sectionId: fallbackSectionId, offsetRatio: 0, updatedAt: new Date().toISOString() }
+        : null);
     if (!target) {
       // A fresh open starts at the top. The reader's scroll container can keep
       // the previous screen's offset when it is reused, so say it explicitly.
@@ -127,18 +138,39 @@ export function useGuideReaderPosition({
     // Synchronous: React runs this after the sections are committed, and a
     // deferred frame could land after the person already started scrolling.
     const container = scrollContainerFor(element);
-    const top = topInContainer(element, container) + target.offsetRatio * element.getBoundingClientRect().height;
-    setScrollTop(container, top);
+    const anchorTop = topInContainer(element, container);
+    // When the layout has not moved since the save, the exact offset restores
+    // pixel-perfectly — including header-zone positions, where re-deriving
+    // from the (clamped) ratio would shift by any content added above the
+    // sections since. A moved layout falls back to the ratio as before.
+    const savedAbsoluteTop = target.absoluteTop ?? null;
+    const savedAnchorTop = target.anchorTop ?? null;
+    if (
+      savedAbsoluteTop !== null &&
+      savedAnchorTop !== null &&
+      Math.abs(anchorTop - savedAnchorTop) <= 2
+    ) {
+      setScrollTop(container, savedAbsoluteTop);
+    } else {
+      const top = anchorTop + target.offsetRatio * element.getBoundingClientRect().height;
+      setScrollTop(container, top);
+    }
     restored.current = true;
   }, [enabled, guideKey, mode, resume, fallbackSectionId, owner, sectionKey]);
 
+  // A new reader session (mode or guide changed) clears any owed save.
+  useEffect(() => {
+    stashedWhileSectionless.current = false;
+  }, [guideKey, mode]);
+
   useEffect(() => {
     flushPendingPositions(owner);
-    if (!enabled || !guideKey || sectionKey.length === 0) return;
-    const first = document.getElementById(`guide-section-${sectionIds[0]}`);
-    if (!first) return;
+    if (!enabled || !guideKey) return;
+    const first = sectionIds.length > 0 ? document.getElementById(`guide-section-${sectionIds[0]}`) : null;
+    const main = !first ? document.querySelector('main') : null;
+    if (!first && !(main instanceof HTMLElement)) return;
 
-    const container = scrollContainerFor(first);
+    const container = first ? scrollContainerFor(first) : (main as HTMLElement);
     const doc = document.scrollingElement ?? document.documentElement;
     const scrollTarget: HTMLElement | Window = container === doc ? window : (container as HTMLElement);
     let timer = 0;
@@ -147,8 +179,12 @@ export function useGuideReaderPosition({
     const viewport = () => (container === doc ? window.innerHeight : (container as HTMLElement).clientHeight);
 
     const commit = () => {
-      if (!restored.current) return;
       const ids = sectionIds;
+      if (ids.length === 0) {
+        stashedWhileSectionless.current = true;
+        return;
+      }
+      if (!restored.current) return;
       // Resolve the section from the REAL scroll offset, not from the
       // IntersectionObserver: the observer lags a programmatic jump (chapter
       // link, restored position), and a stale id made the saved ratio relative
@@ -170,12 +206,15 @@ export function useGuideReaderPosition({
         chosenId = ids[0] ?? '';
       }
       const height = chosen.getBoundingClientRect().height || 1;
-      const ratio = (scrollTop() - topInContainer(chosen, container)) / height;
+      const anchorTop = topInContainer(chosen, container);
+      const ratio = (scrollTop() - anchorTop) / height;
       const position = {
         sectionId: chosenId,
         // Negative is legal: the reader can stop above the first section, in
         // the guide header. Clamping that to 0 would restore them past it.
         offsetRatio: Math.min(1, Math.max(-1, ratio)),
+        absoluteTop: scrollTop(),
+        anchorTop,
         updatedAt: new Date().toISOString(),
       };
       const currentOwner = ownerRef.current;
@@ -194,6 +233,11 @@ export function useGuideReaderPosition({
 
     scrollTarget.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('pagehide', commit);
+    // A scroll that landed while sectionless now has something to anchor to.
+    if (stashedWhileSectionless.current && sectionIds.length > 0) {
+      stashedWhileSectionless.current = false;
+      commit();
+    }
     return () => {
       window.clearTimeout(timer);
       scrollTarget.removeEventListener('scroll', onScroll);

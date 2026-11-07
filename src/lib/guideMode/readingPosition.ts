@@ -40,6 +40,15 @@ export interface GuideReadingPosition {
    * section's top.
    */
   offsetRatio: number;
+  /**
+   * Exact scroll offset (container-relative px) at save time, with the anchor
+   * section's own offset beside it. When the layout has not moved since the
+   * save, restore uses the exact offset instead of re-deriving it from the
+   * ratio — so header-zone positions (negative ratios) survive new content
+   * above the sections instead of shifting by its height.
+   */
+  absoluteTop?: number;
+  anchorTop?: number;
   updatedAt: string;
 }
 
@@ -96,9 +105,18 @@ function normalizePosition(value: unknown): GuideReadingPosition | null {
   if (typeof value.sectionId !== 'string' || value.sectionId.trim().length === 0) return null;
   if (typeof value.offsetRatio !== 'number' || !Number.isFinite(value.offsetRatio)) return null;
   if (typeof value.updatedAt !== 'string' || !Number.isFinite(Date.parse(value.updatedAt))) return null;
+  const absoluteTop =
+    typeof value.absoluteTop === 'number' && Number.isFinite(value.absoluteTop) && value.absoluteTop >= 0
+      ? value.absoluteTop
+      : undefined;
+  const anchorTop =
+    typeof value.anchorTop === 'number' && Number.isFinite(value.anchorTop) && value.anchorTop >= 0
+      ? value.anchorTop
+      : undefined;
   return {
     sectionId: value.sectionId.trim().slice(0, 120),
     offsetRatio: Math.min(1, Math.max(-1, value.offsetRatio)),
+    ...(absoluteTop !== undefined && anchorTop !== undefined ? { absoluteTop, anchorTop } : {}),
     updatedAt: value.updatedAt,
   };
 }
