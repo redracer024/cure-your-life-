@@ -127,8 +127,19 @@ export function BrutalGuideReader({ slug, onBack, onOpenRecovery, onOpenPattern,
     : null;
   const recovery = guide.published ? publishedRecovery : draftRecovery ?? publishedRecovery;
   const pivot = linkPatternId ? getGuidePivot(linkPatternId) : null;
-  // One voice line per guide, in the header — not a caption repeated under
-  // every section, which turned a long handbook into a stack of labels.
+  // Per-section voice captions: each section names its voice at the point of
+  // reading. Observed behavior (sky) and possible function (violet) are
+  // deliberately far apart so grounding never scans as explanation.
+  // Satire stays amber to match the guide frame; reflection stays emerald.
+  // The header keeps the aggregate voice line for the guide as a whole.
+  const SECTION_VOICE_STYLES: Record<string, string> = {
+    'satirical-interpretation': 'border-amber-300/40 bg-amber-300/10 text-amber-200',
+    'observed-behavior': 'border-sky-300/40 bg-sky-300/10 text-sky-200',
+    'possible-function': 'border-violet-300/40 bg-violet-300/10 text-violet-200',
+    'bodysignal-reflection-lens': 'border-emerald-300/40 bg-emerald-300/10 text-emerald-200',
+  };
+  // One voice line per guide, in the header — the aggregate, not a substitute
+  // for the per-section captions above.
   const guideVoiceLine = Array.from(
     new Set(
       guide.sections
@@ -287,6 +298,9 @@ export function BrutalGuideReader({ slug, onBack, onOpenRecovery, onOpenPattern,
                 className="space-y-2 rounded-2xl border border-white/10 bg-black/25 p-5 focus-visible:outline-none"
               >
                 <SubHeading id={`brutal-${section.id}-heading`} className={section.level === 3 ? 'text-base font-bold text-slate-100' : 'text-lg font-bold text-white'}>{section.heading}</SubHeading>
+                {section.epistemicLabel && EPISTEMIC_LABEL_LABELS[section.epistemicLabel] && (
+                  <p data-voice={section.epistemicLabel} className={`inline-flex w-fit items-center rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest ${SECTION_VOICE_STYLES[section.epistemicLabel] ?? 'border-white/15 bg-white/5 text-slate-400'}`}>{EPISTEMIC_LABEL_LABELS[section.epistemicLabel]}</p>
+                )}
                 {rendered}
               </section>
             );

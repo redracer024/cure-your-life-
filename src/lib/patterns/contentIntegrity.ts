@@ -122,6 +122,35 @@ export function findSatireIntegrityIssues(brutalGuides: BrutalGuide[]): string[]
   return issues;
 }
 
+/**
+ * Section voices a Brutal Guide may carry. Satire is the manifest voice, but
+ * reviewed long-form handbooks interleave it with explicitly-labeled
+ * reflection chapters, observed-behavior grounding, and possible-function
+ * framing — each section must wear exactly one of these four voices. Any
+ * other label (or none) fails: an unlabeled or mislabeled section could read
+ * as fact, advice, or diagnosis inside a satire container.
+ */
+export const BRUTAL_SECTION_VOICES = [
+  'satirical-interpretation',
+  'bodysignal-reflection-lens',
+  'observed-behavior',
+  'possible-function',
+] as const;
+export type BrutalSectionVoice = (typeof BRUTAL_SECTION_VOICES)[number];
+
+export function findBrutalVoiceIssues(brutalGuides: BrutalGuide[]): string[] {
+  const issues: string[] = [];
+  const allowed = new Set<string>(BRUTAL_SECTION_VOICES);
+  for (const guide of brutalGuides) {
+    for (const section of guide.sections) {
+      if (!section.epistemicLabel || !allowed.has(section.epistemicLabel)) {
+        issues.push(`${guide.id} [${section.id}]: section voice must be one of ${BRUTAL_SECTION_VOICES.join(', ')} (got ${section.epistemicLabel ?? 'missing'})`);
+      }
+    }
+  }
+  return issues;
+}
+
 const PROHIBITED_RECOVERY_PHRASES = ['guaranteed healing', 'guaranteed recovery', 'complete cure', 'cured forever', 'you will be healed', 'never struggle again'];
 
 export function findRecoveryIntegrityIssues(recoveryGuides: RecoveryGuide[]): string[] {

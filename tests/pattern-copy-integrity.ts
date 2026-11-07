@@ -47,8 +47,9 @@ import {
 } from '../src/lib/patterns/catalog';
 import { parseHandbookFile, buildImportManifest, type HandbookImportContext } from '../src/lib/patterns/handbookImport';
 import { getEditorialStatus, parseEditorialStatusLedger } from '../src/lib/patterns/editorialPromotion';
-import { BRUTAL_GUIDE_DISCLAIMER, CLINICAL_OVERLAP_GENERIC_COPY } from '../src/lib/patterns/canonicalPattern';
+import { BRUTAL_GUIDE_DISCLAIMER, CLINICAL_OVERLAP_GENERIC_COPY, type BrutalGuide } from '../src/lib/patterns/canonicalPattern';
 import {
+  findBrutalVoiceIssues,
   findRecoveryIntegrityIssues,
   findSatireIntegrityIssues,
   scanCatalogForProhibitedClaims,
@@ -136,10 +137,10 @@ console.log('1. catalog is healthy and fully covered by the gate');
     'registered draft patterns are excluded from published accessors',
     draftPatterns.map((pattern) => pattern.id).join(', '),
   );
-  const draftGuideSlugs = ['look-what-i-did-for-you', 'brutal-martyr-ledger'];
+  const draftGuideSlugs = ['the-complete-morons-handbook-to-behavioral-martyrdom', 'brutal-martyr-ledger'];
   const searchIndex = buildPatternDynamicsSearchIndex();
   assert(
-    searchIndex.every((entry) => !draftGuideSlugs.some((slug) => entry.id.includes(slug) || entry.title.toLowerCase().includes('look what i did for you'))),
+    searchIndex.every((entry) => !draftGuideSlugs.some((slug) => entry.id.includes(slug) || entry.title.toLowerCase().includes('complete moron'))),
     'the unified search index never contains the unpublished draft guide or pattern',
   );
   assert(
@@ -209,10 +210,46 @@ console.log('4. satire stays satire: no leak into factual or clinical content');
 {
   const satireIssues = findSatireIntegrityIssues(catalog.brutalGuides);
   assert(satireIssues.length === 0, 'brutal guides pass satire-integrity rules (provenance, exact disclaimer, labeled sections)', satireIssues.join('; '));
-  assert(
-    catalog.brutalGuides.every((guide) => guide.sections.every((section) => section.epistemicLabel === 'satirical-interpretation')),
-    'every brutal-guide section carries the satirical-interpretation label',
-  );
+  // Mixed-voice rule (Echo review): a Brutal Guide must be satire at the
+  // guide level (provenance + exact disclaimer + at least one satirical
+  // section, enforced by findSatireIntegrityIssues above), while each section
+  // wears exactly one explicitly reviewed voice — satire, reflection,
+  // observed behavior, or possible function. Missing or foreign labels fail.
+  const brutalVoiceIssues = findBrutalVoiceIssues(catalog.brutalGuides);
+  assert(brutalVoiceIssues.length === 0, 'every brutal-guide section carries a reviewed voice label (satire, reflection, observed behavior, or possible function)', brutalVoiceIssues.slice(0, 8).join('; '));
+  {
+    // Synthetic regression: a correctly labeled mixed-voice guide passes;
+    // missing/invalid labels and a missing satire notice still fail.
+    const section = (id: string, epistemicLabel?: string) => ({ id, heading: id, epistemicLabel: epistemicLabel as 'satirical-interpretation' });
+    const base = {
+      id: 'brutal-synthetic',
+      slug: 'brutal-synthetic',
+      title: 'Synthetic',
+      patternIds: ['chronic-liar'],
+      sections: [
+        section('s1', 'satirical-interpretation'),
+        section('s2', 'bodysignal-reflection-lens'),
+        section('s3', 'observed-behavior'),
+        section('s4', 'possible-function'),
+      ],
+      disclaimer: BRUTAL_GUIDE_DISCLAIMER,
+      contentStatus: 'draft',
+      provenance: 'bodysignal-satire',
+      version: 'seed-1',
+      published: false,
+    } as unknown as BrutalGuide;
+    const clone = (patch: (guide: BrutalGuide) => void): BrutalGuide => {
+      const guide = JSON.parse(JSON.stringify(base)) as BrutalGuide;
+      patch(guide);
+      return guide;
+    };
+    assert(findBrutalVoiceIssues([base]).length === 0, 'mixed-voice guide with all four reviewed labels passes');
+    assert(findSatireIntegrityIssues([base]).length === 0, 'mixed-voice guide keeps its satire notice and satirical anchor');
+    assert(findBrutalVoiceIssues([clone((guide) => { delete (guide.sections[1] as { epistemicLabel?: string }).epistemicLabel; })]).length === 1, 'a section with a missing voice label fails');
+    assert(findBrutalVoiceIssues([clone((guide) => { (guide.sections[2] as { epistemicLabel: string }).epistemicLabel = 'clinical-overlap'; })]).length === 1, 'a section with a foreign voice label fails');
+    assert(findSatireIntegrityIssues([clone((guide) => { guide.sections = guide.sections.filter((s) => s.epistemicLabel !== 'satirical-interpretation'); })]).some((issue) => issue.includes('no section labeled satirical-interpretation')), 'a guide with no satirical section fails the satire-notice rule');
+    assert(findSatireIntegrityIssues([clone((guide) => { (guide as { disclaimer: string }).disclaimer = 'No satire here.'; })]).some((issue) => issue.includes('satire disclaimer missing or altered')), 'a guide with an altered disclaimer fails the satire-notice rule');
+  }
   assert(
     catalog.recoveryGuides.every((guide) => guide.sections.every((section) => section.epistemicLabel !== 'satirical-interpretation')),
     'no recovery-guide section is labeled satirical',
@@ -329,7 +366,7 @@ console.log('6. unpublished import fixtures stay out of production copy');
 console.log('7. the REAL imported handbook is scanner-checked on the import path (drafts are never invisible to integrity)');
 {
   const NOW = '2026-01-01T00:00:00.000Z';
-  const realHandbookPath = join(process.cwd(), 'content-import/pattern-handbooks/look-what-i-did-for-you.md');
+  const realHandbookPath = join(process.cwd(), 'content-import/pattern-handbooks/the-complete-morons-handbook-to-behavioral-martyrdom.md');
   assert(existsSync(realHandbookPath), 'the real editorial handbook source exists');
   const importContext: HandbookImportContext = {
     knownPatternIds: new Set(catalog.patterns.map((pattern) => pattern.id)),
@@ -338,7 +375,7 @@ console.log('7. the REAL imported handbook is scanner-checked on the import path
     existingGuideIds: new Set([...catalog.brutalGuides, ...catalog.recoveryGuides].map((guide) => guide.id)),
     existingGuideSlugs: new Set([...catalog.brutalGuides, ...catalog.recoveryGuides].map((guide) => guide.slug)),
   };
-  const realResult = parseHandbookFile('look-what-i-did-for-you.md', readFileSync(realHandbookPath, 'utf8'), importContext, NOW);
+  const realResult = parseHandbookFile('the-complete-morons-handbook-to-behavioral-martyrdom.md', readFileSync(realHandbookPath, 'utf8'), importContext, NOW);
   const realGuideRecord = realResult.record?.guide;
   const realGuide = realGuideRecord && 'disclaimer' in realGuideRecord ? realGuideRecord : undefined;
   assert(realResult.status === 'valid' && realGuide !== undefined, 'the real handbook parses through the importer', realResult.errors.map((issue) => `${issue.code}: ${issue.detail}`).join('; '));
@@ -346,9 +383,9 @@ console.log('7. the REAL imported handbook is scanner-checked on the import path
     realGuide?.published === false && realGuide?.contentStatus === 'draft' && realGuide.editorialReviewRequired === true,
     'the real handbook record is draft + review-required + never published',
   );
-  assert(realGuide?.id === 'brutal-martyr-ledger' && realGuide.slug === 'look-what-i-did-for-you', 'the real handbook keeps its stable ids');
+  assert(realGuide?.id === 'brutal-martyr-ledger' && realGuide.slug === 'the-complete-morons-handbook-to-behavioral-martyrdom', 'the real handbook keeps its stable ids');
   assert(
-    !catalog.brutalGuides.some((guide) => guide.id === 'brutal-martyr-ledger') && !catalog.brutalGuides.some((guide) => guide.slug === 'look-what-i-did-for-you'),
+    !catalog.brutalGuides.some((guide) => guide.id === 'brutal-martyr-ledger') && !catalog.brutalGuides.some((guide) => guide.slug === 'the-complete-morons-handbook-to-behavioral-martyrdom'),
     'the real imported draft is not part of the published catalog',
   );
 
@@ -407,7 +444,7 @@ console.log('7a. editorial ledger truthfulness (source-controlled promotion stat
     assert(entry?.canonicalBacklink?.patternId === 'martyr' && entry?.canonicalBacklink?.guideId === 'brutal-martyr-ledger', 'the canonical backlink is recorded with exact IDs');
     assert(getPatternById('martyr')?.brutalGuideId === undefined, 'the RUNTIME pattern record carries no backlink while the guide is unpublished (no dead links)');
     assert(
-      entry !== null && entry.sourceFile === 'look-what-i-did-for-you.md' && existsSync(join(process.cwd(), 'content-import/pattern-handbooks', entry.sourceFile)),
+      entry !== null && entry.sourceFile === 'the-complete-morons-handbook-to-behavioral-martyrdom.md' && existsSync(join(process.cwd(), 'content-import/pattern-handbooks', entry.sourceFile)),
       'the ledger entry names its real source file and it exists',
     );
     // The ledger records stage, never publication: nothing in it may claim a
