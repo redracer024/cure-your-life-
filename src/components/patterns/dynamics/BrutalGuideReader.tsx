@@ -11,10 +11,11 @@ import { resolveToggleTarget, recordBrutalOrigin } from '../../../lib/guideLinks
 import { getGuidePivot, resolveLinkPatternId } from '../../../lib/guideLinks/registry';
 import { writeGuideSectionUrlState } from '../../../lib/guideMode/guideUrlState';
 import { isBrowserRuntime } from '../../../lib/env';
-import { getBrutalGuideBySlug, getPatternById, getPatternsForGuide, getRecoveryGuideForPattern } from '../../../lib/patterns/catalog';
+import { getBrutalGuideBySlug, getPatternById, getPatternsForGuide, getRecoveryGuideForPattern, isSeedFixtureGuide } from '../../../lib/patterns/catalog';
 import { EDITORIAL_STAGE_LABELS, resolveGuideDisplayStatus, REVIEW_PENDING_STAGES } from '../../../lib/patterns/editorialPromotion';
 import { getDraftBrutalGuideBySlug, getDraftRecoveryGuideForPattern } from '../../../lib/patterns/draftRegistry';
 import type { BrutalGuide, ContentBlock, RecoveryGuide } from '../../../lib/patterns/canonicalPattern';
+import { GuideTableBlock } from './GuideTableBlock';
 import { ACCOUNTABILITY_LINE, EPISTEMIC_LABEL_LABELS } from '../../../lib/patterns/taxonomy';
 
 interface BrutalGuideReaderProps {
@@ -146,6 +147,11 @@ export function BrutalGuideReader({ slug, onBack, onOpenRecovery, onOpenPattern,
         <p className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-amber-300"><Skull size={14} aria-hidden="true" /> Brutal guide · satirical recognition</p>
         <h1 className="text-3xl font-black uppercase text-white sm:text-4xl">{guide.title}</h1>
         {guide.subtitle && <p className="max-w-2xl text-sm text-slate-300">{guide.subtitle}</p>}
+        {isSeedFixtureGuide(guide) && (
+          <p role="note" className="rounded-xl border border-dashed border-white/20 bg-white/[0.03] p-4 text-sm leading-relaxed text-slate-300">
+            Demo fixture: this short sample proves the reading architecture. The full handbook manuscript exists and is working through editorial review — nothing here is the complete guide.
+          </p>
+        )}
         {guideVoiceLine && <p className="text-[10px] uppercase tracking-wider text-slate-500">{guideVoiceLine}</p>}
         <p role="note" aria-label="Satire notice" className="rounded-xl border border-amber-300/30 bg-amber-300/[0.05] p-4 text-sm font-semibold leading-relaxed text-amber-100">
           This is satire. It exaggerates a pattern on purpose so it is easier to recognize. It is not medical guidance, not a description of any person, and not advice to act this way.
@@ -258,6 +264,16 @@ export function BrutalGuideReader({ slug, onBack, onOpenRecovery, onOpenPattern,
                 return;
               }
               flushBulletRun();
+              // A table keeps its columns (the appendix comparison is the
+              // joke); every other block prints its text.
+              if (block.kind === 'table') {
+                rendered.push(
+                  <React.Fragment key={`table-${index}`}>
+                    <GuideTableBlock rows={block.rows} />
+                  </React.Fragment>,
+                );
+                return;
+              }
               rendered.push(<p key={`p-${index}`} className="text-sm leading-relaxed text-slate-300">{block.text}</p>);
             });
             flushBulletRun();

@@ -70,7 +70,19 @@ export function isValidSourceMaterialStatus(value: unknown): value is SourceMate
  * `bullets` fields remain the compact JSON/seed form (paragraphs first, then
  * bullets).
  */
-export type ContentBlock = { kind: 'paragraph'; text: string } | { kind: 'bullet'; text: string };
+/**
+ * One block of manuscript prose.
+ *
+ * `table` is a real table, not a paragraph that looks like one: the Martyr
+ * handbook's closing appendix is a three-column comparison, and its columns are
+ * the joke. `text` carries a plain serialization of the same cells (row by row,
+ * cells separated by ` · `) so every existing surface that prints `block.text`
+ * still prints every cell in order instead of dropping the block.
+ */
+export type ContentBlock =
+  | { kind: 'paragraph'; text: string }
+  | { kind: 'bullet'; text: string }
+  | { kind: 'table'; text: string; rows: string[][] };
 
 export interface ContentSections {
   /** Ordered sections; epistemic labels keep the voices apart. */
@@ -130,7 +142,13 @@ export function isSectionList(value: unknown, maxSections: number): value is Con
     const paragraphsOk = section.paragraphs === undefined || (Array.isArray(section.paragraphs) && section.paragraphs.every((p) => typeof p === 'string' && p.length > 0 && p.length <= 2000));
     const bulletsOk = section.bullets === undefined || (Array.isArray(section.bullets) && section.bullets.length <= 20 && section.bullets.every((b) => typeof b === 'string' && b.length > 0 && b.length <= 300));
     const blocksOk = section.blocks === undefined || (Array.isArray(section.blocks) && section.blocks.length <= 40 && section.blocks.every((block) => {
-      if (!isObject(block) || (block.kind !== 'paragraph' && block.kind !== 'bullet') || typeof block.text !== 'string' || block.text.length === 0) return false;
+      if (!isObject(block) || typeof block.text !== 'string' || block.text.length === 0) return false;
+      if (block.kind === 'table') {
+        if (block.text.length > 6000) return false;
+        if (!Array.isArray(block.rows) || block.rows.length === 0 || block.rows.length > 40) return false;
+        return block.rows.every((row) => Array.isArray(row) && row.length > 0 && row.length <= 6 && row.every((cell) => typeof cell === 'string' && cell.length > 0 && cell.length <= 300));
+      }
+      if (block.kind !== 'paragraph' && block.kind !== 'bullet') return false;
       return block.text.length <= (block.kind === 'paragraph' ? 2000 : 300);
     }));
     return paragraphsOk && bulletsOk && blocksOk && (section.paragraphs !== undefined || section.bullets !== undefined || section.blocks !== undefined);
@@ -321,10 +339,12 @@ export const BRUTAL_GUIDE_DISCLAIMER =
 
 /**
  * Section cap for Brutal Guides. Raised from 12 when the first real long-form
- * handbook ("Look What I Did For You", 43 headings incl. sub-headings) proved
- * the fixture-era cap was overbroad.
+ * handbook proved the fixture-era cap was overbroad, then raised again when the
+ * Martyr handbook's approved second edition arrived: 18 chapters, 41
+ * sub-headings and 2 appendices is 61 sections before the satire notice, and an
+ * approved manuscript is never cut down to fit a fixture-era limit.
  */
-export const MAX_BRUTAL_GUIDE_SECTIONS = 48;
+export const MAX_BRUTAL_GUIDE_SECTIONS = 72;
 /**
  * Long-form recovery handbooks run longer than the original seed-fixture era
  * allowed (12 sections cannot hold a 12-stage recovery arc + epilogue). Match

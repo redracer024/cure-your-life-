@@ -31,6 +31,8 @@ import { EDITORIAL_STAGE_LABELS, resolveGuideDisplayStatus, REVIEW_PENDING_STAGE
 import { isPatternSaved, savePattern, unsavePattern } from '../../../lib/patterns/savedPatternStorage';
 import { ACCOUNTABILITY_LINE, PATTERN_FAMILIES } from '../../../lib/patterns/taxonomy';
 import { getAdjacentLenses } from '../../../lib/patterns/lensChips';
+import { genresForPattern } from '../../../lib/patterns/genreBrowse';
+import { PatternMediaHub } from './PatternMediaHub';
 import { LensChip } from '../../common/LensChip';
 import { ConnectionChipRow } from '../../common/ConnectionChipRow';
 import { getPatternBodyLinkChips } from '../../../lib/connections/pageConnections';
@@ -71,9 +73,11 @@ interface PatternDynamicsDetailProps {
   preview?: boolean;
   /** Back-button label: family name when entered from a family, or a browse-all label. Preserves the entry context; never browser history. */
   backLabel?: string;
+  /** Opens the genre view for one of this pattern's handbook genres. */
+  onOpenGenre?: (genreId: string) => void;
 }
 
-export function PatternDynamicsDetail({ slug, onBack, onOpenPattern, onOpenBrutal, onOpenRecovery, onNavigate, preview = false, backLabel }: PatternDynamicsDetailProps) {
+export function PatternDynamicsDetail({ slug, onBack, onOpenPattern, onOpenBrutal, onOpenRecovery, onNavigate, preview = false, backLabel, onOpenGenre }: PatternDynamicsDetailProps) {
   const pattern = getPatternBySlug(slug);
   // §37: development shows ALL canonical records; production keeps the
   // published-only rule. preview=true is the explicit editorial preview path
@@ -155,16 +159,21 @@ export function PatternDynamicsDetail({ slug, onBack, onOpenPattern, onOpenBruta
     [legacyEntry],
   );
   const completeness = evaluatePatternCompleteness(pattern, { hasSourceAnimal: Boolean(sourceAnimal) });
-  const classicLabel = pattern.legacyPatternId ? 'Open classic pattern entry' : null;
+  // The crosslink requires the classic entry to actually be registered, not
+  // just linked: a needs-review DEV-preview classic (self-abandoner) leaves
+  // production with the honest no-classic empty states instead of a dead end.
+  const hasLegacyEntry = legacyEntry !== null;
+  const classicLabel = hasLegacyEntry ? 'Open classic pattern entry' : null;
   // The authored witty tone layer belongs to this pattern's classic record; it
   // renders inside the Witty tab rather than sending the reader elsewhere.
   const wittyProfile = legacyEntry?.wittyProfile ?? null;
   const openClassic = () => onNavigate('patterns');
 
-  // Where a previous/next jump should land: a guide tab the reader is already
-  // in wins; otherwise the explicitly chosen global mode; otherwise Understand.
+  // Where a previous/next jump should land: a guide or media tab the reader
+  // is already in wins; otherwise the explicitly chosen global mode;
+  // otherwise Understand.
   const tabForNavigation = (): PatternDetailTab => {
-    if (tab === 'brutal' || tab === 'recovery') return tab;
+    if (tab === 'brutal' || tab === 'recovery' || tab === 'media') return tab;
     if (isGuideModeExplicit()) return getGuideMode() === 'recovery' ? 'recovery' : 'brutal';
     return 'understand';
   };
@@ -245,6 +254,21 @@ export function PatternDynamicsDetail({ slug, onBack, onOpenPattern, onOpenBruta
             <span key={familyId} className="rounded-full border border-white/15 px-2.5 py-1 text-[10px] uppercase tracking-wider text-slate-300">{PATTERN_FAMILIES[familyId]?.label ?? familyId}</span>
           ))}
         </div>
+        {genresForPattern(pattern.id).length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-slate-500">Handbook genres:</span>
+            {genresForPattern(pattern.id).map((genre) => (
+              <button
+                key={genre.genreId}
+                type="button"
+                onClick={() => onOpenGenre?.(genre.genreId)}
+                className="min-h-9 rounded-full border border-indigo-300/25 px-2.5 py-1 text-[10px] uppercase tracking-wider text-indigo-200 hover:bg-indigo-300/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+              >
+                {genre.genreTitle}
+              </button>
+            ))}
+          </div>
+        )}
         <h1 className="text-3xl font-black uppercase text-white sm:text-4xl">{pattern.title}</h1>
         {pattern.description && <p className="max-w-2xl text-sm leading-relaxed text-slate-300">{pattern.description}</p>}
         {resolveGuideDisplayStatus({ published: pattern.published, contentStatus: pattern.status }).reviewPending && pattern.editorialReviewRequired && (
@@ -291,11 +315,11 @@ export function PatternDynamicsDetail({ slug, onBack, onOpenPattern, onOpenBruta
 
       <section role="tabpanel" aria-label={`${PATTERN_DETAIL_TABS.find((t) => t.id === tab)?.label ?? tab} section`}>
         {tab === 'understand' && <UnderstandTab pattern={pattern} classicCrosslinkLabel={classicLabel} onOpenClassic={openClassic} />}
-        {tab === 'witty' && <WittyTab witty={wittyProfile} hasClassic={Boolean(pattern.legacyPatternId)} onOpenClassic={openClassic} />}
+        {tab === 'witty' && <WittyTab witty={wittyProfile} hasClassic={hasLegacyEntry} onOpenClassic={openClassic} />}
         {tab === 'brutal' && (
           <BrutalTab
             brutal={brutal}
-            hasClassicBrutalTone={Boolean(pattern.legacyPatternId) && !brutal}
+            hasClassicBrutalTone={hasLegacyEntry && !brutal}
             onOpenBrutal={onOpenBrutal}
             onOpenClassic={openClassic}
           />
@@ -304,6 +328,19 @@ export function PatternDynamicsDetail({ slug, onBack, onOpenPattern, onOpenBruta
           <RecoveryTab recovery={recovery} practiceIds={pattern.relatedPracticeIds} onOpenRecovery={onOpenRecovery} onNavigatePractices={() => onNavigate('guidedPractices')} />
         )}
         {tab === 'practice' && <PracticeTab practiceIds={pattern.relatedPracticeIds} onNavigatePractices={() => onNavigate('guidedPractices')} />}
+        {tab === 'media' && (
+          <PatternMediaHub
+            pattern={pattern}
+            brutal={brutal}
+            recovery={recovery}
+            hasClassicBrutalTone={hasLegacyEntry && !brutal}
+            practiceIds={pattern.relatedPracticeIds}
+            onOpenBrutal={onOpenBrutal}
+            onOpenRecovery={onOpenRecovery}
+            onOpenClassic={openClassic}
+            onNavigatePractices={() => onNavigate('guidedPractices')}
+          />
+        )}
         {tab === 'related' && (
           <RelatedTab
             refs={relations}

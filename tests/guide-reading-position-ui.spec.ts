@@ -30,7 +30,7 @@ async function openPublishedBrutalGuide(page: Page) {
     .first()
     .click();
   await page.getByRole('tab', { name: 'Brutal' }).click();
-  await page.getByRole('button', { name: /Full Brutal Guide/ }).click();
+  await page.getByRole('button', { name: /Demo Brutal Guide/ }).click();
   await page.getByRole('button', { name: 'Got it — show the satire' }).click();
   await expect(page.getByRole('radio', { name: 'Brutal' })).toHaveAttribute('aria-checked', 'true');
 }

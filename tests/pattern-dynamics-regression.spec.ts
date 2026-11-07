@@ -94,10 +94,10 @@ async function openPatternDetail(page: Page, title: string) {
 const tabPanel = (page: Page, name: RegExp) => page.getByRole('tabpanel', { name });
 
 /** Brutal guide card on the pattern page's Brutal tab. */
-const brutalGuideCard = (page: Page) => page.getByRole('button', { name: /Full Brutal Guide · satire/ });
+const brutalGuideCard = (page: Page) => page.getByRole('button', { name: /Demo Brutal Guide · satire/ });
 
 /** Recovery guide card on the pattern page's Recovery tab. */
-const recoveryGuideCard = (page: Page) => page.getByRole('button', { name: /Recovery guide/ });
+const recoveryGuideCard = (page: Page) => page.getByRole('button', { name: /Demo recovery guide/ });
 
 test.beforeEach(async ({ page }) => {
   await bringAppUp(page);

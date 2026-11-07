@@ -217,6 +217,37 @@ function parseMarkdownSections(body: string): ParsedSections {
   };
 
   for (const line of lines) {
+    const trimmedLine = line.trim();
+    // A pipe table is content, not formatting: consecutive `| a | b |` lines
+    // become ONE table block carrying every cell, so a comparison table keeps
+    // its columns instead of collapsing into prose. A separator row
+    // (`|---|---|`) only states column widths, which the page decides.
+    if (/^\|.*\|$/.test(trimmedLine)) {
+      const target = current ? current : null;
+      if (!target) {
+        flushBufferInto(preambleBlocks, preambleBuffer);
+        preambleBlocks.push({ kind: 'paragraph', text: trimmedLine });
+        continue;
+      }
+      flushBufferInto(target.blocks, target.buffer);
+      const cells = (value: string) =>
+        value
+          .replace(/^\|/, '')
+          .replace(/\|$/, '')
+          .split('|')
+          .map((cell) => cell.trim());
+      const previous = target.blocks[target.blocks.length - 1];
+      const table = previous && previous.kind === 'table' ? previous : null;
+      if (/^\|[\s:|-]+\|$/.test(trimmedLine)) continue;
+      if (table) {
+        table.rows.push(cells(trimmedLine));
+        table.text = table.rows.map((row) => row.join(' · ')).join(' | ');
+      } else {
+        const rows = [cells(trimmedLine)];
+        target.blocks.push({ kind: 'table', rows, text: rows[0]?.join(' · ') ?? '' });
+      }
+      continue;
+    }
     const level3Match = /^###\s+(.+)$/.exec(line.trim());
     if (level3Match) {
       startSection(level3Match[1], 3);

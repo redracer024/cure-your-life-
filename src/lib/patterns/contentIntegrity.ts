@@ -4,7 +4,7 @@
 // diagnosis-from-pattern claims. It never rewrites content; reviewers decide.
 // Negated or disclaimer contexts are allowed to pass.
 
-import type { BrutalGuide, PatternDefinition, RecoveryGuide } from './canonicalPattern';
+import type { BrutalGuide, ContentSections, PatternDefinition, RecoveryGuide } from './canonicalPattern';
 
 export interface ProhibitedClaimHit {
   phrase: string;
@@ -79,7 +79,7 @@ export function scanTextForProhibitedClaims(text: string): ProhibitedClaimHit[] 
   return hits;
 }
 
-function scanSections(sections: { heading?: string; paragraphs?: string[]; bullets?: string[]; blocks?: { kind: 'paragraph' | 'bullet'; text: string }[] }[], hits: ProhibitedClaimHit[]): void {
+function scanSections(sections: ContentSections[], hits: ProhibitedClaimHit[]): void {
   sections.forEach((section, sectionIndex) => {
     for (const paragraph of section.paragraphs ?? []) scanText(paragraph, sectionIndex, hits);
     for (const bullet of section.bullets ?? []) scanText(bullet, sectionIndex, hits);

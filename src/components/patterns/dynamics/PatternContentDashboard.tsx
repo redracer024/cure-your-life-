@@ -22,13 +22,15 @@ import { resolveSourceAnimalForPattern } from '../../../lib/patterns/seed/source
 import { PATTERN_FAMILIES, PATTERN_FAMILY_IDS } from '../../../lib/patterns/taxonomy';
 import { AppBackButton } from '../../common/AppBackButton';
 import { HandbookProductionBoard } from './HandbookProductionBoard';
+import { EditorialProductionWorkspace } from './EditorialProductionWorkspace';
 import type { PatternContentStatus } from '../../../lib/patterns/canonicalPattern';
 
-type DashboardSection = 'completeness' | 'handbook';
+type DashboardSection = 'completeness' | 'handbook' | 'production';
 
 const SECTION_TABS: { id: DashboardSection; label: string }[] = [
   { id: 'completeness', label: 'Content completeness' },
   { id: 'handbook', label: 'Handbook production' },
+  { id: 'production', label: 'Production workspace' },
 ];
 
 type SortKey = 'least-complete' | 'most-complete' | 'alphabetical' | 'family' | 'source-status';
@@ -151,6 +153,8 @@ export function PatternContentDashboard({ onBack, onNavigate, onOpenPattern }: P
       </div>
 
       {section === 'handbook' && <HandbookProductionBoard />}
+
+      {section === 'production' && <EditorialProductionWorkspace onBack={onBack} onOpenPattern={onOpenPattern} />}
 
       {section === 'completeness' && (<>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">

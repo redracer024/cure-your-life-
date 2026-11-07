@@ -14,12 +14,16 @@ import {
   PATTERN_DYNAMICS_CATALOG,
   filterPublishedPatterns,
   getBrutalGuideBySlug,
+  getPatternById,
   getPatternBySlug,
   getRecoveryGuideBySlug,
   listPublishedBrutalGuides,
   suggestPatternsFromDiscovery,
   type DiscoveryAnswers,
 } from '../../../lib/patterns/catalog';
+import { BROWSE_GENRES, getBrowseGenre } from '../../../lib/patterns/genreBrowse';
+import { mediaForPattern } from '../../../data/patternMedia';
+import { GenreDetailView } from './GenreDetailView';
 import {
   rememberPatternNavContext,
   type PatternNavSourceType,
@@ -47,6 +51,7 @@ import {
 type DynamicsView =
   | { kind: 'library' }
   | { kind: 'family'; familyId: string }
+  | { kind: 'genre'; genreId: string }
   | { kind: 'browse' }
   | { kind: 'dashboard' }
   | { kind: 'pattern'; slug: string; preview?: boolean; fromFamily?: string; sourceType?: PatternNavSourceType }
@@ -57,6 +62,8 @@ interface PatternDynamicsProps {
   onNavigate: (tab: TabType) => void;
   initialSlug?: string | null;
   onConsumeInitialSlug?: () => void;
+  initialGenreId?: string | null;
+  onConsumeInitialGenreId?: () => void;
 }
 
 /**
@@ -68,7 +75,7 @@ function allLibraryPatterns(): PatternDefinition[] {
   return PATTERN_DYNAMICS_CATALOG.patterns;
 }
 
-export function PatternDynamics({ onNavigate, initialSlug, onConsumeInitialSlug }: PatternDynamicsProps) {
+export function PatternDynamics({ onNavigate, initialSlug, onConsumeInitialSlug, initialGenreId, onConsumeInitialGenreId }: PatternDynamicsProps) {
   const [view, setView] = useState<DynamicsView>({ kind: 'library' });
   // Stage label for the currently previewed draft guide, resolved from the
   // editorial ledger once the DEV-only draft load has completed.
@@ -94,6 +101,13 @@ export function PatternDynamics({ onNavigate, initialSlug, onConsumeInitialSlug 
     }
     onConsumeInitialSlug?.();
   }, [initialSlug, onConsumeInitialSlug]);
+
+  // Enter directly into a genre view (homepage genre cards, search doors).
+  useEffect(() => {
+    if (!initialGenreId) return;
+    if (getBrowseGenre(initialGenreId)) setView({ kind: 'genre', genreId: initialGenreId });
+    onConsumeInitialGenreId?.();
+  }, [initialGenreId, onConsumeInitialGenreId]);
 
   // ---- Guide view ⇄ URL (§14): deep link on load, back/forward after that.
   const applyingHistory = useRef(false);
@@ -188,6 +202,33 @@ export function PatternDynamics({ onNavigate, initialSlug, onConsumeInitialSlug 
       />
     );
   }
+  if (view.kind === 'genre') {
+    const genre = getBrowseGenre(view.genreId);
+    if (!genre) {
+      return (
+        <main className="mx-auto w-full max-w-3xl space-y-4 p-4 sm:p-6 md:p-10">
+          <p role="alert" className="rounded-2xl border border-red-300/30 bg-red-300/[0.05] p-4 text-sm text-red-200">Unknown genre. Back to the library to keep browsing.</p>
+          <button type="button" onClick={() => setView({ kind: 'library' })} className="min-h-11 rounded-xl border border-white/10 px-4 text-xs font-bold text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">Back to Pattern Dynamics</button>
+        </main>
+      );
+    }
+    // Neighbors walk the genre's own order (published-only in production),
+    // so ‹ Previous / Next › stays inside the genre the reader is browsing.
+    const visibleIds = genre.patternIds.filter((id) => {
+      const pattern = getPatternById(id);
+      return pattern && (import.meta.env.DEV || pattern.published);
+    });
+    return (
+      <GenreDetailView
+        genre={genre}
+        onBack={() => setView({ kind: 'library' })}
+        onOpenPattern={(slug) => {
+          rememberPatternNavContext({ sourceType: 'genre', orderedPatternIds: visibleIds, currentIndex: visibleIds.indexOf(getPatternBySlug(slug)?.id ?? '') });
+          setView({ kind: 'pattern', slug });
+        }}
+      />
+    );
+  }
   if (view.kind === 'dashboard') {
     // §17: editorial tooling — DEV-only mount. Production never reaches this
     // branch (the only entry point is a DEV-gated button below).
@@ -207,6 +248,7 @@ export function PatternDynamics({ onNavigate, initialSlug, onConsumeInitialSlug 
         backLabel={view.fromFamily ? PATTERN_FAMILIES[view.fromFamily as keyof typeof PATTERN_FAMILIES]?.label ?? 'Family' : 'Pattern Dynamics'}
         onBack={() => setView(view.fromFamily ? { kind: 'family', familyId: view.fromFamily } : { kind: 'library' })}
         onOpenPattern={(slug) => setView({ kind: 'pattern', slug, fromFamily: view.fromFamily })}
+        onOpenGenre={(genreId) => setView({ kind: 'genre', genreId })}
         onOpenBrutal={(slug, options) => {
           setGuideMode('brutal', true);
           setView({ kind: 'brutal', slug, preview: options?.preview, sectionId: options?.sectionId ?? null, resume: options?.resume });
@@ -292,6 +334,50 @@ export function PatternDynamics({ onNavigate, initialSlug, onConsumeInitialSlug 
                       <span className="rounded-full border border-amber-300/25 px-2 py-0.5 text-[10px] text-amber-200">{withHandbooks} with handbooks</span>
                     )}
                     {familyPatterns.slice(0, 2).map((sample) => <span key={sample.id} className="text-[10px] text-slate-500">{sample.shortTitle ?? sample.title}</span>)}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <section aria-labelledby="genre-heading" className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="genre-heading" className="text-lg font-bold text-white">Explore by handbook genre</h2>
+          <button type="button" onClick={() => setView({ kind: 'browse' })} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-cyan-300/20 px-4 text-xs font-bold uppercase tracking-wider text-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
+            Browse all patterns <ArrowRight size={14} aria-hidden="true" />
+          </button>
+        </div>
+        <p className="max-w-2xl text-xs leading-relaxed text-slate-400">Genres are the handbook production collections — pick one to see its patterns, their handbooks, and their video and audio.</p>
+        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {BROWSE_GENRES.map((genre) => {
+            // Production keeps the published-only rule; DEV previews drafts too.
+            const genrePatterns = genre.patternIds
+              .map((id) => getPatternById(id))
+              .filter((pattern): pattern is NonNullable<typeof pattern> => pattern !== null)
+              .filter((pattern) => import.meta.env.DEV || pattern.published);
+            const withHandbooks = genrePatterns.filter((pattern) => {
+              const availability = handbookAvailabilityForPattern(pattern);
+              return availability.published.brutal || availability.published.recovery || availability.draft.brutal || availability.draft.recovery;
+            }).length;
+            const withMedia = genrePatterns.filter((pattern) => mediaForPattern(pattern.id).length > 0).length;
+            return (
+              <li key={genre.genreId}>
+                <button type="button" onClick={() => {
+                  rememberPatternNavContext({ sourceType: 'genre', orderedPatternIds: genrePatterns.map((pattern) => pattern.id), currentIndex: 0 });
+                  setView({ kind: 'genre', genreId: genre.genreId });
+                }} className="min-h-20 w-full rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-left hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
+                  <strong className="text-sm text-white">{genre.genreTitle}</strong>
+                  <span className="mt-1 block text-xs leading-relaxed text-slate-400">{genre.genreDescription}</span>
+                  <span className="mt-2 flex flex-wrap items-center gap-2">
+                    <span className="rounded-full border border-white/15 px-2 py-0.5 text-[10px] text-slate-300">{genrePatterns.length} pattern{genrePatterns.length === 1 ? '' : 's'}</span>
+                    {withHandbooks > 0 && (
+                      <span className="rounded-full border border-amber-300/25 px-2 py-0.5 text-[10px] text-amber-200">{withHandbooks} with handbooks</span>
+                    )}
+                    {withMedia > 0 && (
+                      <span className="rounded-full border border-cyan-300/25 px-2 py-0.5 text-[10px] text-cyan-200">{withMedia} with media</span>
+                    )}
                   </span>
                 </button>
               </li>

@@ -85,14 +85,16 @@ test.beforeEach(async ({ page }) => {
   await bringAppUp(page);
 });
 
-test('library shows published seed patterns with draft badges and never leaked fixtures', async ({ page }) => {
+test('library badges published seed fixtures as demos, never as complete handbooks', async ({ page }) => {
   await goDynamics(page);
   const library = page.locator('section:has(#library-heading)');
-  // Two full seed pairs are published and browsable in the library section —
+  // Two SHORT seed pairs are published and browsable in the library section —
   // cards carry family chips in their accessible name, and DEV additionally
   // lists unpublished drafts with the SAME card pattern below (honest badges).
   // A visible 'Draft' badge in the library section UNIQUELY identifies a draft
-  // card; published seed patterns must never be identified as drafts.
+  // card; published seed fixtures are never identified as drafts — they carry
+  // their own Demo fixture badge instead, because `published` alone must not
+  // present a fixture as a complete handbook.
   await expect(library.getByRole('button', { name: /The Self-Abandoner/ })).toBeVisible();
   await expect(library.getByRole('button', { name: /^The Avoider.*Draft/ })).toHaveCount(0);
   // ...and the classic dictionary handoff is present.
@@ -100,17 +102,27 @@ test('library shows published seed patterns with draft badges and never leaked f
   // No imported draft fixture prose is surfaced anywhere in the product UI.
   await expect(page.getByText('Test Brutal Guide (Fixture)')).toHaveCount(0);
   await expect(page.getByText('Test Recovery Guide (Fixture)')).toHaveCount(0);
-  // Published seed patterns render NO review-pending badge (publication state
-  // outranks stale seed import metadata — central display-status rule).
-  // DEV note: the draft expansion records in the library DO show this badge in
-  // development (honest draft state); production scope only shows published
-  // records, which carry none — that exclusion is asserted at domain level.
+  // Published seed fixtures render NO review-pending badge (publication state
+  // outranks stale seed import metadata — central display-status rule) but DO
+  // render the Demo fixture badge (a fixture is not a complete handbook).
+  // DEV note: the draft expansion records in the library DO show the draft
+  // badge in development (honest draft state); production scope only shows
+  // published records, which carry none — that exclusion is asserted at
+  // domain level.
   await expect(
     library.getByRole('button', { name: /The Avoider(?!.*editorial review pending)/ }),
   ).toBeVisible();
   await expect(
     library.getByRole('button', { name: /The Self-Abandoner(?!.*editorial review pending)/ }),
   ).toBeVisible();
+  // The fixture identification lives where the fixture is offered: the
+  // pattern page's guide cards name the Demo fixture instead of a full guide.
+  await library.getByRole('button', { name: /The Self-Abandoner/ }).click();
+  await page.getByRole('tab', { name: 'Brutal' }).click();
+  await expect(page.getByRole('button', { name: /Demo Brutal Guide · satire/ })).toBeVisible();
+  await expect(page.getByText(/Demo fixture — the full handbook is in editorial review/)).toBeVisible();
+  await page.getByRole('tab', { name: 'Recovery' }).click();
+  await expect(page.getByRole('button', { name: /Demo recovery guide/ })).toBeVisible();
 });
 
 test('filters refine the library with labeled selects and the framework note', async ({ page }) => {
@@ -233,9 +245,9 @@ test('detail: observed sections, clinical generic copy, accountability, guide ca
   await expect(page.getByRole('heading', { name: 'Related tools' })).toBeVisible();
   // Switch to Brutal/Recovery tabs: paired guide cards render there.
   await page.getByRole('tab', { name: 'Brutal' }).click();
-  await expect(page.getByRole('button', { name: /Full Brutal Guide · satire/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Demo Brutal Guide · satire/ })).toBeVisible();
   await page.getByRole('tab', { name: 'Recovery' }).click();
-  await expect(page.getByRole('button', { name: /Recovery guide/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Demo recovery guide/ })).toBeVisible();
   await page.getByRole('tab', { name: 'Understand' }).click();
 
   // Clinical layer: generic copy only, no mapping.
@@ -328,7 +340,7 @@ test('patterns with and without wired guides never show a dead guide button', as
 test('brutal: satire notice announces, ack gates the satire, pattern handed back honestly', async ({ page }) => {
   await openPatternDetail(page, 'The Self-Abandoner');
   await page.getByRole('tab', { name: 'Brutal' }).click();
-  await page.getByRole('button', { name: /Full Brutal Guide · satire/ }).first().click();
+  await page.getByRole('button', { name: /Demo Brutal Guide · satire/ }).first().click();
   await expect(page.getByRole('heading', { name: 'How to Disappear Politely' })).toBeVisible();
   await expect(page.getByRole('note', { name: 'Satire notice' })).toBeVisible();
   // Satire sections are gated behind explicit acknowledgment.
@@ -353,7 +365,7 @@ test('brutal: satire notice announces, ack gates the satire, pattern handed back
 test('brutal: flip to the paired recovery guide with direct copy', async ({ page }) => {
   await openPatternDetail(page, 'The Self-Abandoner');
   await page.getByRole('tab', { name: 'Brutal' }).click();
-  await page.getByRole('button', { name: /Full Brutal Guide · satire/ }).first().click();
+  await page.getByRole('button', { name: /Demo Brutal Guide · satire/ }).first().click();
   await page.getByRole('button', { name: 'Got it — show the satire' }).click();
   const flip = page.locator('main section:has(#flip-heading)');
   await expect(flip.getByRole('heading', { name: 'Okay. What do I do instead?' })).toBeVisible();
@@ -372,7 +384,7 @@ test('recovery: arc stages, non-linear framing, practices handoff', async ({ pag
   // pattern whose recovery guide is published: The Self-Abandoner.
   await openPatternDetail(page, 'The Self-Abandoner');
   await page.getByRole('tab', { name: 'Recovery' }).click();
-  await page.getByRole('button', { name: /Recovery guide/ }).first().click();
+  await page.getByRole('button', { name: /Demo recovery guide/ }).first().click();
   await expect(page.getByRole('heading', { name: 'Coming Back to Yourself' })).toBeVisible();
   await expect(
     page.getByText('Recovery here is not a straight line and not a finish line.'),
@@ -392,7 +404,7 @@ test('recovery: arc stages, non-linear framing, practices handoff', async ({ pag
 test('recovery: satirical counterpart links back into the Brutal reader', async ({ page }) => {
   await openPatternDetail(page, 'The Self-Abandoner');
   await page.getByRole('tab', { name: 'Recovery' }).click();
-  await page.getByRole('button', { name: /Recovery guide/ }).first().click();
+  await page.getByRole('button', { name: /Demo recovery guide/ }).first().click();
   await expect(page.getByRole('heading', { name: 'Coming Back to Yourself' })).toBeVisible();
   await page.getByRole('button', { name: 'How to Disappear Politely' }).first().click();
   await expect(
@@ -846,7 +858,7 @@ test('responsive QA at 320 / 390 / 768 / 1440 (overflow-checked, one section eac
     } else if (width === 390) {
       await openPatternDetail(page, 'The Self-Abandoner');
       await page.getByRole('tab', { name: 'Brutal' }).click();
-      await page.getByRole('button', { name: /Full Brutal Guide · satire/ }).first().click();
+      await page.getByRole('button', { name: /Demo Brutal Guide · satire/ }).first().click();
       await expect(page.getByRole('note', { name: 'Satire notice' })).toBeVisible();
     } else if (width === 768) {
       // Reconciled 2026-10-16: The Avoider's runtime guide slots are
@@ -855,7 +867,7 @@ test('responsive QA at 320 / 390 / 768 / 1440 (overflow-checked, one section eac
       // The Self-Abandoner.
       await openPatternDetail(page, 'The Self-Abandoner');
       await page.getByRole('tab', { name: 'Recovery' }).click();
-      await page.getByRole('button', { name: /Recovery guide/ }).first().click();
+      await page.getByRole('button', { name: /Demo recovery guide/ }).first().click();
       await expect(page.getByRole('heading', { name: 'Coming Back to Yourself' })).toBeVisible();
       // Leave the Pattern Dynamics tab so the next viewport's goDynamics re-enters
       // it fresh and the deep-guide view state does not survive the nav click.

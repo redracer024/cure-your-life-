@@ -18,8 +18,10 @@ import {
   getPatternById,
   getPatternsForGuide,
   getRecoveryGuideBySlug,
+  isSeedFixtureGuide,
 } from '../../../lib/patterns/catalog';
 import type { BrutalGuide, ContentSections } from '../../../lib/patterns/canonicalPattern';
+import { GuideTableBlock } from './GuideTableBlock';
 import {
   buildGuideChapters,
   hasOwnChapterNumber,
@@ -233,6 +235,16 @@ function GuideSectionBody({ section }: { section: ContentSections }) {
       return;
     }
     flushBulletRun();
+    // A table keeps its columns (the appendix comparison is the joke);
+    // every other block prints its text.
+    if (block.kind === 'table') {
+      rendered.push(
+        <React.Fragment key={`table-${blockIndex}`}>
+          <GuideTableBlock rows={block.rows} />
+        </React.Fragment>,
+      );
+      return;
+    }
     rendered.push(<p key={`p-${blockIndex}`} className="text-sm leading-relaxed text-slate-300">{block.text}</p>);
   });
   flushBulletRun();
@@ -509,6 +521,11 @@ export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern,
         <p className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-emerald-300"><HeartHandshake size={14} aria-hidden="true" /> Recovery guide</p>
         <h1 className="text-3xl font-black uppercase text-white sm:text-4xl">{guide.title}</h1>
         {guide.subtitle && <p className="max-w-2xl text-sm text-slate-300">{guide.subtitle}</p>}
+        {isSeedFixtureGuide(guide) && (
+          <p role="note" className="rounded-xl border border-dashed border-white/20 bg-white/[0.03] p-4 text-sm leading-relaxed text-slate-300">
+            Demo fixture: this short sample proves the reading architecture. The full guide manuscript exists and is working through editorial review — nothing here is the complete guide.
+          </p>
+        )}
         {guideVoiceLine && <p className="text-[10px] uppercase tracking-wider text-slate-500">{guideVoiceLine}</p>}
         <p className="max-w-2xl text-sm leading-relaxed text-slate-400">Core theme: {guide.coreTheme}</p>
         <p className="text-xs leading-relaxed text-slate-500">Recovery here is not a straight line and not a finish line. Setbacks are part of the shape of this, not a verdict.</p>

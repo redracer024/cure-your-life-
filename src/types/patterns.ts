@@ -140,6 +140,24 @@ export interface RecoveryStage {
   practice: string;
 }
 
+export interface PatternGenreEntryPoint {
+  /** Genre id from the handbook genre projection (e.g. 'caretaking-approval'). */
+  genreId: string;
+  /** Editorial number shown on the card, as authored in the manuscript. */
+  genreNumber: number;
+  /** Human-readable genre title (e.g. 'Caretaking & Approval'). */
+  genreTitle: string;
+  /** Card heading (e.g. '2 · Caretaking & Approval'). */
+  heading: string;
+  /** Pointer copy naming the sections this genre should start with. */
+  body: string;
+  /**
+   * Panel section this card opens and scrolls to. Must match a section key
+   * in PatternDetailPanel; unknown values render nothing.
+   */
+  targetSection: string;
+}
+
 export interface PatternVisualAsset {
   src: string;
   title: string;
@@ -210,6 +228,10 @@ export interface PatternEntry {
   wisdomPerspectives?: WisdomPerspective[];
   recoveryRoadmap?: RecoveryStage[];
   originalQuotes?: string[];
+  // Genre entry points ("Where this shows up"): cards on the article that open
+  // and scroll to the matching section. Presence-gated in the renderer —
+  // patterns without this field render exactly as before.
+  genreEntryPoints?: PatternGenreEntryPoint[];
   // Body map split fields
   stressAndBody?: string[];
   symbolicBodyMap?: { area: string; meaning: string }[];

@@ -12,6 +12,7 @@ import type { PatternDefinition } from './canonicalPattern';
 export type PatternNavSourceType =
   | 'library'
   | 'family'
+  | 'genre'
   | 'browse'
   | 'search'
   | 'discovery'

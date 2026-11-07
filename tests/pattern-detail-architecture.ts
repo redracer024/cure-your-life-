@@ -11,7 +11,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PATTERN_DYNAMICS_CATALOG, SHARED_LEGACY_ID_EXEMPTIONS, getPatternCatalogIntegrity } from '../src/lib/patterns/catalog';
+import { PATTERN_DYNAMICS_CATALOG, SHARED_LEGACY_ID_EXEMPTIONS, PREVIEW_LEGACY_PATTERN_IDS, getPatternCatalogIntegrity } from '../src/lib/patterns/catalog';
 import { isValidPatternDefinition, isValidSourceMaterialStatus, PATTERN_SOURCE_MATERIAL_STATUSES, validateCatalog, type SourceMaterialStatus } from '../src/lib/patterns/canonicalPattern';
 import { EXPANDED_DRAFT_PATTERN_DEFINITIONS, EXPANDED_DRAFT_IDS } from '../src/lib/patterns/seed/expansion';
 import { resolveSourceAnimalForPattern, ALL_SOURCE_ANIMALS, SOURCE_ANIMAL_ASSIGNMENTS } from '../src/lib/patterns/seed/sourceAnimals';
@@ -228,9 +228,13 @@ console.log('\n--- Pattern detail architecture: UI structure ---\n');
   assert(detail.includes('fictional metaphor'), 'animal metadata labeled fictional metaphor');
   assert(detail.includes("role=\"tabpanel\""), 'detail sections use tabpanel semantics');
   assert(detail.includes('Open classic pattern entry') || tabs.includes('Open classic pattern entry'), 'classic cross-link label present');
-  // Classic cross-link must render only when an approved legacy link exists.
+  // Classic cross-link must render only when an approved legacy link exists —
+  // or a registered DEV preview whose rendering is guarded by classic-entry
+  // presence (self-abandoner: needs-review classic, bundle-gated, so the
+  // crosslink can never be a dead end in production).
   const withLegacy = PATTERN_DYNAMICS_CATALOG.patterns.filter((p) => p.legacyPatternId);
-  assert(withLegacy.every((p) => PATTERNS_DATA.some((entry) => entry.id === p.legacyPatternId)), 'classic cross-link data only for approved matches');
+  assert(withLegacy.every((p) => PATTERNS_DATA.some((entry) => entry.id === p.legacyPatternId) || PREVIEW_LEGACY_PATTERN_IDS.has(p.legacyPatternId!)), 'classic cross-link data only for approved or registered-preview matches');
+  assert(detail.includes('hasLegacyEntry'), 'cross-link rendering is guarded by classic-entry presence');
   assert(detail.includes('PatternDraftStatusBanner') && tabs.includes('Draft pattern · editorial review required'), 'DEV status banner exists for drafts');
   assert(!dashboard.includes('saveProfile') && !dashboard.includes('saveAttachment'), 'dashboard is read-only editorial tooling');
   assert(dynamics.includes('import.meta.env.DEV && (') && dynamics.includes("setView({ kind: 'dashboard' })"), 'dashboard entry is DEV-gated in the parent');

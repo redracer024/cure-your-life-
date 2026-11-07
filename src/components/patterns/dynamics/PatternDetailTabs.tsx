@@ -14,7 +14,7 @@
 //   - tabs wrap responsively (flex-wrap) so nothing goes horizontally
 //     unusable on mobile; no sideways scrolling anywhere
 import React, { useState } from 'react';
-import { ArrowRight, BookOpen, Compass, Eye, HeartHandshake, HelpCircle, Map, Skull, Wrench } from 'lucide-react';
+import { ArrowRight, BookOpen, Compass, Eye, HeartHandshake, HelpCircle, Map, Play, Skull, Wrench } from 'lucide-react';
 import { ReflectionQuestionSlot } from '../../journal/ReflectionPrompt';
 import type { PatternDefinition } from '../../../lib/patterns/canonicalPattern';
 import type { PatternProfile } from '../../../types/patterns';
@@ -25,11 +25,12 @@ import {
   RELATION_GROUP_LABELS,
 } from '../../../lib/patterns/relationshipGraph';
 import type { PatternCompleteness } from '../../../lib/patterns/contentCompleteness';
+import { isSeedFixtureGuide } from '../../../lib/patterns/catalog';
 import { LensChip } from '../../common/LensChip';
 import { isFilledLensChip, lensChipKindForRelation } from '../../../lib/patterns/lensChips';
 import { PracticeLinkList, resolvePracticeLinks } from './PracticeLinks';
 
-export type PatternDetailTab = 'understand' | 'witty' | 'brutal' | 'recovery' | 'practice' | 'related';
+export type PatternDetailTab = 'understand' | 'witty' | 'brutal' | 'recovery' | 'practice' | 'related' | 'media';
 
 export const PATTERN_DETAIL_TABS: { id: PatternDetailTab; label: string; icon: React.ReactNode }[] = [
   { id: 'understand', label: 'Understand', icon: <HelpCircle size={14} aria-hidden="true" /> },
@@ -38,6 +39,7 @@ export const PATTERN_DETAIL_TABS: { id: PatternDetailTab; label: string; icon: R
   { id: 'recovery', label: 'Recovery', icon: <HeartHandshake size={14} aria-hidden="true" /> },
   { id: 'practice', label: 'Practice', icon: <BookOpen size={14} aria-hidden="true" /> },
   { id: 'related', label: 'Related', icon: <Map size={14} aria-hidden="true" /> },
+  { id: 'media', label: 'Watch & listen', icon: <Play size={14} aria-hidden="true" /> },
 ];
 
 // ---------------------------------------------------------------------------
@@ -217,6 +219,7 @@ export interface BrutalTabProps {
 }
 
 export function BrutalTab({ brutal, hasClassicBrutalTone, onOpenBrutal, onOpenClassic }: BrutalTabProps) {
+  const brutalIsDemo = brutal ? isSeedFixtureGuide(brutal) : false;
   return (
     <div className="space-y-3">
       {brutal && (
@@ -225,12 +228,23 @@ export function BrutalTab({ brutal, hasClassicBrutalTone, onOpenBrutal, onOpenCl
           onClick={() => onOpenBrutal(brutal.slug, { preview: !brutal.published })}
           className="min-h-24 w-full rounded-2xl border border-amber-300/25 bg-amber-300/[0.04] p-4 text-left hover:bg-amber-300/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
         >
-          <span className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-amber-300"><Skull size={14} aria-hidden="true" /> Full Brutal Guide · satire</span>
+          <span className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-amber-300"><Skull size={14} aria-hidden="true" /> {brutalIsDemo ? 'Demo Brutal Guide · satire' : 'Full Brutal Guide · satire'}</span>
           <strong className="mt-1 block text-sm text-white">{brutal.title}</strong>
           {brutal.subtitle && <span className="block text-xs text-slate-400">{brutal.subtitle}</span>}
           {/* The imported handbook is real content, so it opens here even while
-              it is still unpublished — honestly labeled, never hidden. */}
-          {!brutal.published && <span className="mt-2 inline-block rounded-full border border-amber-300/30 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-200">Draft — editorial review pending</span>}
+              it is still unpublished — honestly labeled, never hidden. Seed
+              fixtures are short demos: the full handbook arrives with review. */}
+          {brutalIsDemo && <span className="mt-2 inline-block rounded-full border border-amber-300/30 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-200">Demo fixture — the full handbook is in editorial review</span>}
+          {!brutal.published && !brutalIsDemo && <span className="mt-2 inline-block rounded-full border border-amber-300/30 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-200">Draft — editorial review pending</span>}
+        </button>
+      )}
+      {brutal && (
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new CustomEvent('bodysignal:library-book-open', { detail: brutal.id }))}
+          className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-white/10 px-4 text-xs font-bold text-slate-200 hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+        >
+          <BookOpen size={14} aria-hidden="true" /> Read as a paged book — the same {brutalIsDemo ? 'short demo, set into pages' : 'manuscript, set into pages'}
         </button>
       )}
       {hasClassicBrutalTone && (
@@ -258,14 +272,25 @@ export interface RecoveryTabProps {
 }
 
 export function RecoveryTab({ recovery, practiceIds, onOpenRecovery, onNavigatePractices }: RecoveryTabProps) {
+  const recoveryIsDemo = recovery ? isSeedFixtureGuide(recovery) : false;
   return (
     <div className="space-y-3">
       {recovery && (
         <button type="button" onClick={() => onOpenRecovery(recovery.slug, { preview: !recovery.published })} className="min-h-24 w-full rounded-2xl border border-emerald-300/25 bg-emerald-300/[0.04] p-4 text-left hover:bg-emerald-300/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300">
-          <span className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-emerald-300"><HeartHandshake size={14} aria-hidden="true" /> Recovery guide</span>
+          <span className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-emerald-300"><HeartHandshake size={14} aria-hidden="true" /> {recoveryIsDemo ? 'Demo recovery guide' : 'Recovery guide'}</span>
           <strong className="mt-1 block text-sm text-white">{recovery.title}</strong>
           <span className="block text-xs text-slate-400">{recovery.coreTheme}</span>
-          {!recovery.published && <span className="mt-2 inline-block rounded-full border border-emerald-300/30 px-2 py-0.5 text-[10px] uppercase tracking-wider text-emerald-200">Draft — editorial review pending</span>}
+          {recoveryIsDemo && <span className="mt-2 inline-block rounded-full border border-emerald-300/30 px-2 py-0.5 text-[10px] uppercase tracking-wider text-emerald-200">Demo fixture — the full guide is in editorial review</span>}
+          {!recovery.published && !recoveryIsDemo && <span className="mt-2 inline-block rounded-full border border-emerald-300/30 px-2 py-0.5 text-[10px] uppercase tracking-wider text-emerald-200">Draft — editorial review pending</span>}
+        </button>
+      )}
+      {recovery && (
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new CustomEvent('bodysignal:library-book-open', { detail: recovery.id }))}
+          className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-white/10 px-4 text-xs font-bold text-slate-200 hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+        >
+          <BookOpen size={14} aria-hidden="true" /> Read as a paged book — the same manuscript, set into pages
         </button>
       )}
       {/* Real practice links: each stable id resolves to its library record and

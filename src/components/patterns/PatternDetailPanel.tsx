@@ -10,6 +10,30 @@ import { InnerMonologuePanel } from './InnerMonologuePanel';
 import { StrengthsPanel } from './StrengthsPanel';
 import { RelationshipLensTabs, splitParagraphs } from './RelationshipLensTabs';
 import { stripOuterDisplayQuotes } from '../../lib/patternText';
+import { getLegacyMapping } from '../../lib/patterns/unifiedPatternSystem';
+import { getPatternById as getCanonicalById } from '../../lib/patterns/catalog';
+
+function UnifiedCanonicalLink({ legacyId }: { legacyId: string }) {
+  const mapping = getLegacyMapping(legacyId);
+  const canonical = mapping?.canonicalId ? getCanonicalById(mapping.canonicalId) : null;
+  if (!mapping || !canonical) {
+    return (
+      <p className="text-[11px] font-mono text-slate-500">
+        Distinct classic entry — preserved on its own terms in the unified system (no canonical equivalent).
+      </p>
+    );
+  }
+  if (!canonical.published && !import.meta.env.DEV) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => window.dispatchEvent(new CustomEvent('bodysignal:dynamics-open', { detail: canonical.slug }))}
+      className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-[11px] font-bold text-slate-200 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+    >
+      Open canonical pattern: {canonical.title} ({mapping.relation}) <ExternalLink className="h-3 w-3" aria-hidden="true" />
+    </button>
+  );
+}
 import { WisdomPerspectiveTabs } from './WisdomPerspectiveTabs';
 import { RecoveryRoadmap } from './RecoveryRoadmap';
 import { PatternVisualGallery } from './PatternVisualGallery';
@@ -185,6 +209,7 @@ const openAndScrollToSection = (sectionKey: Section) => {
             <p className="text-sm text-slate-300 font-sans font-light leading-7 max-w-2xl">
               {pattern.shortDescription}
             </p>
+            <UnifiedCanonicalLink legacyId={pattern.id} />
         </div>
       </motion.div>
 
@@ -263,6 +288,7 @@ const openAndScrollToSection = (sectionKey: Section) => {
                   scrollRef={scrollRef}
                   sectionRef={el => { topLevelSectionRefs.current[section.key] = el; }}
                   headerRef={el => { topLevelHeaderRefs.current[section.key] = el; }}
+                  onOpenSection={openAndScrollToSection}
                 />
               ))}
               {/* Always-visible Safety Note */}
@@ -329,7 +355,8 @@ const PatternSection: React.FC<{
   scrollRef: React.RefObject<HTMLDivElement>;
   sectionRef?: (el: HTMLDivElement | null) => void;
   headerRef?: (el: HTMLButtonElement | null) => void;
-}> = ({ section, pattern, isExpanded, onToggle, onNavigateToPattern, onOpenJournal, scrollRef, sectionRef, headerRef }) => {
+  onOpenSection: (key: Section) => void;
+}> = ({ section, pattern, isExpanded, onToggle, onNavigateToPattern, onOpenJournal, scrollRef, sectionRef, headerRef, onOpenSection }) => {
   return (
     <motion.div
       id={`section-${section.key}`}
@@ -378,7 +405,7 @@ const PatternSection: React.FC<{
           <div className="px-5 pb-5 space-y-4 border-t border-white/5 pt-4">
             {section.key === 'overview' && <OverviewContent pattern={pattern} />}
             {section.key === 'profiles' && <ProfilesContent pattern={pattern} />}
-            {section.key === 'lifeExperience' && <LifeExperienceContent pattern={pattern} color={pattern.color} />}
+            {section.key === 'lifeExperience' && <LifeExperienceContent pattern={pattern} color={pattern.color} onOpenSection={onOpenSection} />}
             {section.key === 'origins' && <OriginsContent pattern={pattern} />}
             {section.key === 'subpatterns' && <SubPatternsContent pattern={pattern} scrollRef={scrollRef} />}
             {section.key === 'relationships' && <RelationshipsContent pattern={pattern} color={pattern.color} />}
@@ -767,7 +794,51 @@ const SubPatternsContent: React.FC<{ pattern: PatternEntry; scrollRef: React.Ref
 
 type LifeTabId = 'day-in-life' | 'inside-head' | 'pattern-loop';
 
-const LifeExperienceContent: React.FC<{ pattern: PatternEntry; color: string }> = ({ pattern, color }) => {
+/**
+ * Genre entry points ("Where this shows up"): one shared article serves
+ * several handbook genres, and each genre card opens the matching section on
+ * this same page. Presence-gated — patterns without `genreEntryPoints`
+ * render exactly as before. Unknown target sections render nothing.
+ */
+const GenreEntryPointsContent: React.FC<{
+  pattern: PatternEntry;
+  color: string;
+  onOpenSection: (key: Section) => void;
+}> = ({ pattern, color, onOpenSection }) => {
+  const points = (pattern.genreEntryPoints ?? []).filter((point) =>
+    SECTIONS.some((section) => section.key === point.targetSection)
+  );
+  if (points.length === 0) return null;
+  return (
+    <div className="space-y-3 rounded-xl border border-white/10 bg-white/[0.02] p-4">
+      <div className="space-y-1">
+        <h4 className="text-[11px] font-mono text-indigo-400 uppercase tracking-widest font-black">Where this shows up</h4>
+        <p className="text-xs text-slate-400 font-sans font-light leading-6">
+          One article, several doors. Each genre below points at the section most relevant to it — same page, no separate copies.
+        </p>
+      </div>
+      <ul className="grid gap-2 sm:grid-cols-3">
+        {points.map((point) => (
+          <li key={point.genreId}>
+            <button
+              type="button"
+              onClick={() => onOpenSection(point.targetSection as Section)}
+              className="min-h-11 w-full rounded-xl border border-white/10 p-3 text-left hover:bg-white/[0.04] transition-colors cursor-pointer"
+            >
+              <span className="block text-[10px] font-mono uppercase tracking-widest" style={{ color }}>
+                Genre {point.genreNumber} · {point.genreTitle}
+              </span>
+              <span className="mt-1 block text-xs font-bold text-white">{point.heading}</span>
+              <span className="mt-1 block text-xs text-slate-400 font-sans font-light leading-5">{point.body}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
+const LifeExperienceContent: React.FC<{ pattern: PatternEntry; color: string; onOpenSection: (key: Section) => void }> = ({ pattern, color, onOpenSection }) => {
   const hasDay = !!pattern.dayInTheLife;
   const hasInner = !!(pattern.innerMonologue && pattern.patternVoice);
   const hasLoop = !!pattern.patternLoop;
@@ -792,6 +863,9 @@ const LifeExperienceContent: React.FC<{ pattern: PatternEntry; color: string }> 
 
   return (
     <div className="space-y-3">
+      {pattern.genreEntryPoints && pattern.genreEntryPoints.length > 0 && (
+        <GenreEntryPointsContent pattern={pattern} color={color} onOpenSection={onOpenSection} />
+      )}
       <div className="flex items-center gap-1.5" role="tablist" aria-label="Life and inner experience views">
         {visibleTabs.map(t => (
           <button
