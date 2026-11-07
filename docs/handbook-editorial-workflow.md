@@ -51,3 +51,56 @@ All editorial planning data is loaded in the UI only behind a positive `import.m
 ## Statuses
 
 Production statuses (`not-started` → `raw-source` → … → `published`, plus `blocked-taxonomy`, `blocked-source`, `superseded`) are **production workflow metadata only** — they never overload canonical publication state. See `docs/handbook-production-status.md` for the live board.
+
+## Correcting and re-reviewing a guide after release
+
+A released guide's manuscript stays the source of truth in
+`content-import/pattern-handbooks/`, but the publication stamp changes how
+the tooling treats it — follow this order:
+
+1. **Edit the manuscript.** Make the correction in the handbook source.
+   Any edit — body, title, version, pattern association — changes the
+   review fingerprint, so the existing approval no longer covers it.
+2. **Reset the workflow-only stamp for re-validation.** The importer
+   rejects any source marked `published: true` / non-`draft`
+   (`import-claims-published`), and the promote CLI can only match a
+   source that parses `valid`. Temporarily restore `published: false` +
+   `contentStatus: draft` — these fields are workflow-only and excluded
+   from the fingerprint, so toggling them never invalidates evidence.
+3. **Roll the ledger back.** `promote <guide> --to needs-review`
+   (approved → approved is refused; the rollback is the supported path).
+4. **Re-review and re-approve.** A human reads the corrected revision;
+   `promote <guide> --to approved --reviewer …` records reviewer,
+   timestamp, and the fingerprint of the corrected revision.
+5. **Re-wire the runtime catalog.** Hand-edit the seed guides + pattern
+   backlinks (code-reviewed, like the first publication), re-stamp the
+   source frontmatter to `published`/`true`, rebuild. The build gate
+   re-checks every section voice, the satire notice, and draft exclusion.
+6. **Keep the ledger at `approved`.** Approval ≠ publication: the ledger
+   never claims a `published` stage; publication lives in the authored
+   runtime catalog plus the source stamp. The CLI enforces this
+   (`nextLedgerStage` in `editorialPromotion.ts`): `--to published`
+   records the approval stage, so the build gate's "no ledger entry
+   claims published stage" holds after release and rollback stays
+   available for the next correction.
+
+Post-wiring resolution (fixed, regression-tested): the CLI resolves a
+wired guide's manuscript via the ledger's `sourceFile`, excluding only the
+target guide's own id/slug from the duplicate sets. A second file claiming
+the same id is still refused, first registrations keep full duplicate
+rejection, and `--to published` additionally verifies the wired catalog
+copy IS the reviewed manuscript (slug, pattern association, title/version,
+exact sections). A stale or swapped wiring fails before any write.
+
+## Guide links (cold-load behavior)
+
+- In-session reader URLs look like
+  `/?guide=the-version-you-told-last-time&mode=brutal` (plus `&section=`
+  as the reader records scroll position). They are written by
+  `writeGuideViewUrlState` when the reader is already mounted.
+- **Cold loads do not resolve them.** A fresh load lands on the home tab
+  and ignores `?guide=`/`&mode=` because `PatternDynamics` (which reads
+  the URL state) is not mounted. There are currently no shareable or
+  bookmarkable guide URLs — reaching a guide always starts from the
+  Pattern Dynamics surface (library → pattern detail → BRUTAL/RECOVERY
+  tab, or the paired-guide link inside a reader).

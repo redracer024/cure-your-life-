@@ -40,6 +40,7 @@ import {
   canPromote,
   getEditorialStatus,
   isPatternContentStatus,
+  nextLedgerStage,
   parseEditorialStatusLedger,
   validateCanonicalBacklink,
   validateGuideForPromotion,
@@ -491,7 +492,9 @@ const updatedEntry: EditorialStatusEntry = {
   guideId: guide.id,
   contentType: parse.record.contentType,
   sourceFile: source.fileName,
-  stage: targetStatus,
+  // Publication keeps the approval stage (approval != publication): the
+  // ledger never claims a published runtime state.
+  stage: nextLedgerStage(existingEntry?.stage ?? 'draft', targetStatus),
   promotedAt: now,
   history: [...(existingEntry?.history ?? []), ...(note ? [{ stage: targetStatus, at: now, note }] : [{ stage: targetStatus, at: now }])],
   review: reviewForTransition(),

@@ -46,6 +46,18 @@ export function canPromote(from: PatternContentStatus, to: PatternContentStatus)
   return (ALLOWED_PROMOTION_TRANSITIONS[from] ?? []).includes(to);
 }
 
+/**
+ * Ledger stage recorded for a validated transition. Publication is a runtime
+ * event, not an editorial stage: the ledger keeps the approval decision as
+ * its stage (approval != publication), so the build gate's "no ledger entry
+ * claims published stage" holds after release and rollback stays available
+ * for post-release corrections. Archival is unchanged.
+ */
+export function nextLedgerStage(currentStage: PatternContentStatus, targetStatus: PatternContentStatus): PatternContentStatus {
+  if (targetStatus === 'published') return currentStage;
+  return targetStatus;
+}
+
 /** Human-readable next steps for CLI errors. */
 export function allowedNextStatuses(from: PatternStatus): readonly PatternContentStatus[] {
   return ALLOWED_PROMOTION_TRANSITIONS[from] ?? [];

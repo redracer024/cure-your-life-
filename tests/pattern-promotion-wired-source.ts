@@ -126,6 +126,15 @@ console.log('3. genuinely conflicting records are still rejected');
   }
 }
 
+console.log('4. publication keeps the approval stage in the ledger');
+{
+  const { nextLedgerStage } = await import('../src/lib/patterns/editorialPromotion.js');
+  assert(nextLedgerStage('approved', 'published') === 'approved', 'approved -> published records approved (approval != publication)');
+  assert(nextLedgerStage('draft', 'needs-review') === 'needs-review', 'draft -> needs-review advances');
+  assert(nextLedgerStage('approved', 'needs-review') === 'needs-review', 'approved -> needs-review rollback advances');
+  assert(nextLedgerStage('approved', 'archived') === 'archived', 'archived transition is unchanged');
+}
+
 if (failures > 0) {
   console.log(`\n${failures} FAILURE(S)`);
   process.exit(1);
