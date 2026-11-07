@@ -13,7 +13,7 @@ const SomaticJournalPanel = lazy(() => import('../SomaticJournalPanel'));
 const PatternDictionary = lazy(() => import('../patterns/PatternDictionary').then((module) => ({ default: module.PatternDictionary })));
 const UnderstandingLenses = lazy(() => import('../UnderstandingLenses').then((module) => ({ default: module.UnderstandingLenses })));
 const AttachmentDynamics = lazy(() => import('../attachment/AttachmentDynamics').then((module) => ({ default: module.AttachmentDynamics })));
-const BodySignalDashboard = lazy(() => import('../dashboard/BodySignalDashboard').then((module) => ({ default: module.BodySignalDashboard })));
+const PlatformHomepage = lazy(() => import('../home/PlatformHomepage').then((module) => ({ default: module.PlatformHomepage })));
 const RelationshipLab = lazy(() => import('../relationships/RelationshipLab').then((module) => ({ default: module.RelationshipLab })));
 const RelationshipDynamics = lazy(() => import('../relationships/dynamics/RelationshipDynamics').then((module) => ({ default: module.RelationshipDynamics })));
 const SafetyConstructs = lazy(() => import('../relationships/safety/SafetyConstructs').then((module) => ({ default: module.SafetyConstructs })));
@@ -30,6 +30,7 @@ const AboutMe = lazy(() => import('../profile/AboutMe').then((module) => ({ defa
 const FeedbackAndIdeas = lazy(() => import('../feedback/FeedbackAndIdeas').then((module) => ({ default: module.FeedbackAndIdeas })));
 const PatternDynamics = lazy(() => import('../patterns/dynamics/PatternDynamics').then((module) => ({ default: module.PatternDynamics })));
 const AssessmentHub = lazy(() => import('../assessments/AssessmentHub').then((module) => ({ default: module.AssessmentHub })));
+const LibraryExperience = lazy(() => import('../library/LibraryExperience').then((module) => ({ default: module.LibraryExperience })));
 import type { Ailment } from '../../types';
 import type { AilmentCore } from '../../types/dictionary';
 import { getCoreAilments } from '../../data';
@@ -87,12 +88,24 @@ interface TabContentRouterProps {
   onConsumePracticeSlug: () => void;
   initialDynamicsSlug: string | null;
   onConsumeDynamicsSlug: () => void;
+  initialGenreId: string | null;
+  onConsumeInitialGenreId: () => void;
   initialRelationshipDynamicSlug: string | null;
   onConsumeRelationshipDynamicSlug: () => void;
   initialSafetyConstructSlug: string | null;
   onConsumeSafetyConstructSlug: () => void;
+  pendingMessageLabView?: 'compose-incoming' | 'compose-outgoing' | 'threads' | null;
+  onConsumeMessageLabView?: () => void;
+  pendingPausePurpose?: string | null;
+  onConsumePausePurpose?: () => void;
+  pendingSafeScriptSituation?: string | null;
+  onConsumeSafeScriptSituation?: () => void;
   /** From a Relationship Dynamic detail page to a related person pattern. */
   onOpenPersonPattern: (patternId: string) => void;
+  initialLibraryBookId: string | null;
+  onConsumeLibraryBookId: () => void;
+  initialLibraryMediaId: string | null;
+  onConsumeLibraryMediaId: () => void;
 }
 
 export const TabContentRouter: React.FC<TabContentRouterProps> = ({
@@ -125,16 +138,28 @@ export const TabContentRouter: React.FC<TabContentRouterProps> = ({
   onConsumePracticeSlug,
   initialDynamicsSlug,
   onConsumeDynamicsSlug,
+  initialGenreId,
+  onConsumeInitialGenreId,
   initialRelationshipDynamicSlug,
   onConsumeRelationshipDynamicSlug,
   initialSafetyConstructSlug,
   onConsumeSafetyConstructSlug,
+  pendingMessageLabView,
+  onConsumeMessageLabView,
+  pendingPausePurpose,
+  onConsumePausePurpose,
+  pendingSafeScriptSituation,
+  onConsumeSafeScriptSituation,
   onOpenPersonPattern,
+  initialLibraryBookId,
+  onConsumeLibraryBookId,
+  initialLibraryMediaId,
+  onConsumeLibraryMediaId,
 }) => {
   if (activeTab === 'home') {
     return (
       <Suspense fallback={<SectionLoadingFallback />}>
-        <BodySignalDashboard onNavigateToTab={setActiveTab} onOpenDecoder={openDecoder} onSearch={onSearch} />
+        <PlatformHomepage onNavigateToTab={setActiveTab} onSearch={onSearch} />
       </Suspense>
     );
   }
@@ -260,7 +285,7 @@ export const TabContentRouter: React.FC<TabContentRouterProps> = ({
   if (activeTab === 'patternDynamics') {
     return (
       <Suspense fallback={<SectionLoadingFallback />}>
-        <PatternDynamics onNavigate={setActiveTab} initialSlug={initialDynamicsSlug} onConsumeInitialSlug={onConsumeDynamicsSlug} />
+        <PatternDynamics onNavigate={setActiveTab} initialSlug={initialDynamicsSlug} onConsumeInitialSlug={onConsumeDynamicsSlug} initialGenreId={initialGenreId} onConsumeInitialGenreId={onConsumeInitialGenreId} />
       </Suspense>
     );
   }
@@ -312,15 +337,15 @@ export const TabContentRouter: React.FC<TabContentRouterProps> = ({
 
   if (activeTab === 'safetyConstructs') return <Suspense fallback={<SectionLoadingFallback />}><SafetyConstructs onNavigate={setActiveTab} initialSlug={initialSafetyConstructSlug} onConsumeInitialSlug={onConsumeSafetyConstructSlug} onOpenPersonPattern={onOpenPersonPattern} /></Suspense>;
 
-  if (activeTab === 'messageLab') return <Suspense fallback={<SectionLoadingFallback />}><MessageLab initialMessage={pendingMessageDraft ?? ''} initialDraftPersonId={pendingDraftPersonId ?? undefined} onConsumeInitialMessage={onConsumeMessageDraft} initialRecordId={pendingMessageRecordId ?? undefined} initialPersonId={pendingMessagePersonId ?? undefined} onConsumeInitialRecord={onConsumeMessageRecord} /></Suspense>;
+  if (activeTab === 'messageLab') return <Suspense fallback={<SectionLoadingFallback />}><MessageLab initialMessage={pendingMessageDraft ?? ''} initialDraftPersonId={pendingDraftPersonId ?? undefined} onConsumeInitialMessage={onConsumeMessageDraft} initialRecordId={pendingMessageRecordId ?? undefined} initialPersonId={pendingMessagePersonId ?? undefined} onConsumeInitialRecord={onConsumeMessageRecord} initialView={pendingMessageLabView?.startsWith('compose') ? 'compose' : pendingMessageLabView ?? undefined} initialDirection={pendingMessageLabView === 'compose-incoming' ? 'incoming' : undefined} onConsumeInitialView={onConsumeMessageLabView} onNavigate={setActiveTab} /></Suspense>;
 
   if (activeTab === 'guidedPractices') return <Suspense fallback={<SectionLoadingFallback />}><GuidedPractices onNavigate={setActiveTab} initialSlug={initialPracticeSlug ?? undefined} onConsumeInitialSlug={onConsumePracticeSlug} /></Suspense>;
 
   if (activeTab === 'regulation') return <Suspense fallback={<SectionLoadingFallback />}><RegulationHub onNavigate={setActiveTab} /></Suspense>;
 
-  if (activeTab === 'safeScripts') return <Suspense fallback={<SectionLoadingFallback />}><SafeScripts onNavigate={setActiveTab} onUseScript={(text, personId) => { window.dispatchEvent(new CustomEvent('bodysignal:message-draft', { detail: { text, personId } })); setActiveTab('messageLab'); }} /></Suspense>;
+  if (activeTab === 'safeScripts') return <Suspense fallback={<SectionLoadingFallback />}><SafeScripts onNavigate={setActiveTab} initialCategory={pendingSafeScriptSituation ?? undefined} onConsumeInitialCategory={onConsumeSafeScriptSituation} onUseScript={(text, personId) => { window.dispatchEvent(new CustomEvent('bodysignal:message-draft', { detail: { text, personId } })); setActiveTab('messageLab'); }} /></Suspense>;
 
-  if (activeTab === 'pause') return <Suspense fallback={<SectionLoadingFallback />}><PauseNoContact onNavigate={setActiveTab} /></Suspense>;
+  if (activeTab === 'pause') return <Suspense fallback={<SectionLoadingFallback />}><PauseNoContact onNavigate={setActiveTab} initialPurpose={pendingPausePurpose ?? undefined} onConsumeInitialPurpose={onConsumePausePurpose} /></Suspense>;
 
   if (activeTab === 'speakToVoid') return <Suspense fallback={<SectionLoadingFallback />}><SpeakToVoid onNavigate={setActiveTab} onUseMessage={(text, personId) => { window.dispatchEvent(new CustomEvent('bodysignal:message-draft', { detail: { text, personId } })); setActiveTab('messageLab'); }} /></Suspense>;
 
@@ -342,6 +367,21 @@ export const TabContentRouter: React.FC<TabContentRouterProps> = ({
 
   if (activeTab === 'lenses') {
     return <Suspense fallback={<SectionLoadingFallback />}><UnderstandingLenses /></Suspense>;
+  }
+
+  if (activeTab === 'library' || activeTab === 'mediaCenter') {
+    return (
+      <Suspense fallback={<SectionLoadingFallback />}>
+        <LibraryExperience
+          section={activeTab === 'mediaCenter' ? 'media' : 'library'}
+          onSelectSection={setActiveTab}
+          initialBookId={initialLibraryBookId}
+          initialMediaId={initialLibraryMediaId}
+          onConsumeInitial={() => { onConsumeLibraryBookId(); onConsumeLibraryMediaId(); }}
+          onOpenPattern={onOpenPersonPattern}
+        />
+      </Suspense>
+    );
   }
 
   return (

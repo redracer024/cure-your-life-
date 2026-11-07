@@ -27,6 +27,10 @@ const viewports = [
 ];
 
 test('unified Home search routes by keyboard across existing local content domains', async ({ page }) => {
+  // Six full search-and-route round-trips plus empty-query checks: the steps
+  // are the assertion, the budget just covers a cold dev server (same reason
+  // the overflow test below carries its own timeout).
+  test.setTimeout(120_000);
   await page.goto('/');
   await ackMedicalNotice(page);
   const cases = [
@@ -61,11 +65,11 @@ test('scripts operate locally and hand off the edited text without analyzing aut
   await page.route('**/api/message-lab', async (route) => { requests++; await route.abort(); });
   await page.goto('/');
   await ackMedicalNotice(page);
-  await expect(page.getByRole('heading', { name: 'What feels most important today?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Human behavior is complicated' })).toBeVisible();
   await expect(page.getByRole('combobox', { name: 'Search BodySignal' })).toBeVisible();
   await navigate(page, 'Scripts');
   await expect(page.getByRole('heading', { name: 'Safe Scripts' })).toBeVisible();
-  await expect(page.getByLabel('What do you need to say?').locator('option')).toHaveCount(12);
+  await expect(page.getByLabel('What do you need to say?').locator('option')).toHaveCount(19);
   const edit = page.getByRole('textbox', { name: 'Edit your script' });
   await edit.fill('Edited locally: I need a little more time, then I will follow up tomorrow.');
   await page.getByRole('button', { name: 'Check this message' }).click();
@@ -79,7 +83,7 @@ test('Speak to the Void release clears unsent draft; journal and Message Lab act
   await page.route('**/api/message-lab', async (route) => { requests++; await route.abort(); });
   await page.goto('/');
   await ackMedicalNotice(page);
-  await expect(page.getByRole('heading', { name: 'What feels most important today?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Human behavior is complicated' })).toBeVisible();
   await navigate(page, 'Unsent');
   await expect(page.getByRole('heading', { name: 'Speak to the Void' })).toBeVisible();
   const draft = page.getByRole('textbox', { name: 'Write what you wish you could say.' });
@@ -94,8 +98,8 @@ test('Speak to the Void release clears unsent draft; journal and Message Lab act
   await page.getByRole('button', { name: 'Save as private reflection' }).click();
   await expect(page.getByRole('heading', { name: 'Somatic' }).first()).toBeVisible();
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'What feels most important today?' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'What feels most important today?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Human behavior is complicated' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Human behavior is complicated' })).toBeVisible();
   await navigate(page, 'Unsent');
   await draft.fill('Original that must be preserved on handoff.');
   await page.getByRole('button', { name: 'Turn this into a calmer message' }).click();
@@ -110,10 +114,10 @@ test('pause review timer persists and reaches regulation, history links, and emp
   await expect(page.getByRole('heading', { name: 'Pause / No Contact' })).toBeVisible();
   await page.getByRole('button', { name: 'Start this pause' }).click();
   await expect(page.getByText('Pause saved on this device.')).toBeVisible();
-  await expect(page.getByRole('timer')).toContainText(/remaining/);
+  await expect(page.getByRole('timer')).toContainText(/until check-in|Check-in point|No check-in/);
   await page.reload();
   await ackMedicalNotice(page, false);
-  await expect(page.getByRole('heading', { name: 'What feels most important today?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Human behavior is complicated' })).toBeVisible();
   await navigate(page, 'Pause');
   await expect(page.getByRole('heading', { name: /Active pauses/ })).toBeVisible();
   await page.getByRole('button', { name: 'Trigger Reset' }).click();
@@ -135,7 +139,7 @@ test('toolkit destinations and key controls avoid horizontal overflow at target 
   for (const viewport of viewports) {
     await navigate(page, 'Home');
     await page.setViewportSize(viewport);
-    await expect(page.getByRole('heading', { name: 'What feels most important today?' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Human behavior is complicated' })).toBeVisible();
     await expect(page.getByRole('combobox', { name: 'Search BodySignal' })).toBeVisible();
     // Case-insensitive: the Home entry cards use sentence case ("Help me right
     // now"), while section labels keep their own casing.
@@ -146,7 +150,7 @@ test('toolkit destinations and key controls avoid horizontal overflow at target 
 
     await navigate(page, 'Reset');
     await expect(page.getByRole('heading', { name: /What would help right now\?/ })).toBeVisible();
-    await expect(page.getByRole('button', { name: /I need to slow down/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /about to send something/ })).toBeVisible();
     await overflow(page);
 
     await navigate(page, 'My Space');

@@ -34,7 +34,9 @@ export type TabType =
   | 'feedback'
   | 'patternDynamics'
   | 'relationshipDynamics'
-  | 'safetyConstructs';
+  | 'safetyConstructs'
+  | 'library'
+  | 'mediaCenter';
 
 export interface JournalPromptData {
   sourceType: 'pattern-journal-prompt';

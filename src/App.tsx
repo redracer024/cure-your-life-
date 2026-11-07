@@ -23,8 +23,13 @@ import { resolveListOwner } from './lib/storage/ownerScopedStorage';
 import { recordRecentContent, type RecentContentKind } from './lib/recent/recentContent';
 import { requestAccountSync } from './lib/sync/syncSignal';
 import { getPatternBySlug } from './lib/patterns/catalog';
+import { getBrowseGenre } from './lib/patterns/genreBrowse';
 import { getRelationshipDynamicBySlug } from './lib/relationshipDynamics/registry';
 import { getLibraryPracticeBySlug } from './lib/practices/library/index';
+
+// Every tab the shell can show. Hash routing validates against this list so an
+// unrecognised fragment can never switch the shell anywhere.
+const HASHABLE_TABS: readonly TabType[] = ['home', 'dictionary', 'decoder', 'daily', 'journal', 'patterns', 'attachment', 'assessments', 'eventReflection', 'lenses', 'relationshipLab', 'myBodySignal', 'messageLab', 'relationshipTimeline', 'guidedPractices', 'regulation', 'safeScripts', 'pause', 'speakToVoid', 'onboarding', 'profile', 'feedback', 'patternDynamics', 'relationshipDynamics', 'safetyConstructs', 'library', 'mediaCenter'];
 
 function AppInner() {
   const auth = useAuth();
@@ -48,8 +53,14 @@ function AppInner() {
   const [pendingAttachmentSection, setPendingAttachmentSection] = useState<string | null>(null);
   const [pendingPracticeSlug, setPendingPracticeSlug] = useState<string | null>(null);
   const [pendingDynamicsSlug, setPendingDynamicsSlug] = useState<string | null>(null);
+  const [pendingGenreId, setPendingGenreId] = useState<string | null>(null);
   const [pendingRelationshipDynamicSlug, setPendingRelationshipDynamicSlug] = useState<string | null>(null);
   const [pendingSafetyConstructSlug, setPendingSafetyConstructSlug] = useState<string | null>(null);
+  const [pendingLibraryBookId, setPendingLibraryBookId] = useState<string | null>(null);
+  const [pendingLibraryMediaId, setPendingLibraryMediaId] = useState<string | null>(null);
+  const [pendingMessageLabView, setPendingMessageLabView] = useState<'compose-incoming' | 'compose-outgoing' | 'threads' | null>(null);
+  const [pendingPausePurpose, setPendingPausePurpose] = useState<string | null>(null);
+  const [pendingSafeScriptSituation, setPendingSafeScriptSituation] = useState<string | null>(null);
   const [disclosureOpen, setDisclosureOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
   const [disclosureAcknowledged, setDisclosureAcknowledged] = useState(() => hasDisclosureAcknowledged());
@@ -128,7 +139,7 @@ function AppInner() {
     // tab the door router (`lib/navigation/doorNavigation.ts`) can dispatch is
     // listed here — 'home' and 'assessments' were missing, which silently
     // swallowed "Back to Home" and assessment doors.
-    const NAVIGABLE_EVENT_TABS: readonly TabType[] = ['home', 'journal', 'assessments', 'attachment', 'eventReflection', 'regulation', 'guidedPractices', 'messageLab', 'relationshipTimeline', 'safeScripts', 'pause', 'speakToVoid', 'onboarding', 'profile', 'feedback', 'patternDynamics'];
+    const NAVIGABLE_EVENT_TABS: readonly TabType[] = ['home', 'journal', 'assessments', 'attachment', 'eventReflection', 'regulation', 'guidedPractices', 'messageLab', 'relationshipTimeline', 'safeScripts', 'pause', 'speakToVoid', 'onboarding', 'profile', 'feedback', 'patternDynamics', 'library', 'mediaCenter'];
     const navigate = (event: Event) => {
       const tab = (event as CustomEvent<TabType>).detail;
       if (NAVIGABLE_EVENT_TABS.includes(tab)) dict.setActiveTab(tab);
@@ -165,6 +176,12 @@ function AppInner() {
       setPendingDynamicsSlug(slug);
       dict.setActiveTab('patternDynamics');
     };
+    const genreOpen = (event: Event) => {
+      const genreId = (event as CustomEvent<string>).detail;
+      if (typeof genreId !== 'string' || !getBrowseGenre(genreId)) return;
+      setPendingGenreId(genreId);
+      dict.setActiveTab('patternDynamics');
+    };
     const relationshipDynamicOpen = (event: Event) => {
       const slug = (event as CustomEvent<string>).detail;
       if (typeof slug !== 'string') return;
@@ -173,11 +190,41 @@ function AppInner() {
       setPendingRelationshipDynamicSlug(slug);
       dict.setActiveTab('relationshipDynamics');
     };
+    const messageLabView = (event: Event) => {
+      const detail = (event as CustomEvent<string>).detail;
+      if (detail === 'compose-incoming' || detail === 'compose-outgoing' || detail === 'threads') setPendingMessageLabView(detail);
+      dict.setActiveTab('messageLab');
+    };
+    const pauseStart = (event: Event) => {
+      const detail: unknown = (event as CustomEvent<unknown>).detail;
+      const purpose = detail && typeof detail === 'object' && 'purpose' in detail && typeof detail.purpose === 'string' ? detail.purpose : null;
+      setPendingPausePurpose(purpose);
+      dict.setActiveTab('pause');
+    };
+    const safeScriptOpen = (event: Event) => {
+      const situation = (event as CustomEvent<string>).detail;
+      setPendingSafeScriptSituation(typeof situation === 'string' ? situation : null);
+      dict.setActiveTab('safeScripts');
+    };
     const safetyConstructOpen = (event: Event) => {
       const slug = (event as CustomEvent<string>).detail;
       if (typeof slug !== 'string') return;
       setPendingSafetyConstructSlug(slug);
       dict.setActiveTab('safetyConstructs');
+    };
+    const libraryBookOpen = (event: Event) => {
+      const guideId = (event as CustomEvent<string>).detail;
+      if (typeof guideId !== 'string' || guideId.length === 0) return;
+      setPendingLibraryBookId(guideId);
+      setPendingLibraryMediaId(null);
+      dict.setActiveTab('library');
+    };
+    const mediaOpen = (event: Event) => {
+      const mediaId = (event as CustomEvent<string>).detail;
+      if (typeof mediaId !== 'string' || mediaId.length === 0) return;
+      setPendingLibraryMediaId(mediaId);
+      setPendingLibraryBookId(null);
+      dict.setActiveTab('mediaCenter');
     };
     const symptomOpen = (event: Event) => {
       const id = (event as CustomEvent<string>).detail;
@@ -196,16 +243,54 @@ function AppInner() {
       openDoor(door, { recordOrigin: false });
     };
     window.addEventListener('bodysignal:navigate', navigate);
+    window.addEventListener('bodysignal:message-lab-view', messageLabView);
+    window.addEventListener('bodysignal:pause-start', pauseStart);
+    window.addEventListener('bodysignal:safe-script', safeScriptOpen);
     window.addEventListener('bodysignal:message-draft', receiveMessageDraft);
     window.addEventListener('bodysignal:attachment-section', attachmentSection);
     window.addEventListener('bodysignal:practice-open', practiceOpen);
     window.addEventListener('bodysignal:dynamics-open', dynamicsOpen);
+    window.addEventListener('bodysignal:genre-open', genreOpen);
     window.addEventListener('bodysignal:relationship-dynamic-open', relationshipDynamicOpen);
     window.addEventListener('bodysignal:safety-construct-open', safetyConstructOpen);
+    window.addEventListener('bodysignal:library-book-open', libraryBookOpen);
+    window.addEventListener('bodysignal:media-open', mediaOpen);
     window.addEventListener('bodysignal:symptom-open', symptomOpen);
     window.addEventListener('bodysignal:origin-back', originBack);
-    return () => { window.removeEventListener('bodysignal:navigate', navigate); window.removeEventListener('bodysignal:message-draft', receiveMessageDraft); window.removeEventListener('bodysignal:attachment-section', attachmentSection); window.removeEventListener('bodysignal:practice-open', practiceOpen); window.removeEventListener('bodysignal:dynamics-open', dynamicsOpen); window.removeEventListener('bodysignal:relationship-dynamic-open', relationshipDynamicOpen); window.removeEventListener('bodysignal:safety-construct-open', safetyConstructOpen); window.removeEventListener('bodysignal:symptom-open', symptomOpen); window.removeEventListener('bodysignal:origin-back', originBack); };
+      return () => { window.removeEventListener('bodysignal:navigate', navigate); window.removeEventListener('bodysignal:message-lab-view', messageLabView); window.removeEventListener('bodysignal:pause-start', pauseStart); window.removeEventListener('bodysignal:safe-script', safeScriptOpen); window.removeEventListener('bodysignal:message-draft', receiveMessageDraft); window.removeEventListener('bodysignal:attachment-section', attachmentSection); window.removeEventListener('bodysignal:practice-open', practiceOpen); window.removeEventListener('bodysignal:dynamics-open', dynamicsOpen); window.removeEventListener('bodysignal:genre-open', genreOpen); window.removeEventListener('bodysignal:relationship-dynamic-open', relationshipDynamicOpen); window.removeEventListener('bodysignal:safety-construct-open', safetyConstructOpen); window.removeEventListener('bodysignal:library-book-open', libraryBookOpen); window.removeEventListener('bodysignal:media-open', mediaOpen); window.removeEventListener('bodysignal:symptom-open', symptomOpen); window.removeEventListener('bodysignal:origin-back', originBack); };
   }, [dict.setActiveTab, dict.setPendingMessageDraft, recordOpen]);
+
+  // Browser Back support: tab switches push a same-document hash entry, so
+  // Back and Forward move between tabs instead of leaving the app. A reload
+  // returns to Home (existing behavior the toolkit specs rely on).
+  const firstTabRef = React.useRef(true);
+  React.useEffect(() => {
+    const tab = dict.activeTab;
+    if (firstTabRef.current) {
+      firstTabRef.current = false;
+      const nav = window.performance?.getEntriesByType?.('navigation')[0] as { type?: string } | undefined;
+      if (nav?.type === 'reload') {
+        window.history.replaceState({ tab: 'home' }, '', '#/home');
+        return;
+      }
+      const match = window.location.hash.match(/^#\/([A-Za-z]+)$/);
+      if (match && (HASHABLE_TABS as readonly string[]).includes(match[1])) {
+        if (match[1] !== tab) handleSetActiveTab(match[1] as TabType);
+        return;
+      }
+      window.history.replaceState({ tab }, '', `#/${tab}`);
+      return;
+    }
+    if (window.location.hash !== `#/${tab}`) window.history.pushState({ tab }, '', `#/${tab}`);
+  }, [dict.activeTab, handleSetActiveTab]);
+  React.useEffect(() => {
+    const onPop = (event: PopStateEvent) => {
+      const tab = (event.state as { tab?: unknown } | null)?.tab;
+      if (typeof tab === 'string' && (HASHABLE_TABS as readonly string[]).includes(tab)) handleSetActiveTab(tab as TabType);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [handleSetActiveTab]);
 
   return (
     <AppLayout>
@@ -259,14 +344,26 @@ function AppInner() {
           pendingMessageRecordId={pendingMessageRecordId}
           pendingMessagePersonId={pendingMessagePersonId}
           onConsumeMessageRecord={() => { setPendingMessageRecordId(null); setPendingMessagePersonId(null); }}
+          pendingMessageLabView={pendingMessageLabView}
+          onConsumeMessageLabView={() => setPendingMessageLabView(null)}
+          pendingPausePurpose={pendingPausePurpose}
+          onConsumePausePurpose={() => setPendingPausePurpose(null)}
+          pendingSafeScriptSituation={pendingSafeScriptSituation}
+          onConsumeSafeScriptSituation={() => setPendingSafeScriptSituation(null)}
           initialPracticeSlug={pendingPracticeSlug}
           onConsumePracticeSlug={() => setPendingPracticeSlug(null)}
           initialDynamicsSlug={pendingDynamicsSlug}
           onConsumeDynamicsSlug={() => setPendingDynamicsSlug(null)}
+          initialGenreId={pendingGenreId}
+          onConsumeInitialGenreId={() => setPendingGenreId(null)}
           initialRelationshipDynamicSlug={pendingRelationshipDynamicSlug}
           onConsumeRelationshipDynamicSlug={() => setPendingRelationshipDynamicSlug(null)}
           initialSafetyConstructSlug={pendingSafetyConstructSlug}
           onConsumeSafetyConstructSlug={() => setPendingSafetyConstructSlug(null)}
+          initialLibraryBookId={pendingLibraryBookId}
+          onConsumeLibraryBookId={() => setPendingLibraryBookId(null)}
+          initialLibraryMediaId={pendingLibraryMediaId}
+          onConsumeLibraryMediaId={() => setPendingLibraryMediaId(null)}
           onOpenPersonPattern={(patternId) => { setPendingDynamicsSlug(patternId); handleSetActiveTab('patternDynamics'); }}
           onSearch={(result) => {
             // A deliberate search selection is exactly the kind of open the

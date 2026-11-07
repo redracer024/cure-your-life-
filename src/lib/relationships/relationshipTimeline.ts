@@ -164,6 +164,8 @@ const PAUSE_PURPOSE_LABELS: Record<PausePurpose, string> = {
   'conflict-space': 'Take space after conflict',
   breakup: 'Breakup no-contact',
   boundary: 'Boundary protection',
+  'respect-request': 'Respect their request for space',
+  logistics: 'Limit contact to logistics',
   custom: 'Custom pause',
 };
 

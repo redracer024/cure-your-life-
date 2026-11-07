@@ -14,8 +14,8 @@ const storage = new MemoryStorage();
 const ownerA: StorageOwner = { kind: 'user', userId: 'toolkit-owner-a' };
 const ownerB: StorageOwner = { kind: 'user', userId: 'toolkit-owner-b' };
 
-assert(SAFE_SCRIPT_CATEGORIES.length === 12, 'Safe Scripts has twelve curated categories');
-assert(SAFE_SCRIPTS.length === 24, 'Safe Scripts stays bounded at twenty-four templates');
+assert(SAFE_SCRIPT_CATEGORIES.length === 19, 'Safe Scripts has nineteen curated situations');
+assert(SAFE_SCRIPTS.length === 76, 'Safe Scripts stays bounded at seventy-six templates');
 assert(SAFE_SCRIPT_TONES.join(',') === 'soft,direct,vulnerable,boundaried,low-pressure,repair-focused', 'six supported script tones are explicit');
 assert(SAFE_SCRIPT_CATEGORIES.every((category) => SAFE_SCRIPTS.some((script) => script.category === category.id)), 'every category has locally available copy');
 assert(SAFE_SCRIPTS.every((script) => script.text.trim().length > 0), 'templates contain authored text');

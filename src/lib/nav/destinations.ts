@@ -40,6 +40,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { tab: 'assessments', label: 'Assessments', shortLabel: 'Assessments' },
       { tab: 'lenses', label: 'Understanding the Lenses', shortLabel: 'Lenses' },
       { tab: 'daily', label: 'Somatic Reflections', shortLabel: 'Reflections' },
+      { tab: 'library', label: 'Handbook Library', shortLabel: 'Library' },
+      { tab: 'mediaCenter', label: 'Media Center', shortLabel: 'Media' },
     ],
   },
   {
@@ -105,6 +107,8 @@ export const ALL_DESTINATIONS: NavDestination[] = [
   { tab: 'decoder', label: 'AI Somatic Decoder', shortLabel: 'AI Decoder', action: 'decoder' },
   { tab: 'daily', label: 'Somatic Reflections', shortLabel: 'Reflections' },
   { tab: 'journal', label: 'Somatic Journal', shortLabel: 'Journal' },
+  { tab: 'library', label: 'Handbook Library', shortLabel: 'Library' },
+  { tab: 'mediaCenter', label: 'Media Center', shortLabel: 'Media' },
 ];
 
 /** The group that owns a long label, or null. Used by specs to open a menu. */
