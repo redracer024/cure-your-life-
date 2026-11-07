@@ -70,7 +70,7 @@ async function goDynamics(page: Page) {
       .getByRole('button', { name: 'Home', exact: true })
       .click();
     await expect(
-      page.getByRole('heading', { name: 'What feels most important today?' }),
+      page.getByRole('heading', { name: 'Human behavior is complicated' }),
     ).toBeVisible();
     await (await dynamicsDestination(page)).click();
   }
@@ -363,7 +363,7 @@ test('responsive smoke at 320 / 390 / 768 / 1440: navigation, guide controls, pr
       .getByRole('button', { name: 'Home', exact: true })
       .click();
     await expect(
-      page.getByRole('heading', { name: 'What feels most important today?' }),
+      page.getByRole('heading', { name: 'Human behavior is complicated' }),
     ).toBeVisible();
   }
 });
