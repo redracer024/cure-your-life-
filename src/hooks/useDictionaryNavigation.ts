@@ -65,7 +65,13 @@ export interface DictionaryNavigation {
 }
 
 export function useDictionaryNavigation(): DictionaryNavigation {
-  const [activeTab, setActiveTab] = useState<TabType>('home');
+  // A topic deep-link (#attachment/<section>) implies the attachment tab from
+  // the first render — so StrictMode double-effects and parent/child effect
+  // ordering can never observe a mismatched tab and overwrite the link with
+  // the tab hash. The journal "Edit in topic" round trip depends on this.
+  const [activeTab, setActiveTab] = useState<TabType>(() =>
+    typeof window !== 'undefined' && /^#attachment\//.test(window.location.hash) ? 'attachment' : 'home',
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedAilment, setSelectedAilment] = useState<Ailment | null>(null);

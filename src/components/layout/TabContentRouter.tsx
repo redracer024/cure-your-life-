@@ -79,6 +79,7 @@ interface TabContentRouterProps {
   pendingMessageDraft: string | null;
   pendingDraftPersonId: string | null;
   initialAttachmentSection: string | null;
+  onConsumeInitialAttachmentSection: () => void;
   onConsumeMessageDraft: () => void;
   onOpenMessage: (recordId?: string, personId?: string) => void;
   pendingMessageRecordId: string | null;
@@ -129,6 +130,7 @@ export const TabContentRouter: React.FC<TabContentRouterProps> = ({
   pendingMessageDraft,
   pendingDraftPersonId,
   initialAttachmentSection,
+  onConsumeInitialAttachmentSection,
   onConsumeMessageDraft,
   onOpenMessage,
   pendingMessageRecordId,
@@ -360,7 +362,7 @@ export const TabContentRouter: React.FC<TabContentRouterProps> = ({
   if (activeTab === 'attachment' || activeTab === 'eventReflection') {
     return (
       <Suspense fallback={<SectionLoadingFallback />}>
-        <AttachmentDynamics onOpenJournal={onJournalRedirect} onOpenPattern={onOpenAttachmentPattern} initialSection={(activeTab === 'eventReflection' ? 'attachment-event-reflection' : initialAttachmentSection) as AttachmentSectionId | null} />
+        <AttachmentDynamics onOpenJournal={onJournalRedirect} onOpenPattern={onOpenAttachmentPattern} initialSection={(activeTab === 'eventReflection' ? 'attachment-event-reflection' : initialAttachmentSection) as AttachmentSectionId | null} onConsumeInitialSection={onConsumeInitialAttachmentSection} />
       </Suspense>
     );
   }

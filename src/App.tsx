@@ -268,6 +268,14 @@ function AppInner() {
     const tab = dict.activeTab;
     if (firstTabRef.current) {
       firstTabRef.current = false;
+      // A topic deep-link (#attachment/<section>) implies the attachment tab:
+      // honor it across reloads and fresh loads instead of resetting the
+      // shell. The journal "Edit in topic" round trip depends on this — the
+      // topic hash in the URL reopens the section it names.
+      if (/^#attachment\/[a-z0-9-]+/.test(window.location.hash)) {
+        handleSetActiveTab('attachment');
+        return;
+      }
       const nav = window.performance?.getEntriesByType?.('navigation')[0] as { type?: string } | undefined;
       if (nav?.type === 'reload') {
         window.history.replaceState({ tab: 'home' }, '', '#/home');
@@ -281,6 +289,12 @@ function AppInner() {
       window.history.replaceState({ tab }, '', `#/${tab}`);
       return;
     }
+    // A topic deep-link owns the URL while its tab is active. The attachment
+    // reader syncs an arriving initial section to the hash from a child
+    // effect, which runs before this parent effect — overwriting it here with
+    // the tab hash would drop the deep-link the child just wrote (and break
+    // the journal "Edit in topic" round trip).
+    if ((tab === 'attachment' || tab === 'eventReflection') && /^#attachment\//.test(window.location.hash)) return;
     if (window.location.hash !== `#/${tab}`) window.history.pushState({ tab }, '', `#/${tab}`);
   }, [dict.activeTab, handleSetActiveTab]);
   React.useEffect(() => {
@@ -340,6 +354,7 @@ function AppInner() {
           onConsumeMessageDraft={() => { dict.setPendingMessageDraft(null); setPendingDraftPersonId(null); }}
           pendingDraftPersonId={pendingDraftPersonId}
           initialAttachmentSection={pendingAttachmentSection}
+          onConsumeInitialAttachmentSection={() => setPendingAttachmentSection(null)}
           onOpenMessage={(recordId, personId) => { setPendingMessageRecordId(recordId ?? null); setPendingMessagePersonId(personId ?? null); dict.setActiveTab('messageLab'); }}
           pendingMessageRecordId={pendingMessageRecordId}
           pendingMessagePersonId={pendingMessagePersonId}

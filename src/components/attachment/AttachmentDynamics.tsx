@@ -23,6 +23,7 @@ interface AttachmentDynamicsProps {
   onOpenJournal?: () => void;
   onOpenPattern?: (patternId: string) => void;
   initialSection?: AttachmentSectionId | null;
+  onConsumeInitialSection?: () => void;
 }
 
 const EVIDENCE_BANDS: { id: AttachmentEvidenceClass; label: string; accent: string }[] = [
@@ -161,7 +162,7 @@ const JournalShell: React.FC<Pick<AttachmentDynamicsProps, 'onOpenJournal'>> = (
   </section>
 );
 
-export const AttachmentDynamics: React.FC<AttachmentDynamicsProps> = ({ onOpenJournal, onOpenPattern, initialSection }) => {
+export const AttachmentDynamics: React.FC<AttachmentDynamicsProps> = ({ onOpenJournal, onOpenPattern, initialSection, onConsumeInitialSection }) => {
   const [openSection, setOpenSection] = useState<AttachmentSectionId | null>(() => hashSection() ?? initialSection ?? null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
@@ -180,11 +181,19 @@ export const AttachmentDynamics: React.FC<AttachmentDynamicsProps> = ({ onOpenJo
   }, []);
 
   // External entry points: tab router initial section + custom open event.
+  // The initial section also syncs the topic hash so a journal "Edit in
+  // topic" arrival deep-links exactly like a direct topic open.
   useEffect(() => {
     if (initialSection && ATTACHMENT_SECTIONS.some((item) => item.id === initialSection) && hashSection() === null) {
+      try {
+        window.history.pushState(null, '', `#attachment/${initialSection}`);
+      } catch {
+        window.location.hash = `attachment/${initialSection}`;
+      }
       setOpenSection(initialSection);
     }
-  }, [initialSection]);
+    if (initialSection) onConsumeInitialSection?.();
+  }, [initialSection, onConsumeInitialSection]);
   useEffect(() => {
     const openSectionEvent = (event: Event) => {
       const sectionId = (event as CustomEvent<AttachmentSectionId>).detail;
