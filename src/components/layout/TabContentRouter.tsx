@@ -38,8 +38,8 @@ import type { AttachmentSectionId } from '../../types/attachment';
 
 function SectionLoadingFallback() {
   return (
-    <div role="status" aria-live="polite" className="flex flex-1 items-center justify-center p-8 text-sm text-slate-400">
-      Loading this section…
+    <div role="status" aria-live="polite" className="shell-loader flex flex-1 items-center justify-center p-8">
+      <span className="shell-loader__label">Loading the room…</span>
     </div>
   );
 }

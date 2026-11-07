@@ -1,0 +1,637 @@
+/* ============================================================================
+   BodySignal — Atlas theme layer
+
+   The Atlas established the night ground, brass hairlines, engraved controls
+   and the serif/mono type pair. This file carries those decisions out of
+   `.atlas-root` and onto the app shell (navigation, account bar, footer,
+   page ground) and the shared surface primitives, so the incumbent screens
+   read as the same object as the plates.
+
+   Loaded unlayered, after Tailwind: a rule here beats a utility class, which
+   is what lets the shell keep its markup and lose its old palette.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Spectral:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+:root {
+  --bs-night: #0a0b0e;
+  --bs-night-2: #101218;
+  --bs-night-3: #171a22;
+  --bs-brass: #c9a227;
+  --bs-brass-dim: #8a7326;
+  --bs-lamp: #e8c877;
+  --bs-bone: #efe7d6;
+  --bs-bone-dim: #b6ae9e;
+  --bs-graphite: #8b929e;
+  --bs-line: rgba(201, 162, 39, 0.22);
+  --bs-line-faint: rgba(239, 231, 214, 0.08);
+  --bs-line-strong: rgba(201, 162, 39, 0.45);
+  --bs-vermilion: #b25341;
+  --bs-serif: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
+  --bs-text: 'Spectral', Georgia, 'Times New Roman', serif;
+  --bs-ui: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --bs-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --bs-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --bs-rule: 1px solid var(--bs-line);
+  --bs-rule-faint: 1px solid var(--bs-line-faint);
+}
+
+body {
+  background: var(--bs-night);
+  color: var(--bs-bone);
+  caret-color: var(--bs-brass);
+}
+
+::selection {
+  background: rgba(201, 162, 39, 0.3);
+  color: var(--bs-bone);
+}
+
+/* Browser surfaces belong to the world too. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(201, 162, 39, 0.34) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: rgba(239, 231, 214, 0.03);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(201, 162, 39, 0.28);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: 0;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(201, 162, 39, 0.5);
+  background-clip: content-box;
+}
+
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 1px solid var(--bs-lamp);
+  outline-offset: 3px;
+}
+
+/* --------------------------------------------------------------- ground -- */
+
+.shell-root {
+  background:
+    radial-gradient(120% 80% at 50% -12%, rgba(201, 162, 39, 0.07), transparent 58%),
+    radial-gradient(90% 60% at 50% 118%, rgba(232, 200, 119, 0.04), transparent 62%),
+    var(--bs-night);
+  color: var(--bs-bone);
+  font-family: var(--bs-ui);
+}
+
+.shell-graticule {
+  background-image:
+    repeating-linear-gradient(to right, var(--bs-line-faint) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(to bottom, var(--bs-line-faint) 0 1px, transparent 1px 64px);
+  -webkit-mask-image: radial-gradient(ellipse 82% 74% at 50% 40%, #000 20%, transparent 88%);
+  mask-image: radial-gradient(ellipse 82% 74% at 50% 40%, #000 20%, transparent 88%);
+  opacity: 0.55;
+  animation: none;
+}
+
+/* A scrim above the footer: scroll regions end flush against the foot, so
+   without it the last row of a screen looks chopped rather than continued. */
+.shell-root > .flex-1::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 44px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(10, 11, 14, 0), rgba(10, 11, 14, 0.92));
+}
+
+/* ------------------------------------------------------------ navigation -- */
+
+.shell-nav {
+  border-bottom: var(--bs-rule);
+  background: linear-gradient(to bottom, rgba(10, 11, 14, 0.97), rgba(10, 11, 14, 0.82));
+  backdrop-filter: blur(10px);
+}
+
+.shell-subnav {
+  border-bottom: var(--bs-rule-faint);
+  background: rgba(10, 11, 14, 0.92);
+  backdrop-filter: blur(8px);
+}
+
+.shell-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--bs-serif);
+  font-size: 25px;
+  font-weight: 500;
+  letter-spacing: 0.13em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--bs-bone);
+  text-shadow: none;
+  filter: none;
+}
+
+.shell-wordmark > span:first-child {
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  -webkit-text-fill-color: currentColor;
+  color: var(--bs-bone);
+  filter: none;
+  text-shadow: none;
+}
+
+.shell-wordmark > span:first-child em {
+  font-style: normal;
+  color: var(--bs-brass);
+}
+
+.shell-wordmark-badge {
+  border: 1px solid var(--bs-line-strong);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--bs-lamp);
+  box-shadow: none;
+  font-family: var(--bs-mono);
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  padding: 2px 5px;
+}
+
+.shell-nav-tabs {
+  font-family: var(--bs-mono);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--bs-graphite);
+}
+
+.shell-nav-tabs button {
+  color: inherit;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  background: none;
+}
+
+.shell-nav-tabs button:hover {
+  color: var(--bs-bone);
+}
+
+.shell-nav-tabs button[aria-current='page'] {
+  color: var(--bs-bone);
+  border-bottom-color: var(--bs-brass);
+  border-bottom-width: 1px;
+}
+
+.shell-nav-tabs button[aria-current='page'] .shell-nav-tabs__num {
+  color: var(--bs-brass);
+}
+
+.shell-menu {
+  border: var(--bs-rule);
+  border-radius: 2px;
+  background: var(--bs-night-2);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.62);
+  padding: 6px;
+}
+
+.shell-menu button {
+  border-radius: 0;
+  color: var(--bs-bone-dim);
+  font-family: var(--bs-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.shell-menu button:hover {
+  background: rgba(201, 162, 39, 0.1);
+  color: var(--bs-bone);
+}
+
+.shell-menu button[aria-current='page'] {
+  color: var(--bs-lamp);
+}
+
+/* Engraved chrome actions: one filled brass, one ruled outline. */
+.shell-nav [data-shell-action='premium'] {
+  border: 1px solid var(--bs-line-strong);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--bs-lamp);
+  box-shadow: none;
+  font-family: var(--bs-mono);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  transform: none;
+}
+
+.shell-nav [data-shell-action='premium']:hover {
+  border-color: var(--bs-lamp);
+  background: rgba(201, 162, 39, 0.1);
+  color: var(--bs-lamp);
+  transform: none;
+}
+
+.shell-nav [data-shell-action='premium'][data-active='true'] {
+  background: var(--bs-brass);
+  border-color: var(--bs-brass);
+  color: #14100a;
+}
+
+.shell-nav [data-shell-action='decoder'] {
+  border: 1px solid var(--bs-brass);
+  border-radius: 2px;
+  background: var(--bs-brass);
+  color: #14100a;
+  box-shadow: none;
+  font-family: var(--bs-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+}
+
+.shell-nav [data-shell-action='decoder']:hover {
+  background: var(--bs-lamp);
+  border-color: var(--bs-lamp);
+  color: #14100a;
+}
+
+/* ------------------------------------------------------------ headline -- */
+
+/* Every screen's headings are the plate's serif, at the plate's weight. The
+   screens were authored as black uppercase sans; the words are unchanged, the
+   voice is now the Atlas's. Body copy and controls stay in Inter. */
+.shell-root :where(h1, h2, h3, h4) {
+  font-family: var(--bs-serif);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.shell-root :where(h1, h2, h3, h4) :where(strong, b) {
+  font-weight: 600;
+}
+
+/* Card titles that were set as black uppercase emphasis (a `strong` inside a
+   door) are headlines too — they get the serif, not the UI face. */
+.shell-root strong[class*='font-black'] {
+  font-family: var(--bs-serif);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* `.font-display` headings are the old Space Grotesk display face; the theme
+   already maps it to the serif, so only the cramped tracking needs lifting. */
+.font-display {
+  letter-spacing: 0.02em;
+  font-weight: 500;
+}
+
+/* ----------------------------------------------------------- account bar -- */
+
+/* A chrome row, not a slab: the account controls ride at the right edge in the
+   same small mono the plate rail uses, so the header reads as one band. */
+.shell-auth {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  border-bottom: var(--bs-rule-faint);
+  background: rgba(10, 11, 14, 0.72);
+  backdrop-filter: blur(8px);
+  padding-block: 5px;
+}
+
+.shell-auth > div:first-of-type {
+  width: 100%;
+  justify-content: flex-end;
+}
+
+.shell-auth > div:first-of-type > div {
+  gap: 6px;
+}
+
+.shell-auth button {
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--bs-graphite);
+  font-family: var(--bs-mono);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  min-height: 0;
+  transition: color 160ms var(--bs-ease), border-color 160ms var(--bs-ease), background 160ms var(--bs-ease);
+}
+
+.shell-auth button svg {
+  width: 11px;
+  height: 11px;
+}
+
+.shell-auth button:hover {
+  background: rgba(201, 162, 39, 0.08);
+  border-color: var(--bs-line);
+  color: var(--bs-bone);
+}
+
+.shell-auth button[data-shell-action='primary'] {
+  border-color: var(--bs-brass);
+  color: var(--bs-lamp);
+  background: transparent;
+}
+
+.shell-auth button[data-shell-action='primary']:hover {
+  background: var(--bs-brass);
+  border-color: var(--bs-brass);
+  color: #14100a;
+}
+
+.shell-auth button[data-shell-action='danger'] {
+  border-color: rgba(178, 83, 65, 0.5);
+  color: #d9907f;
+}
+
+.shell-auth button[data-shell-action='danger']:hover {
+  background: rgba(178, 83, 65, 0.14);
+  border-color: var(--bs-vermilion);
+  color: #f0b6a8;
+}
+
+.shell-auth input {
+  border: var(--bs-rule);
+  border-radius: 2px;
+  background: rgba(239, 231, 214, 0.03);
+  color: var(--bs-bone);
+  font-family: var(--bs-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.shell-auth input::placeholder {
+  color: rgba(182, 174, 158, 0.55);
+}
+
+.shell-auth input:focus {
+  border-color: var(--bs-line-strong);
+  background: rgba(239, 231, 214, 0.05);
+}
+
+.shell-auth .shell-auth__identity {
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--bs-bone-dim);
+  font-family: var(--bs-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  padding-block: 0;
+}
+
+/* A notice is a margin note, not a banner: it hugs its text and sits on the
+   right with the controls it belongs to. */
+.shell-auth .shell-auth__notice {
+  width: fit-content;
+  max-width: min(100%, 68ch);
+  margin-inline: auto 0;
+  border: 0;
+  border-left: 1px solid var(--bs-brass-dim);
+  border-radius: 0;
+  background: none;
+  color: var(--bs-brass-dim);
+  font-family: var(--bs-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  padding: 1px 0 1px 9px;
+  text-align: right;
+}
+
+/* The inline auth form is a ruled panel that opens under the band. */
+.shell-auth form input {
+  background: rgba(239, 231, 214, 0.02);
+}
+
+/* ------------------------------------------------------------- loader -- */
+
+.shell-loader {
+  gap: 10px;
+  color: var(--bs-graphite);
+  font-family: var(--bs-mono);
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.shell-loader::before {
+  content: '';
+  width: 34px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--bs-brass-dim), transparent);
+  animation: shell-loader-trace 1.6s var(--bs-ease) infinite;
+}
+
+@keyframes shell-loader-trace {
+  0%, 100% { opacity: 0.25; transform: scaleX(0.6); }
+  50% { opacity: 1; transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell-loader::before { animation: none; }
+}
+
+/* ----------------------------------------------------------------- foot -- */
+
+.shell-footer {
+  border-top: var(--bs-rule);
+  background: rgba(8, 9, 12, 0.96);
+  color: var(--bs-graphite);
+  font-family: var(--bs-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.shell-footer button {
+  color: var(--bs-graphite);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.shell-footer button:hover {
+  color: var(--bs-bone);
+}
+
+.shell-footer button[data-shell-action='disclaimer'] {
+  color: var(--bs-brass-dim);
+}
+
+.shell-footer button[data-shell-action='disclaimer']:hover {
+  color: var(--bs-lamp);
+}
+
+.shell-footer__note {
+  color: var(--bs-graphite);
+}
+
+/* -------------------------------------------------------- short windows -- */
+
+/* Chrome that is comfortable at 900px tall is a third of the screen in a short
+   window, which is where the plate room was being squeezed. Compress the bands
+   rather than the plates: the wordmark, the strip and the account row all lose
+   a few pixels each. */
+@media (max-height: 780px) {
+  .shell-nav {
+    min-height: 58px;
+    padding-block: 6px;
+  }
+
+  .shell-wordmark {
+    font-size: 21px;
+  }
+
+  .shell-subnav button {
+    padding-block: 2px;
+  }
+
+  .shell-auth {
+    padding-block: 3px;
+  }
+
+  .shell-footer {
+    padding-block: 7px;
+  }
+}
+
+/* ---------------------------------------------------- shared primitives -- */
+
+/* The old backing art and stacked blur panels are replaced by one engraved
+   plate: night ground, brass hairline, no glass. */
+.glass-panel,
+.glass-panel-heavy,
+.glass-panel-interactive {
+  border: var(--bs-rule);
+  border-radius: 2px;
+  background: linear-gradient(to bottom, rgba(23, 26, 34, 0.72), rgba(16, 18, 24, 0.86));
+  backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px rgba(10, 11, 14, 0.6), 0 18px 40px rgba(0, 0, 0, 0.45);
+  transform: none;
+}
+
+.glass-panel-interactive::before,
+.glass-panel-heavy::before,
+.glass-panel-interactive::after,
+.glass-panel-heavy::after {
+  content: none;
+}
+
+.glass-panel-interactive:hover {
+  border-color: var(--bs-line-strong);
+  background: linear-gradient(to bottom, rgba(26, 29, 38, 0.78), rgba(16, 18, 24, 0.9));
+  transform: none;
+  box-shadow: inset 0 0 0 1px rgba(10, 11, 14, 0.6), 0 22px 48px rgba(0, 0, 0, 0.5);
+}
+
+.category-card {
+  border: var(--bs-rule);
+  border-radius: 2px;
+  background: var(--bs-night-2);
+  backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px rgba(10, 11, 14, 0.6);
+}
+
+.category-card:hover {
+  border-color: var(--bs-line-strong);
+  box-shadow: inset 0 0 0 1px rgba(10, 11, 14, 0.6), 0 16px 34px rgba(0, 0, 0, 0.5);
+  transform: translateY(-2px) scale(1);
+}
+
+.icon-shell {
+  border: 1px solid var(--bs-line);
+  border-radius: 2px;
+  background: rgba(201, 162, 39, 0.06);
+  box-shadow: none;
+}
+
+.category-card:hover .icon-shell {
+  border-color: var(--bs-line-strong);
+  box-shadow: none;
+}
+
+.signal-rail-mark {
+  border: 1px solid var(--bs-line);
+  border-radius: 2px;
+  color: var(--bs-brass-dim);
+  background: rgba(201, 162, 39, 0.05);
+  box-shadow: none;
+}
+
+.signal-rail-mark-active {
+  color: var(--bs-lamp);
+  border-color: var(--bs-line-strong);
+  background: rgba(201, 162, 39, 0.12);
+  box-shadow: none;
+}
+
+/* The old hero's indigo/cyan drift becomes lamp on night. */
+.signal-hero {
+  background:
+    linear-gradient(115deg, rgba(10, 11, 14, 0.96), rgba(16, 18, 24, 0.72)),
+    radial-gradient(circle at 82% 15%, rgba(201, 162, 39, 0.16), transparent 42%),
+    var(--bs-night);
+  box-shadow: inset 0 0 0 1px var(--bs-line), 0 24px 60px rgba(0, 0, 0, 0.5);
+  transform: none;
+}
+
+.signal-hero-grid {
+  background-image:
+    linear-gradient(rgba(201, 162, 39, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201, 162, 39, 0.1) 1px, transparent 1px);
+  opacity: 0.4;
+}
+
+.radial-glow-indigo,
+.radial-glow-cyan,
+.radial-glow-pink {
+  background: radial-gradient(circle, rgba(201, 162, 39, 0.16) 0%, transparent 70%);
+  animation: none;
+}
+
+.split-title span:nth-child(1),
+.split-title span:nth-child(2) {
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  -webkit-text-fill-color: var(--bs-bone);
+  color: var(--bs-bone);
+  filter: none;
+  font-family: var(--bs-serif);
+  letter-spacing: 0.02em;
+}
+
+.split-title span:nth-child(3) {
+  background: rgba(201, 162, 39, 0.92);
+  color: #14100a;
+  box-shadow: none;
+  font-family: var(--bs-mono);
+  letter-spacing: 0.55em;
+}
+
+.scrollbar-hide {
+  scrollbar-width: none;
+}
