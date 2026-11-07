@@ -176,15 +176,50 @@ if (existingEntry && existingEntry.stage === targetStatus) {
 // ---------------------------------------------------------------------------
 
 function importContext(): HandbookImportContext {
+  const existingGuideIds = new Set([...PATTERN_DYNAMICS_CATALOG.brutalGuides, ...PATTERN_DYNAMICS_CATALOG.recoveryGuides].map((guide) => guide.id));
+  const existingGuideSlugs = new Set([...PATTERN_DYNAMICS_CATALOG.brutalGuides, ...PATTERN_DYNAMICS_CATALOG.recoveryGuides].map((guide) => guide.slug));
+  if (targetStatus === 'published') {
+    // The publish flow requires the wired catalog entry to exist already;
+    // exempt exactly that entry (by the requested guide id) from the
+    // duplicate check so the source scan can find its own manuscript. Any
+    // OTHER file claiming the id still collides (scan finds two matches)
+    // and any other slug collision still errors.
+    const wired = [...PATTERN_DYNAMICS_CATALOG.brutalGuides, ...PATTERN_DYNAMICS_CATALOG.recoveryGuides].find((entry) => entry.id === guideId);
+    if (wired) {
+      existingGuideIds.delete(wired.id);
+      existingGuideSlugs.delete(wired.slug);
+    }
+  }
   return {
     knownPatternIds: new Set(PATTERN_DYNAMICS_CATALOG.patterns.map((pattern) => pattern.id)),
     knownAnimalIds: new Set(PATTERN_DYNAMICS_CATALOG.animals.map((animal) => animal.id)),
     knownPracticeIds: KNOWN_PRACTICE_IDS,
-    existingGuideIds: new Set([...PATTERN_DYNAMICS_CATALOG.brutalGuides, ...PATTERN_DYNAMICS_CATALOG.recoveryGuides].map((guide) => guide.id)),
-    existingGuideSlugs: new Set([...PATTERN_DYNAMICS_CATALOG.brutalGuides, ...PATTERN_DYNAMICS_CATALOG.recoveryGuides].map((guide) => guide.slug)),
+    existingGuideIds,
+    existingGuideSlugs,
   };
 }
 
+// Self-resolution: the target guide may already be wired into the runtime
+// catalog (publication requires prior wiring). Its own id/slug must not
+// read as a duplicate of itself — otherwise no post-wiring transition could
+// ever match its manuscript. The exclusion covers only this guide: a SECOND
+// file claiming the id still produces multiple matches and is refused below,
+// and every other validation (fingerprint, backlink owner, catalog
+// agreement) still applies.
+function importContextExcludingSelf(): HandbookImportContext {
+  const base = importContext();
+  const ownSlugs = new Set(
+    [...PATTERN_DYNAMICS_CATALOG.brutalGuides, ...PATTERN_DYNAMICS_CATALOG.recoveryGuides]
+      .filter((entry) => entry.id === guideId)
+      .map((entry) => entry.slug),
+  );
+  return {
+    ...base,
+    existingGuideIds: new Set([...base.existingGuideIds].filter((id) => id !== guideId)),
+    existingGuideSlugs: new Set([...base.existingGuideSlugs].filter((slug) => !ownSlugs.has(slug))),
+  };
+}
+const selfContext = importContextExcludingSelf();
 const matches: { fileName: string; path: string; content: string; record: ParsedHandbookRecord }[] = [];
 for (const folder of [SOURCES_ROOT, FIXTURES_FOLDER_OVERRIDE]) {
   if (!existsSync(folder)) continue;
@@ -193,7 +228,7 @@ for (const folder of [SOURCES_ROOT, FIXTURES_FOLDER_OVERRIDE]) {
     if (fileName === 'manifest.json' || fileName === 'editorial-status.json') continue;
     const path = join(folder, fileName);
     const content = readFileSync(path, 'utf8');
-    const probe = parseHandbookFile(fileName, content, importContext());
+    const probe = parseHandbookFile(fileName, content, selfContext);
     if (probe.record?.guide.id === guideId && probe.status === 'valid' && probe.record) {
       matches.push({ fileName, path, content, record: probe.record });
     }
@@ -207,11 +242,20 @@ if (matches.length > 1) {
 }
 const source = matches[0]!;
 
+// Source agreement: when the ledger already names this guide's manuscript,
+// the resolved file must be exactly that file — a same-id manuscript found
+// elsewhere is a conflicting record, not this guide.
+if (existingEntry?.sourceFile && source.fileName !== existingEntry.sourceFile) {
+  fail(`ledger names "${existingEntry.sourceFile}" for ${guideId}, but the resolved manuscript is "${source.fileName}"`, [
+    'Point the ledger at the reviewed manuscript or remove the conflicting file; the CLI never guesses between two claimants.',
+  ]);
+}
+
 // ---------------------------------------------------------------------------
 // Validation — every failure below exits BEFORE any write
 // ---------------------------------------------------------------------------
 
-const parse = parseHandbookFile(source.fileName, source.content, importContext());
+const parse = parseHandbookFile(source.fileName, source.content, selfContext);
 const guide = parse.record?.guide;
 if (parse.status !== 'valid' || !guide || !parse.record) {
   fail(`${source.fileName} no longer parses as a valid handbook`, parse.errors.map((issue) => `${issue.code}: ${issue.detail}`));
@@ -238,6 +282,16 @@ const sourceFingerprint = reviewFingerprintFor(
   }),
 );
 
+// Self-resolution (promotion validation): a re-transition on an already
+// known guide (ledger entry exists) must not read the guide's own wired
+// catalog entry as a duplicate — that would block every post-wiring
+// rollback, re-approval, and correction. First registrations (no ledger
+// entry) keep the full duplicate set, so a new manuscript colliding with a
+// wired id is still refused here.
+const promotionCatalogGuideIds = new Set(
+  [...PATTERN_DYNAMICS_CATALOG.brutalGuides, ...PATTERN_DYNAMICS_CATALOG.recoveryGuides].map((entry) => entry.id),
+);
+if (existingEntry) promotionCatalogGuideIds.delete(guideId);
 const issues = validateGuideForPromotion({
   parse,
   targetStage: targetStatus,
@@ -245,7 +299,7 @@ const issues = validateGuideForPromotion({
     knownPatternIds: importContext().knownPatternIds,
     knownAnimalIds: importContext().knownAnimalIds,
     knownPracticeIds: KNOWN_PRACTICE_IDS,
-    catalogGuideIds: new Set([...PATTERN_DYNAMICS_CATALOG.brutalGuides, ...PATTERN_DYNAMICS_CATALOG.recoveryGuides].map((entry) => entry.id)),
+    catalogGuideIds: promotionCatalogGuideIds,
     expectedProvenance: parse.record.contentType === 'brutal-guide' ? 'bodysignal-satire' : 'bodysignal-recovery',
   },
 });
@@ -368,6 +422,24 @@ if (targetStatus === 'published') {
       ],
     );
   }
+  // Source/catalog agreement: the wired copy must BE the reviewed
+  // manuscript — same addressing, same pattern association, same sections.
+  // A stale or swapped wiring (right id, wrong revision) fails here even
+  // when the fingerprint evidence is valid for the source alone.
+  const agreement: string[] = [];
+  if (runtimeGuide.slug !== guide.slug) agreement.push(`slug drift: catalog "${runtimeGuide.slug}" vs source "${guide.slug}"`);
+  if (JSON.stringify(runtimeGuide.patternIds) !== JSON.stringify(guide.patternIds)) {
+    agreement.push(`pattern association drift: catalog [${runtimeGuide.patternIds.join(', ')}] vs source [${guide.patternIds.join(', ')}]`);
+  }
+  if (runtimeGuide.title !== guide.title || runtimeGuide.version !== guide.version) {
+    agreement.push(`reader metadata drift: catalog "${runtimeGuide.title}" v${runtimeGuide.version} vs source "${guide.title}" v${guide.version}`);
+  }
+  if (JSON.stringify(runtimeGuide.sections) !== JSON.stringify(parse.record!.guide.sections)) {
+    agreement.push('wired sections do not match the reviewed manuscript sections (re-wire from the approved source, then re-run)');
+  }
+  if (agreement.length > 0) {
+    fail(`the wired catalog copy of ${guide.id} disagrees with its reviewed manuscript`, agreement);
+  }
   const catalogIssues = validateCatalog({
     patterns: PATTERN_DYNAMICS_CATALOG.patterns,
     brutalGuides: PATTERN_DYNAMICS_CATALOG.brutalGuides,
@@ -451,10 +523,27 @@ if (targetStatus === 'published' || targetStatus === 'archived') {
   if (bodyHashAfter !== bodyHashBefore) {
     fail('ABORT: source rewrite would change body content (hash mismatch); nothing was written');
   }
-  // Defensive: the rewritten file must still parse to the same guide.
-  const reparse = parseHandbookFile(source.fileName, rewritten.source, importContext());
-  if (reparse.status !== 'valid' || reparse.record?.guide.id !== guide.id || reparse.record?.guide.contentStatus !== targetStatus) {
-    fail('ABORT: rewritten source failed re-validation; nothing was written', reparse.errors.map((issue) => `${issue.code}: ${issue.detail}`));
+  // Defensive: the rewrite must have touched ONLY the publication metadata.
+  // A full import re-parse cannot validate the stamped file — the importer
+  // rightly rejects published/non-draft claims, and the built record always
+  // carries import defaults — so the stamp and the preserved identity are
+  // verified directly on the rewritten text. Body byte-identity is already
+  // proven by the hash comparison above.
+  const stampedStatus = /^contentStatus:\s*(.+?)\s*$/m.exec(rewritten.source)?.[1];
+  const stampedPublished = /^published:\s*(.+?)\s*$/m.exec(rewritten.source)?.[1];
+  const sourceId = /^id:\s*(.+?)\s*$/m.exec(source.content)?.[1];
+  const rewrittenId = /^id:\s*(.+?)\s*$/m.exec(rewritten.source)?.[1];
+  const expectStatus = targetStatus === 'published' ? 'published' : 'archived';
+  const expectPublished = targetStatus === 'published' ? 'true' : 'false';
+  if (stampedStatus !== expectStatus || stampedPublished !== expectPublished) {
+    fail(`ABORT: rewritten source does not carry the ${targetStatus} stamp; nothing was written`, [
+      `contentStatus: ${stampedStatus ?? '(missing)'}, published: ${stampedPublished ?? '(missing)'}`,
+    ]);
+  }
+  if (!sourceId || sourceId !== rewrittenId || rewrittenId !== guide.id) {
+    fail('ABORT: rewritten source changed guide identity; nothing was written', [
+      `source id: ${sourceId ?? '(missing)'}, rewritten id: ${rewrittenId ?? '(missing)'}`,
+    ]);
   }
   updatedSource = rewritten.source;
 }
