@@ -4,10 +4,15 @@ interface AppLayoutProps {
   children: React.ReactNode;
 }
 
+/**
+ * The shell ground. Night field, brass graticule, one vignette — the same
+ * ground the Atlas plates sit on, so the incumbent screens and the Atlas read
+ * as one app rather than two.
+ */
 export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   return (
-    <div className="h-screen premium-bg text-white font-sans flex flex-col selection:bg-indigo-500 selection:text-white relative overflow-hidden">
-      <div className="absolute inset-0 glowing-bg-grid opacity-100 pointer-events-none z-0" />
+    <div className="shell-root h-screen text-white font-sans flex flex-col selection:bg-[rgba(201,162,39,0.3)] selection:text-white relative overflow-hidden">
+      <div className="shell-graticule absolute inset-0 pointer-events-none z-0" aria-hidden="true" />
       {children}
     </div>
   );

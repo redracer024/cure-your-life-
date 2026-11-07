@@ -108,19 +108,19 @@ export const AuthSection: React.FC = () => {
   const isRecoveryMode = auth.authMode === 'recovery' && Boolean(auth.authUser);
 
   return (
-    <div className="border-b border-white/10 bg-black/45 backdrop-blur-xl px-4 md:px-10 py-2 relative z-40">
+    <div className="shell-auth px-4 md:px-10 py-2 relative z-40">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         {auth.authUser ? (
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-white/10 bg-white/5 text-slate-200 text-[11px] font-mono">
-              <User className="w-3.5 h-3.5 text-slate-400" />
+            <div className="shell-auth__identity flex items-center gap-2 px-3 py-1.5">
+              <User className="w-3.5 h-3.5" />
               <span className="truncate max-w-[200px]">{auth.authUser.email}</span>
             </div>
             <button
               type="button"
               onClick={auth.handleLogout}
               disabled={auth.authLoading || deleteInFlight}
-              className="px-3 py-1.5 rounded-xl border border-white/10 text-slate-300 hover:text-white hover:bg-white/10 text-[11px] uppercase tracking-widest font-black font-mono disabled:opacity-50 transition-colors"
+              className="px-3 py-1.5 disabled:opacity-50 transition-colors"
             >
               Logout
             </button>
@@ -132,7 +132,8 @@ export const AuthSection: React.FC = () => {
                 setDeleteConfirmText('');
               }}
               disabled={auth.authLoading || deleteInFlight}
-              className="px-3 py-1.5 rounded-xl border border-red-500/30 text-red-300 hover:text-red-100 hover:bg-red-500/10 text-[11px] uppercase tracking-widest font-black font-mono disabled:opacity-50 transition-colors"
+              data-shell-action="danger"
+              className="px-3 py-1.5 disabled:opacity-50 transition-colors"
             >
               Delete
             </button>
@@ -144,7 +145,7 @@ export const AuthSection: React.FC = () => {
               onClick={() => setAuthExpanded((prev) => !prev)}
               aria-expanded={authExpanded}
               aria-controls="compact-auth-form"
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-[11px] uppercase tracking-widest font-black font-mono transition-colors"
+              className="flex items-center gap-2 px-4 py-2 transition-colors"
             >
               <LogIn className="w-3.5 h-3.5" />
               {authExpanded ? 'Close' : 'Sign in'}
@@ -153,7 +154,8 @@ export const AuthSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setAuthExpanded(true)}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black text-[11px] uppercase tracking-widest font-black font-mono transition-colors"
+                data-shell-action="primary"
+                className="flex items-center gap-2 px-4 py-2 transition-colors"
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 Create account
@@ -190,7 +192,8 @@ export const AuthSection: React.FC = () => {
           <button
             type="submit"
             disabled={auth.authLoading || !isSupabaseConfigured}
-            className="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black text-[11px] uppercase tracking-widest font-black font-mono disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            data-shell-action="primary"
+            className="px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {auth.authLoading ? 'Working...' : 'Login / Create'}
           </button>
@@ -217,7 +220,7 @@ export const AuthSection: React.FC = () => {
             <button
               type="submit"
               disabled={auth.resetPasswordLoading || !isSupabaseConfigured}
-              className="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-[11px] uppercase tracking-widest font-black font-mono disabled:opacity-50 transition-colors"
+              className="px-4 py-2 disabled:opacity-50 transition-colors"
             >
               {auth.resetPasswordLoading ? 'Sending...' : 'Send reset link'}
             </button>
@@ -260,9 +263,10 @@ export const AuthSection: React.FC = () => {
             <button
               type="submit"
               disabled={auth.authLoading || !isSupabaseConfigured}
-              className="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black text-[11px] uppercase tracking-widest font-black font-mono disabled:opacity-50 transition-colors"
-            >
-              {auth.authLoading ? 'Saving...' : 'Save new password'}
+            data-shell-action="primary"
+            className="px-4 py-2 disabled:opacity-50 transition-colors"
+          >
+            {auth.authLoading ? 'Saving...' : 'Save new password'}
             </button>
           </form>
         </div>
@@ -287,7 +291,8 @@ export const AuthSection: React.FC = () => {
               type="button"
               onClick={handleDeleteAccount}
               disabled={deleteInFlight || deleteConfirmText !== 'DELETE'}
-              className="px-4 py-2 rounded-xl bg-red-500 hover:bg-red-400 text-black text-[11px] uppercase tracking-widest font-black disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              data-shell-action="danger"
+              className="px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {deleteInFlight ? 'Deleting...' : 'Permanently delete account'}
             </button>
@@ -299,7 +304,7 @@ export const AuthSection: React.FC = () => {
                 setDeleteConfirmText('');
               }}
               disabled={deleteInFlight}
-              className="px-4 py-2 rounded-xl border border-white/10 text-slate-300 hover:text-white hover:bg-white/10 text-[11px] uppercase tracking-widest font-black disabled:opacity-50 transition-colors"
+              className="px-4 py-2 disabled:opacity-50 transition-colors"
             >
               Cancel
             </button>
@@ -308,13 +313,13 @@ export const AuthSection: React.FC = () => {
       )}
 
       {auth.authMessage && (
-        <div className="max-w-7xl mx-auto mt-2 text-[11px] font-mono text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2">
+        <div className="shell-auth__notice max-w-7xl mx-auto mt-2 px-3 py-2">
           {auth.authMessage}
         </div>
       )}
 
       {deleteMessage && (
-        <div className="max-w-7xl mx-auto mt-2 text-[11px] font-mono text-amber-200 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2">
+        <div className="shell-auth__notice max-w-7xl mx-auto mt-2 px-3 py-2">
           {deleteMessage}
         </div>
       )}

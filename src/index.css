@@ -5,9 +5,83 @@
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --font-display: "Space Grotesk", sans-serif;
-  --font-display-condensed: "Bebas Neue", sans-serif;
-  --font-split-reveal: "Oswald", sans-serif;
+  --font-display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --font-display-condensed: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --font-split-reveal: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+
+  /* --- The Atlas palette, declared at the source of the utilities ----------
+     Screens authored before the Atlas lean on cool Tailwind hues (indigo,
+     cyan, violet, sky, purple) and on slate neutrals. Rather than rewrite
+     several thousand class names, the hues themselves are re-toned here: the
+     cool brand family becomes the plate's brass ramp and the neutrals become
+     warm bone and graphite. Opacity variants (`text-indigo-300/60`) are
+     compiled from these values too, so they follow. Red, rose, orange,
+     emerald and amber are left alone — they carry meaning, not mood. */
+  --color-cyan-50: #faf4e6;
+  --color-cyan-100: #f4ead1;
+  --color-cyan-200: #ebdcb4;
+  /* Steps 300-500 are read as text on the night ground; 500 and darker also
+     carry white labels, so they sit deep enough for a filled control. */
+  --color-cyan-300: #e8c877;
+  --color-cyan-400: #cfae63;
+  --color-cyan-500: #8a7326;
+  --color-cyan-600: #7a6522;
+  --color-cyan-700: #6f5c1f;
+  --color-cyan-800: #57471a;
+  --color-cyan-900: #2e2814;
+  --color-cyan-950: #14120c;
+  --color-sky-100: #f4ead1;
+  --color-sky-300: #e8c877;
+  --color-sky-400: #cfae63;
+  --color-sky-500: #8a7326;
+  --color-blue-300: #e8c877;
+  --color-blue-400: #cfae63;
+  --color-blue-500: #8a7326;
+  --color-blue-950: #14120c;
+  --color-indigo-100: #f4ead1;
+  --color-indigo-200: #ebdcb4;
+  --color-indigo-300: #e8c877;
+  --color-indigo-400: #cfae63;
+  --color-indigo-500: #8a7326;
+  --color-indigo-600: #7a6522;
+  --color-indigo-700: #6f5c1f;
+  --color-indigo-800: #57471a;
+  --color-indigo-900: #2e2814;
+  --color-indigo-950: #14120c;
+  --color-violet-100: #f4ead1;
+  --color-violet-200: #ebdcb4;
+  --color-violet-300: #e8c877;
+  --color-violet-500: #8a7326;
+  --color-violet-800: #57471a;
+  --color-purple-300: #e8c877;
+  --color-purple-400: #cfae63;
+  --color-purple-500: #8a7326;
+  --color-purple-600: #7a6522;
+  --color-purple-900: #2e2814;
+  --color-purple-950: #14120c;
+  --color-pink-500: #b25341;
+  --color-pink-900: #331b17;
+  --color-pink-950: #1c100d;
+
+  /* Warm neutrals: what the cool greys become on a night ground under brass. */
+  --color-slate-100: #f8f3e8;
+  --color-slate-200: #ded4bf;
+  --color-slate-300: #c6bba3;
+  --color-slate-400: #a9a294;
+  --color-slate-500: #857f72;
+  --color-slate-600: #6b665c;
+  --color-slate-700: #4b4740;
+  --color-slate-900: #191713;
+  --color-slate-950: #0f0e0b;
+  --color-zinc-950: #0b0a08;
+
+  /* One plate, one corner: engraved panels are square-ish, never pills. */
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 5px;
+  --radius-3xl: 6px;
 }
 
 html, body {

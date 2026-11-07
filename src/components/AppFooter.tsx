@@ -13,27 +13,28 @@ export const AppFooter: React.FC = () => {
   };
 
   return (
-    <footer className="border-t border-white/10 bg-black/60 py-3 md:py-4 px-4 md:px-10 text-[10px] text-slate-500 font-mono">
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+    <footer className="shell-footer shrink-0 py-3 md:py-4 px-4 md:px-10">
+      <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-x-6 gap-y-2">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <span>© {new Date().getFullYear()} {PRODUCT_NAME}</span>
           {LEGAL_DOC_ORDER.map((docId) => (
             <button
               key={docId}
               onClick={() => openLegalDoc(docId)}
-              className="hover:text-white transition-colors cursor-pointer uppercase tracking-wider"
+              className="transition-colors cursor-pointer uppercase tracking-wider"
             >
               {LEGAL_DOCS[docId].shortLabel}
             </button>
           ))}
           <button
             onClick={handleDisclaimerClick}
-            className="text-indigo-400 hover:text-indigo-300 transition-colors cursor-pointer uppercase tracking-wider"
+            data-shell-action="disclaimer"
+            className="transition-colors cursor-pointer uppercase tracking-wider"
           >
-            Medical Disclaimer
+            Health &amp; Safety
           </button>
         </div>
-        <div className="shrink-0 text-slate-600">
+        <div className="shell-footer__note shrink-0">
           <span>Educational reflection only. Not medical advice.</span>
         </div>
       </div>

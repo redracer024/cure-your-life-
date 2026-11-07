@@ -17,57 +17,65 @@ export const Navigation: React.FC<NavigationProps> = ({
 
     return (
         <>
-            <nav className="h-20 border-b border-white/10 flex items-center justify-between px-6 md:px-10 flex-shrink-0 bg-[#07080d]/60 backdrop-blur-xl sticky top-0 z-50 relative">
+            <nav aria-label="Primary navigation" className="shell-nav h-20 flex items-center justify-between px-6 md:px-10 flex-shrink-0 sticky top-0 z-50 relative">
                 <div
                     onClick={() => setActiveTab('dictionary')}
-                    className="text-2xl font-black tracking-tighter not-italic cursor-pointer hover:opacity-95 transition-opacity flex items-center gap-2 font-display"
+                    className="shell-wordmark flex items-center gap-2 cursor-pointer transition-opacity hover:opacity-95"
                 >
-                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-indigo-100 to-indigo-300 drop-shadow-[0_0_15px_rgba(99,102,241,0.5)]">{PRODUCT_NAME}</span>
-                    <span className="bg-gradient-to-br from-red-500 to-rose-600 border border-red-400/30 text-white text-[11px] font-mono tracking-widest font-black uppercase px-2 py-0.5 rounded shadow-[0_0_15px_rgba(239,68,68,0.6)]">
-                        +
+                    <span>
+                        Body<em>Signal</em>
+                    </span>
+                    <span aria-hidden="true" className="shell-wordmark-badge">+
                     </span>
                 </div>
 
-                <div className="hidden md:flex space-x-8 text-xs font-bold uppercase tracking-[0.2em] text-slate-400 font-display">
+                <div className="shell-nav-tabs hidden md:flex space-x-8">
                     <button
                         onClick={() => setActiveTab('home')}
-                        className={`cursor-pointer hover:text-white transition-all pb-1 ${activeTab === 'home' ? 'text-indigo-400 border-b-2 border-indigo-500' : ''}`}
+                        aria-current={activeTab === 'home' ? 'page' : undefined}
+                        className="cursor-pointer transition-colors pb-1"
                     >
                         Home
                     </button>
                     <button
                         onClick={() => setActiveTab('dictionary')}
-                        className={`cursor-pointer hover:text-white transition-all pb-1 ${activeTab === 'dictionary' ? 'text-indigo-400 border-b-2 border-indigo-500' : ''}`}
+                        aria-current={activeTab === 'dictionary' ? 'page' : undefined}
+                        className="cursor-pointer transition-colors pb-1"
                     >
                         Psychosomatic Dictionary
                     </button>
                     <button
                         onClick={() => setActiveTab('patterns')}
-                        className={`cursor-pointer hover:text-white transition-all pb-1 ${activeTab === 'patterns' ? 'text-indigo-400 border-b-2 border-indigo-500' : ''}`}
+                        aria-current={activeTab === 'patterns' ? 'page' : undefined}
+                        className="cursor-pointer transition-colors pb-1"
                     >
                         Pattern Dictionary
                     </button>
                     <button
                         onClick={() => setActiveTab('lenses')}
-                        className={`cursor-pointer hover:text-white transition-all pb-1 ${activeTab === 'lenses' ? 'text-indigo-400 border-b-2 border-indigo-500' : ''}`}
+                        aria-current={activeTab === 'lenses' ? 'page' : undefined}
+                        className="cursor-pointer transition-colors pb-1"
                     >
                         Understanding the Lenses
                     </button>
                     <button
                         onClick={openDecoder}
-                        className={`cursor-pointer hover:text-white transition-all pb-1 ${activeTab === 'decoder' ? 'text-indigo-400 border-b-2 border-indigo-500' : ''}`}
+                        aria-current={activeTab === 'decoder' ? 'page' : undefined}
+                        className="cursor-pointer transition-colors pb-1"
                     >
                         AI Somatic Decoder
                     </button>
                     <button
                         onClick={() => setActiveTab('daily')}
-                        className={`cursor-pointer hover:text-white transition-all pb-1 ${activeTab === 'daily' ? 'text-indigo-400 border-b-2 border-indigo-500' : ''}`}
+                        aria-current={activeTab === 'daily' ? 'page' : undefined}
+                        className="cursor-pointer transition-colors pb-1"
                     >
                         Somatic Reflections
                     </button>
                     <button
                         onClick={() => setActiveTab('journal')}
-                        className={`cursor-pointer hover:text-white transition-all pb-1 ${activeTab === 'journal' ? 'text-indigo-400 border-b-2 border-indigo-500' : ''}`}
+                        aria-current={activeTab === 'journal' ? 'page' : undefined}
+                        className="cursor-pointer transition-colors pb-1"
                     >
                         Somatic Journal
                     </button>
@@ -75,64 +83,66 @@ export const Navigation: React.FC<NavigationProps> = ({
 
                 <div className="flex items-center space-x-3">
                     <button
+                        type="button"
                         onClick={() => premium.setShowPaywall(true)}
-                        className={`px-4 py-2 font-bold uppercase text-[11px] tracking-widest transition-all rounded-xl cursor-pointer ${premium.isPremium
-                            ? 'bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 text-black shadow-[0_0_20px_rgba(245,158,11,0.4)] hover:scale-105'
-                            : 'border border-amber-500/30 text-amber-400 hover:bg-amber-500/10 hover:border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.08)] backdrop-blur-md'
-                            }`}
+                        data-shell-action="premium"
+                        data-active={premium.isPremium ? 'true' : 'false'}
+                        className="min-h-11 px-3 py-2 transition-colors md:px-4"
                     >
-                        {premium.isPremium ? '✦ Premium Active' : '✦ Unlock Premium'}
+                        {premium.isPremium ? 'Premium Active' : 'Unlock Premium'}
                     </button>
 
                     <button
+                        type="button"
                         onClick={openDecoder}
-                        className="px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold uppercase text-[11px] tracking-widest transition-all rounded-xl cursor-pointer shadow-[0_0_20px_rgba(99,102,241,0.25)]"
+                        data-shell-action="decoder"
+                        className="min-h-11 px-3 py-2 transition-colors md:px-4"
                     >
                         Analyze Symptom
                     </button>
                 </div>
             </nav>
 
-            <div className="md:hidden flex border-b border-white/10 bg-[#07080d]/80 backdrop-blur-xl overflow-x-auto scrollbar-hide gap-4 px-4 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 relative z-40 font-display whitespace-nowrap">
+            <div className="shell-subnav shell-nav-tabs md:hidden flex overflow-x-auto scrollbar-hide gap-4 px-4 py-3.5 relative z-40 whitespace-nowrap">
                 <button
                     onClick={() => setActiveTab('home')}
-                    className={`${activeTab === 'home' ? 'text-indigo-400 font-extrabold' : ''}`}
+                    aria-current={activeTab === 'home' ? 'page' : undefined}
                 >
                     Home
                 </button>
                 <button
                     onClick={() => setActiveTab('dictionary')}
-                    className={`${activeTab === 'dictionary' ? 'text-indigo-400 font-extrabold' : ''}`}
+                    aria-current={activeTab === 'dictionary' ? 'page' : undefined}
                 >
                     Dictionary
                 </button>
                 <button
                     onClick={() => setActiveTab('patterns')}
-                    className={`${activeTab === 'patterns' ? 'text-indigo-400 font-extrabold' : ''}`}
+                    aria-current={activeTab === 'patterns' ? 'page' : undefined}
                 >
                     Patterns
                 </button>
                 <button
                     onClick={() => setActiveTab('lenses')}
-                    className={`${activeTab === 'lenses' ? 'text-indigo-400 font-extrabold' : ''}`}
+                    aria-current={activeTab === 'lenses' ? 'page' : undefined}
                 >
                     Lenses
                 </button>
                 <button
                     onClick={openDecoder}
-                    className={`${activeTab === 'decoder' ? 'text-indigo-400 font-extrabold' : ''}`}
+                    aria-current={activeTab === 'decoder' ? 'page' : undefined}
                 >
                     AI Decoder
                 </button>
                 <button
                     onClick={() => setActiveTab('daily')}
-                    className={`${activeTab === 'daily' ? 'text-indigo-400 font-extrabold' : ''}`}
+                    aria-current={activeTab === 'daily' ? 'page' : undefined}
                 >
                     Reflections
                 </button>
                 <button
                     onClick={() => setActiveTab('journal')}
-                    className={`${activeTab === 'journal' ? 'text-indigo-400 font-extrabold' : ''}`}
+                    aria-current={activeTab === 'journal' ? 'page' : undefined}
                 >
                     Journal
                 </button>
