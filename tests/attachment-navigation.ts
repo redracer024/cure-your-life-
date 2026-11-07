@@ -21,6 +21,7 @@ const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 
 const navHook = read('src/hooks/useDictionaryNavigation.ts');
 const nav = read('src/components/Navigation.tsx');
+const destinations = read('src/lib/nav/destinations.ts');
 const router = read('src/components/layout/TabContentRouter.tsx');
 const app = read('src/App.tsx');
 const dashboard = read('src/components/dashboard/BodySignalDashboard.tsx');
@@ -34,11 +35,12 @@ console.log('--- Attachment Dynamics Navigation ---\n');
 // Tab union + wiring
 {
   assert(/'attachment'/.test(navHook) && /TabType/.test(navHook), "TabType includes 'attachment'");
-  assert((nav.match(/tab: 'attachment'/g) ?? []).length >= 1 && /DESTINATIONS\.map/.test(nav), "Navigation includes 'attachment' in its shared desktop/mobile destination list");
-  assert(/label: 'Attachment Dynamics'/.test(nav) && /shortLabel: 'Attachment'/.test(nav), 'the nav provides readable desktop and mobile labels');
+  assert(/NAV_GROUPS\.map/.test(nav), "Navigation renders the shared grouped destination list (desktop + mobile)");
+  assert(/tab: 'attachment'/.test(destinations), "Navigation includes 'attachment' in its shared desktop/mobile destination list");
+  assert(/label: 'Attachment Dynamics'/.test(destinations) && /shortLabel: 'Attachment'/.test(destinations), 'the nav provides readable desktop and mobile labels');
   assert(/activeTab === 'attachment'/.test(router) && /<AttachmentDynamics/.test(router), 'TabContentRouter renders AttachmentDynamics for the attachment tab');
   assert(/'attachment'/.test(app) && /onOpenAttachmentPattern/.test(app), 'App wires the attachment tab and its Pattern cross-link callback');
-  assert(/onNavigateToTab\('attachment'\)/.test(dashboard), 'the dashboard links to Attachment Dynamics');
+  assert(/'Attachment Dynamics', 'attachment'/.test(dashboard) && /onNavigateToTab\(tab/.test(dashboard), 'the dashboard links to Attachment Dynamics');
 }
 
 // Topics entry + reading nav from the registry (no suggested-path strip)
