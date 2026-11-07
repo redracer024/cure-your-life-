@@ -43,6 +43,12 @@ import {
 import type {
   AilmentReflectionRecord,
 } from '../lib/ailments/reflectionPrompts';
+import {
+  loadAttachmentReflections,
+} from '../lib/storage/attachmentReflectionStorage';
+import type {
+  AttachmentReflectionRecord,
+} from '../lib/storage/attachmentReflectionStorage';
 import { resolveListOwner } from '../lib/storage/ownerScopedStorage';
 import {
   isSomaticCheckin,
@@ -86,6 +92,7 @@ export default function SomaticJournalPanel({ initialPromptData, onSearch }: Som
   const [sendJournalToAI, setSendJournalToAI] = useState(false);
   const [draftSaveStatus, setDraftSaveStatus] = useState<'idle' | 'saved' | 'unavailable'>('idle');
   const [ailmentReflections, setAilmentReflections] = useState<AilmentReflectionRecord[]>([]);
+  const [attachmentReflections, setAttachmentReflections] = useState<AttachmentReflectionRecord[]>([]);
   const [openReflectionSets, setOpenReflectionSets] = useState<Set<string>>(new Set());
   const [reflectionSearch, setReflectionSearch] = useState('');
   // Part IX: the Journal's primary surface — one Today note + recent observations.
@@ -222,6 +229,7 @@ export default function SomaticJournalPanel({ initialPromptData, onSearch }: Som
   useEffect(() => {
     if (!auth.authResolved || !ownerKey || !ownerRef.current) {
       setAilmentReflections([]);
+      setAttachmentReflections([]);
       return;
     }
     const loaded = loadAilmentReflections(ownerRef.current);
@@ -233,6 +241,20 @@ export default function SomaticJournalPanel({ initialPromptData, onSearch }: Som
       setOpenReflectionSets(new Set(records.length > 0 ? [records[0].id] : []));
     } else {
       setAilmentReflections([]);
+    }
+    // Attachment Dynamics reflection answers (question, answer, topic, date)
+    // live in their own owner-scoped list and surface here beside the ailment
+    // sets so a saved answer is findable through the journal's normal
+    // navigation. Editing happens back in the topic (see Edit in topic).
+    const attachmentLoaded = loadAttachmentReflections(ownerRef.current);
+    if (attachmentLoaded.status === 'loaded') {
+      setAttachmentReflections(
+        (attachmentLoaded.items as AttachmentReflectionRecord[]).filter(
+          (r) => r.type === 'attachment-reflection',
+        ),
+      );
+    } else {
+      setAttachmentReflections([]);
     }
   }, [auth.authResolved, ownerKey]);
 
@@ -412,6 +434,17 @@ export default function SomaticJournalPanel({ initialPromptData, onSearch }: Som
       Object.values(rec.prompts).some((prompt) => typeof prompt === 'string' && prompt.toLowerCase().includes(query)) ||
       Object.values(rec.answers).some((answer) => typeof answer === 'string' && answer.toLowerCase().includes(query));
   });
+  const filteredAttachmentReflections = attachmentReflections.filter((rec) => {
+    const query = reflectionSearch.trim().toLowerCase();
+    if (!query) return true;
+    return rec.sectionTitle.toLowerCase().includes(query) ||
+      rec.moduleTitle.toLowerCase().includes(query) ||
+      Object.values(rec.prompts).some((prompt) => typeof prompt === 'string' && prompt.toLowerCase().includes(query)) ||
+      Object.values(rec.answers).some((answer) => typeof answer === 'string' && answer.toLowerCase().includes(query));
+  });
+  const openAttachmentTopic = (sectionId: string) => {
+    window.dispatchEvent(new CustomEvent('bodysignal:attachment-section', { detail: sectionId }));
+  };
   const mostCommonEmotion = somaticEntries.reduce((acc, current) => {
     acc[current.emotionalState] = (acc[current.emotionalState] || 0) + 1;
     return acc;
@@ -1007,15 +1040,16 @@ export default function SomaticJournalPanel({ initialPromptData, onSearch }: Som
         </div>
       </div>
 
-      {/* Generic Ailment Reflection Worksheet history (one card per ailment set) */}
-      {ailmentReflections.length > 0 && (
-        <div className="bg-zinc-950 p-5 md:p-6 rounded-2xl border border-white/10 space-y-4">
+      {/* Saved reflections history: ailment worksheet sets plus Attachment
+          Dynamics answers. One shared search covers both. */}
+      {(ailmentReflections.length > 0 || attachmentReflections.length > 0) && (
+        <div className="bg-zinc-950 p-5 md:p-6 rounded-2xl border border-white/10 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-white/10">
-            <BookOpen className="w-4 h-4 text-indigo-400" />
             <h4 className="text-xs font-mono text-slate-400 uppercase tracking-widest flex items-center gap-2">
-              <span>Ailment Reflections</span>
+              <BookOpen className="w-4 h-4 text-indigo-400" />
+              <span>Saved reflections</span>
               <span className="rounded-full border border-white/10 px-2 py-0.5 text-[9px] text-slate-400">
-                {ailmentReflections.length}
+                {ailmentReflections.length + attachmentReflections.length}
               </span>
             </h4>
             <label className="text-xs text-slate-400">
@@ -1030,7 +1064,11 @@ export default function SomaticJournalPanel({ initialPromptData, onSearch }: Som
             </label>
           </div>
 
+          {ailmentReflections.length > 0 && (
           <div className="space-y-4">
+            <h5 className="text-[10px] font-mono uppercase tracking-widest text-slate-500">
+              Ailment Reflections · {ailmentReflections.length}
+            </h5>
             {filteredAilmentReflections.length === 0 ? (
               <p className="rounded-xl border border-dashed border-white/10 p-4 text-xs leading-relaxed text-slate-500">
                 {reflectionSearch.trim() ? 'No saved reflection matches that search.' : 'No saved reflections yet. Your completed worksheets will appear here as one expandable record per ailment.'}
@@ -1109,6 +1147,91 @@ export default function SomaticJournalPanel({ initialPromptData, onSearch }: Som
               );
             })}
           </div>
+          )}
+
+          {/* Attachment Dynamics answers: question, answer, topic, date.
+              Editing happens back in the topic so the prompt context stays
+              attached to the answer. */}
+          {attachmentReflections.length > 0 && (
+          <div className="space-y-4">
+            <h5 className="text-[10px] font-mono uppercase tracking-widest text-slate-500">
+              Attachment Reflections · {attachmentReflections.length}
+            </h5>
+            {filteredAttachmentReflections.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-white/10 p-4 text-xs leading-relaxed text-slate-500">
+                {reflectionSearch.trim() ? 'No saved attachment reflection matches that search.' : 'No saved attachment reflections yet. Answers you save from Attachment Dynamics topics will appear here.'}
+              </p>
+            ) : null}
+            {filteredAttachmentReflections.map((rec) => {
+              const open = openReflectionSets.has(rec.id);
+              const answeredIds = Object.keys(rec.answers).filter(
+                (id) => (rec.answers[id] ?? '').trim().length > 0,
+              );
+              return (
+                <div
+                  key={rec.id}
+                  className="rounded-xl border border-white/10 bg-black/40 overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setOpenReflectionSets((prev) => {
+                        const next = new Set(prev);
+                        if (next.has(rec.id)) next.delete(rec.id);
+                        else next.add(rec.id);
+                        return next;
+                      })
+                    }
+                    aria-expanded={open}
+                    className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-white/[0.04] transition-colors cursor-pointer"
+                  >
+                    <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:gap-3">
+                      <ChevronRight
+                        className={`w-4 h-4 shrink-0 text-slate-400 transition-transform duration-300 ${open ? 'rotate-90' : ''}`}
+                      />
+                      <span className="text-sm font-mono font-black uppercase tracking-widest text-white break-words">
+                        {rec.sectionTitle} — {rec.moduleTitle}
+                      </span>
+                    </span>
+                    <span className="shrink-0 flex flex-wrap items-center justify-end gap-2 text-[9px] font-mono text-slate-400">
+                      <Calendar className="w-3 h-3 text-slate-600" />
+                      <span>{rec.date}</span>
+                      <span className="rounded-full border border-white/10 px-2 py-0.5">
+                        {answeredIds.length} answered
+                      </span>
+                    </span>
+                  </button>
+
+                  {open && (
+                    <div className="space-y-3 border-t border-white/5 p-4">
+                      {answeredIds.map((id) => (
+                        <div
+                          key={id}
+                          className="rounded-lg border border-white/5 bg-white/[0.02] p-3"
+                        >
+                          <p className="text-[11px] font-sans font-light leading-6 text-slate-300">
+                            {rec.prompts[id]}
+                          </p>
+                          <p className="mt-2 text-xs font-sans leading-7 text-slate-100 whitespace-pre-wrap">
+                            {rec.answers[id]}
+                          </p>
+                        </div>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => openAttachmentTopic(rec.sectionId)}
+                        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-cyan-300/30 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-cyan-100 transition-colors hover:border-cyan-300/60 hover:bg-cyan-300/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/60"
+                      >
+                        <PenLine className="w-3.5 h-3.5" aria-hidden="true" />
+                        Edit in topic
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          )}
         </div>
       )}
     </div>

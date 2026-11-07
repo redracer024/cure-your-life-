@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link2, NotebookPen, ShieldAlert } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, ArrowUp, Link2, ListTree, NotebookPen, ShieldAlert, X } from 'lucide-react';
 import {
   ATTACHMENT_CONSTRUCTS,
   ATTACHMENT_DEVELOPMENT_NOTICE,
@@ -8,7 +8,7 @@ import {
   getAttachmentSection,
 } from '../../data/attachment';
 import type { AttachmentEvidenceClass, AttachmentSectionId } from '../../types/attachment';
-import { AttachmentSectionNav } from './AttachmentSectionNav';
+import { AttachmentTopicsEntry, AttachmentReadingSidebar } from './AttachmentSectionNav';
 import { AttachmentContentSection } from './AttachmentContentSection';
 import { AttachmentOrContextPanel } from './AttachmentOrContextPanel';
 import { AttachmentAssessmentShell } from './AttachmentAssessmentShell';
@@ -48,6 +48,14 @@ const DIMENSION_CARDS = [
   },
 ];
 
+function hashSection(): AttachmentSectionId | null {
+  if (typeof window === 'undefined') return null;
+  const match = window.location.hash.match(/^#attachment\/([a-z0-9-]+)/);
+  if (!match) return null;
+  const id = match[1] as AttachmentSectionId;
+  return ATTACHMENT_SECTIONS.some((item) => item.id === id) ? id : null;
+}
+
 const RelationBadge: React.FC<{ relation: string }> = ({ relation }) => (
   <span className="rounded-full border border-indigo-400/25 bg-indigo-400/10 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-indigo-200">
     {relation.replace(/-/g, ' ')}
@@ -55,26 +63,26 @@ const RelationBadge: React.FC<{ relation: string }> = ({ relation }) => (
 );
 
 const Overview: React.FC<Pick<AttachmentDynamicsProps, 'onOpenPattern'>> = ({ onOpenPattern }) => (
-  <div className="space-y-6">
-    <section className="rounded-[2rem] border border-white/10 bg-black/40 p-6 backdrop-blur-xl md:p-8 space-y-4">
+  <div className="space-y-5">
+    <section className="space-y-4 rounded-3xl border border-white/10 bg-black/40 p-5 backdrop-blur-xl md:p-7">
       <h2 className="font-display text-2xl font-black uppercase tracking-tight text-slate-100 md:text-3xl">What Attachment Dynamics describes</h2>
-      <p className="max-w-3xl text-sm font-light leading-relaxed text-slate-400">
+      <p className="max-w-3xl text-[15px] leading-7 text-slate-200">
         Attachment Dynamics asks a different question from the Medical Dictionary and the Pattern Dictionary. It is about what happens to
         closeness, distance, reassurance, dependence, trust, vulnerability, autonomy, and repair when an important relationship feels
         uncertain — not what is happening in the body, and not which protective role you fall into.
       </p>
-      <p className="rounded-2xl border border-amber-400/20 bg-amber-400/[0.06] p-4 text-xs leading-relaxed text-amber-200/90">
+      <p className="rounded-2xl border border-amber-400/20 bg-amber-400/[0.06] p-4 text-sm leading-relaxed text-amber-200/90">
         {ATTACHMENT_DEVELOPMENT_NOTICE}
       </p>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-3">
         {DIMENSION_CARDS.map((card) => (
-          <div key={card.title} className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 space-y-1">
+          <div key={card.title} className="space-y-1 rounded-2xl border border-white/10 bg-white/[0.02] p-4">
             <p className="text-sm font-bold uppercase tracking-wider text-slate-200">{card.title}</p>
-            <p className="text-xs leading-relaxed text-slate-400">{card.body}</p>
+            <p className="text-[13px] leading-relaxed text-slate-300">{card.body}</p>
           </div>
         ))}
       </div>
-      <div className="space-y-2 pt-2">
+      <div className="space-y-2 pt-1">
         <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-slate-500">How claims are labelled</p>
         <div className="flex flex-wrap gap-2">
           {EVIDENCE_BANDS.map((band) => (
@@ -88,22 +96,22 @@ const Overview: React.FC<Pick<AttachmentDynamicsProps, 'onOpenPattern'>> = ({ on
 
     <AttachmentOrContextPanel />
 
-    <section className="rounded-[2rem] border border-white/10 bg-black/40 p-6 backdrop-blur-xl md:p-8 space-y-4">
+    <section className="space-y-4 rounded-3xl border border-white/10 bg-black/40 p-5 backdrop-blur-xl md:p-7">
       <div className="flex items-center gap-2 text-cyan-300">
         <Link2 size={16} />
         <span className="text-[10px] font-mono uppercase tracking-[0.22em]">Cross-links</span>
       </div>
       <h3 className="text-lg font-bold uppercase tracking-wider text-slate-100">Attachment constructs and BodySignal Patterns</h3>
-      <p className="max-w-3xl text-sm font-light leading-relaxed text-slate-400">
+      <p className="max-w-3xl text-[15px] leading-7 text-slate-200">
         Attachment constructs can point to Patterns, but they never equate with them and never claim to cause them. Each link carries an explicit
         relation: related, commonly overlapping, conceptually distinct, or possible interaction.
       </p>
       <ul className="space-y-3">
         {ATTACHMENT_CONSTRUCTS.map((construct) => (
-          <li key={construct.id} className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 space-y-3">
+          <li key={construct.id} className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.02] p-4">
             <div>
               <p className="text-sm font-bold uppercase tracking-wider text-slate-200">{construct.name}</p>
-              <p className="text-xs leading-relaxed text-slate-400">{construct.shortDescription}</p>
+              <p className="text-[13px] leading-relaxed text-slate-300">{construct.shortDescription}</p>
             </div>
             <ul className="space-y-2">
               {construct.relatedPatterns.map((link) => (
@@ -136,7 +144,7 @@ const Overview: React.FC<Pick<AttachmentDynamicsProps, 'onOpenPattern'>> = ({ on
  * content.
  */
 const JournalShell: React.FC<Pick<AttachmentDynamicsProps, 'onOpenJournal'>> = ({ onOpenJournal }) => (
-  <section className="space-y-4 rounded-[2rem] border border-white/10 bg-black/40 p-6 backdrop-blur-xl md:p-8">
+  <section className="space-y-4 rounded-3xl border border-white/10 bg-black/40 p-5 backdrop-blur-xl md:p-7">
     <div className="flex items-center gap-2 text-cyan-300">
       <NotebookPen size={16} />
       <span className="text-[10px] font-mono uppercase tracking-[0.22em]">Journal tool</span>
@@ -154,63 +162,272 @@ const JournalShell: React.FC<Pick<AttachmentDynamicsProps, 'onOpenJournal'>> = (
 );
 
 export const AttachmentDynamics: React.FC<AttachmentDynamicsProps> = ({ onOpenJournal, onOpenPattern, initialSection }) => {
-  const [activeSection, setActiveSection] = useState<AttachmentSectionId>(initialSection ?? 'overview');
-  React.useEffect(() => {
-    if (initialSection && ATTACHMENT_SECTIONS.some((item) => item.id === initialSection)) setActiveSection(initialSection);
-  }, [initialSection]);
-  React.useEffect(() => {
-    const openSection = (event: Event) => {
-      const sectionId = (event as CustomEvent<AttachmentSectionId>).detail;
-      if (ATTACHMENT_SECTIONS.some((item) => item.id === sectionId)) setActiveSection(sectionId);
-    };
-    window.addEventListener('bodysignal:attachment-open-section', openSection);
-    return () => window.removeEventListener('bodysignal:attachment-open-section', openSection);
+  const [openSection, setOpenSection] = useState<AttachmentSectionId | null>(() => hashSection() ?? initialSection ?? null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [showBackToTop, setShowBackToTop] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const entryScrollRef = useRef(0);
+  const topicsButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerCloseRef = useRef<HTMLButtonElement>(null);
+
+  // Deep-link + browser Back: the open topic lives in the hash as
+  // #attachment/<section-id>; no hash means the topics entry screen.
+  useEffect(() => {
+    const onPopState = () => setOpenSection(hashSection());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
   }, []);
-  const navigateToToolSection = (sectionId: 'journey-across-time' | 'pairings' | 'attachment-event-reflection') => setActiveSection(sectionId);
-  const section = getAttachmentSection(activeSection) ?? ATTACHMENT_SECTIONS[0];
+
+  // External entry points: tab router initial section + custom open event.
+  useEffect(() => {
+    if (initialSection && ATTACHMENT_SECTIONS.some((item) => item.id === initialSection) && hashSection() === null) {
+      setOpenSection(initialSection);
+    }
+  }, [initialSection]);
+  useEffect(() => {
+    const openSectionEvent = (event: Event) => {
+      const sectionId = (event as CustomEvent<AttachmentSectionId>).detail;
+      if (ATTACHMENT_SECTIONS.some((item) => item.id === sectionId)) openTopic(sectionId, true);
+    };
+    window.addEventListener('bodysignal:attachment-open-section', openSectionEvent);
+    return () => window.removeEventListener('bodysignal:attachment-open-section', openSectionEvent);
+  }, []);
+
+  const openTopic = useCallback((id: AttachmentSectionId, push = true) => {
+    const main = mainRef.current;
+    if (main && openSection === null) entryScrollRef.current = main.scrollTop;
+    if (push) {
+      try {
+        window.history.pushState(null, '', `#attachment/${id}`);
+      } catch {
+        window.location.hash = `attachment/${id}`;
+      }
+    }
+    setDrawerOpen(false);
+    setOpenSection(id);
+  }, [openSection]);
+
+  const backToTopics = useCallback(() => {
+    try {
+      window.history.pushState(null, '', window.location.pathname + window.location.search);
+    } catch {
+      window.location.hash = '';
+    }
+    setDrawerOpen(false);
+    setOpenSection(null);
+  }, []);
+
+  // Reading layout: start at the top with focus on the topic heading.
+  // Entry screen: restore the previous scroll position.
+  useEffect(() => {
+    const main = mainRef.current;
+    if (!main) return;
+    if (openSection !== null) {
+      main.scrollTop = 0;
+      setShowBackToTop(false);
+      headingRef.current?.focus({ preventScroll: true });
+    } else {
+      main.scrollTop = entryScrollRef.current;
+    }
+  }, [openSection]);
+
+  // Back-to-top visibility follows the scroll container.
+  useEffect(() => {
+    const main = mainRef.current;
+    if (!main) return;
+    const onScroll = () => setShowBackToTop(main.scrollTop > 700);
+    main.addEventListener('scroll', onScroll, { passive: true });
+    return () => main.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Escape closes the mobile Topics drawer and returns focus to its opener.
+  useEffect(() => {
+    if (!drawerOpen) return;
+    drawerCloseRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setDrawerOpen(false);
+        topicsButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [drawerOpen]);
+
+  const navigateToToolSection = (sectionId: 'journey-across-time' | 'pairings' | 'attachment-event-reflection') => openTopic(sectionId);
+
+  const sectionIndex = openSection ? ATTACHMENT_SECTIONS.findIndex((item) => item.id === openSection) : -1;
+  const section = sectionIndex >= 0 ? ATTACHMENT_SECTIONS[sectionIndex]! : null;
+  const prevSection = sectionIndex > 0 ? ATTACHMENT_SECTIONS[sectionIndex - 1]! : null;
+  const nextSection = sectionIndex >= 0 && sectionIndex < ATTACHMENT_SECTIONS.length - 1 ? ATTACHMENT_SECTIONS[sectionIndex + 1]! : null;
   // Derived from the authored registry rather than a hard-coded id list: a
   // content section with production authored copy no longer renders the generic
-  // "Section scaffold" placeholder beneath it. Unauthored content sections still
-  // get the scaffold, and functional tool shells are unaffected.
-  const hasAuthoredContent = getAttachmentAuthoredModulesForSection(section.id).length > 0;
+  // "Section scaffold" placeholder beneath it.
+  const hasAuthoredContent = section ? getAttachmentAuthoredModulesForSection(section.id).length > 0 : false;
 
   return (
-    <main className="flex-1 min-h-0 flex flex-col overflow-y-auto w-full p-6 md:p-10">
-      <div className="mx-auto w-full max-w-6xl space-y-8">
-        <header className="relative overflow-hidden rounded-[2rem] border border-white/10 px-6 py-8 md:px-10 md:py-12">
-          <div className="flex items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-[0.22em] text-cyan-300">
-            <ShieldAlert size={14} />
-            <span>Self-reflection tools · not a diagnosis</span>
+    <main ref={mainRef} className="w-full flex-1 overflow-y-auto">
+      <div className="mx-auto w-full max-w-6xl space-y-5 p-4 md:p-8">
+        {section === null ? (
+          <>
+            <header className="rounded-3xl border border-white/10 bg-black/40 px-5 py-5 backdrop-blur-xl md:px-7 md:py-6">
+              <div className="flex items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-[0.22em] text-cyan-300">
+                <ShieldAlert size={14} />
+                <span>Self-reflection tools · not a diagnosis</span>
+              </div>
+              <h1 className="mt-2 font-display text-2xl font-black uppercase tracking-tight text-slate-100 md:text-3xl">
+                Attachment <span className="text-indigo-400">Dynamics</span>
+              </h1>
+              <p className="mt-1.5 max-w-2xl text-[15px] leading-7 text-slate-200">
+                What happens to closeness, distance, reassurance, dependence, trust, vulnerability, autonomy, and repair when an important
+                relationship feels uncertain.
+              </p>
+            </header>
+
+            <AttachmentTopicsEntry onSelect={(id) => openTopic(id)} />
+          </>
+        ) : (
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_15rem]">
+            <div className="min-w-0 space-y-5">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={backToTopics}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-slate-300 transition-colors hover:border-cyan-300/40 hover:text-cyan-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/60"
+                >
+                  <ArrowLeft size={14} aria-hidden="true" />
+                  Back to topics
+                </button>
+                <button
+                  ref={topicsButtonRef}
+                  type="button"
+                  onClick={() => setDrawerOpen(true)}
+                  aria-haspopup="dialog"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-slate-300 transition-colors hover:border-cyan-300/40 hover:text-cyan-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/60 lg:hidden"
+                >
+                  <ListTree size={14} aria-hidden="true" />
+                  Topics
+                </button>
+              </div>
+
+              <div role="tabpanel" id={`attachment-panel-${section.id}`} aria-labelledby={`attachment-tab-${section.id}`} className="scroll-mt-6 space-y-5">
+                <div className="space-y-1.5">
+                  <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-slate-500">
+                    {getAttachmentSection(section.id)?.group.replace(/-/g, ' ')}
+                  </p>
+                  <h2
+                    ref={headingRef}
+                    tabIndex={-1}
+                    id={`attachment-tab-${section.id}`}
+                    className="font-display text-2xl font-black tracking-tight text-slate-100 focus:outline-none md:text-3xl"
+                  >
+                    {section.label}
+                  </h2>
+                  <p className="max-w-3xl text-[15px] leading-7 text-slate-300">{section.blurb}</p>
+                </div>
+
+                {/* Authored production modules for this section, in sequence
+                    order. Returns null for sections that are still scaffolds. */}
+                <AttachmentAuthoredSection sectionId={section.id} />
+                {section.id === 'overview' && <Overview onOpenPattern={onOpenPattern} />}
+                {section.id === 'origins' && <AttachmentDevelopmentPanel />}
+                {section.id === 'space-and-independence' && <AttachmentSpacePanel />}
+                {/* The interactive event-trace shell belongs with the authored event
+                    reflection, not under unrelated body/nervous content. */}
+                {section.id === 'attachment-event-reflection' && <AttachmentEventShell />}
+                {section.id === 'journal' && <JournalShell onOpenJournal={onOpenJournal} />}
+                {section.id === 'pairings' && <AttachmentPairingsShell />}
+                {section.id === 'journey-across-time' && <AttachmentJourneyShell />}
+                {section.id === 'assessment' && <AttachmentAssessmentShell onNavigateSection={navigateToToolSection} />}
+                {section.kind === 'content' && !hasAuthoredContent && <AttachmentContentSection section={section} />}
+              </div>
+
+              <nav aria-label="Previous and next topics" className="grid gap-2 sm:grid-cols-2">
+                {prevSection ? (
+                  <button
+                    type="button"
+                    onClick={() => openTopic(prevSection.id)}
+                    className="group flex min-h-11 items-center gap-2 rounded-xl border border-white/10 px-3.5 py-2.5 text-left transition-colors hover:border-cyan-300/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/60"
+                  >
+                    <ArrowLeft size={14} aria-hidden="true" className="shrink-0 text-slate-500 group-hover:text-cyan-200" />
+                    <span className="min-w-0">
+                      <span className="block text-[10px] font-mono uppercase tracking-widest text-slate-500">Previous</span>
+                      <span className="block truncate text-sm font-semibold text-slate-200">{prevSection.label}</span>
+                    </span>
+                  </button>
+                ) : <span aria-hidden="true" />}
+                {nextSection && (
+                  <button
+                    type="button"
+                    onClick={() => openTopic(nextSection.id)}
+                    className="group flex min-h-11 items-center justify-end gap-2 rounded-xl border border-white/10 px-3.5 py-2.5 text-right transition-colors hover:border-cyan-300/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/60"
+                  >
+                    <span className="min-w-0">
+                      <span className="block text-[10px] font-mono uppercase tracking-widest text-slate-500">Next</span>
+                      <span className="block truncate text-sm font-semibold text-slate-200">{nextSection.label}</span>
+                    </span>
+                    <ArrowRight size={14} aria-hidden="true" className="shrink-0 text-slate-500 group-hover:text-cyan-200" />
+                  </button>
+                )}
+              </nav>
+            </div>
+
+            <aside className="hidden lg:block" aria-label="Topic sidebar">
+              <div className="sticky top-2 max-h-[calc(100vh-4rem)] space-y-3 overflow-y-auto rounded-3xl border border-white/10 bg-black/40 p-4 backdrop-blur-xl">
+                <button
+                  type="button"
+                  onClick={backToTopics}
+                  className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-300 transition-colors hover:border-cyan-300/40 hover:text-cyan-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/60"
+                >
+                  <ArrowLeft size={13} aria-hidden="true" />
+                  All topics
+                </button>
+                <AttachmentReadingSidebar activeSection={section.id} onSelect={(id) => openTopic(id)} />
+              </div>
+            </aside>
           </div>
-          <h1 className="mt-3 font-display text-4xl font-black uppercase tracking-tighter leading-[0.95] text-slate-100 md:text-6xl">
-            Attachment<br />
-            <span className="text-indigo-400">Dynamics</span>
-          </h1>
-          <p className="mt-4 max-w-2xl text-base font-light leading-relaxed text-slate-300/80">
-            What happens to closeness, distance, reassurance, dependence, trust, vulnerability, autonomy, and repair when an important
-            relationship feels uncertain.
-          </p>
-        </header>
-
-        <AttachmentSectionNav activeSection={activeSection} onSelect={setActiveSection} />
-
-        <div role="tabpanel" id={`attachment-panel-${section.id}`} aria-labelledby={`attachment-tab-${section.id}`} className="space-y-6">
-          {/* Authored production modules for this section, rendered in sequence
-              order. Returns null for sections that are still scaffolds. */}
-          <AttachmentAuthoredSection sectionId={section.id} />
-          {section.id === 'overview' && <Overview onOpenPattern={onOpenPattern} />}
-          {section.id === 'origins' && <AttachmentDevelopmentPanel />}
-          {section.id === 'space-and-independence' && <AttachmentSpacePanel />}
-          {/* The interactive event-trace shell belongs with the authored event
-              reflection, not under unrelated body/nervous content. */}
-          {section.id === 'attachment-event-reflection' && <AttachmentEventShell />}
-          {section.id === 'journal' && <JournalShell onOpenJournal={onOpenJournal} />}
-          {section.id === 'pairings' && <AttachmentPairingsShell />}
-          {section.id === 'journey-across-time' && <AttachmentJourneyShell />}
-          {section.id === 'assessment' && <AttachmentAssessmentShell onNavigateSection={navigateToToolSection} />}
-          {section.kind === 'content' && !hasAuthoredContent && <AttachmentContentSection section={section} />}
-        </div>
+        )}
       </div>
+
+      {drawerOpen && section !== null && (
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Attachment topics">
+          <div className="absolute inset-0 bg-black/70" onClick={() => setDrawerOpen(false)} aria-hidden="true" />
+          <div className="absolute inset-y-0 left-0 flex w-[19rem] max-w-[85vw] flex-col gap-3 overflow-y-auto border-r border-white/10 bg-[#0b0e14] p-4">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-200">Topics</p>
+              <button
+                ref={drawerCloseRef}
+                type="button"
+                onClick={() => {
+                  setDrawerOpen(false);
+                  topicsButtonRef.current?.focus();
+                }}
+                aria-label="Close topics"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-white/10 text-slate-300 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/60"
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            </div>
+            <AttachmentReadingSidebar
+              activeSection={section.id}
+              onSelect={(id) => openTopic(id)}
+              ariaLabel="Attachment topics drawer"
+            />
+          </div>
+        </div>
+      )}
+
+      {showBackToTop && (
+        <button
+          type="button"
+          onClick={() => mainRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Back to top"
+          className="fixed bottom-6 right-6 z-40 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-cyan-300/40 bg-[#0b0e14]/95 p-3 text-cyan-100 shadow-xl backdrop-blur focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/60"
+        >
+          <ArrowUp size={16} aria-hidden="true" />
+        </button>
+      )}
     </main>
   );
 };

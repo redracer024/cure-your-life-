@@ -66,8 +66,10 @@ assert((module?.sourceIds ?? []).every((id) => ATTACHMENT_SOURCES.find((source) 
 
 assert(shell.includes('This reflects your estimate of the other person’s pattern, not an assessment of them.'), 'manual partner input is explicitly labelled an estimate');
 assert(shell.includes('own-assessment-result') && shell.includes('independent-assessment-result') && shell.includes('unknown') && shell.includes('hypothetical'), 'Pairings supports saved own results, independently shared input, unknown, and hypothetical exploration');
-assert(/Choose a region/.test(shell) && /participantBResolved/.test(shell), 'an unknown or unselected participant does not silently inherit a default region');
-assert(shell.includes("{ id: 'manual-estimate', label: 'My estimate of their pattern' }"), 'manual estimate is available only for participant B');
+assert(/Choose a description/.test(shell) && /participantBResolved/.test(shell), 'an unknown or unselected participant does not silently inherit a default region');
+assert(shell.includes("I'm describing them from my perspective"), 'participant B can be described from the reader\u2019s perspective, labelled as an estimate');
+const aSourcesBlock = shell.match(/const A_SOURCES[\s\S]*?\n\};/)?.[0] ?? '';
+assert(!aSourcesBlock.includes('manual-estimate'), 'manual estimate is available only for participant B');
 assert(!shell.includes('saveAttachmentResult('), 'pairing interaction never writes partner estimates as results');
 const pairingKeys = ATTACHMENT_PAIRINGS.flatMap((entry) => Object.keys(entry));
 assert(!pairingKeys.some((key) => /compatibility.?score|prognosis|clinical.?change/i.test(key)), 'pairing data exposes no compatibility-score, prognosis, or clinical-change fields');

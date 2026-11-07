@@ -291,5 +291,16 @@ console.log('--- Attachment Dynamics Data Contracts ---\n');
   );
 }
 
+// Saved attachment answers surface in the journal's normal navigation
+{
+  const journal = read('src/components/SomaticJournalPanel.tsx');
+  const prompt = read('src/components/attachment/AttachmentReflectionPrompt.tsx');
+  assert(/loadAttachmentReflections/.test(journal), 'the journal loads the owner-scoped attachment reflection list');
+  assert(/Saved reflections/.test(journal) && /Attachment Reflections/.test(journal), 'saved attachment answers appear under Saved reflections in the journal');
+  assert(/Edit in topic/.test(journal) && /bodysignal:attachment-section/.test(journal), 'a journal answer offers Edit in topic through the app-level section event');
+  assert(/rec\.prompts\[id\]/.test(journal) && /rec\.answers\[id\]/.test(journal) && /rec\.sectionTitle/.test(journal) && /rec\.date/.test(journal), 'the journal carries question, answer, topic, and date together');
+  assert(/Find it anytime under Saved reflections in your journal/.test(prompt), 'the save confirmation tells the reader where the answer lives');
+}
+
 console.log(failures === 0 ? '\nALL PASSED' : `\n${failures} FAILURE(S)`);
 process.exit(failures === 0 ? 0 : 1);

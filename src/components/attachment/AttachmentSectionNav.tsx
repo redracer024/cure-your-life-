@@ -1,12 +1,7 @@
-import React, { useState } from 'react';
-import { ChevronDown, Compass, HeartHandshake, Map, Sprout } from 'lucide-react';
-import { ATTACHMENT_SECTION_GROUPS, ATTACHMENT_SECTIONS } from '../../data/attachment';
+import React from 'react';
+import { Compass, HeartHandshake, Map, Sprout } from 'lucide-react';
+import { ATTACHMENT_SECTIONS } from '../../data/attachment';
 import type { AttachmentSectionId } from '../../types/attachment';
-
-interface AttachmentSectionNavProps {
-  activeSection: AttachmentSectionId;
-  onSelect: (id: AttachmentSectionId) => void;
-}
 
 /**
  * User-goal category model for the Attachment Dynamics landing.
@@ -14,8 +9,7 @@ interface AttachmentSectionNavProps {
  * Each category maps registry sections (by their existing group or id) into a
  * coherent destination cluster. The category metadata lives ONLY here; the
  * section registry (ATTACHMENT_SECTIONS) stays the navigation source of truth
- * and no section id is duplicated or renamed. When a section is selected, the
- * host still renders the compact per-group tab strip for orientation.
+ * and no section id is duplicated or renamed.
  */
 const CATEGORY_DEFS: {
   id: string;
@@ -69,144 +63,108 @@ for (const sectionId of ALL_SECTION_IDS) {
   CATEGORY_DEFS[CATEGORY_DEFS.length - 1]!.destinationIds.push(sectionId);
 }
 
+interface TopicsEntryProps {
+  onSelect: (id: AttachmentSectionId) => void;
+}
+
 /**
- * A compact, non-intrusive strip for when a section is already open (kept in
- * the existing pill language, grouped like the registry). NOT the landing.
+ * Grouped topic discovery. This is the entry screen: compact cards, one line
+ * of purpose each, no suggested-path strip. Selecting a topic hands off to
+ * the reading layout in the host.
  */
-export const SectionTabsStrip: React.FC<{ activeSection: AttachmentSectionId; onSelect: (id: AttachmentSectionId) => void }> = ({ activeSection, onSelect }) => (
-  <div className="space-y-3 rounded-2xl border border-white/10 bg-black/30 p-4">
-    {ATTACHMENT_SECTION_GROUPS.map((group) => {
-      const sections = ATTACHMENT_SECTIONS.filter((section) => section.group === group.id);
-      if (sections.length === 0) return null;
-      return (
-        <div key={group.id} className="space-y-1.5">
-          <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-slate-500">{group.label}</p>
-          <div
-            role="tablist"
-            aria-label={`${group.label} sections`}
-            className="flex gap-2 overflow-x-auto scrollbar-hide pb-1 md:flex-wrap md:overflow-visible"
-          >
-            {sections.map((section) => {
-              const selected = section.id === activeSection;
-              return (
+export const AttachmentTopicsEntry: React.FC<TopicsEntryProps> = ({ onSelect }) => (
+  <ul className="grid gap-3 md:grid-cols-2" aria-label="Attachment Dynamics topics">
+    {CATEGORY_DEFS.map((category) => (
+      <li key={category.id} className="rounded-3xl border border-white/10 bg-white/[0.02] p-4">
+        <p className="flex items-center gap-2 text-[15px] font-bold text-slate-100">
+          <span className="text-cyan-300">{category.icon}</span>
+          {category.heading}
+        </p>
+        <p className="mt-0.5 text-[13px] leading-relaxed text-slate-400">{category.purpose}</p>
+        <ul className="mt-2.5 grid gap-1.5">
+          {category.destinationIds.map((sectionId) => {
+            const section = ATTACHMENT_SECTIONS.find((entry) => entry.id === sectionId);
+            if (!section) return null;
+            return (
+              <li key={sectionId}>
                 <button
-                  key={section.id}
                   type="button"
-                  role="tab"
-                  id={`attachment-tab-${section.id}`}
-                  aria-selected={selected}
-                  aria-controls={`attachment-panel-${section.id}`}
-                  onClick={() => onSelect(section.id)}
-                  title={section.blurb}
-                  className={`flex flex-shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border px-3.5 py-2 text-[11px] font-mono font-bold uppercase tracking-wider transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/60 ${
-                    selected
-                      ? 'border-cyan-300/40 bg-cyan-300/10 text-cyan-200'
-                      : 'border-white/10 bg-white/[0.02] text-slate-400 hover:border-indigo-300/30 hover:text-indigo-200'
-                  }`}
+                  onClick={() => onSelect(sectionId)}
+                  className="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-white/10 px-3 py-2 text-left transition-colors hover:border-cyan-300/40 hover:bg-white/[0.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/60"
                 >
-                  {section.label}
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-semibold text-slate-200">{section.label}</span>
+                    <span className="block truncate text-xs text-slate-500">
+                      {category.descriptions?.[sectionId] ?? section.blurb}
+                    </span>
+                  </span>
                   {section.kind === 'tool' && (
-                    <span className="rounded bg-white/5 px-1.5 py-0.5 text-[9px] tracking-widest text-slate-400">TOOL</span>
+                    <span className="shrink-0 rounded bg-white/5 px-1.5 py-0.5 text-[9px] font-mono uppercase tracking-widest text-slate-400">
+                      Tool
+                    </span>
                   )}
                 </button>
-              );
-            })}
-          </div>
-        </div>
-      );
-    })}
-  </div>
+              </li>
+            );
+          })}
+        </ul>
+      </li>
+    ))}
+  </ul>
 );
 
+interface ReadingSidebarProps {
+  activeSection: AttachmentSectionId;
+  onSelect: (id: AttachmentSectionId) => void;
+  ariaLabel?: string;
+}
+
 /**
- * The user-goal landing: four category cards, each with a one-sentence purpose
- * and its destination links; a collapsible "All topics" view preserves access
- * to the original grouped strip for anyone who wants the full taxonomy.
+ * Compact topic sidebar for the reading layout (desktop sticky column and
+ * mobile Topics drawer share this list). Grouped like the entry screen so
+ * the two stay consistent.
  */
-export const AttachmentSectionNav: React.FC<AttachmentSectionNavProps> = ({ activeSection, onSelect }) => {
-  const [showAllTopics, setShowAllTopics] = useState(false);
-
-  return (
-    <div className="space-y-4">
-      {/* Recommended first-run path — a suggestion, never a requirement. */}
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-cyan-300/15 bg-cyan-300/[0.03] px-4 py-3">
-        <p className="w-full text-[10px] font-mono uppercase tracking-[0.22em] text-cyan-300">Suggested path · start anywhere</p>
-        {(['overview', 'origins', 'assessment', 'relationships', 'context-and-activation', 'toward-security'] as AttachmentSectionId[]).map((sectionId, index, all) => {
-          const section = ATTACHMENT_SECTIONS.find((entry) => entry.id === sectionId)!;
-          return (
-            <React.Fragment key={sectionId}>
-              <button
-                type="button"
-                onClick={() => onSelect(sectionId)}
-                className="min-h-11 rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-cyan-300/40 hover:text-cyan-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/60"
-              >
-                {index + 1}. {section.label}
-              </button>
-              {index < all.length - 1 && <span aria-hidden="true" className="text-slate-600">→</span>}
-            </React.Fragment>
-          );
-        })}
+export const AttachmentReadingSidebar: React.FC<ReadingSidebarProps> = ({
+  activeSection,
+  onSelect,
+  ariaLabel = 'Attachment topics',
+}) => (
+  <nav aria-label={ariaLabel} className="space-y-4">
+    {CATEGORY_DEFS.map((category) => (
+      <div key={category.id}>
+        <p className="px-1 text-[10px] font-mono uppercase tracking-[0.22em] text-slate-500">
+          {category.heading}
+        </p>
+        <ul className="mt-1.5 space-y-0.5">
+          {category.destinationIds.map((sectionId) => {
+            const section = ATTACHMENT_SECTIONS.find((entry) => entry.id === sectionId);
+            if (!section) return null;
+            const selected = sectionId === activeSection;
+            return (
+              <li key={sectionId}>
+                <button
+                  type="button"
+                  onClick={() => onSelect(sectionId)}
+                  aria-current={selected ? 'true' : undefined}
+                  title={section.blurb}
+                  className={`flex min-h-10 w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/60 ${
+                    selected
+                      ? 'bg-cyan-300/10 font-semibold text-cyan-100'
+                      : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-200'
+                  }`}
+                >
+                  <span className="min-w-0 truncate">{section.label}</span>
+                  {section.kind === 'tool' && (
+                    <span className="shrink-0 rounded bg-white/5 px-1 py-px text-[9px] font-mono uppercase tracking-widest text-slate-500">
+                      Tool
+                    </span>
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       </div>
-
-      <ul className="grid gap-4 md:grid-cols-2" aria-label="Attachment Dynamics categories">
-        {CATEGORY_DEFS.map((category) => (
-          <li key={category.id} className="rounded-[1.5rem] border border-white/10 bg-white/[0.02] p-5 space-y-4">
-            <div className="space-y-1">
-              <p className="flex items-center gap-2 text-base font-bold text-slate-100">
-                <span className="text-cyan-300">{category.icon}</span>
-                {category.heading}
-              </p>
-              <p className="text-sm leading-relaxed text-slate-400">{category.purpose}</p>
-            </div>
-            <ul className="grid gap-2">
-              {category.destinationIds.map((sectionId) => {
-                const section = ATTACHMENT_SECTIONS.find((entry) => entry.id === sectionId);
-                if (!section) return null;
-                return (
-                  <li key={sectionId}>
-                    <button
-                      type="button"
-                      role="tab"
-                      id={`attachment-tab-${section.id}`}
-                      aria-selected={section.id === activeSection}
-                      aria-controls={`attachment-panel-${section.id}`}
-                      onClick={() => onSelect(section.id)}
-                      className="min-h-11 w-full rounded-xl border border-white/10 px-3 py-2 text-left transition-colors hover:border-cyan-300/40 hover:bg-white/[0.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/60"
-                    >
-                      <span className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-sm font-semibold text-slate-200">{section.label}</span>
-                        {section.kind === 'tool' && (
-                          <span className="rounded bg-white/5 px-1.5 py-0.5 text-[9px] font-mono uppercase tracking-widest text-slate-400">Tool</span>
-                        )}
-                      </span>
-                      <span className="mt-0.5 block text-xs leading-relaxed text-slate-500">
-                        {/* descriptions is optional per category; reading it without
-                            optional chaining crashed on the first category without one
-                            (undefined['relationships']) and took the whole app to the
-                            error boundary. */}
-                        {category.descriptions?.[sectionId] ?? section.blurb}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </li>
-        ))}
-      </ul>
-
-      <div>
-        <button
-          type="button"
-          onClick={() => setShowAllTopics((open) => !open)}
-          aria-expanded={showAllTopics}
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 px-4 text-xs font-bold uppercase tracking-wider text-slate-400 transition-colors hover:text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/60"
-        >
-          <ChevronDown size={15} aria-hidden="true" className={`transition-transform ${showAllTopics ? 'rotate-180' : ''}`} />
-          {showAllTopics ? 'Hide all topics' : 'All topics'}
-        </button>
-        {showAllTopics && <div className="mt-3"><SectionTabsStrip activeSection={activeSection} onSelect={onSelect} /></div>}
-      </div>
-    </div>
-  );
-};
+    ))}
+  </nav>
+);

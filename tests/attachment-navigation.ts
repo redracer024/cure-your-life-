@@ -41,12 +41,16 @@ console.log('--- Attachment Dynamics Navigation ---\n');
   assert(/onNavigateToTab\('attachment'\)/.test(dashboard), 'the dashboard links to Attachment Dynamics');
 }
 
-// Section nav from the registry
+// Topics entry + reading nav from the registry (no suggested-path strip)
 {
-  assert(/ATTACHMENT_SECTIONS/.test(sectionNav) && /ATTACHMENT_SECTION_GROUPS/.test(sectionNav), 'the section nav is driven by the section registry');
-  assert(/role="tablist"/.test(sectionNav) && /aria-selected/.test(sectionNav), 'the section nav uses tablist semantics');
-  assert(/overflow-x-auto/.test(sectionNav) && /scrollbar-hide/.test(sectionNav), 'the section nav scrolls horizontally on narrow screens instead of overflowing');
-  assert(/focus-visible:ring/.test(sectionNav), 'section tabs keep a visible keyboard focus ring');
+  assert(/ATTACHMENT_SECTIONS/.test(sectionNav), 'the topics nav is driven by the section registry');
+  assert(!/Suggested path|SectionTabsStrip|role="tablist"/.test(sectionNav + host), 'the horizontal suggested-path strip and tab strip are gone');
+  assert(/AttachmentTopicsEntry/.test(sectionNav) && /AttachmentReadingSidebar/.test(sectionNav), 'the entry screen and the reading sidebar share one nav module');
+  assert(/<nav/.test(sectionNav) && /aria-current/.test(sectionNav), 'the reading sidebar is a nav that marks the current topic');
+  assert(/Back to topics/.test(host) && /Previous/.test(host) && /Next/.test(host), 'the reading layout offers back-to-topics plus previous/next controls');
+  assert(/role="dialog"/.test(host) && /Topics/.test(host), 'mobile topics open in a labelled dialog');
+  assert(/#attachment\//.test(host) && /popstate/.test(host), 'the open topic syncs to the URL hash so browser Back returns to topics');
+  assert(/focus-visible:ring/.test(sectionNav), 'sidebar entries keep a visible keyboard focus ring');
 }
 
 // Shell semantics + no unsafe HTML
