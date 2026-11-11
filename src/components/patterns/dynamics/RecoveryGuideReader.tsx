@@ -60,8 +60,14 @@ function useActiveChapter(chapters: readonly GuideChapterGroup[] | null): string
     }
     const firstCard = document.getElementById(`guide-section-${chapters[0].lead.id}`);
     // The app shell owns the scroll container; `main` is the chapter list.
+    // Measure against the container that actually scrolls (content taller
+    // than its box), not merely the first ancestor with overflow set: an
+    // unbounded overflow-auto main reports a reading line deep in the
+    // document and pins the navigator on the introduction. The shell box may
+    // hide its overflow while still being the scroller, so bounded height —
+    // not the overflow value — decides.
     let scroller: HTMLElement | null = firstCard?.parentElement ?? null;
-    while (scroller && !/auto|scroll/.test(getComputedStyle(scroller).overflowY)) {
+    while (scroller && !(scroller.scrollHeight > scroller.clientHeight + 4)) {
       scroller = scroller.parentElement;
     }
     let frame = 0;
@@ -104,48 +110,47 @@ interface ChapterNavProps {
 /**
  * Compact chapter navigator for the long-form Recovery reader.
  *
- * One horizontally scrollable row of anchors — same control the Brutal reader
- * already uses for its long handbook — so it never covers the prose and never
- * pushes the first chapter down the page. Entries are derived from the parsed
- * chapter groups; nothing here names a chapter.
+ * A single "Jump to chapter" menu — no horizontal strip, so there is no
+ * scrollable row competing with the prose and nothing that can cover chapter
+ * text, Field Notes, or practices. Entries are derived from the parsed chapter
+ * groups (manuscript numbers, introduction labeled separately); nothing here
+ * names a chapter. The native select keeps keyboard and AT behavior with no
+ * custom key handling; the chapter being read is the selected option.
  */
 function ChapterNav({ chapters, activeChapterId, onJump }: ChapterNavProps) {
+  const selectedId = chapters.some((chapter) => chapter.lead.id === activeChapterId)
+    ? (activeChapterId as string)
+    : chapters[0].lead.id;
   return (
     <nav aria-label="Chapters" data-chapter-nav className="space-y-2 rounded-xl border border-white/10 bg-black/25 px-3 py-2.5">
-      <h2 className="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400">Chapters</h2>
-      <ul className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:thin]">
+      <label htmlFor="guide-chapter-jump" className="block text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400">Jump to chapter</label>
+      <select
+        id="guide-chapter-jump"
+        data-chapter-nav-select
+        value={selectedId}
+        onChange={(event) => {
+          const chapter = chapters.find((candidate) => candidate.lead.id === event.target.value);
+          if (chapter) onJump(chapter);
+        }}
+        className="min-h-11 w-full rounded-lg border border-white/10 bg-slate-950 px-3 text-xs leading-tight text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+      >
         {chapters.map((chapter) => {
-          const active = chapter.lead.id === activeChapterId;
+          const optionLabel = chapter.kind === 'opening'
+            ? (/^\s*introduction\b/i.test(chapter.lead.heading) ? chapter.lead.heading : `Introduction \u2014 ${chapter.lead.heading}`)
+            : `Chapter ${chapter.number} \u2014 ${chapterChipLabel(chapter.lead.heading)}`;
           return (
-            <li key={chapter.lead.id} className="shrink-0">
-              <a
-                href={`#guide-section-${chapter.lead.id}`}
-                data-chapter-nav-entry={chapter.kind === 'chapter' ? chapter.number : undefined}
-                data-chapter-nav-intro={chapter.kind === 'opening' ? 'true' : undefined}
-                aria-current={active ? 'true' : undefined}
-                aria-label={chapter.lead.heading}
-                title={chapter.lead.heading}
-                onClick={(event) => {
-                  event.preventDefault();
-                  onJump(chapter);
-                }}
-                className={`inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-xs leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 ${
-                  active
-                    ? 'border-emerald-300/50 bg-emerald-300/10 font-bold text-emerald-100'
-                    : 'border-white/10 text-slate-300 hover:bg-white/5'
-                }`}
-              >
-                {chapter.kind === 'chapter' ? (
-                  <span aria-hidden="true" className="font-mono text-[10px] text-emerald-200">{chapter.number}</span>
-                ) : null}
-                <span aria-hidden="true" className="max-w-[9rem] truncate">
-                  {chapter.kind === 'opening' ? 'Introduction' : chapterChipLabel(chapter.lead.heading)}
-                </span>
-              </a>
-            </li>
+            <option
+              key={chapter.lead.id}
+              value={chapter.lead.id}
+              data-chapter-nav-entry={chapter.kind === 'chapter' ? chapter.number : undefined}
+              data-chapter-nav-intro={chapter.kind === 'opening' ? 'true' : undefined}
+              aria-label={chapter.lead.heading}
+            >
+              {optionLabel}
+            </option>
           );
         })}
-      </ul>
+      </select>
     </nav>
   );
 }
@@ -330,9 +335,13 @@ interface RecoveryGuideReaderProps {
   initialSectionId?: string | null;
   /** Opened by the Brutal ⇄ Recovery switch: restore where this mode was left. */
   resumeAtSavedPosition?: boolean;
+  /** Back-button label: the originating pattern title when opened from a pattern tab. */
+  backLabel?: string;
+  /** Live section report for a hosting two-view flow (view switches keep the chapter). */
+  onActiveSectionChange?: (sectionId: string | null) => void;
 }
 
-export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern, onNavigate, preview = false, stageLabel = 'Draft', initialSectionId = null, resumeAtSavedPosition = false }: RecoveryGuideReaderProps) {
+export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern, onNavigate, preview = false, stageLabel = 'Draft', initialSectionId = null, resumeAtSavedPosition = false, backLabel, onActiveSectionChange }: RecoveryGuideReaderProps) {
   // The synchronous draft lookup returns only what the DEV-guarded loader has
   // already parsed; production builds never populate it.
   const draftGuide = getDraftRecoveryGuideBySlug(slug);
@@ -345,6 +354,12 @@ export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern,
   );
 
   const [initialApplied, setInitialApplied] = useState(false);
+  // While the landing jump is still travelling, the trackers report every
+  // chapter the smooth scroll passes through. Propagating those would remount
+  // this reader (the host keys it by chapter) mid-flight and strand it on an
+  // intermediate chapter instead of the landing. Suppress reports until the
+  // jump has had time to settle; afterwards tracking resumes normally.
+  const landingSettled = useRef(true);
   // §68: optional Field Note entry — explicit saves only, no gamification.
   const auth = useAuth();
   const owner = React.useMemo(
@@ -457,11 +472,12 @@ export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern,
   // observer reports the previous section right after a jump, so using it here
   // would advertise a chapter one behind the one on screen.
   useEffect(() => {
-    if (!guide) return;
+    if (!guide || !landingSettled.current) return;
     const target = activeChapterId ?? activeSectionId;
     if (!target) return;
     writeGuideSectionUrlState(guide.slug, 'recovery', target);
-  }, [guide, activeSectionId, activeChapterId]);
+    onActiveSectionChange?.(target);
+  }, [guide, activeSectionId, activeChapterId, onActiveSectionChange]);
 
   // Land on the section the reviewed link selected (§16): focus first so the
   // keyboard/AT position follows, then scroll — respecting reduced motion.
@@ -471,6 +487,13 @@ export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern,
     const element = document.getElementById(`guide-section-${initialSectionId}`);
     if (!element) return;
     setInitialApplied(true);
+    landingSettled.current = false;
+    // No effect cleanup for this timeout: the setInitialApplied above
+    // re-renders and re-runs this effect, and a cleanup would cancel the
+    // settle before it fires. Setting a ref after unmount is harmless.
+    window.setTimeout(() => {
+      landingSettled.current = true;
+    }, 1200);
     const reduce = isBrowserRuntime() && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     element.focus({ preventScroll: true });
     element.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
@@ -515,7 +538,7 @@ export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern,
 
   return (
     <main className="mx-auto w-full max-w-3xl space-y-6 overflow-y-auto p-4 sm:p-6 md:p-10">
-      <AppBackButton onBack={onBack} label="All patterns" ariaLabel="Back to previous view" />
+      <AppBackButton onBack={onBack} label={backLabel ?? 'All patterns'} ariaLabel="Back to previous view" />
 
       <header className="space-y-3">
         <p className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-emerald-300"><HeartHandshake size={14} aria-hidden="true" /> Recovery guide</p>
@@ -542,11 +565,13 @@ export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern,
           </p>
         )}
         {animal && <p className="text-xs text-slate-500">{animal.displayName} — {animal.description}</p>}
-      </header>
-
-      <GuideModeToggle
-        mode="recovery"
-        onChange={(next) => {
+        {/* In-header, in-flow switch: Satire is this guide's other view. It is
+            not sticky, so it can never cover chapter text, Field Notes, or
+            practices while reading. */}
+        <GuideModeToggle
+          mode="recovery"
+          sticky={false}
+          onChange={(next) => {
           if (next !== 'brutal' || !brutal) return;
           const linkPatternId = resolveLinkPatternId(guide.patternIds);
           const resolution = linkPatternId
@@ -560,7 +585,8 @@ export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern,
             : { targetSectionId: brutal.sections[0]?.id ?? null, strategy: 'top' as const, consideredSectionIds: [] };
           onOpenBrutal(brutal.slug, { sectionId: resolution.targetSectionId, preview: !brutal.published, resume: true });
         }}
-      />
+        />
+      </header>
       {!brutal && (
         <p className="rounded-xl border border-dashed border-amber-300/25 p-3 text-xs leading-relaxed text-slate-400">
           The satirical counterpart for this guide is not available yet, so that side of the switch has nothing to open.

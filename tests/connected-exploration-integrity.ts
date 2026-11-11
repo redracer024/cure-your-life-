@@ -184,8 +184,7 @@ console.log('--- Connected Exploration Integrity ---\n');
 }
 
 // 11. Pattern guide mode is preserved (Part XXV).
-//
-// The two-position [ Brutal | Recovery ] switch now lives ONLY where the two
+//  // The two-position [ Satire | Recovery ] switch now lives ONLY where the two
 // manuscripts are being read (the same request that produced the guide-mode
 // audit): on the pattern page it sat above the Brutal/Recovery tabs and
 // duplicated their choice, so the tabs are the way in and the readers own the
@@ -196,8 +195,9 @@ console.log('--- Connected Exploration Integrity ---\n');
   const recoveryReader = read('src/components/patterns/dynamics/RecoveryGuideReader.tsx');
   assert('the handbook readers keep the guide-mode switch', /GuideModeToggle/.test(brutalReader) && /GuideModeToggle/.test(recoveryReader));
   assert('the pattern page does not repeat the mode switch above its guide tabs', !/GuideModeToggle/.test(detail));
-  assert('the pattern page keeps the brutal guide tab', /tab === 'brutal'/.test(detail));
-  assert('the pattern page keeps the recovery guide tab', /tab === 'recovery'/.test(detail));
+  assert('the pattern page keeps the satire handbook tab', /activeTab === 'satire'/.test(detail));
+  assert('the pattern page keeps the recovery guide tab', /activeTab === 'recovery'/.test(detail));
+  assert('the pattern page keeps the blunt-profile brutal tab', /activeTab === 'brutal'/.test(detail));
   assert('switching a guide tab still sets the global mode', /setGuideMode\('brutal', true\)/.test(detail) && /setGuideMode\('recovery', true\)/.test(detail));
   assert('the pattern page carries the shared origin back affordance', /OriginBackButton/.test(detail));
 }

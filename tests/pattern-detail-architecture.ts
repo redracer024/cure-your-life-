@@ -193,7 +193,7 @@ console.log('\n--- Pattern detail architecture: UI structure ---\n');
   const dashboard = read('src/components/patterns/dynamics/PatternContentDashboard.tsx');
   const dynamics = read('src/components/patterns/dynamics/PatternDynamics.tsx');
 
-  assert(/'understand' \| 'witty' \| 'brutal' \| 'recovery' \| 'practice' \| 'related'/.test(read('src/components/patterns/dynamics/PatternDetailTabs.tsx')), 'detail tabs exist (Understand/Witty/Brutal/Recovery/Practice/Related)');
+  assert(/'understand' \| 'witty' \| 'brutal' \| 'satire' \| 'recovery' \| 'practice' \| 'related'/.test(read('src/components/patterns/dynamics/PatternDetailTabs.tsx')), 'detail tabs exist (Understand/Witty/Brutal/Satire/Recovery/Practice/Related)');
   const tabBar = tabs.match(/role="tablist"/);
   assert(tabBar !== null, 'tab bar uses tablist semantics');
   assert(tabs.includes('flex flex-wrap gap-2') && !/overflow-x-auto/.test(tabs), 'tabs wrap responsively (no sideways-scroll requirement)');
@@ -201,13 +201,16 @@ console.log('\n--- Pattern detail architecture: UI structure ---\n');
   // chosen guide mode decides the entry tab on later pattern pages.
   assert(detail.includes('useState<PatternDetailTab>(() =>') && detail.includes("'understand'"), 'Understand tab is the default');
   assert(detail.includes('isGuideModeExplicit()'), 'an explicitly chosen guide mode (once chosen) opens the matching guide tab');
-  assert(detail.includes("getGuideMode() === 'recovery' ? 'recovery' : 'brutal'"), 'the entry tab follows the persistent guide mode');
-  assert(tabs.includes('Witty profile is still being written.'), 'empty witty tone state');
+  assert(detail.includes("getGuideMode() === 'recovery' ? 'recovery' : 'satire'"), 'the entry tab follows the persistent guide mode (explicit brutal lands on the Satire handbook, the old brutal destination)');
+  assert(!tabs.includes('Witty profile is still being written.'), 'no empty witty placeholder (the Witty tab renders only with copy)');
   // The Witty tab renders the pattern's OWN authored tone layer: the copy was
   // already written, so a hand-off to the classic entry was a detour rather
   // than a feature. The classic link survives as a secondary route.
   assert(/witty: PatternProfile \| null/.test(tabs) && tabs.includes('More on this pattern in the classic entry'), 'the Witty tab renders the authored profile inline');
-  assert(/wittyProfile\s*=\s*legacyEntry\?\.wittyProfile/.test(detail), 'the witty copy comes from the pattern\'s own classic record (never invented)');
+  // The witty copy comes from the pattern's own classic record first; the
+  // DEV-only pilot drafts layer in only when the registered classic profile
+  // is empty (never invented prose, never in production).
+  assert(/classicWitty = legacyEntry\?\.wittyProfile/.test(detail) && /hasClassicWitty \? classicWitty : \(devVoice\?\.witty/.test(detail), 'the witty copy comes from the pattern\'s own classic record (never invented)');
   assert(!tabs.includes('The Witty profile for this pattern lives in its classic Pattern Dictionary entry.'), 'the Witty tab no longer routes the reader away instead of showing the copy');
   // Imported handbook pairs are reachable from a pattern page even while the
   // runtime catalog still has them unpublished; the registry is DEV-only, so
@@ -215,8 +218,10 @@ console.log('\n--- Pattern detail architecture: UI structure ---\n');
   assert(/getDraftBrutalGuideForPattern\(pattern\.id\)/.test(detail) && /getDraftRecoveryGuideForPattern\(pattern\.id\)/.test(detail), 'the imported handbook pair resolves on the pattern page');
   assert(!/const draftBrutal = preview \?/.test(detail), 'the handbook pair is no longer hidden behind the explicit preview flag');
   assert(tabs.includes('Draft — editorial review pending'), 'an unpublished handbook is opened with an honest draft label');
-  assert(tabs.includes('Brutal profile is still being written.'), 'empty brutal tone state');
-  assert(tabs.includes('Brutal tone profile (pattern page)') && tabs.includes('Full Brutal Guide'), 'Brutal tab distinguishes tone profile vs full guide');
+  assert(!tabs.includes('Brutal profile is still being written.'), 'no empty brutal placeholder (the Brutal tab renders only with profile copy)');
+  assert(tabs.includes('Full Satire Guide') && tabs.includes('Demo Satire Guide'), 'the satire handbook card is labeled Satire, not Brutal');
+  assert(detail.includes('hasWittyCopy') && detail.includes('hasBrutalCopy'), 'voice tabs are gated on substantive authored copy');
+  assert(detail.includes("availableTabs.includes(tab) ? tab : 'understand'"), 'an unavailable tab request falls back to Understand');
   assert(tabs.includes('Recovery content has not been written yet'), 'empty recovery state');
   assert(tabs.includes('Practices for this pattern are still being connected.'), 'empty practice state');
   assert(tabs.includes('Detailed explanation is still being developed'), 'sparse-draft understand placeholder');

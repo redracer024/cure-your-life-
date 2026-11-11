@@ -283,6 +283,10 @@ export const EXPANDED_DRAFT_PATTERN_DEFINITIONS: PatternDefinition[] = [
     sourceMaterialStatus: 'written',
     sourceNote: 'raw #20 (written), Pattern Library Expansion batch 1; distinct from intellectualizer; definitive Chronic Interrupter editorial pair imported verbatim (Genre 4 closeout, needs-review); center refined to conversational access per the approved package',
     animals: [],
+    // Same concept, same name in both registries (never merged): the DEV
+    // preview classic the-chronic-interrupter remains the rich authored
+    // source and resolves only where the preview registry includes it.
+    legacyPatternId: 'the-chronic-interrupter',
   }),
   draft({
     id: 'the-over-explainer',

@@ -9,7 +9,10 @@ import { useEffect, useState } from 'react';
  * reading a long chapter.
  */
 export function useActiveSection(sectionIds: readonly string[], rootMargin = '-10% 0px -60% 0px'): string | null {
-  const [activeId, setActiveId] = useState<string | null>(sectionIds[0] ?? null);
+  // Null until the observer measures: guessing the first section would report
+  // a chapter the reader has not reached yet, clobbering an incoming landing
+  // (a view switch or counterpart mapping) before its jump runs.
+  const [activeId, setActiveId] = useState<string | null>(null);
   const key = sectionIds.join('|');
 
   useEffect(() => {

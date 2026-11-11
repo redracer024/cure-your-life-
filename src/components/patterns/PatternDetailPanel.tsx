@@ -485,7 +485,11 @@ const OverviewContent: React.FC<{ pattern: PatternEntry }> = ({ pattern }) => (
 );
 
 const ProfilesContent: React.FC<{ pattern: PatternEntry }> = ({ pattern }) => {
-  const [activeTone, setActiveTone] = useState<'serious' | 'witty' | 'brutal'>('witty');
+  // Classic entries with no approved tone copy (witty/brutal empty) open on
+  // the Serious article so the full text is one click from the card instead
+  // of an empty Witty tab.
+  const hasWitty = (pattern.wittyProfile.paragraphs ?? []).length > 0 || !!pattern.wittyProfile.mainMetaphor || !!pattern.wittyProfile.narrativeAnalogy;
+  const [activeTone, setActiveTone] = useState<'serious' | 'witty' | 'brutal'>(hasWitty ? 'witty' : 'serious');
 
   return (
     <div className="space-y-4">
@@ -1002,11 +1006,14 @@ const RelationshipsContent: React.FC<{ pattern: PatternEntry; color: string }> =
 };
 
 const RecoveryContent: React.FC<{ pattern: PatternEntry; color: string }> = ({ pattern, color }) => {
-  const [tab, setTab] = useState<'roadmap' | 'reset' | 'boundaries'>('roadmap');
-
   const hasRoadmap = !!pattern.recoveryRoadmap;
   const hasReset = pattern.resetProtocol.steps.length > 0;
   const hasBoundaries = pattern.boundaryPractice.items.length > 0;
+
+  // Classic entries that omit the standalone roadmap (the Recovery guide
+  // carries the longer sequence) open on the first available practice tab
+  // instead of an empty Roadmap tab.
+  const [tab, setTab] = useState<'roadmap' | 'reset' | 'boundaries'>(hasRoadmap ? 'roadmap' : hasReset ? 'reset' : 'boundaries');
 
   return (
     <div className="space-y-3">

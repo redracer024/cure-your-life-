@@ -1,7 +1,14 @@
 // Pattern Detail Architecture 2.0 (Phase 3 §3–§14, §23–§28).
 //
 // A consistent tabbed section structure for the canonical detail page:
-//   Understand | Witty | Brutal | Recovery | Practice | Related
+//   Understand | Witty | Brutal | Satire | Recovery | Practice | Related
+//
+// Voice tabs render only when the pattern HAS that voice: Witty and Brutal
+// need substantive authored profile copy, Satire needs the satire handbook.
+// A tab the pattern cannot fill is not rendered at all — no empty
+// placeholders for missing voices (the detail page falls back to
+// Understand). Recovery keeps its practices handoff, so it stays available
+// as long as a guide or practice links exist.
 //
 // Rules held here:
 //   - only MEANINGFUL sections render; unavailable content gets a short
@@ -14,10 +21,13 @@
 //   - tabs wrap responsively (flex-wrap) so nothing goes horizontally
 //     unusable on mobile; no sideways scrolling anywhere
 import React, { useState } from 'react';
-import { ArrowRight, BookOpen, Compass, Eye, HeartHandshake, HelpCircle, Map, Play, Skull, Wrench } from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronDown, Compass, Eye, HeartHandshake, HelpCircle, Map, Play, Skull, Wrench } from 'lucide-react';
 import { ReflectionQuestionSlot } from '../../journal/ReflectionPrompt';
+import { PatternLoopFlow } from '../PatternLoopFlow';
+import { RelationshipLensTabs, splitParagraphs } from '../RelationshipLensTabs';
+import { StrengthsPanel } from '../StrengthsPanel';
 import type { PatternDefinition } from '../../../lib/patterns/canonicalPattern';
-import type { PatternProfile } from '../../../types/patterns';
+import type { PatternEntry, PatternProfile } from '../../../types/patterns';
 import type { BrutalGuide, RecoveryGuide } from '../../../lib/patterns/canonicalPattern';
 import {
   type RelatedPatternRef,
@@ -30,12 +40,13 @@ import { LensChip } from '../../common/LensChip';
 import { isFilledLensChip, lensChipKindForRelation } from '../../../lib/patterns/lensChips';
 import { PracticeLinkList, resolvePracticeLinks } from './PracticeLinks';
 
-export type PatternDetailTab = 'understand' | 'witty' | 'brutal' | 'recovery' | 'practice' | 'related' | 'media';
+export type PatternDetailTab = 'understand' | 'witty' | 'brutal' | 'satire' | 'recovery' | 'practice' | 'related' | 'media';
 
 export const PATTERN_DETAIL_TABS: { id: PatternDetailTab; label: string; icon: React.ReactNode }[] = [
   { id: 'understand', label: 'Understand', icon: <HelpCircle size={14} aria-hidden="true" /> },
   { id: 'witty', label: 'Witty', icon: <Compass size={14} aria-hidden="true" /> },
   { id: 'brutal', label: 'Brutal', icon: <Skull size={14} aria-hidden="true" /> },
+  { id: 'satire', label: 'Satire', icon: <BookOpen size={14} aria-hidden="true" /> },
   { id: 'recovery', label: 'Recovery', icon: <HeartHandshake size={14} aria-hidden="true" /> },
   { id: 'practice', label: 'Practice', icon: <BookOpen size={14} aria-hidden="true" /> },
   { id: 'related', label: 'Related', icon: <Map size={14} aria-hidden="true" /> },
@@ -67,9 +78,17 @@ export interface UnderstandTabProps {
   pattern: PatternDefinition;
   classicCrosslinkLabel?: string | null;
   onOpenClassic: () => void;
+  /**
+   * The full Classic long-form article (seriousProfile paragraphs) when a
+   * classic record is registered for this pattern in the current
+   * environment. Rendered inline so the reader never has to hunt for it
+   * inside another page. Null when no classic record is available — the
+   * short canonical overview above is then the honest whole.
+   */
+  seriousParagraphs?: string[] | null;
 }
 
-export function UnderstandTab({ pattern, classicCrosslinkLabel, onOpenClassic }: UnderstandTabProps) {
+export function UnderstandTab({ pattern, classicCrosslinkLabel, onOpenClassic, seriousParagraphs }: UnderstandTabProps) {
   const obs = pattern.observed;
   const hasLooks = (obs?.looksLike?.length ?? 0) > 0;
   const hasFn = Boolean(obs?.possibleFunction);
@@ -142,6 +161,16 @@ export function UnderstandTab({ pattern, classicCrosslinkLabel, onOpenClassic }:
         </section>
       )}
 
+      {(seriousParagraphs?.length ?? 0) > 0 && (
+        <section aria-labelledby="u-classic-article" className="space-y-3 rounded-2xl border border-white/10 bg-black/25 p-5">
+          <SectionHeading id="u-classic-article">The full classic article</SectionHeading>
+          {(seriousParagraphs ?? []).map((paragraph, index) => (
+            <p key={index} className="text-sm leading-relaxed text-slate-200">{paragraph}</p>
+          ))}
+          <p className="text-[10px] uppercase tracking-wider text-slate-500">The long-form Classic entry, inline — recognition scenes, incident loops, distinctions, and relationship examples included.</p>
+        </section>
+      )}
+
       {hasReflection && (
         <section aria-labelledby="u-reflection" className="space-y-2 rounded-2xl border border-cyan-300/15 bg-cyan-300/[0.03] p-5">
           <SectionHeading id="u-reflection">Reflection questions</SectionHeading>
@@ -177,85 +206,400 @@ export function UnderstandTab({ pattern, classicCrosslinkLabel, onOpenClassic }:
 // hand-off is offered, because there is nothing to hand off to).
 // ---------------------------------------------------------------------------
 
-export function WittyTab({ witty, hasClassic, onOpenClassic }: { witty: PatternProfile | null; hasClassic: boolean; onOpenClassic: () => void }) {
+export function WittyTab({ witty, hasClassic, onOpenClassic, draftNote }: { witty: PatternProfile | null; hasClassic: boolean; onOpenClassic: () => void; draftNote?: string | null }) {
   const paragraphs = witty?.paragraphs ?? [];
   const hasCopy = Boolean(witty && (witty.mainMetaphor || witty.narrativeAnalogy || paragraphs.length > 0));
-  if (hasCopy && witty) {
-    return (
-      <div className="space-y-4">
-        {witty.mainMetaphor && (
-          <div className="rounded-2xl border border-white/10 bg-black/25 p-4">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-slate-500">Metaphor</span>
-            <p className="mt-1 text-lg font-black text-white">{witty.mainMetaphor}</p>
-          </div>
-        )}
-        {witty.narrativeAnalogy && (
-          <p className="text-sm italic leading-relaxed text-slate-400">{witty.narrativeAnalogy}</p>
-        )}
-        {paragraphs.map((paragraph, index) => (
-          <p key={index} className="text-sm leading-relaxed text-slate-300">{paragraph}</p>
-        ))}
-        <p className="text-[10px] uppercase tracking-wider text-slate-500">Tone layer — recognition through emphasis, never a diagnosis and never a description of you.</p>
-        {hasClassic && (
-          <button type="button" onClick={onOpenClassic} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 px-4 text-xs font-bold text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
-            More on this pattern in the classic entry <ArrowRight size={12} aria-hidden="true" />
-          </button>
-        )}
-      </div>
-    );
-  }
-  return <DetailEmptyState title="Witty profile is still being written." body="No filler is generated here — the tone layer arrives with its approved editorial entry." />;
+  // The tab itself only renders when copy exists (see the detail page), so
+  // reaching here without copy means a stale render — render nothing rather
+  // than an empty placeholder.
+  if (!hasCopy || !witty) return null;
+  return (
+    <div className="space-y-4">
+      {draftNote && (
+        <p className="rounded-xl border border-amber-300/25 bg-amber-300/[0.04] p-3 text-[11px] uppercase tracking-wider text-amber-200">{draftNote}</p>
+      )}
+      {witty.mainMetaphor && (
+        <div className="rounded-2xl border border-white/10 bg-black/25 p-4">
+          <span className="text-[10px] font-mono uppercase tracking-widest text-slate-500">Metaphor</span>
+          <p className="mt-1 text-lg font-black text-white">{witty.mainMetaphor}</p>
+        </div>
+      )}
+      {witty.narrativeAnalogy && (
+        <p className="text-sm italic leading-relaxed text-slate-400">{witty.narrativeAnalogy}</p>
+      )}
+      {paragraphs.map((paragraph, index) => (
+        <p key={index} className="text-sm leading-relaxed text-slate-300">{paragraph}</p>
+      ))}
+      <p className="text-[10px] uppercase tracking-wider text-slate-500">Tone layer — recognition through emphasis, never a diagnosis and never a description of you.</p>
+      {hasClassic && (
+        <button type="button" onClick={onOpenClassic} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 px-4 text-xs font-bold text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
+          More on this pattern in the classic entry <ArrowRight size={12} aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
 }
 
 // ---------------------------------------------------------------------------
-// BRUTAL tab — distinguishes the pattern-page Brutal tone vs the full guide.
+// BRUTAL tab — the blunt profile copy, rendered inline.
+//
+// This is the direct account of what the behavior can cost: the copy lives in
+// the pattern's own classic record (brutalProfile paragraphs) and renders
+// here, the same way the Witty tab renders its layer. The satirical handbook
+// lives under the Satire tab — never in this one.
 // ---------------------------------------------------------------------------
 
-export interface BrutalTabProps {
-  brutal: BrutalGuide | null;
-  hasClassicBrutalTone: boolean;
-  onOpenBrutal: (slug: string, options?: { preview?: boolean }) => void;
-  onOpenClassic: () => void;
+export function BrutalProfileTab({ paragraphs, hasClassic, onOpenClassic, draftNote }: { paragraphs: string[]; hasClassic: boolean; onOpenClassic: () => void; draftNote?: string | null }) {
+  if (paragraphs.length === 0) return null;
+  return (
+    <div className="space-y-4">
+      {draftNote && (
+        <p className="rounded-xl border border-amber-300/25 bg-amber-300/[0.04] p-3 text-[11px] uppercase tracking-wider text-amber-200">{draftNote}</p>
+      )}
+      {paragraphs.map((paragraph, index) => (
+        <p key={index} className="text-sm leading-relaxed text-slate-200">{paragraph}</p>
+      ))}
+      <p className="text-[10px] uppercase tracking-wider text-slate-500">Blunt profile — what it can cost, who carries it, and what you can own. Never a diagnosis and never a description of you.</p>
+      {hasClassic && (
+        <button type="button" onClick={onOpenClassic} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 px-4 text-xs font-bold text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
+          More on this pattern in the classic entry <ArrowRight size={12} aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
 }
 
-export function BrutalTab({ brutal, hasClassicBrutalTone, onOpenBrutal, onOpenClassic }: BrutalTabProps) {
-  const brutalIsDemo = brutal ? isSeedFixtureGuide(brutal) : false;
+// ---------------------------------------------------------------------------
+// UNIFIED PILOT (Chronic Procrastinator only, local): Understand carries the
+// full Classic article plus Tone Profiles (Serious/Witty/Brutal) and the
+// Classic accordions; top-level Witty/Brutal tabs are hidden for the pilot.
+// Serious contains the Classic seriousProfile verbatim. Witty/Brutal render
+// only when substantive copy exists in this environment (Classic copy wins,
+// DEV draft voice fills a registered-but-empty Classic profile); draft copy
+// stays gated + visibly labeled via draftNote. Interactions preserved by
+// reusing the real PatternLoopFlow / RelationshipLensTabs / StrengthsPanel.
+// ---------------------------------------------------------------------------
+
+export function isUnifiedPilotPattern(patternId: string): boolean {
+  return patternId === 'chronic-procrastinator';
+}
+
+export function scrollToPilotSection(sectionId: string): void {
+  if (typeof document === 'undefined') return;
+  document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function PilotAccordion({ id, title, children, defaultOpen = false, open: controlledOpen, onToggle }: { id: string; title: string; children: React.ReactNode; defaultOpen?: boolean; open?: boolean; onToggle?: (next: boolean) => void }) {
+  const [internalOpen, setInternalOpen] = useState(defaultOpen);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = (next: boolean | ((value: boolean) => boolean)) => {
+    const resolved = typeof next === 'function' ? (next as (value: boolean) => boolean)(open) : next;
+    if (onToggle) onToggle(resolved);
+    else setInternalOpen(resolved);
+  };
+  return (
+    <section aria-labelledby={`${id}-heading`} id={id} className="scroll-mt-28 space-y-2 rounded-2xl border border-white/10 bg-black/25 p-5">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        aria-controls={`${id}-body`}
+        id={`${id}-heading`}
+        className="flex min-h-11 w-full items-center justify-between gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+      >
+        <span className="text-xs font-mono uppercase tracking-widest text-slate-300">{title}</span>
+        <ChevronDown size={14} aria-hidden="true" className={`shrink-0 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && <div id={`${id}-body`} role="region" aria-labelledby={`${id}-heading`} className="space-y-3 pt-1">{children}</div>}
+    </section>
+  );
+}
+
+function isCompanionParagraph(paragraph: string): boolean {
+  return /^For the full companion work/i.test(paragraph.trim());
+}
+
+function PilotToneContent({ classic, witty, brutalParagraphs, draftNote, color, onSelectSatire, onSelectRecovery }: { classic: PatternEntry; witty: PatternProfile | null; brutalParagraphs: string[]; draftNote?: string | null; color: string; onSelectSatire?: () => void; onSelectRecovery?: () => void }) {
+  const hasWitty = Boolean(witty && (witty.mainMetaphor || witty.narrativeAnalogy || (witty.paragraphs?.length ?? 0) > 0));
+  const hasBrutal = brutalParagraphs.length > 0;
+  const [tone, setTone] = useState<'serious' | 'witty' | 'brutal'>('serious');
+  const active: 'serious' | 'witty' | 'brutal' = tone === 'witty' && !hasWitty ? 'serious' : tone === 'brutal' && !hasBrutal ? 'serious' : tone;
   return (
     <div className="space-y-3">
-      {brutal && (
-        <button
-          type="button"
-          onClick={() => onOpenBrutal(brutal.slug, { preview: !brutal.published })}
-          className="min-h-24 w-full rounded-2xl border border-amber-300/25 bg-amber-300/[0.04] p-4 text-left hover:bg-amber-300/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
-        >
-          <span className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-amber-300"><Skull size={14} aria-hidden="true" /> {brutalIsDemo ? 'Demo Brutal Guide · satire' : 'Full Brutal Guide · satire'}</span>
-          <strong className="mt-1 block text-sm text-white">{brutal.title}</strong>
-          {brutal.subtitle && <span className="block text-xs text-slate-400">{brutal.subtitle}</span>}
-          {/* The imported handbook is real content, so it opens here even while
-              it is still unpublished — honestly labeled, never hidden. Seed
-              fixtures are short demos: the full handbook arrives with review. */}
-          {brutalIsDemo && <span className="mt-2 inline-block rounded-full border border-amber-300/30 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-200">Demo fixture — the full handbook is in editorial review</span>}
-          {!brutal.published && !brutalIsDemo && <span className="mt-2 inline-block rounded-full border border-amber-300/30 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-200">Draft — editorial review pending</span>}
-        </button>
+      <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Explanation tone">
+        {(['serious', 'witty', 'brutal'] as const).map((option) => {
+          if (option === 'witty' && !hasWitty) return null;
+          if (option === 'brutal' && !hasBrutal) return null;
+          return (
+            <button
+              key={option}
+              type="button"
+              role="tab"
+              aria-selected={active === option}
+              onClick={() => setTone(option)}
+              className={`inline-flex min-h-11 items-center px-4 text-[11px] font-mono font-black uppercase tracking-widest rounded-lg transition-all ${active === option ? 'bg-white/10 text-white border border-indigo-400/40' : 'text-slate-400 hover:text-slate-200 border border-white/10'}`}
+            >
+              {option}
+            </button>
+          );
+        })}
+      </div>
+      {draftNote && active !== 'serious' && (
+        <p className="rounded-xl border border-amber-300/25 bg-amber-300/[0.04] p-3 text-[11px] uppercase tracking-wider text-amber-200">{draftNote}</p>
       )}
-      {brutal && (
-        <button
-          type="button"
-          onClick={() => window.dispatchEvent(new CustomEvent('bodysignal:library-book-open', { detail: brutal.id }))}
-          className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-white/10 px-4 text-xs font-bold text-slate-200 hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
-        >
-          <BookOpen size={14} aria-hidden="true" /> Read as a paged book — the same {brutalIsDemo ? 'short demo, set into pages' : 'manuscript, set into pages'}
-        </button>
+      {active === 'serious' && (
+        <div className="space-y-3" role="tabpanel" aria-label="Serious tone">
+          {classic.seriousProfile.map((paragraph, index) =>
+            isCompanionParagraph(paragraph) ? (
+              <div key={index} className="rounded-xl border border-white/10 bg-white/[0.02] p-4 space-y-2">
+                <p className="text-sm leading-relaxed text-slate-200">
+                  For the full companion work on this page: <em>Tomorrow Has an Excellent Business Plan</em> (satire) and <em>Name the Next Action. Do That Part.</em> (the practical recovery roadmap).
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" onClick={onSelectSatire} className="min-h-9 rounded-full border border-white/15 px-3 text-[11px] text-cyan-200 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">Open Satire on this page</button>
+                  <button type="button" onClick={onSelectRecovery} className="min-h-9 rounded-full border border-white/15 px-3 text-[11px] text-cyan-200 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">Open Recovery on this page</button>
+                </div>
+              </div>
+            ) : (
+              <p key={index} className="text-sm leading-relaxed text-slate-200">{paragraph}</p>
+            ),
+          )}
+          <p className="text-[10px] uppercase tracking-wider text-slate-500">The full Classic article, in one place — recognition scenes, incident loops, distinctions, and relationship examples included.</p>
+        </div>
       )}
-      {hasClassicBrutalTone && (
-        <button type="button" onClick={onOpenClassic} className="min-h-12 w-full rounded-2xl border border-white/10 p-4 text-left hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
-          <strong className="text-sm text-white">Brutal tone profile (pattern page)</strong>
-          <span className="block text-xs text-slate-400">Lives in the classic Pattern Dictionary entry</span>
-        </button>
+      {active === 'witty' && witty && (
+        <div className="space-y-3" role="tabpanel" aria-label="Witty tone">
+          {witty.mainMetaphor && (
+            <div className="rounded-2xl border border-white/10 bg-black/25 p-4">
+              <span className="text-[10px] font-mono uppercase tracking-widest text-slate-500">Metaphor</span>
+              <p className="mt-1 text-lg font-black text-white" style={{ color }}>{witty.mainMetaphor}</p>
+            </div>
+          )}
+          {witty.narrativeAnalogy && <p className="text-sm italic leading-relaxed text-slate-400">{witty.narrativeAnalogy}</p>}
+          {(witty.paragraphs ?? []).map((paragraph, index) => (
+            <p key={index} className="text-sm leading-relaxed text-slate-300">{paragraph}</p>
+          ))}
+          <p className="text-[10px] uppercase tracking-wider text-slate-500">Tone layer — recognition through emphasis, never a diagnosis and never a description of you.</p>
+        </div>
       )}
-      {!brutal && !hasClassicBrutalTone && (
-        <DetailEmptyState title="Brutal profile is still being written." body="The full Brutal Guide and its pattern-page tone both arrive with approved editorial work. It is satire when it comes — never medical guidance." />
+      {active === 'brutal' && (
+        <div className="space-y-3" role="tabpanel" aria-label="Brutal tone">
+          {brutalParagraphs.map((paragraph, index) => (
+            <p key={index} className="text-sm leading-relaxed text-slate-200">{paragraph}</p>
+          ))}
+          <p className="text-[10px] uppercase tracking-wider text-slate-500">Blunt profile — what it can cost, who carries it, and what you can own. Never a diagnosis and never a description of you.</p>
+        </div>
       )}
+    </div>
+  );
+}
+
+export interface PilotUnderstandProps {
+  pattern: PatternDefinition;
+  classic: PatternEntry;
+  witty: PatternProfile | null;
+  brutalParagraphs: string[];
+  draftNote?: string | null;
+  onSelectSatire?: () => void;
+  onSelectRecovery?: () => void;
+}
+
+const PILOT_SHORTCUTS: { target: string; label: string }[] = [
+  { target: 'pilot-overview', label: 'Overview' },
+  { target: 'pilot-tones', label: 'Tone Profiles' },
+  { target: 'pilot-life', label: 'Life & Inner Experience' },
+  { target: 'pilot-origins', label: 'Origins' },
+  { target: 'pilot-subpatterns', label: 'Sub-Patterns' },
+  { target: 'pilot-relationships', label: 'Relationships' },
+  { target: 'pilot-body', label: 'Body & Nervous System' },
+  { target: 'pilot-journal', label: 'Journal' },
+  { target: 'pilot-pairings', label: 'Pairings' },
+];
+
+export function PilotUnderstandTab({ pattern, classic, witty, brutalParagraphs, draftNote, onSelectSatire, onSelectRecovery }: PilotUnderstandProps) {
+  const color = classic.color;
+  const hasLoop = (classic.patternLoop?.length ?? 0) > 0;
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
+    'pilot-overview': true,
+    'pilot-tones': false,
+    'pilot-life': true,
+    'pilot-origins': false,
+    'pilot-subpatterns': false,
+    'pilot-relationships': false,
+    'pilot-body': false,
+    'pilot-journal': false,
+    'pilot-pairings': false,
+  });
+  const openAndScroll = (target: string) => {
+    setOpenSections((prev) => (prev[target] ? prev : { ...prev, [target]: true }));
+    requestAnimationFrame(() => {
+      window.setTimeout(() => {
+        document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 30);
+    });
+  };
+  const setSection = (target: string) => (next: boolean) =>
+    setOpenSections((prev) => ({ ...prev, [target]: next }));
+  return (
+    <div className="space-y-4">
+      <PilotAccordion id="pilot-overview" title="Overview" defaultOpen open={openSections['pilot-overview']} onToggle={setSection('pilot-overview')}>
+        <div className="space-y-3">
+          <div>
+            <p className="text-[10px] font-mono uppercase tracking-widest text-slate-500">Core belief</p>
+            <p className="mt-1 text-sm leading-relaxed text-slate-200">{classic.coreBelief}</p>
+          </div>
+          <div>
+            <p className="text-[10px] font-mono uppercase tracking-widest text-slate-500">Protective strategy</p>
+            <p className="mt-1 text-sm leading-relaxed text-slate-200">{classic.protectiveStrategy}</p>
+          </div>
+          <div>
+            <p className="text-[10px] font-mono uppercase tracking-widest text-slate-500">Emotional signature</p>
+            <ul className="mt-1 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-300">
+              {classic.emotionalSignature.map((item, index) => <li key={index}>{item}</li>)}
+            </ul>
+          </div>
+        </div>
+      </PilotAccordion>
+      <ReflectionQuestionSlot sourceType="pattern" sourceId={pattern.id} placement="after-intro" sourceTitle={pattern.title} />
+      <nav aria-label="On this page" className="rounded-2xl border border-white/10 p-4">
+        <p className="text-[10px] font-mono uppercase tracking-widest text-slate-500">On this page</p>
+        <ul className="mt-2 flex flex-wrap gap-2">
+          {PILOT_SHORTCUTS.map(({ target, label }) => (
+            <li key={target}>
+              <button type="button" onClick={() => openAndScroll(target)} className="min-h-9 rounded-full border border-white/15 px-3 text-[11px] text-slate-200 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
+                {label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <PilotAccordion id="pilot-tones" title="Tone Profiles" defaultOpen={false} open={openSections['pilot-tones']} onToggle={setSection('pilot-tones')}>
+        <PilotToneContent classic={classic} witty={witty} brutalParagraphs={brutalParagraphs} draftNote={draftNote} color={color} onSelectSatire={onSelectSatire} onSelectRecovery={onSelectRecovery} />
+      </PilotAccordion>
+      <PilotAccordion id="pilot-life" title="Life & Inner Experience" defaultOpen open={openSections['pilot-life']} onToggle={setSection('pilot-life')}>
+        {hasLoop && classic.patternLoop ? (
+          <PatternLoopFlow stages={classic.patternLoop} color={color} />
+        ) : (
+          <DetailEmptyState title="No life-experience material in the source." body="The Classic source records no day-in-the-life, inner monologue, or loop for this pattern." />
+        )}
+      </PilotAccordion>
+      <PilotAccordion id="pilot-origins" title="Origins" open={openSections['pilot-origins']} onToggle={setSection('pilot-origins')}>
+        <div className="space-y-2">
+          <p className="text-[10px] italic leading-relaxed text-slate-500">Possible contexts, not conclusions about your history.</p>
+          {(classic.whereItOftenStarts ?? []).map((origin, index) => (
+            <div key={index} className="rounded-xl border border-white/5 bg-white/[0.02] p-3">
+              <p className="text-sm font-light leading-7 text-slate-300">{origin}</p>
+            </div>
+          ))}
+        </div>
+      </PilotAccordion>
+      <PilotAccordion id="pilot-subpatterns" title="Sub-Patterns" open={openSections['pilot-subpatterns']} onToggle={setSection('pilot-subpatterns')}>
+        <p className="text-[10px] italic leading-relaxed text-slate-500">Different versions of this same pattern — not other patterns.</p>
+        <div className="space-y-2">
+          {(classic.subPatterns ?? []).map((sub, index) => (
+            <div key={index} className="rounded-xl border border-white/5 bg-white/[0.02] p-3">
+              <p className="text-xs font-black text-white">{sub.name}</p>
+              <p className="mt-0.5 text-[11px] font-light leading-5 text-slate-400">{sub.summary ?? sub.description}</p>
+            </div>
+          ))}
+        </div>
+      </PilotAccordion>
+      <PilotAccordion id="pilot-relationships" title="Relationships" open={openSections['pilot-relationships']} onToggle={setSection('pilot-relationships')}>
+        <RelationshipLensTabs lenses={classic.relationshipLenses ?? []} color={color} />
+        {(classic.strengths?.length ?? 0) > 0 && (
+          <div className="pt-2">
+            <StrengthsPanel strengths={classic.strengths ?? []} whatItIsNot={classic.whatItIsNot} color={color} />
+          </div>
+        )}
+      </PilotAccordion>
+      <PilotAccordion id="pilot-body" title="Body & Nervous System" open={openSections['pilot-body']} onToggle={setSection('pilot-body')}>
+        <p className="text-sm font-light leading-7 text-slate-300">{classic.bodyThemes}</p>
+        {(classic.commonLinkedSymptoms?.length ?? 0) > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {(classic.commonLinkedSymptoms ?? []).map((symptom, index) => (
+              <span key={index} className="rounded-lg border border-white/5 bg-white/[0.03] px-2.5 py-1 font-mono text-[10px] text-slate-400">{symptom}</span>
+            ))}
+          </div>
+        )}
+        <p className="text-[9px] italic text-slate-600">Common experiences, not a diagnosis. Persistent symptoms should be medically evaluated.</p>
+      </PilotAccordion>
+      <PilotAccordion id="pilot-journal" title="Journal Prompts" open={openSections['pilot-journal']} onToggle={setSection('pilot-journal')}>
+        <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-300">
+          {(classic.journalPrompts ?? []).map((prompt, index) => <li key={index}>{prompt}</li>)}
+        </ul>
+      </PilotAccordion>
+      <PilotAccordion id="pilot-pairings" title="Pattern Pairings" open={openSections['pilot-pairings']} onToggle={setSection('pilot-pairings')}>
+        <div className="space-y-2">
+          {(classic.patternPairings ?? []).map((pairing, index) => (
+            <div key={index} className="space-y-1 rounded-2xl border border-white/10 bg-black/25 p-4">
+              <p className="text-xs font-bold text-white">{pairing.pairsWith}</p>
+              {pairing.looksLike.split(/\n{2,}/).map((para, paraIndex) => (
+                <p key={paraIndex} className="text-xs leading-relaxed text-slate-300">{para}</p>
+              ))}
+            </div>
+          ))}
+        </div>
+      </PilotAccordion>
+      {classic.safetyGuardrail && (
+        <p className="rounded-2xl border border-white/10 p-4 text-xs leading-relaxed text-slate-400">{classic.safetyGuardrail}</p>
+      )}
+    </div>
+  );
+}
+
+export interface PilotRecoveryIntro {
+  resetTitle: string;
+  resetSteps: string[];
+  boundaryTitle: string;
+  boundaryItems: string[];
+}
+
+// ---------------------------------------------------------------------------
+// SATIRE tab — the exaggerated animal handbook for this pattern.
+//
+// Labeled Satire (its book title and data IDs are unchanged), with the same
+// disclaimer, chapter structure, demo labels, and editorial status the
+// readers enforce. The tab renders only when a handbook resolves; a shared
+// seed demo names the patterns it is shared with instead of posing as this
+// pattern's full book.
+// ---------------------------------------------------------------------------
+
+export interface SatireTabProps {
+  satire: BrutalGuide | null;
+  /** Titles of the OTHER patterns this handbook is also published under. */
+  sharedWithTitles: string[];
+  onOpenSatire: (slug: string, options?: { preview?: boolean }) => void;
+}
+
+export function SatireTab({ satire, sharedWithTitles, onOpenSatire }: SatireTabProps) {
+  if (!satire) return null;
+  const satireIsDemo = isSeedFixtureGuide(satire);
+  return (
+    <div className="space-y-3">
+      <button
+        type="button"
+        onClick={() => onOpenSatire(satire.slug, { preview: !satire.published })}
+        className="min-h-24 w-full rounded-2xl border border-amber-300/25 bg-amber-300/[0.04] p-4 text-left hover:bg-amber-300/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+      >
+        <span className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-amber-300"><Skull size={14} aria-hidden="true" /> {satireIsDemo ? 'Demo Satire Guide · satire' : 'Full Satire Guide · satire'}</span>
+        <strong className="mt-1 block text-sm text-white">{satire.title}</strong>
+        {satire.subtitle && <span className="block text-xs text-slate-400">{satire.subtitle}</span>}
+        {/* The imported handbook is real content, so it opens here even while
+            it is still unpublished — honestly labeled, never hidden. Seed
+            fixtures are short demos: the full handbook arrives with review. */}
+        {satireIsDemo && <span className="mt-2 inline-block rounded-full border border-amber-300/30 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-200">Demo fixture — the full handbook is in editorial review</span>}
+        {!satire.published && !satireIsDemo && <span className="mt-2 inline-block rounded-full border border-amber-300/30 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-200">Draft — editorial review pending</span>}
+        {sharedWithTitles.length > 0 && (
+          <span className="mt-2 block text-[11px] leading-relaxed text-slate-400">Shared demo — also published as {sharedWithTitles.join(' · ')}'s book. It is not this pattern's full book.</span>
+        )}
+      </button>
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new CustomEvent('bodysignal:library-book-open', { detail: satire.id }))}
+        className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-white/10 px-4 text-xs font-bold text-slate-200 hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+      >
+        <BookOpen size={14} aria-hidden="true" /> Read as a paged book — the same {satireIsDemo ? 'short demo, set into pages' : 'manuscript, set into pages'}
+      </button>
     </div>
   );
 }
@@ -267,14 +611,35 @@ export function BrutalTab({ brutal, hasClassicBrutalTone, onOpenBrutal, onOpenCl
 export interface RecoveryTabProps {
   recovery: RecoveryGuide | null;
   practiceIds: string[];
+  /** Titles of the OTHER patterns this handbook is also published under. */
+  sharedWithTitles?: string[];
   onOpenRecovery: (slug: string, options?: { preview?: boolean }) => void;
   onNavigatePractices: () => void;
+  /** Unified pilot: Classic reset + boundaries render first on the Recovery tab. */
+  pilotIntro?: PilotRecoveryIntro | null;
 }
 
-export function RecoveryTab({ recovery, practiceIds, onOpenRecovery, onNavigatePractices }: RecoveryTabProps) {
+export function RecoveryTab({ recovery, practiceIds, sharedWithTitles = [], onOpenRecovery, onNavigatePractices, pilotIntro = null }: RecoveryTabProps) {
   const recoveryIsDemo = recovery ? isSeedFixtureGuide(recovery) : false;
   return (
     <div className="space-y-3">
+      {pilotIntro && (
+        <div className="space-y-3 rounded-2xl border border-white/10 bg-black/25 p-5">
+          <h3 className="text-xs font-mono uppercase tracking-widest text-slate-400">Start here — the original Classic sequence</h3>
+          <div className="space-y-2">
+            <h4 className="text-sm font-bold text-white">{pilotIntro.resetTitle}</h4>
+            <ol className="list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-slate-300">
+              {pilotIntro.resetSteps.map((step, index) => <li key={index}>{step}</li>)}
+            </ol>
+          </div>
+          <div className="space-y-2">
+            <h4 className="text-sm font-bold text-white">{pilotIntro.boundaryTitle}</h4>
+            <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-300">
+              {pilotIntro.boundaryItems.map((item, index) => <li key={index}>{item}</li>)}
+            </ul>
+          </div>
+        </div>
+      )}
       {recovery && (
         <button type="button" onClick={() => onOpenRecovery(recovery.slug, { preview: !recovery.published })} className="min-h-24 w-full rounded-2xl border border-emerald-300/25 bg-emerald-300/[0.04] p-4 text-left hover:bg-emerald-300/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300">
           <span className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-emerald-300"><HeartHandshake size={14} aria-hidden="true" /> {recoveryIsDemo ? 'Demo recovery guide' : 'Recovery guide'}</span>
@@ -282,6 +647,9 @@ export function RecoveryTab({ recovery, practiceIds, onOpenRecovery, onNavigateP
           <span className="block text-xs text-slate-400">{recovery.coreTheme}</span>
           {recoveryIsDemo && <span className="mt-2 inline-block rounded-full border border-emerald-300/30 px-2 py-0.5 text-[10px] uppercase tracking-wider text-emerald-200">Demo fixture — the full guide is in editorial review</span>}
           {!recovery.published && !recoveryIsDemo && <span className="mt-2 inline-block rounded-full border border-emerald-300/30 px-2 py-0.5 text-[10px] uppercase tracking-wider text-emerald-200">Draft — editorial review pending</span>}
+          {sharedWithTitles.length > 0 && (
+            <span className="mt-2 block text-[11px] leading-relaxed text-slate-400">Shared demo — also published as {sharedWithTitles.join(' · ')}'s book. It is not this pattern's full book.</span>
+          )}
         </button>
       )}
       {recovery && (

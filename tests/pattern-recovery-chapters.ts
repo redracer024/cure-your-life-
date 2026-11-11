@@ -17,12 +17,13 @@
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { parseHandbookFile, type HandbookImportContext } from '../src/lib/patterns/handbookImport';
-import type { ContentBlock, ContentSections, RecoveryGuide } from '../src/lib/patterns/canonicalPattern';
+import type { BrutalGuide, ContentBlock, ContentSections, RecoveryGuide } from '../src/lib/patterns/canonicalPattern';
 import { KNOWN_PRACTICE_IDS, PATTERN_DYNAMICS_CATALOG } from '../src/lib/patterns/catalog';
 import {
   CHAPTER_CARD_GUIDE_IDS,
   buildGuideChapters,
   hasOwnChapterNumber,
+  manuscriptChapterNumber,
   sectionBlocks,
   shouldRenderChapterCards,
 } from '../src/lib/patterns/guideChapters';
@@ -193,8 +194,12 @@ console.log('7. scoping: nothing else changes layout');
   assert('a published seed recovery guide keeps its flat cards', Boolean(published) && !shouldRenderChapterCards(published));
   const twin = { ...guide, id: 'recovery-not-the-pilot' };
   assert('the same structure under another id keeps its flat cards', !shouldRenderChapterCards(twin));
+  // A demoted-subsection list (plain level-2s with body beyond one preamble)
+  // is not a chapter list, so it keeps the flat per-section cards instead of
+  // collapsing into misnumbered cards.
   const flat = { ...guide, sections: guide.sections.map((section) => ({ ...section, level: 2 as const })) };
   assert('a guide without sub-headings never collapses into one card', !shouldRenderChapterCards(flat));
+  assert('a guide with no chapter structure at all keeps its flat cards', !shouldRenderChapterCards({ ...guide, sections: guide.sections.slice(0, 2) }));
   const reader = readFileSync('src/components/patterns/dynamics/RecoveryGuideReader.tsx', 'utf8');
   assert('the reader gates chapter cards through the explicit opt-in', reader.includes('shouldRenderChapterCards(guide)') && reader.includes('buildGuideChapters('));
   assert('the per-section flat path still exists for every other guide', reader.includes('guide.sections.map((section, index) =>'));
@@ -242,14 +247,74 @@ console.log('9. chapter navigator entries are derived, unique, and reachable');
 
   const reader = readFileSync('src/components/patterns/dynamics/RecoveryGuideReader.tsx', 'utf8');
   assert('the navigator maps the parsed groups (no hardcoded chapter list)', /chapters\.map\(\(chapter\) =>/.test(reader) && reader.includes('data-chapter-nav-entry'));
-  assert('the active entry is exposed with aria-current', /aria-current=\{active \? 'true' : undefined\}/.test(reader));
+  assert('the navigator is one menu, not a horizontal strip', reader.includes('Jump to chapter') && reader.includes('<select') && !/overflow-x-auto/.test(reader));
+  assert('the current chapter is the selected option', /value=\{selectedId\}/.test(reader) && reader.includes('data-chapter-nav-select'));
   const chapterHeadings = guide.sections.filter((section) => /^\s*chapter\s+\d+/i.test(section.heading)).map((section) => section.heading);
   assert('no chapter heading is hardcoded in the reader', chapterHeadings.length === 12 && chapterHeadings.every((heading) => !reader.includes(heading)));
-  assert('the introduction is labelled Introduction, never Chapter 1', reader.includes("'Introduction'") && !/Chapter 1(?![0-9])/.test(reader));
+  assert('the introduction is labelled Introduction, never Chapter 1', /Introduction /.test(reader) && !/Chapter 1(?![0-9])/.test(reader));
   assert('jumps respect the reduced-motion preference', reader.includes("prefersReducedMotion() ? 'auto' : 'smooth'"));
   assert('jumps move focus to the target card', /element\.focus\(\{ preventScroll: true \}\)/.test(reader));
   assert('the navigator renders only for chapter-card guides', /\{chapters && \(\s*<ChapterNav/.test(reader));
   assert('the flat reader is untouched by the navigator', reader.includes('guide.sections.map((section, index) =>') && !/ChapterNav[\s\S]{0,200}guide\.sections\.map\(/.test(reader));
+}
+
+// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+console.log('10. Chronic Procrastinator drafts: manuscript numbers, separate introduction');
+{
+  const brutalParsed = parseHandbookFile(
+    'content-import/pattern-handbooks/tomorrow-has-an-excellent-business-plan.md',
+    readFileSync('content-import/pattern-handbooks/tomorrow-has-an-excellent-business-plan.md', 'utf8'),
+    context,
+    NOW,
+  );
+  const recoveryParsed = parseHandbookFile(
+    'content-import/pattern-handbooks/name-the-next-action-do-that-part.md',
+    readFileSync('content-import/pattern-handbooks/name-the-next-action-do-that-part.md', 'utf8'),
+    context,
+    NOW,
+  );
+  assert('the CP brutal manuscript parses valid', brutalParsed.status === 'valid', brutalParsed.errors.map((issue) => `${issue.code}: ${issue.detail}`).join('; '));
+  assert('the CP recovery manuscript parses valid', recoveryParsed.status === 'valid', recoveryParsed.errors.map((issue) => `${issue.code}: ${issue.detail}`).join('; '));
+  const brutalGuide = brutalParsed.record?.guide as BrutalGuide;
+  const recoveryGuide = recoveryParsed.record?.guide as RecoveryGuide;
+  assert('the CP brutal manuscript is the flat chapter shape', brutalGuide.sections.length === 9 && brutalGuide.sections.every((section) => (section.level ?? 2) === 2));
+  assert('the CP recovery manuscript is the flat chapter shape', recoveryGuide.sections.length === 13 && recoveryGuide.sections.every((section) => (section.level ?? 2) === 2));
+  const recoveryChapters = buildGuideChapters(recoveryGuide.sections, { title: recoveryGuide.title, subtitle: recoveryGuide.subtitle });
+  const recoveryNumbered = recoveryChapters.filter((chapter) => chapter.kind === 'chapter');
+  const recoveryOpening = recoveryChapters.filter((chapter) => chapter.kind === 'opening');
+  assert('CP recovery groups into 12 numbered cards plus one introduction', recoveryNumbered.length === 12 && recoveryOpening.length === 1);
+  assert(
+    'CP card numbers are the manuscript numbers in order',
+    recoveryNumbered.map((chapter) => chapter.number).join(',') === Array.from({ length: 12 }, (_, index) => index + 1).join(','),
+  );
+  assert(
+    'every CP card number matches its own heading',
+    recoveryNumbered.every((chapter) => manuscriptChapterNumber(chapter.lead.heading) === chapter.number),
+  );
+  assert(
+    'the CP introduction is the title opening, never Chapter 1',
+    recoveryOpening[0].lead.heading === recoveryGuide.sections[0].heading &&
+      recoveryOpening[0].number === null &&
+      manuscriptChapterNumber(recoveryOpening[0].lead.heading) === null,
+  );
+  const brutalChapters = buildGuideChapters(brutalGuide.sections, { title: brutalGuide.title, subtitle: brutalGuide.subtitle });
+  assert(
+    'CP brutal groups into 8 numbered cards plus one introduction',
+    brutalChapters.filter((chapter) => chapter.kind === 'chapter').length === 8 && brutalChapters.filter((chapter) => chapter.kind === 'opening').length === 1,
+  );
+  assert(
+    'only the CP recovery draft opts into chapter cards',
+    CHAPTER_CARD_GUIDE_IDS.includes(recoveryGuide.id) &&
+      shouldRenderChapterCards({ id: recoveryGuide.id, sections: recoveryGuide.sections }) &&
+      !CHAPTER_CARD_GUIDE_IDS.includes(brutalGuide.id) &&
+      !shouldRenderChapterCards({ id: brutalGuide.id, sections: brutalGuide.sections }),
+  );
+  const groupedIds = recoveryChapters.flatMap((chapter) => chapter.sections.map((section) => section.id));
+  assert(
+    'no CP prose is dropped or reordered',
+    groupedIds.join(',') === recoveryGuide.sections.map((section) => section.id).join(','),
+  );
 }
 
 // ---------------------------------------------------------------------------

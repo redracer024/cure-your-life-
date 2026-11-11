@@ -6,7 +6,7 @@
  * progress/risk), counts correct, guide/tone/practice detection correct,
  * missing data is safe, and the gap report is deterministic.
  */
-import { PATTERN_DYNAMICS_CATALOG, getPatternById } from '../src/lib/patterns/catalog';
+import { PATTERN_DYNAMICS_CATALOG, PREVIEW_LEGACY_PATTERN_IDS, getPatternById } from '../src/lib/patterns/catalog';
 import {
   evaluatePatternCompleteness,
   computePatternGaps,
@@ -116,7 +116,10 @@ console.log('\n--- Pattern content completeness: gap report deterministic ---\n'
 console.log('\n--- Pattern content completeness: classic crosslinks ---\n');
 {
   const withLegacy = PATTERN_DYNAMICS_CATALOG.patterns.filter((p) => p.legacyPatternId);
-  assert(withLegacy.every((p) => PATTERNS_DATA.some((entry) => entry.id === p.legacyPatternId)), 'every canonical↔classic crosslink resolves to a REAL legacy entry (no invented mappings, incl. people-pleaser↔over-responsible-one)');
+  // Approved entries resolve in the shipped registry; needs-review DEV
+  // previews resolve only in development (bundle-gated), so a registered
+  // preview id counts — same rule as the detail-architecture suite.
+  assert(withLegacy.every((p) => PATTERNS_DATA.some((entry) => entry.id === p.legacyPatternId) || PREVIEW_LEGACY_PATTERN_IDS.has(p.legacyPatternId!)), 'every canonical↔classic crosslink resolves to a REAL legacy entry (no invented mappings, incl. people-pleaser↔over-responsible-one)');
   assert(!PATTERN_DYNAMICS_CATALOG.patterns.some((p) => (p.id === 'people-pleaser' && p.legacyPatternId === 'over-responsible-one') || (p.id === 'over-responsible-one' && p.legacyPatternId === 'people-pleaser')), 'People-Pleaser ↔ Over-Responsible One is NOT cross-linked (permanent guardrail)');
 }
 

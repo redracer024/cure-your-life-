@@ -24,9 +24,14 @@ import type { ContentBlock, ContentSections } from './canonicalPattern';
 
 /**
  * Guides rendered as chapter cards. The Martyr Recovery pilot is the first
- * entry; adding another guide is a separate, reviewed presentation change.
+ * entry; the Chronic Procrastinator Recovery draft is the second — its flat
+ * Chapter 1..12 manuscript gets one card per chapter plus an unnumbered
+ * introduction card. Adding another guide is a separate, reviewed change.
  */
-export const CHAPTER_CARD_GUIDE_IDS: readonly string[] = ['recovery-martyr-giving-without-a-receipt'];
+export const CHAPTER_CARD_GUIDE_IDS: readonly string[] = [
+  'recovery-martyr-giving-without-a-receipt',
+  'recovery-procrastinator-next-action',
+];
 
 /**
  * One card's worth of parsed sections, in original manuscript order.
@@ -99,11 +104,24 @@ export function hasOwnChapterNumber(heading: string): boolean {
   return /^\s*chapter\s+\d+\b/i.test(heading);
 }
 
+/** Extracts the manuscript's own chapter number ("Chapter 12: …" → 12). */
+export function manuscriptChapterNumber(heading: string): number | null {
+  const match = /^\s*chapter\s+(\d+)\b/i.exec(heading);
+  if (!match) return null;
+  const parsed = Number.parseInt(match[1] ?? '', 10);
+  return Number.isSafeInteger(parsed) ? parsed : null;
+}
+
 /**
  * Regroups parsed sections into chapter cards.
  *
  * Rules (grounded in parsed heading levels, never in chapter text):
- *  - a level-2 section starts a chapter card
+ *  - a level-2 section starts a chapter card, numbered by its manuscript
+ *    "Chapter N" heading when it carries one (falling back to document
+ *    order); the number shown is always the manuscript's own
+ *  - a leading level-2 section with no chapter number — the manuscript's
+ *    title opening, e.g. the CP "Name the Next Action. Do That Part."
+ *    preamble — becomes the unnumbered introduction card, never Chapter 1
  *  - a level-3 section belongs to the open card; before any chapter it starts
  *    an unnumbered opening card (front-matter prose, e.g. an introduction)
  *  - an empty level-2 heading that only repeats the title/subtitle is dropped
@@ -160,6 +178,15 @@ export function buildGuideChapters(
         continue;
       }
       flush();
+      // A leading level-2 section with no "Chapter N" of its own is the
+      // manuscript's introduction, not Chapter 1 — but only before any real
+      // chapter has opened. Mid-document plain level-2 sections keep their
+      // existing chapter-card behavior.
+      const seenChapter = groups.some((group) => group.kind === 'chapter');
+      if (!seenChapter && manuscriptChapterNumber(section.heading) === null) {
+        open = { kind: 'opening', lead: section, sections: [section], anchors: [...pendingAnchors], echoes: [...pendingEchoes] };
+        continue;
+      }
       open = { kind: 'chapter', lead: section, sections: [section], anchors: [...pendingAnchors], echoes: [...pendingEchoes] };
       continue;
     }
@@ -171,18 +198,34 @@ export function buildGuideChapters(
   }
   flush();
 
-  let chapterNumber = 0;
-  return groups.map((group) => (group.kind === 'chapter' ? { ...group, number: ++chapterNumber } : group));
+  let order = 0;
+  return groups.map((group) => {
+    if (group.kind !== 'chapter') return group;
+    // The manuscript's own number wins; document order is only the fallback
+    // for chapter cards whose headings carry no number.
+    order += 1;
+    return { ...group, number: manuscriptChapterNumber(group.lead.heading) ?? order };
+  });
 }
 
 /**
  * Whether a guide should render chapter cards. Requires the explicit opt-in
- * AND a real chapter structure (so a single-chapter or flat guide keeps the
- * existing per-section cards instead of collapsing into one long card).
+ * AND a real chapter structure: either grouped subsections (the Martyr shape)
+ * or at least two "Chapter N" level-2 headings (the flat CP manuscript
+ * shape — one card per chapter plus the introduction card). A single-chapter
+ * or structureless guide keeps the existing per-section cards.
  */
 export function shouldRenderChapterCards(guide: { id: string; sections: readonly ContentSections[] }): boolean {
   if (!CHAPTER_CARD_GUIDE_IDS.includes(guide.id)) return false;
-  const chapterLevel = guide.sections.filter((section) => (section.level ?? 2) === 2).length;
+  const level2 = guide.sections.filter((section) => (section.level ?? 2) === 2);
   const subLevel = guide.sections.filter((section) => section.level === 3).length;
-  return chapterLevel >= 2 && subLevel >= 1;
+  const numbered = level2.filter((section) => manuscriptChapterNumber(section.heading) !== null).length;
+  // A flat chapter list (the CP manuscript shape) is all "Chapter N" level-2
+  // headings plus at most one body-bearing preamble — the introduction. Any
+  // further plain level-2 with body (e.g. demoted subsections) is not a
+  // chapter list, so it keeps the flat per-section cards.
+  const plainWithBody = level2.filter(
+    (section) => manuscriptChapterNumber(section.heading) === null && sectionHasBody(section),
+  ).length;
+  return level2.length >= 2 && (subLevel >= 1 || (numbered >= 2 && plainWithBody <= 1));
 }

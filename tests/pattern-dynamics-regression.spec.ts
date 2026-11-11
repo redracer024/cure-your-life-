@@ -93,8 +93,8 @@ async function openPatternDetail(page: Page, title: string) {
 /** The pattern page's own section panel for a given tab. */
 const tabPanel = (page: Page, name: RegExp) => page.getByRole('tabpanel', { name });
 
-/** Brutal guide card on the pattern page's Brutal tab. */
-const brutalGuideCard = (page: Page) => page.getByRole('button', { name: /Demo Brutal Guide · satire/ });
+/** Satire guide card on the pattern page's Satire tab. */
+const brutalGuideCard = (page: Page) => page.getByRole('button', { name: /Demo Satire Guide · satire/ });
 
 /** Recovery guide card on the pattern page's Recovery tab. */
 const recoveryGuideCard = (page: Page) => page.getByRole('button', { name: /Demo recovery guide/ });
@@ -109,15 +109,16 @@ test.beforeEach(async ({ page }) => {
 test('Avoider resolves its published Brutal and Recovery guides and switches both ways', async ({ page }) => {
   await openPatternDetail(page, 'The Avoider');
 
-  // Brutal side: a published guide exists even though the canonical record has
-  // no explicit brutalGuideId.
-  await page.getByRole('tab', { name: 'Brutal' }).click();
+  // Satire side: a published handbook exists even though the canonical record
+  // has no explicit brutalGuideId. The Avoider also has authored Brutal profile
+  // copy, so both the Brutal and Satire tabs render — the card lives on Satire.
+  await expect(page.getByRole('tab', { name: 'Brutal' })).toBeVisible();
+  await page.getByRole('tab', { name: 'Satire' }).click();
   const brutal = brutalGuideCard(page);
   await expect(brutal).toHaveCount(1);
   await expect(brutal).toContainText(AVOIDER_BRUTAL);
   // No false "not written" state, and no draft label on a published guide.
-  await expect(page.getByText('Brutal profile is still being written.')).toHaveCount(0);
-  await expect(tabPanel(page, /Brutal/).getByText(/Draft — editorial review pending/)).toHaveCount(0);
+  await expect(tabPanel(page, /Satire/).getByText(/Draft — editorial review pending/)).toHaveCount(0);
 
   // Recovery side: same reverse resolution.
   await page.getByRole('tab', { name: 'Recovery' }).click();
@@ -126,8 +127,8 @@ test('Avoider resolves its published Brutal and Recovery guides and switches bot
   await expect(recovery).toContainText(AVOIDER_RECOVERY);
   await expect(page.getByText('Recovery content has not been written yet for this pattern.')).toHaveCount(0);
 
-  // Open the brutal reader and confirm the real published title.
-  await page.getByRole('tab', { name: 'Brutal' }).click();
+  // Open the satire reader and confirm the real published title.
+  await page.getByRole('tab', { name: 'Satire' }).click();
   await brutal.click();
   await expect(page.getByRole('heading', { name: AVOIDER_BRUTAL })).toBeVisible();
   await expect(page.getByRole('note', { name: 'Satire notice' })).toBeVisible();
@@ -135,14 +136,14 @@ test('Avoider resolves its published Brutal and Recovery guides and switches bot
   await expect(page.getByText('Draft — editorial review pending.')).toHaveCount(0);
   await page.getByRole('button', { name: 'Got it — show the satire' }).click();
 
-  // Brutal -> Recovery through the shared mode switch.
+  // Satire -> Recovery through the shared mode switch.
   await page.getByRole('radio', { name: 'Recovery' }).click();
   await expect(page.getByRole('heading', { name: AVOIDER_RECOVERY })).toBeVisible();
   await expect(page.getByText('This guide is not available yet.')).toHaveCount(0);
 
-  // ...and back again (Recovery -> Brutal, the direction that used to dead-end
+  // ...and back again (Recovery -> Satire, the direction that used to dead-end
   // because the canonical record carries no brutalGuideId).
-  await page.getByRole('radio', { name: 'Brutal' }).click();
+  await page.getByRole('radio', { name: 'Satire' }).click();
   await expect(page.getByRole('heading', { name: AVOIDER_BRUTAL })).toBeVisible();
 });
 
@@ -203,7 +204,7 @@ test('Avoider recovery reader lists its real practices and opens the chosen one'
 // ---------------------------------------------------------------------------
 test('Stonewaller resolves the shared published guide without inventing one of its own', async ({ page }) => {
   await openPatternDetail(page, 'Stonewaller');
-  await page.getByRole('tab', { name: 'Brutal' }).click();
+  await page.getByRole('tab', { name: 'Satire' }).click();
   const brutal = brutalGuideCard(page);
   await expect(brutal).toHaveCount(1);
   await expect(brutal).toContainText(AVOIDER_BRUTAL);
@@ -220,9 +221,9 @@ test('Stonewaller resolves the shared published guide without inventing one of i
 // ---------------------------------------------------------------------------
 // E. Self-Abandoner: explicit pairing regression
 // ---------------------------------------------------------------------------
-test('Self-Abandoner keeps its explicit Brutal/Recovery pairing in both directions', async ({ page }) => {
+test('Self-Abandoner keeps its explicit Satire/Recovery pairing in both directions', async ({ page }) => {
   await openPatternDetail(page, 'The Self-Abandoner');
-  await page.getByRole('tab', { name: 'Brutal' }).click();
+  await page.getByRole('tab', { name: 'Satire' }).click();
   const brutal = brutalGuideCard(page);
   await expect(brutal).toContainText(SELF_ABANDONER_BRUTAL);
   await brutal.click();
@@ -343,9 +344,9 @@ test('responsive smoke at 320 / 390 / 768 / 1440: navigation, guide controls, pr
     await expect(page.getByRole('tablist', { name: 'Pattern detail sections' })).toBeVisible();
 
     // Guide controls reachable at every width.
-    await page.getByRole('tab', { name: 'Brutal' }).click();
+    await page.getByRole('tab', { name: 'Satire' }).click();
     await expect(brutalGuideCard(page)).toBeVisible();
-    expect(await overflowAt(), `no horizontal overflow on the Brutal tab at ${width}px`).toBeLessThanOrEqual(1);
+    expect(await overflowAt(), `no horizontal overflow on the Satire tab at ${width}px`).toBeLessThanOrEqual(1);
 
     // Practice links usable (visible, labelled, tappable size) at every width.
     await page.getByRole('tab', { name: 'Practice' }).click();

@@ -1469,6 +1469,10 @@ export const SEED_PATTERN_DEFINITIONS: PatternDefinition[] = [
     expressions: ['behavioral', 'internal'],
     themes: ['time-and-avoidance', 'overwhelm'],
     animals: [],
+    // Same concept, same name in both registries (never merged): the DEV
+    // preview classic chronic-procrastinator remains the rich authored source
+    // and resolves only where the preview registry includes it.
+    legacyPatternId: 'chronic-procrastinator',
     observed: {
       looksLike: [
         'Cleaning instead of starting',

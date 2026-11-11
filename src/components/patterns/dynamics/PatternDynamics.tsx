@@ -35,8 +35,7 @@ import type { PatternContentStatus } from '../../../lib/patterns/canonicalPatter
 import { useEditorialDrafts } from '../../../hooks/useEditorialDrafts';
 import { handbookAvailabilityForPattern } from '../../../lib/patterns/draftRegistry';
 import { PatternDynamicsDetail } from './PatternDynamicsDetail';
-import { BrutalGuideReader } from './BrutalGuideReader';
-import { RecoveryGuideReader } from './RecoveryGuideReader';
+import { PatternHandbookView } from './PatternHandbookView';
 import { FamilyDetailView, BrowseAllView } from './PatternLibraryBrowse';
 import { PatternContentDashboard } from './PatternContentDashboard';
 import {
@@ -54,9 +53,9 @@ type DynamicsView =
   | { kind: 'genre'; genreId: string }
   | { kind: 'browse' }
   | { kind: 'dashboard' }
-  | { kind: 'pattern'; slug: string; preview?: boolean; fromFamily?: string; sourceType?: PatternNavSourceType }
-  | { kind: 'brutal'; slug: string; preview?: boolean; sectionId?: string | null; resume?: boolean }
-  | { kind: 'recovery'; slug: string; preview?: boolean; sectionId?: string | null; resume?: boolean };
+  | { kind: 'pattern'; slug: string; preview?: boolean; fromFamily?: string; sourceType?: PatternNavSourceType; tab?: 'satire' | 'recovery' }
+  | { kind: 'brutal'; slug: string; preview?: boolean; sectionId?: string | null; resume?: boolean; origin?: { patternSlug: string; tab: 'satire' | 'recovery' }; handbookView?: 'book' | 'continuous' }
+  | { kind: 'recovery'; slug: string; preview?: boolean; sectionId?: string | null; resume?: boolean; origin?: { patternSlug: string; tab: 'satire' | 'recovery' }; handbookView?: 'book' | 'continuous' };
 
 interface PatternDynamicsProps {
   onNavigate: (tab: TabType) => void;
@@ -75,8 +74,32 @@ function allLibraryPatterns(): PatternDefinition[] {
   return PATTERN_DYNAMICS_CATALOG.patterns;
 }
 
+/**
+ * Which handbook presentation an Open action lands on: the existing paged
+ * book on desktop, the continuous reader on phones. Mirrors the book's own
+ * single/mobile breakpoint so the two never disagree about the viewport.
+ */
+function defaultHandbookView(): 'book' | 'continuous' {
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    if (window.matchMedia('(max-width: 899px)').matches) return 'continuous';
+  }
+  return 'book';
+}
+
 export function PatternDynamics({ onNavigate, initialSlug, onConsumeInitialSlug, initialGenreId, onConsumeInitialGenreId }: PatternDynamicsProps) {
   const [view, setView] = useState<DynamicsView>({ kind: 'library' });
+  // Responsive handbook default: the paged book on desktop, the continuous
+  // reader on phones. Back returns to the originating pattern tab, never to
+  // the library root, so the reader keeps its entry context.
+  const backToHandbookOrigin = (origin: { patternSlug: string; tab: 'satire' | 'recovery' } | undefined, fallback: 'brutal' | 'recovery') => {
+    if (origin) {
+      setGuideMode(origin.tab === 'recovery' ? 'recovery' : 'brutal', true);
+      setView({ kind: 'pattern', slug: origin.patternSlug, tab: origin.tab });
+      return;
+    }
+    setView({ kind: 'library' });
+    void fallback;
+  };
   // Stage label for the currently previewed draft guide, resolved from the
   // editorial ledger once the DEV-only draft load has completed.
   const [previewStageLabel, setPreviewStageLabel] = useState('Draft');
@@ -245,33 +268,66 @@ export function PatternDynamics({ onNavigate, initialSlug, onConsumeInitialSlug,
       <PatternDynamicsDetail
         slug={view.slug}
         preview={view.preview}
+        initialTab={view.tab}
         backLabel={view.fromFamily ? PATTERN_FAMILIES[view.fromFamily as keyof typeof PATTERN_FAMILIES]?.label ?? 'Family' : 'Pattern Dynamics'}
         onBack={() => setView(view.fromFamily ? { kind: 'family', familyId: view.fromFamily } : { kind: 'library' })}
         onOpenPattern={(slug) => setView({ kind: 'pattern', slug, fromFamily: view.fromFamily })}
         onOpenGenre={(genreId) => setView({ kind: 'genre', genreId })}
         onOpenBrutal={(slug, options) => {
           setGuideMode('brutal', true);
-          setView({ kind: 'brutal', slug, preview: options?.preview, sectionId: options?.sectionId ?? null, resume: options?.resume });
+          setView({ kind: 'brutal', slug, preview: options?.preview, sectionId: options?.sectionId ?? null, resume: options?.resume, origin: { patternSlug: view.slug, tab: 'satire' }, handbookView: defaultHandbookView() });
         }}
         onOpenRecovery={(slug, options) => {
           setGuideMode('recovery', true);
-          setView({ kind: 'recovery', slug, preview: options?.preview, sectionId: options?.sectionId ?? null, resume: options?.resume });
+          setView({ kind: 'recovery', slug, preview: options?.preview, sectionId: options?.sectionId ?? null, resume: options?.resume, origin: { patternSlug: view.slug, tab: 'recovery' }, handbookView: defaultHandbookView() });
         }}
         onNavigate={onNavigate}
       />
     );
   }
   if (view.kind === 'brutal') {
-    return <BrutalGuideReader slug={view.slug} preview={view.preview} stageLabel={previewedDraft?.stageLabel ?? previewStageLabel} initialSectionId={view.sectionId ?? null} resumeAtSavedPosition={Boolean(view.resume)} onBack={() => setView({ kind: 'library' })} onOpenRecovery={(slug, options) => {
-      setGuideMode('recovery', true);
-      setView({ kind: 'recovery', slug, preview: options?.preview ?? view.preview, sectionId: options?.sectionId ?? null, resume: options?.resume });
-    }} onOpenPattern={(slug) => setView({ kind: 'pattern', slug })} onNavigate={onNavigate} />;
+    return (
+      <PatternHandbookView
+        mode="brutal"
+        slug={view.slug}
+        preview={view.preview}
+        stageLabel={previewedDraft?.stageLabel ?? previewStageLabel}
+        initialSectionId={view.sectionId ?? null}
+        resume={view.resume}
+        origin={view.origin ?? { patternSlug: view.slug, tab: 'satire' }}
+        defaultView={view.handbookView ?? defaultHandbookView()}
+        onBack={() => backToHandbookOrigin(view.origin, 'brutal')}
+        onViewChange={(next) => setView((previous) => (previous.kind === 'brutal' ? { ...previous, handbookView: next } : previous))}
+        onSwitchMode={(next, slug, options) => {
+          setGuideMode(next, true);
+          setView({ kind: next, slug, preview: options?.preview ?? view.preview, sectionId: options?.sectionId ?? null, resume: options?.resume, origin: view.origin, handbookView: view.handbookView ?? defaultHandbookView() });
+        }}
+        onOpenPattern={(slug) => setView({ kind: 'pattern', slug })}
+        onNavigate={onNavigate}
+      />
+    );
   }
   if (view.kind === 'recovery') {
-    return <RecoveryGuideReader slug={view.slug} preview={view.preview} stageLabel={previewedDraft?.stageLabel ?? previewStageLabel} initialSectionId={view.sectionId ?? null} resumeAtSavedPosition={Boolean(view.resume)} onBack={() => setView({ kind: 'library' })} onOpenBrutal={(slug, options) => {
-      setGuideMode('brutal', true);
-      setView({ kind: 'brutal', slug, preview: options?.preview ?? view.preview, sectionId: options?.sectionId ?? null, resume: options?.resume });
-    }} onOpenPattern={(slug) => setView({ kind: 'pattern', slug })} onNavigate={onNavigate} />;
+    return (
+      <PatternHandbookView
+        mode="recovery"
+        slug={view.slug}
+        preview={view.preview}
+        stageLabel={previewedDraft?.stageLabel ?? previewStageLabel}
+        initialSectionId={view.sectionId ?? null}
+        resume={view.resume}
+        origin={view.origin ?? { patternSlug: view.slug, tab: 'recovery' }}
+        defaultView={view.handbookView ?? defaultHandbookView()}
+        onBack={() => backToHandbookOrigin(view.origin, 'recovery')}
+        onViewChange={(next) => setView((previous) => (previous.kind === 'recovery' ? { ...previous, handbookView: next } : previous))}
+        onSwitchMode={(next, slug, options) => {
+          setGuideMode(next, true);
+          setView({ kind: next, slug, preview: options?.preview ?? view.preview, sectionId: options?.sectionId ?? null, resume: options?.resume, origin: view.origin, handbookView: view.handbookView ?? defaultHandbookView() });
+        }}
+        onOpenPattern={(slug) => setView({ kind: 'pattern', slug })}
+        onNavigate={onNavigate}
+      />
+    );
   }
 
   const brutalGuides = darkHumor ? listPublishedBrutalGuides() : [];

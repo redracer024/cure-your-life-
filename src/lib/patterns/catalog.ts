@@ -52,7 +52,7 @@ export const KNOWN_PRACTICE_IDS: ReadonlySet<string> = new Set(PRACTICE_LIBRARY.
  * preview prose is excluded. Remove an id here when its preview graduates
  * into the shipped registry.
  */
-export const PREVIEW_LEGACY_PATTERN_IDS: ReadonlySet<string> = new Set(['self-abandoner']);
+export const PREVIEW_LEGACY_PATTERN_IDS: ReadonlySet<string> = new Set(['self-abandoner', 'the-chronic-interrupter', 'chronic-procrastinator']);
 
 /** Legacy rich-pattern ids from the classic Pattern Dictionary, plus previews. */
 export const KNOWN_LEGACY_PATTERN_IDS: ReadonlySet<string> = new Set([

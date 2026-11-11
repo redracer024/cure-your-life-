@@ -118,8 +118,8 @@ test('library badges published seed fixtures as demos, never as complete handboo
   // The fixture identification lives where the fixture is offered: the
   // pattern page's guide cards name the Demo fixture instead of a full guide.
   await library.getByRole('button', { name: /The Self-Abandoner/ }).click();
-  await page.getByRole('tab', { name: 'Brutal' }).click();
-  await expect(page.getByRole('button', { name: /Demo Brutal Guide · satire/ })).toBeVisible();
+  await page.getByRole('tab', { name: 'Satire' }).click();
+  await expect(page.getByRole('button', { name: /Demo Satire Guide · satire/ })).toBeVisible();
   await expect(page.getByText(/Demo fixture — the full handbook is in editorial review/)).toBeVisible();
   await page.getByRole('tab', { name: 'Recovery' }).click();
   await expect(page.getByRole('button', { name: /Demo recovery guide/ })).toBeVisible();
@@ -243,9 +243,9 @@ test('detail: observed sections, clinical generic copy, accountability, guide ca
   await expect(main).toContainText('Recognition examples, not identity claims.');
   await expect(main).toContainText('One possible function among several — never a hidden truth or proven cause.');
   await expect(page.getByRole('heading', { name: 'Related tools' })).toBeVisible();
-  // Switch to Brutal/Recovery tabs: paired guide cards render there.
-  await page.getByRole('tab', { name: 'Brutal' }).click();
-  await expect(page.getByRole('button', { name: /Demo Brutal Guide · satire/ })).toBeVisible();
+  // Switch to Satire/Recovery tabs: paired guide cards render there.
+  await page.getByRole('tab', { name: 'Satire' }).click();
+  await expect(page.getByRole('button', { name: /Demo Satire Guide · satire/ })).toBeVisible();
   await page.getByRole('tab', { name: 'Recovery' }).click();
   await expect(page.getByRole('button', { name: /Demo recovery guide/ })).toBeVisible();
   await page.getByRole('tab', { name: 'Understand' }).click();
@@ -306,10 +306,12 @@ test('patterns with and without wired guides never show a dead guide button', as
   await expect(
     page.getByRole('heading', { name: 'Anxious Clinger' }).first(),
   ).toBeVisible();
-  await page.getByRole('tab', { name: 'Brutal' }).click();
-  const brutalGuideCard = page.getByRole('button', { name: /Full Brutal Guide · satire/ });
-  await expect(brutalGuideCard).toBeVisible();
-  await expect(brutalGuideCard).toContainText(/Draft — editorial review pending/);
+  await page.getByRole('tab', { name: 'Satire' }).click();
+  const satireGuideCard = page.getByRole('button', { name: /Full Satire Guide · satire/ });
+  await expect(satireGuideCard).toBeVisible();
+  await expect(satireGuideCard).toContainText(/Draft — editorial review pending/);
+  // No blunt-profile Brutal tab: this pattern has no authored Brutal copy.
+  await expect(page.getByRole('tab', { name: 'Brutal' })).toHaveCount(0);
   // No recovery guide is wired in the runtime catalog, but this seed pattern
   // still has two real practices in its record, so the honest Recovery tab
   // shows the practices handoff alongside the imported recovery manuscript.
@@ -323,24 +325,24 @@ test('patterns with and without wired guides never show a dead guide button', as
   await expect(recoveryPracticeLinks.getByRole('button', { name: /^One Reassurance Is Allowed to Count/ })).toBeVisible();
   await expect(recoveryPracticeLinks.getByRole('button', { name: /^Stop Checking for the Next Signal/ })).toBeVisible();
 
-  // A pattern with no manuscript at all keeps the honest empty state on both
-  // tabs — the guard the original test existed for.
+  // A pattern with no manuscript at all offers no voice/handbook tabs — the
+  // guard the original test existed for. Unavailable voices hide their tabs
+  // instead of rendering empty placeholders; the reader stays on Understand.
   await goDynamics(page);
   await page.locator('section:has(#library-heading)').getByRole('button', { name: /The Pollyanna/ }).first().click();
   await expect(page.getByRole('heading', { name: 'The Pollyanna' }).first()).toBeVisible();
-  await page.getByRole('tab', { name: 'Brutal' }).click();
-  await expect(page.getByRole('button', { name: /Full Brutal Guide · satire/ })).toHaveCount(0);
-  await expect(page.getByText('Brutal profile is still being written.')).toBeVisible();
-  await page.getByRole('tab', { name: 'Recovery' }).click();
-  await expect(page.getByRole('button', { name: /Recovery guide/ })).toHaveCount(0);
-  await expect(page.getByText('Recovery content has not been written yet for this pattern.')).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Witty' })).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: 'Brutal' })).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: 'Satire' })).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: 'Recovery' })).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: 'Understand' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByText('Okay. What do I do instead?')).toHaveCount(0);
 });
 
-test('brutal: satire notice announces, ack gates the satire, pattern handed back honestly', async ({ page }) => {
+test('satire: notice announces, ack gates the satire, pattern handed back honestly', async ({ page }) => {
   await openPatternDetail(page, 'The Self-Abandoner');
-  await page.getByRole('tab', { name: 'Brutal' }).click();
-  await page.getByRole('button', { name: /Demo Brutal Guide · satire/ }).first().click();
+  await page.getByRole('tab', { name: 'Satire' }).click();
+  await page.getByRole('button', { name: /Demo Satire Guide · satire/ }).first().click();
   await expect(page.getByRole('heading', { name: 'How to Disappear Politely' })).toBeVisible();
   await expect(page.getByRole('note', { name: 'Satire notice' })).toBeVisible();
   // Satire sections are gated behind explicit acknowledgment.
@@ -362,10 +364,10 @@ test('brutal: satire notice announces, ack gates the satire, pattern handed back
   ).toBeVisible();
 });
 
-test('brutal: flip to the paired recovery guide with direct copy', async ({ page }) => {
+test('satire: flip to the paired recovery guide with direct copy', async ({ page }) => {
   await openPatternDetail(page, 'The Self-Abandoner');
-  await page.getByRole('tab', { name: 'Brutal' }).click();
-  await page.getByRole('button', { name: /Demo Brutal Guide · satire/ }).first().click();
+  await page.getByRole('tab', { name: 'Satire' }).click();
+  await page.getByRole('button', { name: /Demo Satire Guide · satire/ }).first().click();
   await page.getByRole('button', { name: 'Got it — show the satire' }).click();
   const flip = page.locator('main section:has(#flip-heading)');
   await expect(flip.getByRole('heading', { name: 'Okay. What do I do instead?' })).toBeVisible();
@@ -491,7 +493,7 @@ test('editorial preview: draft handbook opens in development, not in production 
   // Chapter navigation exists for the long guide and jumps via the real heading.
   const toc = page.locator('nav[aria-label="Chapters"]');
   await expect(toc).toBeVisible();
-  await toc.getByRole('link', { name: 'Chapter 13: Ledger the Sphynx' }).click();
+  await toc.getByLabel('Jump to chapter').selectOption({ label: 'Chapter 13: Ledger the Sphynx' });
   await expect(page.getByRole('heading', { name: 'Chapter 13: Ledger the Sphynx' })).toBeInViewport();
 
   // Opening the draft guide must not save the pattern.
@@ -857,8 +859,8 @@ test('responsive QA at 320 / 390 / 768 / 1440 (overflow-checked, one section eac
       await expect(page.getByRole('heading', { name: 'Reflection: How Many Made You Wince?' })).toBeVisible();
     } else if (width === 390) {
       await openPatternDetail(page, 'The Self-Abandoner');
-      await page.getByRole('tab', { name: 'Brutal' }).click();
-      await page.getByRole('button', { name: /Demo Brutal Guide · satire/ }).first().click();
+      await page.getByRole('tab', { name: 'Satire' }).click();
+      await page.getByRole('button', { name: /Demo Satire Guide · satire/ }).first().click();
       await expect(page.getByRole('note', { name: 'Satire notice' })).toBeVisible();
     } else if (width === 768) {
       // Reconciled 2026-10-16: The Avoider's runtime guide slots are
@@ -1044,7 +1046,7 @@ test('recovery chapter cards: 12 chapters, subsections nested, nothing dropped',
   await expect(page.getByLabel('Field note for The cost is not the whole contract')).toBeVisible();
   await page.getByRole('button', { name: 'Cancel' }).click();
 
-  // G. the Brutal/Recovery switch and its counterpart link still work.
+  // G. the Satire/Recovery switch and its counterpart link still work.
   await expect(page.getByRole('heading', { name: 'The satirical counterpart' })).toBeVisible();
   await page.locator('main').getByRole('button', { name: 'Open “Look What I Did For You”' }).click();
   await expect(page.getByRole('heading', { name: 'Look What I Did For You' })).toBeVisible();
@@ -1295,10 +1297,10 @@ test('field notes read back under their own chapter and subsection after leaving
 /**
  * Batch 2B — chapter navigation for the Martyr Recovery chapter cards.
  *
- * Derived from the parsed chapters (never a copied list), one row that scrolls
- * horizontally so it cannot cover the prose, aria-current for the chapter being
- * read, real jumps with focus moved to the target card, reduced-motion respect,
- * and a compact mobile layout.
+ * Derived from the parsed chapters (never a copied list), one "Jump to
+ * chapter" menu instead of a horizontal strip so nothing can cover the prose,
+ * the selected option for the chapter being read, real jumps with focus moved
+ * to the target card, reduced-motion respect, and a compact mobile layout.
  */
 test('chapter navigator: 12 entries, real jumps, active state, keyboard and mobile', async ({ page }) => {
   const openMartyrRecovery = async () => {
@@ -1318,13 +1320,13 @@ test('chapter navigator: 12 entries, real jumps, active state, keyboard and mobi
   await expect(entries).toHaveCount(12);
   await expect(page.locator('[data-chapter-nav-intro]')).toHaveCount(1);
 
-  // Every entry points at a unique anchor that actually exists.
-  const hrefs = await entries.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href') ?? ''));
-  expect(hrefs).toHaveLength(12);
-  expect(new Set(hrefs).size).toBe(12);
+  // Every entry points at a unique section id that actually exists.
+  const values = await entries.evaluateAll((nodes) => nodes.map((node) => (node as HTMLOptionElement).value ?? ''));
+  expect(values).toHaveLength(12);
+  expect(new Set(values).size).toBe(12);
   const resolved = await page.evaluate(
-    (list) => list.map((href) => Boolean(document.querySelector(href))),
-    hrefs,
+    (list) => list.map((id) => Boolean(document.getElementById(`guide-section-${id}`))),
+    values,
   );
   expect(resolved).toEqual(Array(12).fill(true));
 
@@ -1334,37 +1336,39 @@ test('chapter navigator: 12 entries, real jumps, active state, keyboard and mobi
   expect(await intro.textContent()).toContain('Introduction');
   expect(await intro.getAttribute('data-chapter-nav-entry')).toBeNull();
 
-  // Exactly one chapter is current at any moment, announced with aria-current.
-  await expect(page.locator('[data-chapter-nav] [aria-current="true"]')).toHaveCount(1);
+  // Exactly one chapter is current at any moment: the selected option.
+  const jump = page.getByLabel('Jump to chapter');
+  await expect(jump).toBeVisible();
+  await expect(page.locator('[data-chapter-nav] option:checked')).toHaveCount(1);
 
-  // Clicking a chapter performs a real jump to that card.
-  await page.locator('[data-chapter-nav-entry="5"]').click();
+  // Choosing a chapter performs a real jump to that card.
+  await jump.selectOption({ index: 5 });
   await expect(page.locator('[data-guide-chapter="5"]')).toBeInViewport();
-  await expect(page.locator('[data-chapter-nav-entry="5"]')).toHaveAttribute('aria-current', 'true');
-  await expect(page.locator('[data-chapter-nav] [aria-current="true"]')).toHaveCount(1);
+  await expect(page.locator('[data-chapter-nav] option:checked')).toHaveCount(1);
+  expect(await jump.inputValue()).not.toBe('');
   // The address bar names the chapter the navigator shows, not the section the
   // shared observer was still reporting when the jump started.
   await expect
     .poll(() => new URL(page.url()).searchParams.get('section'))
     .toBe('chapter-5-ask-for-recognition-and-reciprocity-without-buying-compliance');
 
-  // Scrolling updates the active chapter.
+  // Scrolling updates the selected chapter.
+  const beforeScroll = await jump.inputValue();
   await page.locator('[data-guide-chapter="9"]').evaluate((element) => element.scrollIntoView({ block: 'start' }));
-  await expect(page.locator('[data-chapter-nav-entry="9"]')).toHaveAttribute('aria-current', 'true');
+  await expect.poll(async () => jump.inputValue(), { timeout: 5_000 }).not.toBe(beforeScroll);
 
-  // Keyboard: focus a chip, press Enter, and the reading position follows the
-  // focus rather than only the scroll.
-  const third = page.locator('[data-chapter-nav-entry="3"]');
-  await third.focus();
-  await expect(third).toBeFocused();
-  await page.keyboard.press('Enter');
+  // Keyboard: the native menu is focusable, and the reading position follows
+  // the selection with focus moved to the card rather than only the scroll.
+  await jump.focus();
+  await expect(jump).toBeFocused();
+  await jump.selectOption({ index: 3 });
   await expect(page.locator('[data-guide-chapter="3"]')).toBeFocused();
   await expect(page.locator('[data-guide-chapter="3"]')).toBeInViewport();
-  await expect(third).toHaveAttribute('aria-current', 'true');
+  await expect(page.locator('[data-chapter-nav] option:checked')).toHaveCount(1);
 
   // Reduced motion: the jump still lands (instantly instead of smoothly).
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.locator('[data-chapter-nav-entry="2"]').click();
+  await jump.selectOption({ index: 2 });
   await expect(page.locator('[data-guide-chapter="2"]')).toBeInViewport();
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 
@@ -1373,22 +1377,21 @@ test('chapter navigator: 12 entries, real jumps, active state, keyboard and mobi
   await expect(page.locator('main [data-section-id]')).toHaveCount(48);
   await expect(page.getByRole('button', { name: 'Add a note on the guide heading', exact: true })).toHaveCount(1);
 
-  // Mobile: compact, one scrollable row, no page-level horizontal overflow.
+  // Mobile: compact menu, no horizontal strip, no page-level overflow.
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(nav).toBeVisible();
+  await expect(jump).toBeVisible();
   const mobile = await page.evaluate(() => {
-    const row = document.querySelector('[data-chapter-nav] ul');
+    const navEl = document.querySelector('[data-chapter-nav]');
     return {
       documentWidth: document.documentElement.scrollWidth,
       viewportWidth: window.innerWidth,
-      rowScrolls: row ? row.scrollWidth > row.clientWidth : false,
-      rowWidth: row ? row.getBoundingClientRect().width : 0,
+      hasStrip: Boolean(navEl?.querySelector('ul')),
     };
   });
   expect(mobile.documentWidth).toBeLessThanOrEqual(mobile.viewportWidth + 1);
-  expect(mobile.rowScrolls).toBe(true);
-  expect(mobile.rowWidth).toBeLessThanOrEqual(mobile.viewportWidth);
+  expect(mobile.hasStrip).toBe(false);
   await expect(page.locator('[data-guide-chapter="12"]')).toBeAttached();
-  await page.locator('[data-chapter-nav-entry="12"]').scrollIntoViewIfNeeded();
-  await expect(page.locator('[data-chapter-nav-entry="12"]')).toBeVisible();
+  await jump.selectOption({ index: 12 });
+  await expect(page.locator('[data-guide-chapter="12"]')).toBeInViewport();
 });

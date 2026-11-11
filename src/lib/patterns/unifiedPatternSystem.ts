@@ -60,12 +60,14 @@ function map(legacyId: string, canonicalId: string | null, relation: UnifiedRela
 // 12 canonical records carry a verified `legacyPatternId` self-link; those
 // are `exact` by construction. The remaining 5 legacy entries are ruled
 // below conservatively — renames stay renames, umbrellas stay umbrellas.
-// The Self-Abandoner and Avoider classic entries (needs-review DEV previews)
-// join as 13th and 14th exact self-links only where the DEV preview registry
-// includes them, so production and test builds (DEV falsy) keep the audited
-// 12-and-5 shape. The Avoider preview coexists with the published
-// avoidant-one → avoider rename mapping; the canonical record keeps pointing
-// at avoidant-one, so public crosslinks are unchanged.
+// The Self-Abandoner, Avoider, Stonewaller, Chronic Interrupter, and Chronic
+// Procrastinator classic entries (needs-review DEV previews) join as 13th–17th
+// exact self-links only where the DEV preview registry includes them, so production and test
+// builds (DEV falsy) keep the audited 12-and-5 shape. The Avoider preview
+// coexists with the published avoidant-one → avoider rename mapping; the
+// canonical record keeps pointing at avoidant-one, so public crosslinks are
+// unchanged. The People-Pleaser Classic preview reuses the existing exact
+// self-link (same id, DEV-swapped record), so it needs no additional entry.
 // ---------------------------------------------------------------------------
 
 export const LEGACY_ENTRY_MAP: readonly LegacyEntryMapping[] = [
@@ -87,6 +89,9 @@ export const LEGACY_ENTRY_MAP: readonly LegacyEntryMapping[] = [
     ? [
         map('self-abandoner', 'self-abandoner', 'exact', 'Verified self-link: same concept, same id (needs-review DEV preview).'),
         map('avoider', 'avoider', 'exact', 'Verified self-link: same concept, same id (needs-review DEV preview).'),
+        map('stonewaller', 'stonewaller', 'exact', 'Verified self-link: same concept, same id (needs-review DEV preview).'),
+        map('the-chronic-interrupter', 'the-chronic-interrupter', 'exact', 'Verified self-link: same concept, same id (needs-review DEV preview).'),
+        map('chronic-procrastinator', 'chronic-procrastinator', 'exact', 'Verified self-link: same concept, same id (needs-review DEV preview).'),
       ]
     : []),
   // -- The five without a self-link: conservative rulings, no silent merges --

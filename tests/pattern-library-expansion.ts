@@ -110,7 +110,7 @@ console.log('\n--- Pattern Library Expansion: UI structure ---\n');
   assert((browse.match(/<PatternCard /g) ?? []).length >= 2, 'both family view and Browse All use the shared card');
   assert(browse.includes('Alphabetical') || browse.includes('alphabetical'), 'Browse All is alphabetical');
   assert(browse.includes('statusFilter'), 'Browse All has a status filter');
-  assert(detailTabs.includes('Witty profile is still being written.') && detailTabs.includes('Brutal profile is still being written.'), 'empty tone-profile state exists');
+  assert(!detailTabs.includes('Witty profile is still being written.') && !detailTabs.includes('Brutal profile is still being written.'), 'voice tabs carry no empty placeholders (unavailable voices hide the tab)');
   assert(detailTabs.includes('Recovery content has not been written yet'), 'empty handbook state exists');
   assert(detailTabs.includes('Detailed explanation is still being developed'), 'incomplete draft record honest copy exists');
   assert(detail.includes('Draft — editorial review pending'), 'draft badge exists in detail');

@@ -6,7 +6,7 @@ import { sectionDestination } from './helpers/nav';
 test.setTimeout(90_000);
 
 /**
- * Reader memory across the Brutal ⇄ Recovery switch.
+ * Reader memory across the Satire ⇄ Recovery switch.
  *
  * The two guides are different manuscripts, so a heading-slug mapping between
  * their sections is often a guess — and a failed guess dumped the reader back
@@ -29,10 +29,10 @@ async function openPublishedBrutalGuide(page: Page) {
     .getByRole('button', { name: /The Self-Abandoner/ })
     .first()
     .click();
-  await page.getByRole('tab', { name: 'Brutal' }).click();
-  await page.getByRole('button', { name: /Demo Brutal Guide/ }).click();
+  await page.getByRole('tab', { name: 'Satire' }).click();
+  await page.getByRole('button', { name: /Demo Satire Guide/ }).click();
   await page.getByRole('button', { name: 'Got it — show the satire' }).click();
-  await expect(page.getByRole('radio', { name: 'Brutal' })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('radio', { name: 'Satire' })).toHaveAttribute('aria-checked', 'true');
 }
 
 /** The reader scrolls its own <main>, not the window. */
@@ -50,11 +50,11 @@ async function scrollReader(page: Page, top: number): Promise<number> {
 }
 
 /**
- * Activate the mode switch by keyboard. The control is sticky inside the
- * reader's scroll container, so pointer clicks race Playwright's
- * scroll-into-view stability check; a focused Enter is the same user action.
+ * Activate the mode switch by keyboard. The control sits in the reader
+ * header, so pointer clicks race Playwright's scroll-into-view stability
+ * check; a focused Enter is the same user action.
  */
-async function switchMode(page: Page, label: 'Brutal' | 'Recovery') {
+async function switchMode(page: Page, label: 'Satire' | 'Recovery') {
   const radio = page.getByRole('radio', { name: label });
   await radio.focus();
   await page.keyboard.press('Enter');
@@ -83,7 +83,7 @@ test('switching modes returns to the paragraph each mode was left at', async ({ 
   const recoveryPosition = await scrollReader(page, 300);
   expect(recoveryPosition).toBeGreaterThan(50);
 
-  await switchMode(page, 'Brutal');
+  await switchMode(page, 'Satire');
   await expect.poll(async () => (await readerScrollTop(page)) > 0, { timeout: 4_000 }).toBe(true);
   const restoredBrutal = await readerScrollTop(page);
   expect(Math.abs(restoredBrutal - brutalPosition), `brutal saved ${brutalPosition} restored ${restoredBrutal}`).toBeLessThan(40);

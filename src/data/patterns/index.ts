@@ -12,6 +12,10 @@ import { entangledOnePattern } from './core/entangled-one';
 import { shameBearerPattern } from './core/shame-bearer';
 import { overResponsibleOnePattern } from './strategies/over-responsible-one';
 import { peoplePleaserPattern } from './strategies/people-pleaser';
+import { peoplePleaserClassicPattern } from './strategies/people-pleaser-classic';
+import { stonewallerPattern } from './strategies/stonewaller';
+import { chronicInterrupterPattern } from './strategies/chronic-interrupter';
+import { chronicProcrastinatorPattern } from './strategies/chronic-procrastinator';
 import { avoidantOnePattern } from './core/avoidant-one';
 import { angerShieldPattern } from './strategies/anger-shield';
 import { chronicLiarPattern } from './strategies/chronic-liar';
@@ -32,7 +36,10 @@ export const PATTERNS_DATA: PatternEntry[] = [
   entangledOnePattern,
   shameBearerPattern,
   overResponsibleOnePattern,
-  peoplePleaserPattern,
+  // Production ships the base People-Pleaser record; DEV previews the
+  // expanded Classic instead (same id, so no duplicate and no map change).
+  ...(import.meta.env?.DEV === true ? [] : [peoplePleaserPattern]),
+  ...(import.meta.env?.DEV === true ? [peoplePleaserClassicPattern] : []),
   avoidantOnePattern,
   angerShieldPattern,
   chronicLiarPattern,
@@ -49,4 +56,12 @@ export const PATTERNS_DATA: PatternEntry[] = [
   // tests/pattern-avoider-classic.ts). The published canonical seed records
   // are untouched and ship as before.
   ...(import.meta.env?.DEV === true ? [selfAbandonerPattern, avoiderPattern] : []),
+  // Stonewaller Classic (needs-review DEV preview): same wiring precedent as
+  // the Self-Abandoner and Avoider previews above — DEV-only, never bundled
+  // for production. The published canonical seed record is untouched.
+  ...(import.meta.env?.DEV === true ? [stonewallerPattern] : []),
+  // Chronic Interrupter + Chronic Procrastinator Classics (needs-review DEV
+  // previews): same wiring precedent — DEV-only, never bundled for
+  // production. The canonical seed records are untouched.
+  ...(import.meta.env?.DEV === true ? [chronicInterrupterPattern, chronicProcrastinatorPattern] : []),
 ];

@@ -2,7 +2,7 @@
 // blueprints — in a single place.
 //
 // A reader should move Pattern → handbook → related media → pattern without
-// hunting across surfaces. The handbook cards below reuse the same Brutal /
+// hunting across surfaces. The handbook cards below reuse the same Satire /
 // Recovery tab components the detail page already renders (one asset, one
 // entry, every place it can appear), and the media rows resolve from the
 // shared pattern-media registry by stable pattern id — never title matching,
@@ -23,17 +23,17 @@ import { mediaForPattern } from '../../../data/patternMedia';
 import { sanitizeMediaUrl } from '../../../lib/media/urlSafety';
 import { useMediaProgress } from '../../../hooks/useMediaProgress';
 import { AudioPlayer } from '../../media/AudioPlayer';
-import { BrutalTab, RecoveryTab } from './PatternDetailTabs';
+import { SatireTab, RecoveryTab } from './PatternDetailTabs';
 
 export interface PatternMediaHubProps {
   pattern: PatternDefinition;
-  brutal: BrutalGuide | null;
+  satire: BrutalGuide | null;
   recovery: RecoveryGuide | null;
-  hasClassicBrutalTone: boolean;
+  satireSharedWith: string[];
+  recoverySharedWith: string[];
   practiceIds: string[];
-  onOpenBrutal: (slug: string, options?: { preview?: boolean }) => void;
+  onOpenSatire: (slug: string, options?: { preview?: boolean }) => void;
   onOpenRecovery: (slug: string, options?: { preview?: boolean }) => void;
-  onOpenClassic: () => void;
   onNavigatePractices: () => void;
 }
 
@@ -78,20 +78,20 @@ function HubVideo({ item, videoKey }: { item: PatternMediaItem; videoKey: string
 
 export function PatternMediaHub({
   pattern,
-  brutal,
+  satire,
   recovery,
-  hasClassicBrutalTone,
+  satireSharedWith,
+  recoverySharedWith,
   practiceIds,
-  onOpenBrutal,
+  onOpenSatire,
   onOpenRecovery,
-  onOpenClassic,
   onNavigatePractices,
 }: PatternMediaHubProps) {
   const items = mediaForPattern(pattern.id);
   const videos = items.filter((item) => item.kind === 'video');
   const audio = items.filter((item) => item.kind === 'audio');
   const slides = items.filter((item) => item.kind === 'pdf');
-  const hasBooks = Boolean(brutal || hasClassicBrutalTone || recovery);
+  const hasBooks = Boolean(satire || recovery);
 
   return (
     <div className="space-y-5">
@@ -101,8 +101,8 @@ export function PatternMediaHub({
         </h3>
         {hasBooks ? (
           <div className="space-y-3">
-            <BrutalTab brutal={brutal} hasClassicBrutalTone={hasClassicBrutalTone} onOpenBrutal={onOpenBrutal} onOpenClassic={onOpenClassic} />
-            <RecoveryTab recovery={recovery} practiceIds={practiceIds} onOpenRecovery={onOpenRecovery} onNavigatePractices={onNavigatePractices} />
+            <SatireTab satire={satire} sharedWithTitles={satireSharedWith} onOpenSatire={onOpenSatire} />
+            <RecoveryTab recovery={recovery} practiceIds={practiceIds} sharedWithTitles={recoverySharedWith} onOpenRecovery={onOpenRecovery} onNavigatePractices={onNavigatePractices} />
           </div>
         ) : (
           <p className="rounded-2xl border border-dashed border-white/15 p-4 text-xs leading-relaxed text-slate-400">

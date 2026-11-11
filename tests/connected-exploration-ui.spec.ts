@@ -165,17 +165,16 @@ test.describe('pattern page + origin-aware navigation', () => {
     });
     await expect(page.getByRole('heading', { name: /The Angry One/i })).toBeVisible({ timeout: 20_000 });
 
-    await page.getByRole('tab', { name: 'Brutal' }).click();
-    const brutalCard = page.getByRole('button', { name: /Full Brutal Guide · satire/i });
+    await page.getByRole('tab', { name: 'Satire' }).click();
+    const brutalCard = page.getByRole('button', { name: /Full Satire Guide · satire/i });
     await expect(brutalCard).toBeVisible();
     await expect(brutalCard).toContainText(/Draft — editorial review pending/i);
-    await expect(page.getByText(/Brutal profile is still being written/i)).toHaveCount(0);
 
     await brutalCard.click();
-    // The reader owns the [ Brutal | Recovery ] switch, and its counterpart is
+    // The reader owns the [ Satire | Recovery ] switch, and its counterpart is
     // reachable in one hop.
     const guideMode = page.getByRole('radiogroup', { name: /Guide mode/i });
-    await expect(guideMode.getByRole('radio', { name: /Brutal/i })).toBeVisible({ timeout: 20_000 });
+    await expect(guideMode.getByRole('radio', { name: /Satire/i })).toBeVisible({ timeout: 20_000 });
     await expect(page.getByRole('note', { name: 'Satire notice' })).toBeVisible();
 
     await guideMode.getByRole('radio', { name: /Recovery/i }).click();

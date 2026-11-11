@@ -576,3 +576,76 @@ body {
 .split-title:hover span:nth-child(3) {
   transform: translate(-50%, -50%) scaleY(1);
 }
+
+/* Pattern-page titles reuse the split reveal at headline scale, on one
+   line: pattern names are far longer than the dictionary brand word and
+   would otherwise wrap and clip inside the fixed-height band. The
+   nowrap must live on the heading itself — the split layers are absolute
+   and cannot hold the base text on one line. Sizing runs ~2x the old
+   1.75rem cap at desktop widths while staying one line on a 360px phone
+   (24px there fits the longest title in the band). */
+.split-title--pattern,
+.shell-root .split-title--pattern {
+  font-size: clamp(1.5rem, 3.6vw + 0.625rem, 3.5rem);
+  white-space: nowrap;
+  /* The Atlas headline rule (atlas-theme.css, loaded later) sets
+     text-wrap: balance on every h1, which re-enables wrapping and beats
+     a lone white-space declaration at equal specificity. Belt both. */
+  text-wrap: nowrap;
+  width: max-content;
+  max-width: 100%;
+}
+
+.split-title--pattern span:nth-child(1),
+.split-title--pattern span:nth-child(2) {
+  white-space: nowrap;
+}
+
+/* The gold strip scales with the headline but keeps a readable floor:
+   pure em sizing would shrink phone text to ~7px. Tracking stays tight
+   so the longest hero line fits the band on one line. */
+.split-title--pattern span:nth-child(3),
+.shell-root .split-title--pattern span:nth-child(3) {
+  width: max-content;
+  max-width: 100%;
+  white-space: nowrap;
+  text-wrap: nowrap;
+  overflow: hidden;
+  padding: 0.32em 0.9em;
+  font-size: clamp(0.6rem, 0.32em + 0.25rem, 1.05rem);
+  line-height: 1.5;
+  /* Atlas re-tones this bar later in the cascade (0.55em tracking),
+     which pushes the line past the band and clips its tail. */
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+}
+
+/* Hover parting scales with the headline (0.32em ≈ the classic 18px at
+   full size) so the split reads the same at every width. */
+.split-title--pattern:hover span:nth-child(1) {
+  transform: translateY(-0.32em);
+}
+
+.split-title--pattern:hover span:nth-child(2) {
+  transform: translateY(0.32em);
+}
+
+/* On narrow phones the longest reveal lines still overflow one line even
+   at the floor size — pack the strip tighter rather than clipping it. */
+@media (max-width: 639px) {
+  .split-title--pattern span:nth-child(3),
+  .shell-root .split-title--pattern span:nth-child(3) {
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-indent: 0.1em;
+    padding: 0.4em 0.7em;
+  }
+}
+
+.split-title--pattern:hover span:nth-child(1) {
+  transform: translateY(-10px);
+}
+
+.split-title--pattern:hover span:nth-child(2) {
+  transform: translateY(10px);
+}
