@@ -6,7 +6,7 @@
  *   2. a second, well-populated pattern resolves through the SAME function with
  *      no config entry (carry-over only);
  *   3. a sparse pattern resolves to an honest minimal page (no invented
- *      sections, no hero line, no dead tabs);
+ *      sections; every planned tab renders, empty ones naming what is missing);
  *   4. gates hold: verified-only cross-links, hidden empty panels, revised tone
  *      copy separated from the original.
  */
@@ -86,7 +86,7 @@ console.log('2. Second, well-populated pattern: same renderer, minimal config en
   const ciConfig = getPatternPageConfig('the-chronic-interrupter');
   assert('2.1b config maps only chrome, not content', Boolean(ciConfig.heroLine && ciConfig.contextNote && ciConfig.educationalNote) && !ciConfig.triggers && !ciConfig.lensDetails);
   const model = buildSharedPageModel({ pattern: ci, classic: chronicInterrupterPattern, satire: null, recovery: null });
-  assert('2.2 renders Understand + Media only when no guide resolves', model.tabs.join(',') === 'understand,media', model.tabs.join(','));
+  assert('2.2 renders all four tabs even when no guide resolves (empty tabs name what is missing)', model.tabs.join(',') === 'understand,satire,recovery,media', model.tabs.join(','));
   assert('2.3 hero line comes from config', model.heroLine === 'FINISHING YOUR SENTENCE BEFORE YOU DO.');
   assert('2.4 overview resolves from the Classic record', Boolean(model.overview.coreBelief && model.overview.emotionalSignature.length > 0));
   assert('2.5 loop resolves automatically', model.loopStages.length === 8);
@@ -108,7 +108,7 @@ console.log('3. Sparse pattern: honest minimal page, nothing invented');
   assert('3.1 sparse pattern exists in the catalog', sparse !== null);
   const model = buildSharedPageModel({ pattern: sparse!, classic: null, satire: null, recovery: null });
   assert('3.2 no Classic => no understand sections invented', model.sections.length === 0, model.sections.map((s) => s.id).join(','));
-  assert('3.3 tabs still resolve to Understand + Media (definition exists)', model.tabs.join(',') === 'understand,media', model.tabs.join(','));
+  assert('3.3 all four tabs render even for the sparse page (definition exists)', model.tabs.join(',') === 'understand,satire,recovery,media', model.tabs.join(','));
   assert('3.4 hero + notes come from config even with no classic', model.heroLine === 'KEEP THEM HAPPY, STAY OKAY.' && Boolean(model.contextNote));
   assert('3.5 no tones, no strengths, no pairings', model.tones.serious.length === 0 && model.overview.strengths.length === 0 && model.pairings.length === 0);
   assert('3.6 body + clinical panels hidden when content is absent', model.hiddenSections.includes('body') && model.hiddenSections.includes('clinical'));

@@ -14,7 +14,10 @@ import { isBrowserRuntime } from '../../../lib/env';
 import { getBrutalGuideBySlug, getPatternById, getPatternsForGuide, getRecoveryGuideForPattern, isSeedFixtureGuide } from '../../../lib/patterns/catalog';
 import { EDITORIAL_STAGE_LABELS, resolveGuideDisplayStatus, REVIEW_PENDING_STAGES } from '../../../lib/patterns/editorialPromotion';
 import { getDraftBrutalGuideBySlug, getDraftRecoveryGuideForPattern } from '../../../lib/patterns/draftRegistry';
+import { useDraftHandbookRecords } from '../../../hooks/useDraftHandbookRecords';
 import type { BrutalGuide, ContentBlock, RecoveryGuide } from '../../../lib/patterns/canonicalPattern';
+import { manuscriptChapterNumber, sectionHasBody } from '../../../lib/patterns/guideChapters';
+import { HandbookChapterVideo } from '../../media/ChapterVideo';
 import { GuideTableBlock } from './GuideTableBlock';
 import { ACCOUNTABILITY_LINE, EPISTEMIC_LABEL_LABELS } from '../../../lib/patterns/taxonomy';
 
@@ -24,9 +27,10 @@ interface BrutalGuideReaderProps {
   onOpenRecovery: (slug: string, options?: { sectionId?: string | null; preview?: boolean; resume?: boolean }) => void;
   onOpenPattern: (slug: string) => void;
   onNavigate: (tab: TabType) => void;
-  /** Editorial preview: allows rendering an unpublished draft with honest badges. Never set in production paths. */
+  /** Opened from the editorial drafts section — an accent only. Unpublished
+   * manuscripts are readable in every build; this flag never gates them. */
   preview?: boolean;
-  /** Ledger stage label for the preview badge (Draft / Needs review / ...). Resolved by the parent from the editorial ledger. */
+  /** Ledger stage label for the manuscript's badge (Draft / Needs review / ...). Resolved by the parent from the editorial ledger. */
   stageLabel?: string;
   /** Section to land on after a Brutal → Recovery → Brutal return trip. */
   initialSectionId?: string | null;
@@ -45,15 +49,16 @@ const prefersReducedMotion = () => typeof window !== 'undefined' && window.match
 const REVIEW_PENDING_STAGE_LABELS = new Set<string>([...REVIEW_PENDING_STAGES].map((stage) => EDITORIAL_STAGE_LABELS[stage]));
 
 export function BrutalGuideReader({ slug, onBack, onOpenRecovery, onOpenPattern, onNavigate, preview = false, stageLabel = 'Draft', initialSectionId = null, resumeAtSavedPosition = false, backLabel, onActiveSectionChange }: BrutalGuideReaderProps) {
-  // The synchronous draft lookup returns only what the DEV-guarded loader has
-  // already parsed; production builds never populate it.
+  // Readability is not approval: the published record wins, otherwise the
+  // registered draft of this slug is readable — in every build.
+  const draftLoad = useDraftHandbookRecords();
   const draftGuide = getDraftBrutalGuideBySlug(slug);
-  const guide: BrutalGuide | null = preview ? (getBrutalGuideBySlug(slug) ?? draftGuide) : getBrutalGuideBySlug(slug);
-  // Editorial preview resolves the pattern behind a draft guide without the
-  // published-only filter; production keeps the published-only resolution.
+  const guide: BrutalGuide | null = getBrutalGuideBySlug(slug) ?? draftGuide;
+  // The pattern behind an unpublished guide resolves without the published-only
+  // filter (the guide names the pattern; the pattern's own status is separate).
   const patterns = useMemo(
-    () => (guide ? (preview ? guide.patternIds.map((id) => getPatternById(id)).filter((pattern): pattern is NonNullable<typeof pattern> => pattern !== null) : getPatternsForGuide(guide)) : []),
-    [guide, preview],
+    () => (guide ? guide.patternIds.map((id) => getPatternById(id)).filter((pattern): pattern is NonNullable<typeof pattern> => pattern !== null) : []),
+    [guide, draftLoad.version],
   );
   const [acknowledged, setAcknowledged] = useState(false);
 
@@ -118,7 +123,7 @@ export function BrutalGuideReader({ slug, onBack, onOpenRecovery, onOpenPattern,
     return () => window.clearTimeout(settle);
   }, [initialSectionId, acknowledged, resumeAtSavedPosition]);
 
-  if (!guide || (!guide.published && !preview)) {
+  if (!guide) {
     return (
       <main className="mx-auto w-full max-w-3xl space-y-4 p-4 sm:p-6 md:p-10">
         <AppBackButton onBack={onBack} ariaLabel="Back to previous view" />
@@ -138,10 +143,9 @@ export function BrutalGuideReader({ slug, onBack, onOpenRecovery, onOpenPattern,
   // that merely shares a pattern — flipping a draft manuscript to an unrelated
   // published handbook would review the wrong pair. Published guides always use
   // the published lookup above.
-  const draftRecovery = preview
-    ? guide.patternIds.map((id) => getDraftRecoveryGuideForPattern(id)).find((candidate): candidate is NonNullable<typeof candidate> => candidate !== null) ?? null
-    : null;
-  const recovery = guide.published ? publishedRecovery : draftRecovery ?? publishedRecovery;
+  const draftRecovery =
+    guide.patternIds.map((id) => getDraftRecoveryGuideForPattern(id)).find((candidate): candidate is NonNullable<typeof candidate> => candidate !== null) ?? null;
+  const recovery = guide.published ? publishedRecovery ?? draftRecovery : draftRecovery ?? publishedRecovery;
   const pivot = linkPatternId ? getGuidePivot(linkPatternId) : null;
   // Per-section voice captions: each section names its voice at the point of
   // reading. Observed behavior (sky) and possible function (violet) are
@@ -189,19 +193,14 @@ export function BrutalGuideReader({ slug, onBack, onOpenRecovery, onOpenPattern,
           // guide NEVER renders a Draft/review-pending badge from stale import
           // metadata; editorial-preview records render their real ledger stage.
           const display = resolveGuideDisplayStatus({ published: guide.published, contentStatus: guide.contentStatus });
-          if (preview) {
-            return (
-              <p className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-200">
-                <span className="rounded-full border border-amber-300/40 bg-amber-300/10 px-2.5 py-1">{stageLabel}</span>
-                {REVIEW_PENDING_STAGE_LABELS.has(stageLabel) && <span className="rounded-full border border-amber-300/40 px-2.5 py-1">Editorial review required</span>}
-                {display.unpublished && <span className="rounded-full border border-amber-300/40 px-2.5 py-1">Not published</span>}
-              </p>
-            );
-          }
-          if (display.reviewPending) {
-            return <p className="text-xs text-slate-500">Draft — editorial review pending.</p>;
-          }
-          return null;
+          if (!display.unpublished) return null;
+          return (
+            <p data-handbook-status="satire" className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-200">
+              <span className="rounded-full border border-amber-300/40 bg-amber-300/10 px-2.5 py-1">{stageLabel}</span>
+              {REVIEW_PENDING_STAGE_LABELS.has(stageLabel) && <span className="rounded-full border border-amber-300/40 px-2.5 py-1">Editorial review required</span>}
+              <span className="rounded-full border border-amber-300/40 px-2.5 py-1">Not published</span>
+            </p>
+          );
         })()}
         {/* In-header, in-flow switch: Satire is where you are; Recovery is the
             same pattern's other view. It is not sticky, so it can never cover
@@ -329,6 +328,15 @@ export function BrutalGuideReader({ slug, onBack, onOpenRecovery, onOpenPattern,
                 <SubHeading id={`brutal-${section.id}-heading`} className={section.level === 3 ? 'text-base font-bold text-slate-100' : 'text-lg font-bold text-white'}>{section.heading}</SubHeading>
                 {section.epistemicLabel && EPISTEMIC_LABEL_LABELS[section.epistemicLabel] && (
                   <p data-voice={section.epistemicLabel} className={`inline-flex w-fit items-center rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest ${SECTION_VOICE_STYLES[section.epistemicLabel] ?? 'border-white/15 bg-white/5 text-slate-400'}`}>{EPISTEMIC_LABEL_LABELS[section.epistemicLabel]}</p>
+                )}
+                {/* The chapter's verified clip plays here when the chapter has
+                    one; chapters past the uploads name that honestly instead. */}
+                {(section.level ?? 2) === 2 && (
+                  <HandbookChapterVideo
+                    guideId={(guide as { id: string }).id}
+                    chapter={manuscriptChapterNumber(section.heading)}
+                    hasBody={sectionHasBody(section)}
+                  />
                 )}
                 {rendered}
               </section>

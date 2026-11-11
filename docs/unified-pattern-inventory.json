@@ -1,0 +1,312 @@
+{
+  "generatedAt": "2026-11-11T04:43:34.962Z",
+  "census": {
+    "canonicalTotal": 77,
+    "legacyEntries": 17,
+    "exact": 12,
+    "nonExact": 5,
+    "distinct": 2,
+    "needsHumanDecision": [
+      "silenced-one",
+      "grief-bearer",
+      "entangled-one",
+      "anger-shield",
+      "rescuer"
+    ]
+  },
+  "genres": [
+    {
+      "genreId": "distance-withdrawal",
+      "title": "Distance / Withdrawal",
+      "order": 1,
+      "patternIds": [
+        "avoider",
+        "invisible-one",
+        "the-self-silencer",
+        "the-withdrawn-one",
+        "the-conflict-avoidant",
+        "stonewaller",
+        "the-chronic-withholder",
+        "the-undersharer",
+        "the-deflector",
+        "commitment-phobe",
+        "the-chronic-escapist",
+        "the-avoidant-anxious-pendulum"
+      ]
+    },
+    {
+      "genreId": "caretaking-approval",
+      "title": "Caretaking / Approval",
+      "order": 2,
+      "patternIds": [
+        "people-pleaser",
+        "martyr",
+        "over-responsible-one",
+        "the-compulsive-caretaker",
+        "the-enabler",
+        "the-white-knight",
+        "the-boundary-less-one",
+        "overloaded-one",
+        "self-abandoner",
+        "approval-seeker",
+        "the-chronic-apologizer",
+        "chronic-rescuer",
+        "serial-fixer",
+        "the-chronic-rescuer-of-strays"
+      ]
+    },
+    {
+      "genreId": "pursuit-reassurance",
+      "title": "Pursuit / Reassurance",
+      "order": 3,
+      "patternIds": [
+        "anxious-clinger",
+        "the-unheld-one",
+        "approval-seeker",
+        "chronic-comparer",
+        "the-jealous-one",
+        "the-envious-one",
+        "the-resentful-one",
+        "emotional-flooder",
+        "fearful-avoidant",
+        "the-avoidant-anxious-pendulum"
+      ]
+    },
+    {
+      "genreId": "anger-defense-control",
+      "title": "Anger / Defense / Control",
+      "order": 4,
+      "patternIds": [
+        "the-angry-one",
+        "the-defensive-one",
+        "the-passive-aggressive-one",
+        "im-not-angry-one",
+        "controller",
+        "hypervigilant-one",
+        "guilt-tripper",
+        "persecutor",
+        "self-righteous-one",
+        "the-chronic-interrupter",
+        "the-over-explainer",
+        "negative-nelly",
+        "cynic",
+        "the-resentful-one"
+      ]
+    },
+    {
+      "genreId": "shame-performance",
+      "title": "Shame / Performance",
+      "order": 5,
+      "patternIds": [
+        "perfectionist",
+        "shame-bearer",
+        "chronic-comparer",
+        "approval-seeker",
+        "self-abandoner",
+        "the-performer",
+        "the-mask"
+      ]
+    },
+    {
+      "genreId": "escape-regulation",
+      "title": "Escape / Regulation",
+      "order": 6,
+      "patternIds": [
+        "the-workaholic",
+        "chronic-procrastinator",
+        "chronic-binger",
+        "the-chronic-escapist",
+        "the-doom-spiraler",
+        "the-restrictor",
+        "the-over-exerciser",
+        "the-saboteur",
+        "self-saboteur",
+        "emotional-flooder",
+        "the-chronic-insomniac"
+      ]
+    },
+    {
+      "genreId": "identity-visibility",
+      "title": "Identity / Visibility",
+      "order": 7,
+      "patternIds": [
+        "invisible-one",
+        "self-abandoner",
+        "approval-seeker",
+        "chronic-comparer",
+        "the-naive-one",
+        "the-fantasy-prone-one",
+        "the-mask",
+        "the-performer"
+      ]
+    },
+    {
+      "genreId": "meta-intellectualization",
+      "title": "Meta / Intellectualization",
+      "order": 8,
+      "patternIds": [
+        "intellectualizer",
+        "the-handbook-collector",
+        "the-handbook-writer",
+        "the-over-explainer",
+        "the-doom-spiraler",
+        "the-pollyanna",
+        "the-spiritual-bypasser",
+        "the-naive-one",
+        "the-fantasy-prone-one"
+      ]
+    },
+    {
+      "genreId": "dating-commitment",
+      "title": "Dating / Commitment",
+      "order": 9,
+      "patternIds": [
+        "commitment-phobe",
+        "fearful-avoidant",
+        "chronic-dater",
+        "serial-monogamist",
+        "chaotic-one",
+        "the-avoidant-anxious-pendulum"
+      ]
+    }
+  ],
+  "legacyMap": [
+    {
+      "legacyId": "martyr",
+      "legacyName": "The Martyr",
+      "canonicalId": "martyr",
+      "relation": "exact",
+      "note": "Verified self-link: same concept, same id."
+    },
+    {
+      "legacyId": "overloaded-one",
+      "legacyName": "The Overloaded One",
+      "canonicalId": "overloaded-one",
+      "relation": "exact",
+      "note": "Verified self-link: same concept, same id."
+    },
+    {
+      "legacyId": "unheld-one",
+      "legacyName": "The Unheld One",
+      "canonicalId": "the-unheld-one",
+      "relation": "exact",
+      "note": "Verified self-link: renamed id, same concept (canonical the-unheld-one)."
+    },
+    {
+      "legacyId": "controller",
+      "legacyName": "The Controller",
+      "canonicalId": "controller",
+      "relation": "exact",
+      "note": "Verified self-link: same concept, same id."
+    },
+    {
+      "legacyId": "invisible-one",
+      "legacyName": "The Invisible One",
+      "canonicalId": "invisible-one",
+      "relation": "exact",
+      "note": "Verified self-link: same concept, same id."
+    },
+    {
+      "legacyId": "perfectionist",
+      "legacyName": "The Perfectionist",
+      "canonicalId": "perfectionist",
+      "relation": "exact",
+      "note": "Verified self-link: same concept, same id."
+    },
+    {
+      "legacyId": "shame-bearer",
+      "legacyName": "The Shame-Bearer",
+      "canonicalId": "shame-bearer",
+      "relation": "exact",
+      "note": "Verified self-link: same concept, same id."
+    },
+    {
+      "legacyId": "over-responsible-one",
+      "legacyName": "The Over-Responsible One",
+      "canonicalId": "over-responsible-one",
+      "relation": "exact",
+      "note": "Verified self-link: same concept, same id."
+    },
+    {
+      "legacyId": "people-pleaser",
+      "legacyName": "The People-Pleaser",
+      "canonicalId": "people-pleaser",
+      "relation": "exact",
+      "note": "Verified self-link: same concept, same id."
+    },
+    {
+      "legacyId": "avoidant-one",
+      "legacyName": "The Avoidant One",
+      "canonicalId": "avoider",
+      "relation": "exact",
+      "note": "Verified self-link: renamed id (legacy avoidant-one → canonical avoider), same concept."
+    },
+    {
+      "legacyId": "hypervigilant-one",
+      "legacyName": "The Hypervigilant One",
+      "canonicalId": "hypervigilant-one",
+      "relation": "exact",
+      "note": "Verified self-link: same concept, same id."
+    },
+    {
+      "legacyId": "chronic-liar",
+      "legacyName": "The Chronic Liar",
+      "canonicalId": "chronic-liar",
+      "relation": "exact",
+      "note": "Verified self-link: same concept, same id."
+    },
+    {
+      "legacyId": "silenced-one",
+      "legacyName": "The Silenced One",
+      "canonicalId": "the-self-silencer",
+      "relation": "broader-narrower",
+      "note": "Legacy Silenced One is the broader umbrella (people-pleasing, conflict avoidance, tension-and-silence, blurt-or-freeze); canonical the-self-silencer is the narrower voice-suppression center. Route to the canonical; keep the legacy entry as the umbrella view.",
+      "needsHumanDecision": true
+    },
+    {
+      "legacyId": "grief-bearer",
+      "legacyName": "The Grief-Bearer",
+      "canonicalId": null,
+      "relation": "distinct",
+      "note": "No canonical grief-bearer record and no verified self-link; grief media stays unlinked. Distinct until an approved canonical + package exist — never force-mapped.",
+      "needsHumanDecision": true
+    },
+    {
+      "legacyId": "entangled-one",
+      "legacyName": "The Entangled One",
+      "canonicalId": null,
+      "relation": "distinct",
+      "note": "Relational entanglement umbrella (rescuer/pursuer/appeaser/crisis-pair facets). No single canonical equivalent; overlaps fearful-avoidant and pursuer-side canonicals without being any one of them. Retained as its own concept.",
+      "needsHumanDecision": true
+    },
+    {
+      "legacyId": "anger-shield",
+      "legacyName": "The Anger Shield",
+      "canonicalId": "the-angry-one",
+      "relation": "broader-narrower",
+      "note": "Legacy Anger Shield is a shield-style umbrella (explosive, cold, contempt, debater, sniper); canonical anger-defense-control patterns are narrower centers. No verified self-link — route by genre, do not merge silently.",
+      "needsHumanDecision": true
+    },
+    {
+      "legacyId": "rescuer",
+      "legacyName": "The Rescuer / White Knight",
+      "canonicalId": "the-white-knight",
+      "relation": "related-concept",
+      "note": "Legacy Rescuer/White Knight umbrella vs canonical the-white-knight + the-enabler split. Related but not identical — cross-link, never merge without human ruling.",
+      "needsHumanDecision": true
+    }
+  ],
+  "mediaCounts": {
+    "controller": 5,
+    "hypervigilant-one": 4,
+    "invisible-one": 7,
+    "martyr": 7,
+    "over-responsible-one": 3,
+    "perfectionist": 6,
+    "the-white-knight": 6,
+    "shame-bearer": 4,
+    "the-self-silencer": 7,
+    "overloaded-one": 6,
+    "the-unheld-one": 6
+  }
+}

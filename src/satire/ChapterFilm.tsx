@@ -18,7 +18,10 @@ import type { ChapterFilmEntry } from './chapterFilms';
  *     spread (a page turn) pauses, unmounting (a chapter change) pauses;
  *   • a failed load collapses to one line of text, never an empty container.
  */
-const PAUSE_OTHERS = 'sat-book:pause-films';
+/** Shared bus: a play dispatches its own element, and every other mounted video pauses. Handbook chapter clips join the same bus. */
+export const CHAPTER_FILM_PAUSE_EVENT = 'sat-book:pause-films';
+
+const PAUSE_OTHERS = CHAPTER_FILM_PAUSE_EVENT;
 
 export function ChapterFilm({ film, title }: { film: ChapterFilmEntry; title: string }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);

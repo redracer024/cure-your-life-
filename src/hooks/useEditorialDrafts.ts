@@ -1,21 +1,19 @@
-// Development-only hook: loads draft handbook records through the DEV-guarded
-// dynamic import in draftRegistry and returns them with editorial-stage
-// metadata from the source-controlled ledger.
+// Editorial-drafts hook: runs in every build and returns the readable draft
+// records with editorial-stage metadata from the source-controlled ledger —
+// always behind honest Draft / Needs review / Approved badges. Readability is
+// not approval: the prose is available everywhere, the stage is a status.
 //
 // Contract:
-//  - in production builds this resolves to { drafts: [], loading: false,
-//    error: null } without ever importing draftSources (the dynamic import is
-//    unreachable dead code there and the raw prose chunk is never bundled)
-//  - in development a failed source load yields error: string and drafts: []
-//    so the UI can show a clean editorial error — no crash, no silent
-//    fallback to published content
-//  - the ledger is read from a DEV-only virtual module provided by Vite
-//    (see vite.config.ts): production bundles contain no fs access and no
-//    ledger content at all
+//  - a failed source load yields error: string and drafts: [] so the UI can
+//    show a clean editorial error — no crash, no silent fallback to
+//    published content
+//  - the ledger is read from a virtual module provided by Vite
+//    (see vite.config.ts): dev serve gets the raw JSON, every build ships
+//    guide stages only (no history, reviewers, or private notes)
 
 import { useEffect, useState } from 'react';
 import { listEditorialDrafts, loadDraftHandbookRecords, type EditorialDraftSummary } from '../lib/patterns/draftRegistry';
-import type { EditorialStatusLedger } from '../lib/patterns/editorialPromotion';
+import { EDITORIAL_STAGE_LABELS, editorialStageOf, type EditorialStatusLedger } from '../lib/patterns/editorialPromotion';
 
 export interface UseEditorialDraftsResult {
   drafts: EditorialDraftSummary[];
@@ -27,38 +25,29 @@ export interface UseEditorialDraftsResult {
 
 export function useEditorialDrafts(): UseEditorialDraftsResult {
   const [drafts, setDrafts] = useState<EditorialDraftSummary[]>([]);
-  const [loading, setLoading] = useState(import.meta.env.DEV);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     async function run() {
-      // POSITIVE DEV guard: in production builds Vite replaces DEV with false
-      // and Rollup tree-shakes this branch — including the dynamic imports of
-      // the ledger virtual module and the raw handbook sources — before any
-      // module resolution happens. (A negated early-return form would keep
-      // the dynamic imports alive in the production graph.)
-      if (import.meta.env.DEV) {
-        try {
-          const ledgerModule = await import('virtual:editorial-ledger');
-          const ledger: EditorialStatusLedger = ledgerModule.default;
-          const { records, error: loadError } = await loadDraftHandbookRecords();
-          if (cancelled) return;
-          if (loadError) {
-            setError(loadError);
-            setLoading(false);
-            return;
-          }
-          setDrafts(listEditorialDrafts(ledger));
+      try {
+        const ledgerModule = await import('virtual:editorial-ledger');
+        const ledger: EditorialStatusLedger = ledgerModule.default;
+        const { records, error: loadError } = await loadDraftHandbookRecords();
+        if (cancelled) return;
+        if (loadError) {
+          setError(loadError);
           setLoading(false);
-        } catch (hookError) {
-          if (cancelled) return;
-          setError(hookError instanceof Error ? hookError.message : String(hookError));
-          setLoading(false);
+          return;
         }
-        return;
+        setDrafts(listEditorialDrafts(ledger));
+        setLoading(false);
+      } catch (hookError) {
+        if (cancelled) return;
+        setError(hookError instanceof Error ? hookError.message : String(hookError));
+        setLoading(false);
       }
-      setLoading(false);
     }
     void run();
     return () => {

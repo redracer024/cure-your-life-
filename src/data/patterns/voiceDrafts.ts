@@ -1,18 +1,16 @@
-// DEV-ONLY pilot voice drafts: Witty + Brutal profiles for the two pilots
+// Pilot voice drafts: Witty + Brutal profiles for the two pilots
 // (the-chronic-interrupter, chronic-procrastinator).
 //
 // The reviewable source of truth is content-review/pattern-voices/*.md —
 // editors review those files. This module mirrors them paragraph-for-paragraph
-// so the vite-dev preview can render the draft voices honestly labeled.
+// so every build can render the draft voices honestly labeled.
 // DO NOT edit copy here: edit the review file, then mirror it, and keep
 // tests/pattern-pilot-voices.ts green (it asserts the mirror matches the
 // review files word-for-word).
 //
-// Production safety: this module is consulted ONLY behind a positive
-// `import.meta.env.DEV` guard (see PatternDynamicsDetail), the same precedent
-// as the DEV-only preview classics in ./index. In production builds the calls
-// fold away and the copy is tree-shaken out — the pilot-voices test scans
-// dist/ for these needles after a build and fails loudly on any leak.
+// Complete-structure visibility: this module is consulted in every build and
+// the copy ships with its honest Draft badges, never marked approved — the
+// pilot-voices test verifies the badge pairing instead of bundle absence.
 
 import type { PatternProfile } from '../../types/patterns';
 
@@ -57,8 +55,11 @@ export const DEV_VOICE_DRAFTS: Record<string, DevVoiceDraft> = {
   },
 };
 
-/** Draft voice copy for a pilot pattern in development only. Always null in production builds. */
+/**
+ * Draft voice copy for a pilot pattern, in every build. Complete-structure
+ * visibility: the copy always renders behind its honest "Draft voice —
+ * needs editorial review" note, never as the published entry.
+ */
 export function getDevVoiceDraft(patternId: string): DevVoiceDraft | null {
-  if (!import.meta.env.DEV) return null;
   return DEV_VOICE_DRAFTS[patternId] ?? null;
 }

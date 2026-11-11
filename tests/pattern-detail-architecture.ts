@@ -5,9 +5,12 @@
  * contextNotes/reflectionPrompts typed correctly, sourceMaterialStatus enum,
  * multi-family consistency, all new draft records unpublished, no clinical
  * mappings. UI-structure part: tabbed detail exists, Understand default,
- * honest empty states, relation groups render only with data, family chips,
- * classic cross-link only for approved matches, DEV banner, dashboard
- * DEV-gated, search excludes drafts, no auto-save.
+ * every planned tab renders with honest empty states (complete-structure
+ * visibility: nothing hides, publication stays a separate badged status),
+ * relation groups render only with data, family chips, classic cross-link
+ * only for approved matches, universal status banner, dashboard stays
+ * DEV-gated editorial tooling, search covers every canonical record with
+ * honest status, no auto-save.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -157,7 +160,10 @@ console.log('--- Pattern detail architecture: data model ---\n');
     .filter((p) => !p.legacyPatternId || (p.legacyPatternId !== p.id && !SHARED_LEGACY_ID_EXEMPTIONS.has(p.id)))
     .map((p) => p.id);
   assert(sharedIdsWithoutLink.length === 0, `no shared canonical/legacy id lacks an explicit link (${sharedIdsWithoutLink.join(',')})`);
-  assert(SHARED_LEGACY_ID_EXEMPTIONS.size === 0, 'no conceptual-divergence exemptions are currently needed');
+  // Complete-structure visibility keeps ONE deliberate exemption: the verified
+  // avoider crosslink stays at the approved avoidant-one classic while the
+  // same-name needs-review draft awaits its mapping decision.
+  assert(SHARED_LEGACY_ID_EXEMPTIONS.size === 1 && SHARED_LEGACY_ID_EXEMPTIONS.has('avoider'), 'the only shared-id exemption is the documented avoider mapping decision');
   // The rule itself: a missing link and a link to a DIFFERENT legacy record are
   // both reported; an explicit exemption is the only escape hatch.
   const sharedIdProbe = { ...PATTERN_DYNAMICS_CATALOG.patterns.find((p) => p.id === 'people-pleaser')! };
@@ -202,25 +208,25 @@ console.log('\n--- Pattern detail architecture: UI structure ---\n');
   assert(detail.includes('useState<PatternDetailTab>(() =>') && detail.includes("'understand'"), 'Understand tab is the default');
   assert(detail.includes('isGuideModeExplicit()'), 'an explicitly chosen guide mode (once chosen) opens the matching guide tab');
   assert(detail.includes("getGuideMode() === 'recovery' ? 'recovery' : 'satire'"), 'the entry tab follows the persistent guide mode (explicit brutal lands on the Satire handbook, the old brutal destination)');
-  assert(!tabs.includes('Witty profile is still being written.'), 'no empty witty placeholder (the Witty tab renders only with copy)');
+  assert(tabs.includes('Witty profile hasn'), 'the Witty tab names its missing copy instead of vanishing (complete-structure visibility)');
   // The Witty tab renders the pattern's OWN authored tone layer: the copy was
   // already written, so a hand-off to the classic entry was a detour rather
   // than a feature. The classic link survives as a secondary route.
   assert(/witty: PatternProfile \| null/.test(tabs) && tabs.includes('More on this pattern in the classic entry'), 'the Witty tab renders the authored profile inline');
   // The witty copy comes from the pattern's own classic record first; the
-  // DEV-only pilot drafts layer in only when the registered classic profile
-  // is empty (never invented prose, never in production).
+  // pilot draft voices layer in only when the registered classic profile
+  // is empty (never invented prose, always behind a Draft review badge).
   assert(/classicWitty = legacyEntry\?\.wittyProfile/.test(detail) && /hasClassicWitty \? classicWitty : \(devVoice\?\.witty/.test(detail), 'the witty copy comes from the pattern\'s own classic record (never invented)');
   assert(!tabs.includes('The Witty profile for this pattern lives in its classic Pattern Dictionary entry.'), 'the Witty tab no longer routes the reader away instead of showing the copy');
   // Imported handbook pairs are reachable from a pattern page even while the
-  // runtime catalog still has them unpublished; the registry is DEV-only, so
-  // production resolution is unchanged.
+  // runtime catalog still has them unpublished; the universal draft registry
+  // resolves the same records in every build, always behind honest badges.
   assert(/getDraftBrutalGuideForPattern\(pattern\.id\)/.test(detail) && /getDraftRecoveryGuideForPattern\(pattern\.id\)/.test(detail), 'the imported handbook pair resolves on the pattern page');
   assert(!/const draftBrutal = preview \?/.test(detail), 'the handbook pair is no longer hidden behind the explicit preview flag');
   assert(tabs.includes('Draft — editorial review pending'), 'an unpublished handbook is opened with an honest draft label');
-  assert(!tabs.includes('Brutal profile is still being written.'), 'no empty brutal placeholder (the Brutal tab renders only with profile copy)');
+  assert(tabs.includes('Brutal profile hasn'), 'the Brutal tab names its missing copy instead of vanishing (complete-structure visibility)');
   assert(tabs.includes('Full Satire Guide') && tabs.includes('Demo Satire Guide'), 'the satire handbook card is labeled Satire, not Brutal');
-  assert(detail.includes('hasWittyCopy') && detail.includes('hasBrutalCopy'), 'voice tabs are gated on substantive authored copy');
+  assert(detail.includes('hasWittyCopy') && detail.includes('hasBrutalCopy'), 'voice copy still resolves from substantive authored copy (badges, not gates)');
   assert(detail.includes("availableTabs.includes(tab) ? tab : 'understand'"), 'an unavailable tab request falls back to Understand');
   assert(tabs.includes('Recovery content has not been written yet'), 'empty recovery state');
   assert(tabs.includes('Practices for this pattern are still being connected.'), 'empty practice state');
@@ -234,13 +240,13 @@ console.log('\n--- Pattern detail architecture: UI structure ---\n');
   assert(detail.includes("role=\"tabpanel\""), 'detail sections use tabpanel semantics');
   assert(detail.includes('Open classic pattern entry') || tabs.includes('Open classic pattern entry'), 'classic cross-link label present');
   // Classic cross-link must render only when an approved legacy link exists —
-  // or a registered DEV preview whose rendering is guarded by classic-entry
-  // presence (self-abandoner: needs-review classic, bundle-gated, so the
-  // crosslink can never be a dead end in production).
+  // or a registered needs-review draft whose rendering is guarded by
+  // classic-entry presence (self-abandoner: needs-review classic shipped with
+  // badges, so the crosslink can never be a dead end).
   const withLegacy = PATTERN_DYNAMICS_CATALOG.patterns.filter((p) => p.legacyPatternId);
   assert(withLegacy.every((p) => PATTERNS_DATA.some((entry) => entry.id === p.legacyPatternId) || PREVIEW_LEGACY_PATTERN_IDS.has(p.legacyPatternId!)), 'classic cross-link data only for approved or registered-preview matches');
   assert(detail.includes('hasLegacyEntry'), 'cross-link rendering is guarded by classic-entry presence');
-  assert(detail.includes('PatternDraftStatusBanner') && tabs.includes('Draft pattern · editorial review required'), 'DEV status banner exists for drafts');
+  assert(detail.includes('PatternDraftStatusBanner') && tabs.includes('Draft pattern · editorial review required'), 'universal status banner exists for drafts');
   assert(!dashboard.includes('saveProfile') && !dashboard.includes('saveAttachment'), 'dashboard is read-only editorial tooling');
   assert(dynamics.includes('import.meta.env.DEV && (') && dynamics.includes("setView({ kind: 'dashboard' })"), 'dashboard entry is DEV-gated in the parent');
   assert(dashboard.includes('Editorial completeness'), 'dashboard shows editorial completeness column');
@@ -262,24 +268,30 @@ console.log('\n--- Pattern detail architecture: UI structure ---\n');
   const brutalReader = read('src/components/patterns/dynamics/BrutalGuideReader.tsx');
   assert(practiceLinks.includes('getLibraryPracticeById') && practiceLinks.includes("openDoor({ type: 'practice', id: practice.slug"), 'practice links resolve by stable id and open the real slug through the existing door mechanism');
   assert(!practiceLinks.includes("CustomEvent('bodysignal:practice-open'"), 'practice links reuse the door router rather than dispatching the event themselves');
-  assert(practiceLinks.includes('!practice.published') && practiceLinks.includes('resolved.push'), 'practice links drop unknown/unpublished ids instead of inventing a target');
+  assert(practiceLinks.includes('!practice.published') && practiceLinks.includes('resolved.push'), 'practice links drop unpublished ids instead of inventing a target');
+  assert(practiceLinks.includes('Link needs fixing') && practiceLinks.includes('unresolvedPracticeIds'), 'unresolvable practice ids surface as Link needs fixing with Content details');
   assert(tabs.includes('PracticeLinkList') && tabs.includes('resolvePracticeLinks'), 'Practice + Recovery tabs render real practice links');
   assert(recoveryReader.includes('PracticeLinkList') && /practiceIds=\{guide\.relatedPracticeIds\}/.test(recoveryReader), 'the recovery reader lists its real practices');
   assert(!/Open Guided Practices <ArrowRight/.test(recoveryReader), 'the repeated generic practice button is gone from the recovery reader');
   assert(/getBrutalGuideForPattern\(pattern\)/.test(recoveryReader), 'recovery → brutal uses the central derived lookup');
   assert(/getRecoveryGuideForPattern\(pattern\)/.test(brutalReader), 'brutal → recovery uses the central derived lookup');
-  // Precedence inside an editorial preview: a draft guide flips to its OWN draft
-  // counterpart (the pair under review) before any published guide that merely
-  // shares a pattern; published guides always use the published lookup.
-  assert(/guide\.published \? publishedRecovery : draftRecovery \?\? publishedRecovery/.test(brutalReader), 'the brutal reader prefers a draft counterpart only for an unpublished guide');
-  assert(/guide\.published \? publishedBrutal : draftBrutal \?\? publishedBrutal/.test(recoveryReader), 'the recovery reader prefers a draft counterpart only for an unpublished guide');
+  // Counterpart precedence under full visibility: a published guide links to
+  // the published counterpart first, an unpublished guide to its OWN draft
+  // counterpart first, and BOTH fall back to the other half of the pair — a
+  // readable draft is never withheld, and the flip never dead-ends.
+  assert(/guide\.published \? publishedRecovery \?\? draftRecovery : draftRecovery \?\? publishedRecovery/.test(brutalReader), 'the brutal reader prefers the matching-half counterpart and falls back to the other readable half');
+  assert(/guide\.published \? publishedBrutal \?\? draftBrutal : draftBrutal \?\? publishedBrutal/.test(recoveryReader), 'the recovery reader prefers the matching-half counterpart and falls back to the other readable half');
 }
 
-console.log('\n--- Pattern detail architecture: production search safety ---\n');
+console.log('\n--- Pattern detail architecture: universal search, honest status ---\n');
 {
   const search = read('src/lib/patterns/catalog.ts');
-  assert(search.includes('listPublishedPatterns()') && search.includes('relationTargetTitles'), 'search indexes relation target titles atop published filter');
-  assert(search.includes('getRelatedPatterns(pattern)'), 'relation titles come from the published-filtered accessor');
+  // Complete-structure visibility: the index covers every canonical record
+  // (published or draft) with its status intact; unpublished handbook prose
+  // is never indexed (guides stay published-only in the index).
+  assert(search.includes('for (const pattern of listAllPatterns())') && search.includes('relationTargetTitles'), 'search indexes every canonical record plus relation target titles');
+  assert(search.includes('getRelatedPatterns(pattern)'), 'relation titles come from the universal accessor');
+  assert(search.includes('for (const guide of listPublishedBrutalGuides())') && search.includes('for (const guide of listPublishedRecoveryGuides())'), 'handbook guides stay published-only in the index (no unpublished prose leaks)');
 }
 
 console.log(failed === 0 ? `\nALL PASSED (${passed})` : `\n${failed} FAILURE(S)`);

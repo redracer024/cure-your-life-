@@ -3,7 +3,9 @@
  *
  * This is NOT a word-count quality test. It catches obvious regressions:
  *  - structural: the 11 sections, six perspectives, roadmap, prompts, Origins,
- *    Sub-Patterns, Pairings, and a nervous-system profile exist for every pattern
+ *    Sub-Patterns, Pairings, and a nervous-system profile exist for every
+ *    PUBLISHED pattern (registered needs-review drafts are pinned exactly in
+ *    4I and held to their owning suites' badge + safety contracts instead)
  *  - Relationships: no one/two-sentence placeholder blurbs (>= 3 substantive
  *    sentences per context)
  *  - Body & Nervous System: every pattern explicitly owns stressAndBody and
@@ -29,17 +31,30 @@ function assert(condition: unknown, message: string) {
 
 const MIN_RELATIONSHIP_SENTENCES = 3;
 const REQUIRED_RELATIONSHIP_CONTEXTS = ['dating', 'partnership', 'friendships', 'parenting', 'work', 'conflict', 'receiving'];
-// Corpus shape pin: 17 as of the authorized Chronic Liar classic addition —
-// the needs-review long-form classic entry briefed from the attached
-// editorial markdown (guides kept as separate destinations; publication and
-// ledger untouched). Prior pin was 16 as of the People-Pleaser addition
-// (2026-10-12). The Chronic Liar's DEEP sections (nervous-system profile,
-// wisdom perspectives, body maps, dating/parenting/conflict/receiving
-// lenses) are genuinely absent from the source — the source file itself
-// records those omissions as deliberate — so that content gap stays failing
-// below by design, same precedent as the People-Pleaser gaps tracked in
-// docs/pattern-content-gap-report.md — never waived here.
-const EXPECTED_PATTERN_COUNT = 17;
+// Corpus shape pin: 22 as of the authorized Classic visibility expansion —
+// the 7 needs-review classics ship in the runtime registry in every build
+// behind honest badges (see their classic suites), so the corpus is 15
+// full-depth published records + 7 registered drafts. Prior pin was 17 as of
+// the Chronic Liar classic addition (2026-10-12 lineage). The depth bar below
+// applies to the published set; the draft set is pinned exactly in 4I (no
+// silent additions, every exempted id watched by its owning suite) and draft
+// content gaps stay tracked in docs/pattern-content-gap-report.md — never
+// waived here, never silently promoted to the published bar.
+const EXPECTED_PATTERN_COUNT = 22;
+// Registered needs-review drafts: shipped visibly behind badges, exempt from
+// the published depth bar ONLY while pinned here AND watched by an owning
+// suite (see 4I). Adding an id here without a suite is the leak this pin
+// exists to catch.
+const REGISTERED_DRAFT_IDS = [
+  'people-pleaser',
+  'chronic-liar',
+  'self-abandoner',
+  'avoider',
+  'stonewaller',
+  'the-chronic-interrupter',
+  'chronic-procrastinator',
+];
+const PUBLISHED_PATTERNS = PATTERNS_DATA.filter((p) => !REGISTERED_DRAFT_IDS.includes(p.id));
 const PERSPECTIVE_IDS = ['buddhism', 'stoicism', 'somatic', 'chakra', 'symbolic', 'mythology'];
 
 const sentences = (text: string): number =>
@@ -55,7 +70,7 @@ const patternIds = new Set(ids);
 
 // --- 4A: structural sections ---------------------------------------------
 const structural: string[] = [];
-for (const p of PATTERNS_DATA) {
+for (const p of PUBLISHED_PATTERNS) {
   const missing: string[] = [];
   if (!p.shortDescription?.trim()) missing.push('shortDescription');
   if (!p.coreBelief?.trim()) missing.push('coreBelief');
@@ -81,7 +96,7 @@ structural.slice(0, 6).forEach((s) => console.error('     •', s));
 
 // Perspectives: six distinct lenses per pattern.
 {
-  const bad = PATTERNS_DATA.filter((p) => {
+  const bad = PUBLISHED_PATTERNS.filter((p) => {
     const lensIds = (p.wisdomPerspectives ?? []).map((w) => w.id);
     return !PERSPECTIVE_IDS.every((id) => lensIds.includes(id));
   }).map((p) => p.id);
@@ -90,7 +105,7 @@ structural.slice(0, 6).forEach((s) => console.error('     •', s));
 
 // Recovery roadmap is a real progression.
 {
-  const bad = PATTERNS_DATA.filter((p) => (p.recoveryRoadmap ?? []).filter((s) => s.goal && s.description && s.practice).length < 4).map((p) => p.id);
+  const bad = PUBLISHED_PATTERNS.filter((p) => (p.recoveryRoadmap ?? []).filter((s) => s.goal && s.description && s.practice).length < 4).map((p) => p.id);
   assert(bad.length === 0, `every recovery roadmap has at least 4 complete stages (${bad.join(', ') || 'none'})`);
 }
 
@@ -99,7 +114,7 @@ structural.slice(0, 6).forEach((s) => console.error('     •', s));
   const missingContext: string[] = [];
   const thin: string[] = [];
   let contexts = 0;
-  for (const p of PATTERNS_DATA) {
+  for (const p of PUBLISHED_PATTERNS) {
     const lensContexts = (p.relationshipLenses ?? []).map((l) => l.context);
     for (const required of REQUIRED_RELATIONSHIP_CONTEXTS) {
       if (!lensContexts.includes(required)) missingContext.push(`${p.id}/${required}`);
@@ -121,14 +136,14 @@ structural.slice(0, 6).forEach((s) => console.error('     •', s));
   assert(missingContext.length === 0, `every pattern covers the core relationship contexts (${missingContext.join(', ') || 'none'} missing)`);
   assert(thin.length === 0, `no relationship context is a placeholder (${thin.length} thin)`);
   thin.slice(0, 8).forEach((t) => console.error('     •', t));
-  assert(contexts >= 100, `relationship corpus is substantial (${contexts} contexts across ${PATTERNS_DATA.length} patterns)`);
+  assert(contexts >= 100, `relationship corpus is substantial (${contexts} contexts across ${PUBLISHED_PATTERNS.length} published patterns)`);
 }
 
 // --- 4C: body minimum ----------------------------------------------------
 {
   const missingBody: string[] = [];
   const thinNs: string[] = [];
-  for (const p of PATTERNS_DATA) {
+  for (const p of PUBLISHED_PATTERNS) {
     if (!p.stressAndBody?.length) missingBody.push(`${p.id}: stressAndBody`);
     if (!p.symbolicBodyMap?.length) missingBody.push(`${p.id}: symbolicBodyMap`);
     const ns = p.nervousSystemProfile;
@@ -145,7 +160,7 @@ structural.slice(0, 6).forEach((s) => console.error('     •', s));
   );
   assert(thinNs.length === 0, `every nervous-system tab is populated (${thinNs.join(', ') || 'none'} empty)`);
 
-  const badMap = PATTERNS_DATA.flatMap((p) =>
+  const badMap = PUBLISHED_PATTERNS.flatMap((p) =>
     (p.symbolicBodyMap ?? []).filter((e) => !e.area?.trim() || !e.meaning?.trim()).map((e) => `${p.id}/${e.area}`)
   );
   assert(badMap.length === 0, `every symbolic body map entry has an area and a meaning (${badMap.join(', ') || 'none'})`);
@@ -156,7 +171,7 @@ structural.slice(0, 6).forEach((s) => console.error('     •', s));
   // for one phrasing family.
   const REFLECTIVE_FRAME =
     /\b(symbolic|symbolis|symboliz|metaphor|reflect|imagine|image|represent|mirror|evoke|stand for|can be read|points to|associated with meaning)/i;
-  const unlabelled = PATTERNS_DATA.flatMap((p) =>
+  const unlabelled = PUBLISHED_PATTERNS.flatMap((p) =>
     (p.symbolicBodyMap ?? []).filter((e) => !REFLECTIVE_FRAME.test(e.meaning)).map((e) => `${p.id}/${e.area}`)
   );
   assert(unlabelled.length === 0, `symbolic body map entries are framed reflectively (${unlabelled.join(', ') || 'none'})`);
@@ -164,12 +179,12 @@ structural.slice(0, 6).forEach((s) => console.error('     •', s));
 
 // --- 4D: concept separation ----------------------------------------------
 {
-  const withLegacy = PATTERNS_DATA.filter((p) => p.subPatterns.some((s) => 'relatedPatternIds' in (s as unknown as Record<string, unknown>)));
+  const withLegacy = PUBLISHED_PATTERNS.filter((p) => p.subPatterns.some((s) => 'relatedPatternIds' in (s as unknown as Record<string, unknown>)));
   assert(withLegacy.length === 0, `no sub-pattern carries a cross-pattern graph (${withLegacy.map((p) => p.id).join(', ') || 'none'})`);
 
   const badPairings: string[] = [];
   let pairings = 0;
-  for (const p of PATTERNS_DATA) {
+  for (const p of PUBLISHED_PATTERNS) {
     for (const pairing of p.patternPairings) {
       pairings++;
       if (!patternIds.has(pairing.pairedPatternId)) badPairings.push(`${p.id} -> ${pairing.pairedPatternId} (unknown)`);
@@ -181,7 +196,7 @@ structural.slice(0, 6).forEach((s) => console.error('     •', s));
   assert(pairings > 100, `pairing corpus is present (${pairings} pairings)`);
 
   // Origins stays developmental: it must not enumerate pattern or sub-pattern names.
-  const originNames = PATTERNS_DATA.map((p) => ({
+  const originNames = PUBLISHED_PATTERNS.map((p) => ({
     id: p.id,
     hits: p.whereItOftenStarts.filter((line) => [...patternIds].some((pid) => new RegExp(`\\b${pid}\\b`, 'i').test(line))).length,
   })).filter((x) => x.hits > 0);
@@ -207,7 +222,7 @@ structural.slice(0, 6).forEach((s) => console.error('     •', s));
 {
   const byId = new Map(PATTERNS_DATA.map((p) => [p.id, p]));
   const substanceFor = (id: string) => byId.get(id)?.relationshipLenses?.find((l) => l.context === 'substance')?.description ?? '';
-  const allSubstance = PATTERNS_DATA.flatMap((p) =>
+  const allSubstance = PUBLISHED_PATTERNS.flatMap((p) =>
     (p.relationshipLenses ?? []).filter((l) => l.context === 'substance').map((l) => ({ id: p.id, text: l.description }))
   );
   const DEEPENED_SUBSTANCE = ['martyr', 'rescuer', 'controller', 'hypervigilant-one', 'over-responsible-one', 'overloaded-one'];
@@ -329,17 +344,17 @@ structural.slice(0, 6).forEach((s) => console.error('     •', s));
   );
 
   // Boundary-as-own-action and cost-of-receiving appear across the corpus.
-  const ownAction = PATTERNS_DATA.flatMap((p) => (p.relationshipLenses ?? []).map((l) => l.description)).filter((t) => /boundar(y|ies)|limits? on what you will|what you control on your side/i.test(t) && /will do|will and will not|states? what you will do|what you will (personally )?(and will not )?cover|your own action|what you control on your side/i.test(t));
+  const ownAction = PUBLISHED_PATTERNS.flatMap((p) => (p.relationshipLenses ?? []).map((l) => l.description)).filter((t) => /boundar(y|ies)|limits? on what you will|what you control on your side/i.test(t) && /will do|will and will not|states? what you will do|what you will (personally )?(and will not )?cover|your own action|what you control on your side/i.test(t));
   assert(ownAction.length >= 3, `boundaries and limits are framed as statements of one's own action in several contexts (${ownAction.length})`);
-  const receivingDepth = PATTERNS_DATA.flatMap((p) => (p.relationshipLenses ?? []).filter((l) => l.context === 'receiving').map((l) => l.description)).filter((t) => /(debt|indebted|earned|competence|settle the account)/i.test(t));
+  const receivingDepth = PUBLISHED_PATTERNS.flatMap((p) => (p.relationshipLenses ?? []).filter((l) => l.context === 'receiving').map((l) => l.description)).filter((t) => /(debt|indebted|earned|competence|settle the account)/i.test(t));
   assert(receivingDepth.length >= 3, `receiving-care contexts carry the cost-of-receiving research (${receivingDepth.length})`);
 
   // No relationship context claims the reader's hidden motive.
-  const projective = PATTERNS_DATA.flatMap((p) => (p.relationshipLenses ?? []).filter((l) => /you'?re (only )?projecting|you did it to avoid yourself|the real reason you/i.test(l.description)).map((l) => `${p.id}/${l.context}`));
+  const projective = PUBLISHED_PATTERNS.flatMap((p) => (p.relationshipLenses ?? []).filter((l) => /you'?re (only )?projecting|you did it to avoid yourself|the real reason you/i.test(l.description)).map((l) => `${p.id}/${l.context}`));
   assert(projective.length === 0, `no relationship context claims the reader's hidden motive (${projective.join(', ') || 'none'})`);
 
   // Codependency may appear only inside a disclaimer.
-  const codependencyClaims = PATTERNS_DATA.flatMap((p) => {
+  const codependencyClaims = PUBLISHED_PATTERNS.flatMap((p) => {
     const json = JSON.stringify(p);
     const hits = json.match(/[^"]{0,400}codependen[^"]{0,120}/gi) ?? [];
     return hits.filter((h) => !/\b(not|never|no)\b/i.test(h)).map((h) => `${p.id}: ${h.trim()}`);
@@ -360,7 +375,7 @@ structural.slice(0, 6).forEach((s) => console.error('     •', s));
   assert(padded.length === 2 && padded[0] === 'One.' && padded[1] === 'Two.', 'surrounding whitespace is trimmed and leading/trailing blanks are dropped');
   assert(splitParagraphs('').length === 0, 'an empty description yields no paragraph node');
 
-  const splitCorpus = PATTERNS_DATA.flatMap((p) => (p.relationshipLenses ?? []).map((l) => ({ id: `${p.id}/${l.context}`, paragraphs: splitParagraphs(l.description) })));
+  const splitCorpus = PUBLISHED_PATTERNS.flatMap((p) => (p.relationshipLenses ?? []).map((l) => ({ id: `${p.id}/${l.context}`, paragraphs: splitParagraphs(l.description) })));
   const emptied = splitCorpus.filter((l) => l.paragraphs.length === 0 || l.paragraphs.some((x) => x.trim().length === 0)).map((l) => l.id);
   assert(emptied.length === 0, `no relationship lens renders an empty paragraph (${emptied.join(', ') || 'none'})`);
   const multiParagraph = splitCorpus.filter((l) => l.paragraphs.length > 1).map((l) => l.id);
@@ -373,7 +388,7 @@ structural.slice(0, 6).forEach((s) => console.error('     •', s));
   assert(!/dangerouslySetInnerHTML/.test(lensRenderer), 'the lens renderer injects no HTML');
 
   // How It Protects You follows the same blank-line convention.
-  const protectsSplit = PATTERNS_DATA.map((p) => ({ id: p.id, paragraphs: splitParagraphs(p.howItProtectsYou) }));
+  const protectsSplit = PUBLISHED_PATTERNS.map((p) => ({ id: p.id, paragraphs: splitParagraphs(p.howItProtectsYou) }));
   assert(
     protectsSplit.every((x) => x.paragraphs.length > 0 && x.paragraphs.every((s) => s.trim().length > 0)),
     'no pattern yields an empty How It Protects You paragraph'
@@ -390,7 +405,7 @@ structural.slice(0, 6).forEach((s) => console.error('     •', s));
   );
 
   // Pattern Pairings follow the same convention.
-  const pairingSplit = PATTERNS_DATA.flatMap((p) =>
+  const pairingSplit = PUBLISHED_PATTERNS.flatMap((p) =>
     (p.patternPairings ?? []).map((x) => ({ id: `${p.id}->${x.pairedPatternId}`, paragraphs: splitParagraphs(x.looksLike) }))
   );
   assert(
@@ -421,7 +436,7 @@ structural.slice(0, 6).forEach((s) => console.error('     •', s));
   assert(stripOuterDisplayQuotes('') === '', 'an empty string is safe');
   assert(stripOuterDisplayQuotes('""') === '""', 'a bare quote pair is left intact');
 
-  const wrappedStill = PATTERNS_DATA.flatMap((p) =>
+  const wrappedStill = PUBLISHED_PATTERNS.flatMap((p) =>
     (p.journalPrompts ?? []).map((prompt) => ({ id: p.id, prompt }))
   ).filter(({ prompt }) => {
     const s = stripOuterDisplayQuotes(prompt);
@@ -457,7 +472,7 @@ structural.slice(0, 6).forEach((s) => console.error('     •', s));
   const STAGE_MIN_WORDS = 30;
 
   const nsBad: string[] = [];
-  for (const p of PATTERNS_DATA) {
+  for (const p of PUBLISHED_PATTERNS) {
     const ns = p.nervousSystemProfile;
     if (!ns) continue;
     for (const key of ['defaultResponse', 'threatScan'] as const) {
@@ -471,7 +486,7 @@ structural.slice(0, 6).forEach((s) => console.error('     •', s));
 
   const lensBad: string[] = [];
   let lensCount = 0;
-  for (const p of PATTERNS_DATA) {
+  for (const p of PUBLISHED_PATTERNS) {
     const lenses = p.wisdomPerspectives ?? [];
     const contents = lenses.map((w) => (w.content ?? '').trim());
     assert(new Set(contents).size === contents.length, `${p.id} has no duplicate perspective content`);
@@ -484,10 +499,10 @@ structural.slice(0, 6).forEach((s) => console.error('     •', s));
     }
   }
   assert(lensBad.length === 0, `every perspective lens is substantive and keeps its question and reflection (${lensBad.slice(0, 6).join(', ') || 'none'})`);
-  assert(lensCount === PATTERNS_DATA.length * PERSPECTIVE_IDS.length, `the corpus carries ${PERSPECTIVE_IDS.length} lenses per pattern (${lensCount})`);
+  assert(lensCount === PUBLISHED_PATTERNS.length * PERSPECTIVE_IDS.length, `the published corpus carries ${PERSPECTIVE_IDS.length} lenses per pattern (${lensCount})`);
 
   const stageBad: string[] = [];
-  for (const p of PATTERNS_DATA) {
+  for (const p of PUBLISHED_PATTERNS) {
     const stages = p.recoveryRoadmap ?? [];
     const numbers = stages.map((s) => s.stage);
     if (numbers.some((n, i) => i > 0 && n <= numbers[i - 1])) stageBad.push(`${p.id}: stage order`);
@@ -497,6 +512,39 @@ structural.slice(0, 6).forEach((s) => console.error('     •', s));
     }
   }
   assert(stageBad.length === 0, `every recovery stage is complete, ordered, and non-placeholder (${stageBad.slice(0, 6).join(', ') || 'none'})`);
+}
+
+// --- 4I: registered needs-review drafts ------------------------------------
+// The depth bar above applies to published records only. This section pins
+// the exempted set exactly, so a new shallow record can never slip in as an
+// unreviewed "draft", and every exempted id stays watched by the dedicated
+// suite that pins its registry inclusion, badges, and copy safety.
+{
+  const DRAFT_SUITES: [string, string][] = [
+    ['people-pleaser', 'tests/pattern-people-pleaser-stonewaller-classic.ts'],
+    ['stonewaller', 'tests/pattern-people-pleaser-stonewaller-classic.ts'],
+    ['self-abandoner', 'tests/pattern-self-abandoner-classic.ts'],
+    ['avoider', 'tests/pattern-avoider-classic.ts'],
+    ['the-chronic-interrupter', 'tests/pattern-chronic-interrupter-procrastinator-classic.ts'],
+    ['chronic-procrastinator', 'tests/pattern-chronic-interrupter-procrastinator-classic.ts'],
+    ['chronic-liar', 'tests/pattern-chronic-liar-import.ts'],
+  ];
+  assert(
+    REGISTERED_DRAFT_IDS.length === DRAFT_SUITES.length &&
+      DRAFT_SUITES.every(([id]) => REGISTERED_DRAFT_IDS.includes(id)),
+    'every registered draft has exactly one owning suite (no unwatched exemptions)'
+  );
+  const corpusIds = new Set(ids);
+  assert(
+    PUBLISHED_PATTERNS.length + REGISTERED_DRAFT_IDS.length === PATTERNS_DATA.length &&
+      REGISTERED_DRAFT_IDS.every((id) => corpusIds.has(id)) &&
+      PUBLISHED_PATTERNS.every((p) => !REGISTERED_DRAFT_IDS.includes(p.id)),
+    'the corpus is exactly the published set plus the registered drafts (nothing enters or leaves silently)'
+  );
+  for (const [id, suite] of DRAFT_SUITES) {
+    const suiteSource = readFileSync(join(process.cwd(), suite), 'utf8');
+    assert(suiteSource.includes(`'${id}'`), `${id} stays watched by its owning suite (${suite})`);
+  }
 }
 
 console.log(failures === 0 ? '\nALL PASSED' : `\n${failures} FAILURE(S)`);

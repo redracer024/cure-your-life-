@@ -10,9 +10,11 @@
 // chapter count, a voice, or a structure, so nothing here maps them by index.
 // See ./crossBookMap for the subject mapping and its status.
 //
-// Both books are draft/not-published records and are reached ONLY through the
-// DEV-guarded draft registry, exactly like every other preview surface. In a
-// production build the registry returns [] and this loader reports `empty`.
+// Both books are draft/not-published records, reached through the draft
+// registry the same way every other manuscript is: readable in development AND
+// production. The registry returns the prose in every build, so this loader
+// works everywhere; `empty` now means the manuscripts are genuinely not
+// registered, and `error` means the source chunk failed to parse.
 
 import type { ContentSections } from '../lib/patterns/canonicalPattern';
 import { buildGuideChapters, sectionBlocks, type GuideChapterGroup } from '../lib/patterns/guideChapters';
@@ -160,15 +162,6 @@ let promise: Promise<TwoBookState> | null = null;
 export function preloadTwoBooks(): Promise<TwoBookState> {
   if (!promise) {
     promise = (async (): Promise<TwoBookState> => {
-      // Production never loads the draft registry: the positive DEV guard lets
-      // the production build eliminate the dynamic import (and its chunk)
-      // entirely, while development keeps the lab behavior verbatim.
-      if (!import.meta.env.DEV) {
-        return {
-          status: 'empty',
-          reason: 'Published handbooks read through the Library; drafts are development-only.',
-        };
-      }
       try {
         const { loadDraftHandbookRecords } = await import('../lib/patterns/draftRegistry');
         const { records, error } = await loadDraftHandbookRecords();
@@ -178,8 +171,7 @@ export function preloadTwoBooks(): Promise<TwoBookState> {
         if (!satireRecord || !recoveryRecord) {
           return {
             status: 'empty',
-            reason:
-              'This build cannot see both manuscripts. They are unpublished drafts, reachable only through the development draft registry — a production build shows no handbook at all.',
+            reason: 'The two manuscripts are not registered in this build.',
           };
         }
         if (satireRecord.guide.published || recoveryRecord.guide.published) {
@@ -204,24 +196,13 @@ export function preloadTwoBooks(): Promise<TwoBookState> {
  * same pagination, no second implementation.
  */
 export async function preloadSingleBook(contentType: 'brutal-guide' | 'recovery-guide', guideId: string): Promise<SingleBookState> {
-  // Same production elimination as preloadTwoBooks: drafts are DEV-only.
-  if (!import.meta.env.DEV) {
-    return {
-      status: 'empty',
-      reason: 'Published handbooks read through the Library; drafts are development-only.',
-    };
-  }
   try {
     const { loadDraftHandbookRecords } = await import('../lib/patterns/draftRegistry');
     const { records, error } = await loadDraftHandbookRecords();
     if (error) return { status: 'error', message: error };
     const record = records.find((entry) => entry.contentType === contentType && entry.guide.id === guideId);
     if (!record) {
-      return {
-        status: 'empty',
-        reason:
-          'This manuscript is an unpublished draft, reachable only through the development draft registry — a production build shows no handbook at all.',
-      };
+      return { status: 'empty', reason: 'This manuscript is not registered in this build.' };
     }
     if (record.guide.published) {
       return { status: 'empty', reason: 'A manuscript reports itself as published, which this reader does not expect; it was not opened.' };

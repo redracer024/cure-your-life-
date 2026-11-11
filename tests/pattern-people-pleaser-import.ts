@@ -390,7 +390,10 @@ console.log('13. production exclusion of the unpublished pair');
   const searchIndex = buildPatternDynamicsSearchIndex();
   assert('13.1 brutal guide absent from unified search', !searchIndex.some((result) => result.id.includes('sure-whatever-you-want') || result.title.includes('Sure, Whatever You Want')));
   assert('13.2 recovery guide absent from unified search', !searchIndex.some((result) => result.id.includes('waffles-guide') || result.title.includes('Damn Preference')));
-  assert('13.3 People-Pleaser pattern absent from unified search while unpublished', !searchIndex.some((result) => result.id === 'pattern-dynamics:people-pleaser'));
+  // Complete-structure visibility: the unpublished canonical record IS
+  // reachable from search; publication stays a separate badged status on the
+  // destination page (never a silent absence, never a false approval).
+  assert('13.3 People-Pleaser pattern reachable from unified search while unpublished', searchIndex.some((result) => result.id === 'pattern-dynamics:people-pleaser'));
   assert('13.4 absent from published brutal browse', !listPublishedBrutalGuides().some((guide) => guide.id === 'brutal-people-pleaser-waffles'));
   assert('13.5 absent from published recovery browse', !listPublishedRecoveryGuides().some((guide) => guide.id === 'recovery-people-pleaser-waffles'));
   assert('13.6 People-Pleaser absent from published library browse', !listPublishedPatterns().some((pattern) => pattern.id === 'people-pleaser'));

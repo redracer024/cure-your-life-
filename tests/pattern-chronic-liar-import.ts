@@ -526,8 +526,11 @@ console.log('17. production exclusion of the unpublished pair');
   const searchIndex = buildPatternDynamicsSearchIndex();
   assert('17.1 brutal guide absent from unified search', !searchIndex.some((result) => result.id.includes('the-version-you-told-last-time') || result.title.includes('The Version You Told Last Time')));
   assert('17.2 recovery guide absent from unified search', !searchIndex.some((result) => result.id.includes('echos-guide-to-having-only-one-version') || result.title.includes("Echo's Guide to Having Only One Version")));
-  assert('17.3 Chronic Liar pattern absent from unified search while unpublished', !searchIndex.some((result) => result.id === 'pattern-dynamics:chronic-liar'));
-  assert('17.4 search by liar terms cannot surface it', !searchIndex.some((result) => result.title.toLowerCase().includes('liar') || result.id.includes('chronic-liar')));
+  // Complete-structure visibility: the unpublished canonical record IS
+  // reachable from search; publication stays a separate badged status on the
+  // destination page (never a silent absence, never a false approval).
+  assert('17.3 Chronic Liar pattern reachable from unified search while unpublished', searchIndex.some((result) => result.id === 'pattern-dynamics:chronic-liar'));
+  assert('17.4 search by liar terms surfaces it with honest status', searchIndex.some((result) => result.title.toLowerCase().includes('liar')) && getPatternById('chronic-liar')?.published === false);
   assert('17.5 absent from published brutal browse', !listPublishedBrutalGuides().some((guide) => guide.id === 'brutal-chronic-liar-echo'));
   assert('17.6 absent from published recovery browse', !listPublishedRecoveryGuides().some((guide) => guide.id === 'recovery-chronic-liar-echo'));
   assert('17.7 Chronic Liar absent from published library browse', !listPublishedPatterns().some((pattern) => pattern.id === 'chronic-liar'));
@@ -548,15 +551,15 @@ console.log('17. production exclusion of the unpublished pair');
 // ---------------------------------------------------------------------------
 console.log('18. structural bundle exclusion + no auto-save wiring');
 {
-  // Bundle exclusion is enforced by the DEV-guarded dynamic import documented
-  // in draftRegistry/draftSources; assert the mechanism structurally so a
-  // future static import fails this test before it ships prose into dist.
+  // The manuscript is readable in every build (dynamic lazy chunk, no DEV
+  // gate); assert the mechanism structurally so a future static import fails
+  // this test before it inflates the entry bundle.
   const registrySource = readFileSync('src/lib/patterns/draftRegistry.ts', 'utf8');
   const sourcesModuleSource = readFileSync('src/lib/patterns/draftSources.ts', 'utf8');
   const hookSource = readFileSync('src/hooks/useEditorialDrafts.ts', 'utf8');
   assert('18.1 draftSources registers both new handbooks', sourcesModuleSource.includes("content-import/pattern-handbooks/the-version-you-told-last-time.md?raw") && sourcesModuleSource.includes('content-import/pattern-handbooks/echos-guide-to-having-only-one-version.md?raw'));
   assert('18.2 draftSources is documented as never-statically-imported', sourcesModuleSource.includes('must never be imported STATICALLY'));
-  assert('18.3 draftRegistry keeps the POSITIVE DEV guard (tree-shake contract)', registrySource.includes('if (import.meta.env.DEV) {'));
+  assert('18.3 draftRegistry loads drafts in every build (no DEV gate)', !registrySource.includes('import.meta.env.DEV'));
   assert('18.4 draftSources is reached ONLY through a dynamic import', registrySource.includes("await import('./draftSources')") && !registrySource.includes("from './draftSources'"));
   assert('18.5 editorial modules never touch saved-patterns storage', !registrySource.includes('localStorage') && !registrySource.includes('SAVED_PATTERNS') && !hookSource.includes('localStorage') && !hookSource.includes('SAVED_PATTERNS'));
 }

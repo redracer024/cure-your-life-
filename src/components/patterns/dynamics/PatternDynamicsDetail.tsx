@@ -30,6 +30,7 @@ import { resolveSourceAnimalForPattern } from '../../../lib/patterns/seed/source
 import { evaluatePatternCompleteness } from '../../../lib/patterns/contentCompleteness';
 import { getRelationsForPattern } from '../../../lib/patterns/relationshipGraph';
 import { getDraftBrutalGuideForPattern, getDraftRecoveryGuideForPattern } from '../../../lib/patterns/draftRegistry';
+import { useDraftHandbookRecords } from '../../../hooks/useDraftHandbookRecords';
 import { EDITORIAL_STAGE_LABELS, resolveGuideDisplayStatus, REVIEW_PENDING_STAGES } from '../../../lib/patterns/editorialPromotion';
 import { isPatternSaved, savePattern, unsavePattern } from '../../../lib/patterns/savedPatternStorage';
 import { ACCOUNTABILITY_LINE, PATTERN_FAMILIES } from '../../../lib/patterns/taxonomy';
@@ -131,7 +132,11 @@ export function PatternDynamicsDetail({ slug, onBack, onOpenPattern, onOpenBruta
     return () => registerCurrentDoor(null);
   }, [pattern]);
 
-  if (!pattern || (!pattern.published && !preview && !devUnlocked)) {
+  // Complete-structure visibility: every canonical pattern opens its page in
+  // every build. Unpublished records render the same page behind an honest
+  // Not-published / Draft banner (below) — the gate below only catches
+  // unknown slugs, never an unpublished record.
+  if (!pattern) {
     return (
       <main className="mx-auto w-full max-w-3xl space-y-4 p-4 sm:p-6 md:p-10">
         <AppBackButton onBack={onBack} ariaLabel="Back to previous view" />
@@ -139,21 +144,20 @@ export function PatternDynamicsDetail({ slug, onBack, onOpenPattern, onOpenBruta
     );
   }
 
+  // Drafts are readable in every build, so the shared parse must settle before
+  // the lookups below run. `draftLoad.version` is the memo dependency that
+  // re-resolves once the manuscripts are available.
+  const draftLoad = useDraftHandbookRecords();
   const runtimeRecovery = getRecoveryGuideForPattern(pattern);
   // The imported handbook pairs are the content this page exists to open, so a
-  // pattern whose pair is still unpublished in the runtime catalog resolves it
-  // from the draft registry instead of saying "still being written". The
-  // registry is populated ONLY by the DEV-guarded loader (see draftRegistry),
-  // so a production build resolves exactly what it did before: published
-  // guides, or an honest empty state. `preview` keeps its meaning — an explicit
-  // editorial-preview entry renders the same records with ledger badges.
-  const allowDraftGuides = import.meta.env.DEV || preview;
-  const draftRecovery = allowDraftGuides ? getDraftRecoveryGuideForPattern(pattern.id) : null;
-  const draftSatire = allowDraftGuides ? getDraftBrutalGuideForPattern(pattern.id) : null;
-  // In DEV, an exact-pattern manuscript in review takes precedence over a
-  // SHARED seed demo (a fixture published under several pattern ids that is
-  // not primarily this pattern's). Production resolution is untouched: the
-  // draft lookups return null there by construction.
+  // pattern whose pair is not published yet resolves it from the draft
+  // registry — with its real editorial stage stated beside it. Approval stays
+  // a separate status; opening a draft never publishes it.
+  const draftRecovery = getDraftRecoveryGuideForPattern(pattern.id);
+  const draftSatire = getDraftBrutalGuideForPattern(pattern.id);
+  // An exact-pattern manuscript in review takes precedence over a SHARED seed
+  // demo (a fixture published under several pattern ids that is not primarily
+  // this pattern's).
   const isSharedFixture = (guide: { patternIds: string[] } | null) =>
     Boolean(guide && guide.patternIds.length > 1 && guide.patternIds[0] !== pattern.id);
   const runtimeSatire = getBrutalGuideForPattern(pattern);
@@ -194,16 +198,15 @@ export function PatternDynamicsDetail({ slug, onBack, onOpenPattern, onOpenBruta
   const hasLegacyEntry = legacyEntry !== null;
   const classicLabel = hasLegacyEntry ? 'Open classic pattern entry' : null;
   // The authored voice layers belong to this pattern's classic record; they
-  // render inside their tabs rather than sending the reader elsewhere. A tab
-  // renders only when its copy exists — no empty voice placeholders. Pilot
-  // drafts (needs-review review files mirrored in voiceDrafts) layer in ONLY
-  // in development via the existing DEV-only mechanism; production sees
-  // exactly what it did before.
-  const devVoice = import.meta.env.DEV ? getDevVoiceDraft(pattern.id) : null;
+  // render inside their tabs, with honest empty states where copy is missing
+  // (see the tab components). Pilot drafts (needs-review review files
+  // mirrored in voiceDrafts) layer in every build behind their Draft
+  // review badge — showing them never marks them approved.
+  const devVoice = getDevVoiceDraft(pattern.id);
   const voiceDraftNote = devVoice ? 'Draft voice — needs editorial review. Preview copy only, not the published entry.' : null;
   // Classic copy wins when it is substantive; a registered-but-empty profile
-  // (all DEV preview classics) falls through to the draft voice. `??` alone
-  // is not enough — an empty profile object is not nullish.
+  // falls through to the draft voice. `??` alone is not enough — an empty
+  // profile object is not nullish.
   const classicWitty = legacyEntry?.wittyProfile ?? null;
   const hasClassicWitty = Boolean(classicWitty && (classicWitty.mainMetaphor || classicWitty.narrativeAnalogy || (classicWitty.paragraphs?.length ?? 0) > 0));
   const wittyProfile = hasClassicWitty ? classicWitty : (devVoice?.witty ?? null);
@@ -215,11 +218,10 @@ export function PatternDynamicsDetail({ slug, onBack, onOpenPattern, onOpenBruta
   const hasBrutalCopy = brutalParagraphs.length > 0;
   const openClassic = () => onNavigate('patterns');
 
-  // Voice/content tabs render only when the pattern can fill them; utility
-  // tabs (Practice, Related, Watch & listen) and Understand always render.
-  // Recovery stays available while it carries the practices handoff even
-  // without a guide. Anything requested but unavailable falls back to
-  // Understand — never a dead tab.
+  // Complete-structure visibility: every planned tab renders in every build;
+  // a tab the pattern cannot fill yet shows its honest empty state (see the
+  // tab components) instead of vanishing. Anything requested but unknown
+  // falls back to Understand — never a dead tab.
   // Unified pilot (Chronic Procrastinator only): Witty + Brutal live inside
   // Understand -> Tone Profiles, so the top level never lists them. The pilot
   // only engages where the Classic record is registered (DEV preview); every
@@ -261,18 +263,12 @@ export function PatternDynamicsDetail({ slug, onBack, onOpenPattern, onOpenBruta
   const availableTabs: PatternDetailTab[] = useMemo(() => {
     const tabs: PatternDetailTab[] = ['understand'];
     if (isPilot) {
-      if (satire) tabs.push('satire');
-      if (recovery || resolvePracticeLinks(pattern.relatedPracticeIds).length > 0) tabs.push('recovery');
-      tabs.push('practice', 'related', 'media');
+      tabs.push('satire', 'recovery', 'practice', 'related', 'media');
       return tabs;
     }
-    if (hasWittyCopy) tabs.push('witty');
-    if (hasBrutalCopy) tabs.push('brutal');
-    if (satire) tabs.push('satire');
-    if (recovery || resolvePracticeLinks(pattern.relatedPracticeIds).length > 0) tabs.push('recovery');
-    tabs.push('practice', 'related', 'media');
+    tabs.push('witty', 'brutal', 'satire', 'recovery', 'practice', 'related', 'media');
     return tabs;
-  }, [isPilot, hasWittyCopy, hasBrutalCopy, satire, recovery, pattern.relatedPracticeIds]);
+  }, [isPilot]);
   const pilotPrimaryTabs: PatternDetailTab[] = availableTabs.filter((id) => id === 'understand' || id === 'satire' || id === 'recovery');
   const pilotSecondaryTabs: PatternDetailTab[] = availableTabs.filter((id) => id === 'practice' || id === 'related' || id === 'media');
   const pilotIntro: PilotRecoveryIntro | null = isPilot && legacyEntry
@@ -398,14 +394,11 @@ export function PatternDynamicsDetail({ slug, onBack, onOpenPattern, onOpenBruta
               </span>
             )}
           </p>
-          {resolveGuideDisplayStatus({ published: pattern.published, contentStatus: pattern.status }).reviewPending && pattern.editorialReviewRequired && (
-            <p className="rounded-xl border border-amber-300/25 bg-amber-300/[0.04] p-3 text-xs text-amber-200">Draft — editorial review pending. This seed record exists to prove the architecture; the long editorial handbooks are imported later.</p>
-          )}
-          {preview && (
-            <p className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-200">
+          {!pattern.published && (
+            <p data-pattern-status="shared" className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-200">
               <span className="rounded-full border border-amber-300/40 bg-amber-300/10 px-2.5 py-1">{EDITORIAL_STAGE_LABELS[pattern.status] ?? pattern.status}</span>
               {pattern.editorialReviewRequired && REVIEW_PENDING_STAGES.has(pattern.status) && <span className="rounded-full border border-amber-300/40 px-2.5 py-1">Editorial review required</span>}
-              {!pattern.published && <span className="rounded-full border border-amber-300/40 px-2.5 py-1">Not published</span>}
+              <span className="rounded-full border border-amber-300/40 px-2.5 py-1">Not published</span>
             </p>
           )}
         </header>
@@ -439,14 +432,11 @@ export function PatternDynamicsDetail({ slug, onBack, onOpenPattern, onOpenBruta
           )}
           <h1 className="text-3xl font-black uppercase text-white sm:text-4xl">{pattern.title}</h1>
           {pattern.description && <p className="max-w-2xl text-sm leading-relaxed text-slate-300">{pattern.description}</p>}
-          {resolveGuideDisplayStatus({ published: pattern.published, contentStatus: pattern.status }).reviewPending && pattern.editorialReviewRequired && (
-            <p className="rounded-xl border border-amber-300/25 bg-amber-300/[0.04] p-3 text-xs text-amber-200">Draft — editorial review pending. This seed record exists to prove the architecture; the long editorial handbooks are imported later.</p>
-          )}
-          {preview && (
-            <p className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-200">
+          {!pattern.published && (
+            <p data-pattern-status="detail" className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-200">
               <span className="rounded-full border border-amber-300/40 bg-amber-300/10 px-2.5 py-1">{EDITORIAL_STAGE_LABELS[pattern.status] ?? pattern.status}</span>
               {pattern.editorialReviewRequired && REVIEW_PENDING_STAGES.has(pattern.status) && <span className="rounded-full border border-amber-300/40 px-2.5 py-1">Editorial review required</span>}
-              {!pattern.published && <span className="rounded-full border border-amber-300/40 px-2.5 py-1">Not published</span>}
+              <span className="rounded-full border border-amber-300/40 px-2.5 py-1">Not published</span>
             </p>
           )}
           {sourceAnimal && (
@@ -459,7 +449,7 @@ export function PatternDynamicsDetail({ slug, onBack, onOpenPattern, onOpenBruta
 
       {isPilot && !isSharedPage && <PatternCartoon patternId={pattern.id} />}
 
-      {(preview || import.meta.env.DEV) && !pattern.published && (
+      {!pattern.published && (
         <PatternDraftStatusBanner pattern={pattern} completeness={completeness} />
       )}
 

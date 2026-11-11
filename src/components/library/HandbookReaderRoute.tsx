@@ -41,14 +41,16 @@ function configForEntry(
     { href: '/library', label: 'Handbook Library', onOpen: () => nav.onNavigateBar('library') },
     { href: '/library/media', label: 'Media Center', onOpen: () => nav.onNavigateBar('media') },
   ];
-  // Development-only showcase for the approved second edition: the branch
-  // folds away in production so the unpublished guide id never ships.
-  if (import.meta.env.DEV && entry.guideId === MARTYR_SATIRE_CONFIG.guideId) {
+  // The approved second edition keeps its own presentation (plates, chapter
+  // films) wherever it is read; readability is not approval, so the entry's
+  // real stage label rides along.
+  if (entry.guideId === MARTYR_SATIRE_CONFIG.guideId) {
     return {
       ...MARTYR_SATIRE_CONFIG,
       backHref: '/library',
       onBack: nav.onBack,
       draft: !entry.published,
+      stageLabel: entry.stageLabel,
       links,
       companion: companion
         ? { href: `/library/book/${encodeURIComponent(companion.guideId)}`, label: `Companion: ${companion.title}`, onOpen: () => nav.onOpenBook(companion.guideId) }
@@ -68,18 +70,19 @@ function configForEntry(
     backHref: '/library',
     onBack: nav.onBack,
     draft: !entry.published,
+    stageLabel: entry.stageLabel,
     imprint:
       tone === 'recovery'
         ? demo
           ? 'Recovery handbook · demo fixture'
           : entry.published
             ? 'Recovery handbook · direct guidance'
-            : 'Recovery handbook · direct guidance · draft'
+            : `Recovery handbook · direct guidance · ${entry.stageLabel.toLowerCase()}`
         : demo
           ? 'Facing-page edition · satire · demo fixture'
           : entry.published
             ? 'Facing-page edition · satire'
-            : 'Facing-page edition · satire · draft',
+            : `Facing-page edition · satire · ${entry.stageLabel.toLowerCase()}`,
     footerNote:
       demo
         ? `Demo fixture: a short sample of ${entry.title}, set into pages. The full handbook manuscript exists and is working through editorial review — this sample is not the complete guide.`

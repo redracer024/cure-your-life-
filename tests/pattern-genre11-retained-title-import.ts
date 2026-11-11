@@ -775,30 +775,35 @@ console.log('\n--- Draft source registration ---\n');
     assert(draftSources.includes(spec.satirical.file), `${spec.satirical.file}: registered in draftSources.ts`);
     assert(draftSources.includes(spec.recovery.file), `${spec.recovery.file}: registered in draftSources.ts`);
   }
-  assert(draftSources.includes('if (!import.meta.env.DEV)'), 'draftSources stays behind the positive DEV guard');
+  assert(!draftSources.includes('import.meta.env.DEV'), 'draftSources has no DEV gate — the prose is readable in every build');
 }
 
 // ---------------------------------------------------------------------------
-// Search exclusion + publication exclusion (§38)
+// Search DISCOVERY + publication separation
 // ---------------------------------------------------------------------------
+//
+// SUPERSEDES the old "search must not index unpublished titles" rule. The
+// requested behavior is that a reader can find these records through the
+// normal interface in every build. What search must still never carry is
+// private or unauthored material: mascot names are not search terms, editorial
+// package filenames / hashes / review notes are never indexed, and publication
+// accessors stay published-only (approval and readability are separate).
 
-console.log('\n--- Search + publication exclusion ---\n');
+console.log('\n--- Search discovery + publication separation ---\n');
 {
-  const guideTitles = SPECS.flatMap((spec) => [spec.satirical.title, spec.recovery.title]);
   const guideIds = SPECS.flatMap((spec) => [spec.satirical.id, spec.recovery.id]);
-  const slugs = SPECS.flatMap((spec) => [spec.satirical.slug, spec.recovery.slug]);
   const canonicalTitles = SPECS.map((spec) => spec.retainedTitle);
-  const precisionTerms = SPECS.flatMap((spec) => spec.internalPrecisionTerms);
   const mascots = ['Meerkat', 'Cuckoo', 'Tessa the Tick', 'Wasper'];
   const index = JSON.stringify(buildPatternDynamicsSearchIndex());
-  let hits = 0;
-  for (const probe of [...guideTitles, ...guideIds, ...slugs, ...canonicalTitles, ...precisionTerms, ...mascots]) {
-    if (index.includes(probe)) {
-      hits += 1;
-      console.error(`  SEARCH LEAK — index contains "${probe}"`);
-    }
+  const missing = canonicalTitles.filter((title) => !index.includes(title));
+  assert(missing.length === 0, `every retained canonical title is discoverable through search (${canonicalTitles.length} titles; missing: ${missing.join(', ') || 'none'})`);
+  const indexedIds = guideIds.filter((id) => index.includes(id));
+  assert(indexedIds.length === 0, `guide ids are not exposed as search text — the pattern record is the entry point (${indexedIds.join(', ') || 'none'})`);
+  const mascotHits = mascots.filter((mascot) => index.includes(mascot));
+  assert(mascotHits.length === 0, `mascot names are never invented into search terms (${mascotHits.join(', ') || 'none'})`);
+  for (const privateProbe of ['editorial-status.json', 'sha256', 'reviewedBy', 'Editorial_Package', 'bodyHash']) {
+    assert(!index.includes(privateProbe), `search carries no editorial-private marker (${privateProbe})`);
   }
-  assert(hits === 0, `search index excludes all unpublished batch titles/ids/slugs/canonicals/precision terms/mascots (${guideTitles.length + guideIds.length + slugs.length + canonicalTitles.length + precisionTerms.length + mascots.length} probes, ${hits} hits)`);
   const published = filterPublishedPatterns({});
   assert(published.length === 11, `published pattern accessors still return exactly 11 (${published.length})`);
   assert(!published.some((p) => ROSTER_IDS.includes(p.id)), 'published pattern accessors exclude all four new drafts');

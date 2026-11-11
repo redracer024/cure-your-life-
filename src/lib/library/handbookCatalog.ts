@@ -2,15 +2,15 @@
 //
 // Two sources, one list, no duplication:
 //
-//   - the published runtime catalog (`lib/patterns/catalog`) — always visible;
-//   - the DEV draft registry (`lib/patterns/draftRegistry`) — development
-//     only; production builds resolve exactly what they did before (published
-//     guides or nothing).
+//   - the published runtime catalog (`lib/patterns/catalog`) — published;
+//   - the draft registry (`lib/patterns/draftRegistry`) — readable in every
+//     build, unpublished, and labelled with its real editorial stage.
 //
 // Every entry becomes a paged `Book` through the same `toBook` pagination the
 // readers use, so the library, the reader, and the Media Center never give
-// one manuscript two paginations. Publication and editorial gates are
-// enforced here, not in the UI: drafts never enter this list in production.
+// one manuscript two paginations. Approval is a STATUS on an entry, not a
+// visibility gate: `published` stays false for drafts, and the stage label
+// says Draft / Needs review / Approved.
 
 import { toBook, type Book, type BookKind } from '../../compare/twoBooks';
 import {
@@ -67,12 +67,11 @@ function stageLabelFor(entry: { published: boolean; stage: Book['stage'] }): str
 }
 
 /**
- * All handbooks: published first, then the given DEV draft records.
- * Synchronous and production-safe: it never touches the draft registry
- * itself (no static import — that keeps the registry out of lazy chunks and
- * the production graph identical to before). Draft records arrive through
- * `loadHandbookCatalog`, which dynamic-imports the registry inside an
- * explicit DEV branch the production build eliminates.
+ * All handbooks: published first, then the given draft records.
+ * Synchronous and side-effect free: it never loads the registry itself.
+ * Draft records arrive through `loadHandbookCatalog`, which dynamic-imports
+ * the registry so the manuscript chunk is fetched only when a library room
+ * actually needs it.
  */
 export function listHandbookEntries(
   ledger: EditorialStatusLedger | null = null,
@@ -109,9 +108,8 @@ export function listHandbookEntries(
     });
   }
   // Draft records arrive as arguments (loaded by `loadHandbookCatalog`'s
-  // DEV-guarded dynamic import), never through a static registry import —
-  // that keeps this shared module free of edges the production build must
-  // eliminate.
+  // dynamic import), never through a static registry import — that keeps this
+  // shared module free of a hard edge into the manuscript chunk.
   {
     const publishedIds = new Set(entries.map((entry) => entry.guideId));
     for (const record of draftRecords) {
@@ -148,45 +146,42 @@ export function listHandbookEntries(
 
 /**
  * Async catalog load for rooms that mount before the draft registry is warm.
- * Mirrors the experimental worktree's `loadHandbookCatalog` shape so the
- * ported rooms keep their loading/error states. Production resolves published
- * guides only without ever importing draft sources or the ledger.
+ * Every build resolves the same list: published guides plus readable drafts,
+ * each with its ledger stage (the production ledger projection carries
+ * stages only — no reviewers, history, or private notes).
  */
 export async function loadHandbookCatalog(): Promise<{ entries: HandbookEntry[]; error: string | null }> {
-  // Positive DEV form with a tsx-safe conjunct: vite's define still folds the
-  // whole condition to false in production (eliminating the dynamic imports
-  // below), while node test runtimes — where import.meta.env is undefined —
-  // short-circuit instead of crashing. Do not rewrite as a negated
-  // early-return; that form defeats the elimination (see draftRegistry).
-  if (typeof import.meta.env !== 'undefined' && import.meta.env.DEV) {
-    try {
-      const ledgerModule = await import('virtual:editorial-ledger');
-      const ledger = ledgerModule.default as EditorialStatusLedger;
-      const { loadDraftHandbookRecords } = await import('../patterns/draftRegistry');
-      const { records, error } = await loadDraftHandbookRecords();
-      if (error) return { entries: [], error };
-      return { entries: listHandbookEntries(ledger, records), error: null };
-    } catch (caught) {
-      return { entries: [], error: caught instanceof Error ? caught.message : String(caught) };
-    }
+  // The ledger is a VIRTUAL module (vite.config.ts). Non-Vite runtimes get
+  // null instead of a failure: stage badges then fall back to Draft, while the
+  // manuscripts themselves stay readable.
+  let ledger: EditorialStatusLedger | null = null;
+  try {
+    const ledgerModule = await import('virtual:editorial-ledger');
+    ledger = ledgerModule.default as EditorialStatusLedger;
+  } catch {
+    ledger = null;
   }
-  return { entries: listHandbookEntries(null), error: null };
+  try {
+    const { loadDraftHandbookRecords } = await import('../patterns/draftRegistry');
+    const { records, error } = await loadDraftHandbookRecords();
+    if (error) return { entries: [], error };
+    return { entries: listHandbookEntries(ledger, records), error: null };
+  } catch (caught) {
+    return { entries: [], error: caught instanceof Error ? caught.message : String(caught) };
+  }
 }
 
-/** Guide id for a handbook slug (published first, DEV drafts included) —
- * lets existing `guide:<slug>` deep links resolve into the unified Library.
- * Async because draft resolution dynamic-imports the registry inside an
- * explicit DEV branch (no static edge from shared chunks into it). */
+/** Guide id for a handbook slug (published first, then drafts) — lets
+ * existing `guide:<slug>` deep links resolve into the unified Library.
+ * Async because draft resolution dynamic-imports the manuscript registry
+ * (no static edge from shared chunks into that chunk). */
 export async function resolveHandbookGuideIdBySlug(slug: string): Promise<string | null> {
   const published = getBrutalGuideBySlug(slug) ?? getRecoveryGuideBySlug(slug);
   if (published) return published.id;
-  // Same tsx-safe positive form as loadHandbookCatalog above.
-  if (typeof import.meta.env !== 'undefined' && import.meta.env.DEV) {
-    const { getDraftBrutalGuideBySlug, getDraftRecoveryGuideBySlug } = await import('../patterns/draftRegistry');
-    const draft = getDraftBrutalGuideBySlug(slug) ?? getDraftRecoveryGuideBySlug(slug);
-    if (draft) return draft.id;
-  }
-  return null;
+  const { loadDraftHandbookRecords, getDraftBrutalGuideBySlug, getDraftRecoveryGuideBySlug } = await import('../patterns/draftRegistry');
+  await loadDraftHandbookRecords();
+  const draft = getDraftBrutalGuideBySlug(slug) ?? getDraftRecoveryGuideBySlug(slug);
+  return draft ? draft.id : null;
 }
 
 /** The satire/recovery pair for one pattern, for companion links and grouping. */

@@ -9,18 +9,16 @@ import { join } from 'node:path';
 const LEDGER_PATH = 'content-import/pattern-handbooks/editorial-status.json';
 
 /**
- * DEV-ONLY virtual module exposing the editorial ledger to the in-browser
- * editorial preview (src/hooks/useEditorialDrafts.ts).
+ * Virtual module exposing the editorial ledger to the in-browser draft
+ * surfaces (src/hooks/useEditorialDrafts.ts).
  *
- * Production safety, two layers:
- *  1. the only import site sits inside an `import.meta.env.DEV` branch, which
- *     the production build statically eliminates — the module is never even
- *     requested there;
- *  2. if a production build ever DID request it (a future refactor mistake),
- *     load() throws instead of silently embedding the ledger.
- *
- * The browser receives the raw JSON; parsing/validation stays in the pure
- * editorialPromotion domain module.
+ * Complete-structure visibility: the ledger stage rides along in every build
+ * so drafts render behind honest Draft / Needs review / Approved badges
+ * everywhere. Privacy, two layers:
+ *  1. dev serve hands the browser the raw JSON (review tooling needs it);
+ *  2. production builds embed a STRIPPED ledger — guide id plus stage only.
+ *     History arrays, reviewer names, timestamps, fingerprints, and notes
+ *     never enter the production bundle; stage badges are all the UI reads.
  */
 function editorialLedgerVirtualModule(): Plugin {
   const VIRTUAL_ID = 'virtual:editorial-ledger';
@@ -36,12 +34,15 @@ function editorialLedgerVirtualModule(): Plugin {
     },
     load(id) {
       if (id !== resolvedId) return;
-      if (isBuild) {
-        throw new Error(`virtual:editorial-ledger must never be loaded during a production build (dev editorial state only). Requested for ${LEDGER_PATH}.`);
-      }
       try {
         const parsed: unknown = JSON.parse(readFileSync(join(process.cwd(), LEDGER_PATH), 'utf8'));
-        return `export default ${JSON.stringify(parsed)};`;
+        if (!isBuild) return `export default ${JSON.stringify(parsed)};`;
+        const entries = Array.isArray((parsed as { entries?: unknown }).entries)
+          ? ((parsed as { entries: Array<{ guideId?: unknown; stage?: unknown }> }).entries
+            .filter((entry) => typeof entry?.guideId === 'string' && typeof entry?.stage === 'string')
+            .map((entry) => ({ guideId: entry.guideId, stage: entry.stage })))
+          : [];
+        return `export default ${JSON.stringify({ version: 1, description: 'stripped build ledger: guide stages only', entries })}`;
       } catch (error) {
         // Missing or malformed ledger during dev serve: an EMPTY ledger with a
         // warning string instead of breaking the dev server; the UI shows the

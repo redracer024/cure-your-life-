@@ -4,9 +4,9 @@
  *
  * - the four review files in content-review/pattern-voices/ are the
  *   reviewable source of truth (all Needs editorial review).
- * - src/data/patterns/voiceDrafts.ts mirrors them for the vite-dev preview
- *   ONLY (positive `import.meta.env.DEV` guard, same precedent as the
- *   DEV-only preview classics). Production never sees this copy.
+ * - src/data/patterns/voiceDrafts.ts mirrors them for every build behind
+ *   honest Draft badges (complete-structure visibility). Showing them never
+ *   marks them approved.
  * - the shipped classic source files keep honest empty tones (pinned by
  *   tests/pattern-chronic-interrupter-procrastinator-classic.ts 5.13).
  */
@@ -109,20 +109,29 @@ console.log('4. shipped classic sources keep honest empty tones');
 }
 
 // ---------------------------------------------------------------------------
-console.log('5. DEV-only wiring (never production content)');
+console.log('5. universal wiring (always badged, never approved)');
 {
   const mirrorSource = readFileSync(join(process.cwd(), 'src/data/patterns/voiceDrafts.ts'), 'utf8');
-  assert('mirror lookup sits behind the positive DEV guard', /if \(!import\.meta\.env\.DEV\) return null;/.test(mirrorSource));
+  assert('mirror lookup carries no DEV guard', !/import\.meta\.env\.DEV/.test(mirrorSource));
   const detail = readFileSync(join(process.cwd(), 'src/components/patterns/dynamics/PatternDynamicsDetail.tsx'), 'utf8');
-  assert('detail consults voice drafts only in DEV', /import\.meta\.env\.DEV \? getDevVoiceDraft\(pattern\.id\) : null/.test(detail));
+  assert('detail consults voice drafts in every build', /const devVoice = getDevVoiceDraft\(pattern\.id\);/.test(detail));
   assert('draft voices carry the review badge', detail.includes('Draft voice — needs editorial review'));
 }
 
 // ---------------------------------------------------------------------------
-console.log('6. production bundle absence (mechanical dist check when dist/ exists)');
+console.log('6. revised copy stays out; pilot voices ship only with badges (mechanical dist check when dist/ exists)');
 {
   if (existsSync('dist/assets')) {
-    const needles = [
+    // Supplied editorial-preview drafts (pageRevisions.ts) stay DEV + preview
+    // only: one distinctive line per tone must never ship.
+    const absentNeedles = [
+      'get as far as the first screen',
+      'Dennis can bring a sweater.',
+      'Yeah, because they fucking did it.',
+    ];
+    // Pilot voice drafts ship (complete-structure visibility) but only
+    // alongside their honest badge vocabulary.
+    const badgedNeedles = [
       'Their Tuesday never got to the verb',
       'The floor is not a timeshare',
       'too much damn work',
@@ -130,18 +139,19 @@ console.log('6. production bundle absence (mechanical dist check when dist/ exis
       'Lovely plan. Conditional formatting.',
       'counting you out',
       'Not the project. The part.',
-      // Supplied editorial-preview drafts (pageRevisions.ts) — DEV + preview
-      // only, must never ship: one distinctive line per tone.
-      'get as far as the first screen',
-      'Dennis can bring a sweater.',
-      'Yeah, because they fucking did it.',
     ];
+    const badgeNeedles = ['Draft voice', 'editorial review', 'Draft'];
     const assets = readdirSync('dist/assets').map((name) => `dist/assets/${name}`);
     for (const asset of assets) {
       if (!asset.endsWith('.js')) continue;
       const text = readFileSync(asset, 'utf8');
-      for (const needle of needles) {
+      for (const needle of absentNeedles) {
         assert(`dist needle absent: ${needle.slice(0, 28)}…`, !text.includes(needle));
+      }
+      for (const needle of badgedNeedles) {
+        if (text.includes(needle)) {
+          assert(`badged voice needle keeps its badge: ${needle.slice(0, 28)}…`, badgeNeedles.some((badge) => text.includes(badge)));
+        }
       }
     }
   } else {

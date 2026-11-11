@@ -7,8 +7,7 @@
  *  - brutal/recovery pairing resolves both directions and never dead-ends
  *  - saved patterns are explicit-only, owner-scoped, deletion-cleared
  *  - content statuses/provenance and clinical-overlap safeguards hold
- *  - guided discovery returns suggestions, never diagnoses
- *  - unified search indexes published patterns/aliases/families/guides only
+ *  - guided discovery returns suggestions, never diagnoses * - unified search indexes every canonical pattern (aliases/families/guides included) with honest status; handbook prose stays published-only
  */
 import {
   getAnimalById,
@@ -31,6 +30,7 @@ import {
   KNOWN_PRACTICE_IDS,
   KNOWN_LEGACY_PATTERN_IDS,
   PATTERN_DYNAMICS_CATALOG,
+  SHARED_LEGACY_ID_EXEMPTIONS,
 } from '../src/lib/patterns/catalog';
 import { resolvePracticeLinks } from '../src/components/patterns/dynamics/PracticeLinks';
 import { AUDIO_FIXTURE_PRACTICE, PRACTICE_LIBRARY } from '../src/lib/practices/library/index';
@@ -81,6 +81,7 @@ console.log('1. shipped catalog integrity');
     animals: PATTERN_DYNAMICS_CATALOG.animals,
     knownPracticeIds: KNOWN_PRACTICE_IDS,
     knownLegacyPatternIds: KNOWN_LEGACY_PATTERN_IDS,
+    sharedLegacyIdExemptions: SHARED_LEGACY_ID_EXEMPTIONS,
   }).length === 0);
   assert('1.3 seed library started small (15 core records) and the expansion draft batch has kept the library far below the raw 120-row source (not all 100+ imported)', PATTERN_DYNAMICS_CATALOG.patterns.length >= 15 && PATTERN_DYNAMICS_CATALOG.patterns.length <= 120);
   assert('1.4 every seed pattern is a valid canonical record', PATTERN_DYNAMICS_CATALOG.patterns.every((pattern) => isValidPatternDefinition(pattern)));
@@ -135,7 +136,14 @@ console.log('4. guide pairing both directions');
   // Patterns without guides must not fake one
   const flooder = getPatternById('emotional-flooder');
   assert('4.6 no dead guide buttons for unpaired patterns', getBrutalGuideForPattern(flooder!) === null && getRecoveryGuideForPattern(flooder!) === null);
-  assert('4.7 related patterns resolve to published records only', getRelatedPatterns(getPatternById('people-pleaser')!).every((pattern) => pattern.published));
+  // Complete-structure visibility: related patterns resolve to every linked
+  // canonical record (published or draft) — never invented, never dropped.
+  assert('4.7 related patterns resolve to registered records (published or draft)', (() => {
+    const source = getPatternById('people-pleaser')!;
+    const related = getRelatedPatterns(source);
+    const resolvable = source.relatedPatternIds.filter((id) => getPatternById(id) !== null);
+    return related.length === resolvable.length && related.every((pattern) => getPatternById(pattern.id) !== null);
+  })());
   assert('4.8 all related practice ids exist in the Guided Practices library', PATTERN_DYNAMICS_CATALOG.patterns.flatMap((pattern) => pattern.relatedPracticeIds).every((practiceId) => KNOWN_PRACTICE_IDS.has(practiceId)));
   assert('4.9 recovery guide practices exist too', PATTERN_DYNAMICS_CATALOG.recoveryGuides.flatMap((guide) => guide.relatedPracticeIds).every((practiceId) => KNOWN_PRACTICE_IDS.has(practiceId)));
 }
@@ -307,7 +315,10 @@ console.log('10. guided discovery returns suggestions, never diagnoses');
   assert('10.2 every suggestion states a reason and no verdict', suggestions.every((entry) => entry.reason.length > 0 && !entry.reason.toLowerCase().includes('you have')));
   const varied = suggestPatternsFromDiscovery({ direction: 'varies', aim: 'get-closer' });
   assert('10.3 "varies" surfaces mixed-strategy patterns', varied.some((entry) => entry.pattern.survivalStrategies.includes('mixed')));
-  assert('10.4 no answer combination yields an empty-claim diagnosis', suggestPatternsFromDiscovery({ direction: 'within', aim: 'hold-the-line' }).every((entry) => entry.pattern.published));
+  // Complete-structure visibility: discovery may suggest a draft record, but
+  // only as a registered pattern with its honest status intact — never a
+  // diagnosis, never an invented claim.
+  assert('10.4 discovery suggestions are registered records with honest status', suggestPatternsFromDiscovery({ direction: 'within', aim: 'hold-the-line' }).every((entry) => getPatternById(entry.pattern.id) !== null && typeof entry.pattern.published === 'boolean'));
 }
 
 // ---------------------------------------------------------------------------

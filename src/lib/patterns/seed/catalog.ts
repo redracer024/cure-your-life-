@@ -1191,8 +1191,8 @@ export const SEED_PATTERN_DEFINITIONS: PatternDefinition[] = [
     animals: ['animal-chameleon'],
     // Same concept, same name in both registries (never merged): the classic
     // self-abandoner entry is this record's rich authored source. The classic
-    // record is a needs-review DEV preview — it never ships to production —
-    // while this canonical seed stays published on the seed handbook pair.
+    // record is needs-review draft prose — it ships behind honest Draft
+    // badges — while this canonical seed stays published on the seed handbook pair.
     legacyPatternId: 'self-abandoner',
     brutalGuideId: 'brutal-self-abandoner',
     recoveryGuideId: 'recovery-self-abandoner',
@@ -1692,6 +1692,11 @@ export const SEED_PATTERN_DEFINITIONS: PatternDefinition[] = [
     expressions: ['relational', 'somatic'],
     themes: ['communication', 'overwhelm'],
     animals: [],
+    // Same concept, same name in both registries (never merged): the classic
+    // stonewaller entry is this record's rich authored source. The classic
+    // record is needs-review draft prose — it ships behind honest Draft
+    // badges, never marked approved or published.
+    legacyPatternId: 'stonewaller',
     observed: {
       looksLike: [
         'Nodding while nothing is coming in',

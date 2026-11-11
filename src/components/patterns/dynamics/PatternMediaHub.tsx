@@ -22,7 +22,10 @@ import type { PatternMediaItem } from '../../../data/patternMedia';
 import { mediaForPattern } from '../../../data/patternMedia';
 import { sanitizeMediaUrl } from '../../../lib/media/urlSafety';
 import { useMediaProgress } from '../../../hooks/useMediaProgress';
+import { buildGuideChapters, manuscriptChapterNumber } from '../../../lib/patterns/guideChapters';
+import { guideHasChapterVideos, handbookChapterVideo } from '../../../satire/handbookChapterVideos';
 import { AudioPlayer } from '../../media/AudioPlayer';
+import { ChapterVideo } from '../../media/ChapterVideo';
 import { SatireTab, RecoveryTab } from './PatternDetailTabs';
 
 export interface PatternMediaHubProps {
@@ -32,8 +35,8 @@ export interface PatternMediaHubProps {
   satireSharedWith: string[];
   recoverySharedWith: string[];
   practiceIds: string[];
-  onOpenSatire: (slug: string, options?: { preview?: boolean }) => void;
-  onOpenRecovery: (slug: string, options?: { preview?: boolean }) => void;
+  onOpenSatire: (slug: string, options?: { preview?: boolean; sectionId?: string | null }) => void;
+  onOpenRecovery: (slug: string, options?: { preview?: boolean; sectionId?: string | null }) => void;
   onNavigatePractices: () => void;
 }
 
@@ -111,6 +114,63 @@ export function PatternMediaHub({
           </p>
         )}
       </section>
+
+      {(satire && guideHasChapterVideos(satire.id)) || (recovery && guideHasChapterVideos(recovery.id)) ? (
+        <section aria-labelledby="hub-chapter-videos" className="space-y-4">
+          <h3 id="hub-chapter-videos" className="flex items-center gap-2 text-base font-bold text-white">
+            <Play size={15} aria-hidden="true" className="text-amber-300" /> Handbook chapters on video
+          </h3>
+          {([
+            { guide: satire, kind: 'Satire' as const, onOpen: onOpenSatire },
+            { guide: recovery, kind: 'Recovery' as const, onOpen: onOpenRecovery },
+          ]).map(({ guide, kind, onOpen }) => {
+            if (!guide || !guideHasChapterVideos(guide.id)) return null;
+            const groups = buildGuideChapters(guide.sections, { title: guide.title, subtitle: guide.subtitle });
+            const chapters = groups
+              .map((group) => ({
+                group,
+                number: manuscriptChapterNumber(group.lead.heading),
+              }))
+              .filter((entry): entry is { group: (typeof groups)[number]; number: number } => entry.number !== null);
+            if (chapters.length === 0) return null;
+            return (
+              <div key={kind} className="space-y-3">
+                <h4 className="text-xs font-mono font-bold uppercase tracking-widest text-slate-400">{kind}</h4>
+                <ul className="space-y-4">
+                  {chapters.map(({ group, number }) => {
+                    const video = handbookChapterVideo(guide.id, number);
+                    const short = group.lead.heading.replace(/^\s*chapter\s+\d+\s*:?\s*/i, '').trim() || group.lead.heading;
+                    return (
+                      <li key={group.lead.id} className="space-y-2 rounded-2xl border border-white/10 bg-black/25 p-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="text-sm text-slate-200">
+                            <span className="font-bold text-white">Chapter {number}</span>
+                            <span className="text-slate-400"> — {short}</span>
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => onOpen(guide.slug, { preview: !guide.published, sectionId: group.lead.id })}
+                            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/10 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-200 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                          >
+                            Read the chapter
+                          </button>
+                        </div>
+                        {video ? (
+                          <ChapterVideo url={video.url} title={video.label} chapterLabel={video.label} />
+                        ) : (
+                          <p role="note" className="rounded-xl border border-dashed border-white/15 p-3 text-xs leading-relaxed text-slate-400">
+                            Chapter video hasn&apos;t been added yet.
+                          </p>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
+        </section>
+      ) : null}
 
       <section aria-labelledby="hub-watch" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">

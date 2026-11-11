@@ -3,6 +3,7 @@ import { PATTERNS_DATA } from '../../data/patterns';
 import { ATTACHMENT_AUTHORED_MODULES, ATTACHMENT_SECTIONS } from '../../data/attachment';
 import { PRACTICE_LIBRARY } from '../practices/library/index';
 import { buildPatternDynamicsSearchIndex } from '../patterns/catalog';
+import { draftStageLabelFor, ensureDraftHandbookRecords, listDraftHandbookRecords } from '../patterns/draftRegistry';
 import { buildRelationshipDynamicSearchIndex } from '../relationshipDynamics/search';
 import { buildSafetyConstructSearchIndex } from '../safetyConstructs/search';
 import type { TabType } from '../../hooks/useDictionaryNavigation';
@@ -39,8 +40,9 @@ function buildIndex(): UnifiedSearchResult[] {
   const patterns = PATTERNS_DATA.map((item) => ({ id: `pattern:${item.id}`, type: 'pattern' as const, title: item.name, subtitle: item.shortDescription, keywords: [item.id, item.coreBelief, item.relationshipPattern, ...item.emotionalSignature], destination: { tab: 'patterns' as const, id: item.id }, priority: 0 }));
   const attachment = ATTACHMENT_AUTHORED_MODULES.map((item) => ({ id: `attachment:${item.id}`, type: 'attachment' as const, title: item.title, subtitle: item.body[0], keywords: [item.id, item.title, item.summary, ...item.body, ...item.subsections.map((section) => section.title)], destination: { tab: 'attachment' as const, id: item.sectionId }, priority: 0 }));
   const sections = ATTACHMENT_SECTIONS.filter((item) => !ATTACHMENT_AUTHORED_MODULES.some((module) => module.sectionId === item.id)).map((item) => ({ id: `attachment-section:${item.id}`, type: 'attachment' as const, title: item.label, subtitle: item.blurb, keywords: [item.id, item.group, item.blurb], destination: { tab: 'attachment' as const, id: item.id }, priority: 0 }));
-  // Pattern Dynamics: published canonical patterns, aliases, families, and
-  // published guide titles only. Draft imports and saved notes are never indexed.
+  // Pattern Dynamics: every canonical pattern (published or draft — the result
+  // opens the same page, which states the status) plus published guide titles.
+  // Draft MANUSCRIPTS join at search time once their lazy chunk has loaded.
   const dynamics = buildPatternDynamicsSearchIndex();
   // Relationship Dynamics (Genre 10): PUBLISHED-ONLY by construction — the
   // builder reads the published registry (empty until the first record is
@@ -60,11 +62,53 @@ function buildIndex(): UnifiedSearchResult[] {
 }
 const INDEX = buildIndex();
 
+/** Fired once the lazy manuscript chunk has parsed, so a mounted search
+ * re-runs its query instead of waiting for the next keystroke. */
+export const DRAFT_HANDBOOKS_READY_EVENT = 'bodysignal:draft-handbooks-ready';
+
+export function subscribeDraftHandbookReadiness(listener: () => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  window.addEventListener(DRAFT_HANDBOOKS_READY_EVENT, listener);
+  return () => window.removeEventListener(DRAFT_HANDBOOKS_READY_EVENT, listener);
+}
+
+let draftLoadKicked = false;
+/**
+ * Readable draft handbooks as results. The prose chunk loads on first search
+ * (fire-and-forget); once parsed, titles are searchable like any other
+ * handbook. Results carry the real stage in their subtitle so a draft never
+ * masquerades as published.
+ */
+function draftGuideResults(): UnifiedSearchResult[] {
+  if (!draftLoadKicked) {
+    draftLoadKicked = true;
+    void ensureDraftHandbookRecords().then(() => {
+      if (typeof window !== 'undefined') window.dispatchEvent(new Event(DRAFT_HANDBOOKS_READY_EVENT));
+    });
+  }
+  return listDraftHandbookRecords().map((record) => {
+    const guide = record.guide as { id: string; slug: string; title: string; patternIds: string[]; contentStatus: string };
+    const kindLabel = record.contentType === 'brutal-guide' ? 'Satirical Guide' : 'Recovery Guide';
+    // The ledger stage is the honest label; the import default is only a
+    // fallback for runtimes without a ledger projection.
+    const stageLabel = draftStageLabelFor(guide.id) ?? (guide.contentStatus === 'draft' ? 'Draft' : 'Needs review');
+    return {
+      id: `${record.contentType}:${guide.slug}`,
+      type: 'pattern-dynamics' as const,
+      title: `${guide.title} (${kindLabel} · ${stageLabel})`,
+      subtitle: 'Unpublished manuscript — readable now',
+      keywords: [guide.slug, guide.id, kindLabel.toLowerCase(), 'draft', 'unpublished', ...guide.patternIds],
+      destination: { tab: 'patternDynamics' as const, id: `guide:${guide.slug}` },
+      priority: 5,
+    };
+  });
+}
+
 export function searchBodySignal(query: string, limit = 8): UnifiedSearchResult[] {
   const normalized = query.trim().toLowerCase();
   if (!normalized) return [];
   const terms = words(normalized);
-  return INDEX.map((result) => {
+  return [...INDEX, ...draftGuideResults()].map((result) => {
     const title = result.title.toLowerCase();
     const subtitle = (result.subtitle ?? '').toLowerCase();
     const all = `${title} ${subtitle} ${result.keywords.join(' ').toLowerCase()}`;

@@ -337,6 +337,13 @@ export const EDITORIAL_STAGE_LABELS: Record<PatternContentStatus, string> = {
  */
 export const REVIEW_PENDING_STAGES: ReadonlySet<PatternContentStatus> = new Set<PatternContentStatus>(['draft', 'needs-review']);
 
+/** The same set as display labels, so a caller holding only a label (the
+ * readers pass `stageLabel` strings) can ask the central rule instead of
+ * reimplementing it. */
+export const REVIEW_PENDING_STAGE_LABELS: ReadonlySet<string> = new Set(
+  [...REVIEW_PENDING_STAGES].map((stage) => EDITORIAL_STAGE_LABELS[stage]),
+);
+
 /**
  * Resolved human-facing display status for a guide record (reader badges,
  * preview overlays, any future surface). ONE central rule:

@@ -1,19 +1,29 @@
-// Editorial draft registry — DEVELOPMENT/EDITORIAL side only.
+// Draft handbook registry — readability and approval are separate statuses.
 //
-// The shipped catalog (./catalog) is the published-facing runtime record set.
+// The shipped catalog (./catalog) is the published runtime record set.
 // Imported handbooks are NOT part of it: they are parsed from the real source
 // files in content-import/pattern-handbooks/ and stay draft + not-published by
-// construction. This module gives reviewers a safe, explicit path to those
-// draft records:
+// construction. This module is the single path to those records, in EVERY
+// build:
 //
-//  - draft lookups resolve ONLY through this module (never through the
-//    published accessors), so production browse/search cannot reach a draft
+//  - draft lookups resolve ONLY through this module, so `published: true`
+//    keeps exactly one meaning (structural approval/publication) even though
+//    the prose itself is readable everywhere
 //  - records are re-parsed from source (never hand-copied), so the source file
 //    stays the single editorial source of truth
 //  - the parser enforces draft + editorialReviewRequired + not-published; an
 //    import that claims otherwise is rejected
-//  - draft SOURCE TEXT lives behind the DEV-guarded dynamic import of
-//    ./draftSources, so unpublished prose never enters the production bundle
+//  - draft SOURCE TEXT lives behind a dynamic import of ./draftSources, so
+//    the prose is a lazily-fetched chunk, never part of the initial bundle
+//
+// Readability ≠ approval. A draft manuscript is available through the normal
+// library and pattern pages in development AND production, and every surface
+// states its real editorial stage (Draft / Needs review / Approved) plus
+// "Not published". Opening a draft never marks it approved or published.
+//
+// Protected material is separate from prose: review notes, reviewer identity,
+// credentials, and user journal data never live in this module or its ledger
+// projection (vite.config.ts ships guide stages only to production).
 //
 // Editorial stage (draft → needs-review → approved → …) is intentionally NOT
 // parsed from the .md frontmatter: the source files stay at import defaults
@@ -38,11 +48,41 @@ function importContext(): HandbookImportContext {
 
 let cachedRecords: ParsedHandbookRecord[] | null = null;
 let cachedRecordsError: string | null = null;
+let inFlight: Promise<{ records: ParsedHandbookRecord[]; error: string | null }> | null = null;
+/** guideId → stage label from the editorial ledger projection. */
+let cachedStageLabels: Record<string, string> = {};
+
+/**
+ * The ledger stage of a readable draft, or null when this runtime has no
+ * ledger. Callers use it so an imported manuscript is named by its real stage
+ * (Approved / Needs review / Draft) rather than its import default. The
+ * production projection carries stages only — no reviewers, history, or notes.
+ */
+export function draftStageLabelFor(guideId: string): string | null {
+  return cachedStageLabels[guideId] ?? null;
+}
+
+async function loadStageLabels(): Promise<void> {
+  try {
+    const ledgerModule = await import('virtual:editorial-ledger');
+    const ledger = ledgerModule.default as EditorialStatusLedger;
+    const labels: Record<string, string> = {};
+    for (const entry of ledger.entries ?? []) {
+      const stage = editorialStageOf(ledger, entry.guideId);
+      labels[entry.guideId] = EDITORIAL_STAGE_LABELS[stage] ?? entry.stage;
+    }
+    cachedStageLabels = labels;
+  } catch {
+    // No ledger in this runtime (Node tests, non-Vite host): labels fall back
+    // to the import default, prose stays readable.
+    cachedStageLabels = {};
+  }
+}
 
 /**
  * Parse-once, memoized import of every registered real handbook source.
- * Synchronous; returns whatever is loaded — call loadDraftHandbookRecords()
- * first (the React hook does).
+ * Synchronous; returns whatever is loaded — call ensureDraftHandbookRecords()
+ * (or the React hook) first.
  */
 export function listDraftHandbookRecords(): ParsedHandbookRecord[] {
   return cachedRecords ?? [];
@@ -54,49 +94,86 @@ export function getDraftLoadError(): string | null {
 }
 
 /**
- * Loads and parses draft sources in development. Production no-op returning
- * [] without touching draftSources at all. A source that fails to parse
- * surfaces as loadError — never as silent absence.
+ * Loads and parses every registered draft source, in every build. A source
+ * that fails to parse surfaces as `error` — never as silent absence, so a
+ * reader can distinguish "no material yet" from "the material failed to
+ * load".
  *
- * NOTE: the guard is the POSITIVE `if (import.meta.env.DEV)` form. Vite
- * replaces DEV with `false` in production builds and Rollup tree-shakes the
- * whole dead branch — including the dynamic import — BEFORE resolving it.
- * A negated `if (!DEV) return ...` early-return does NOT get that treatment
- * (statements after a folded `if (true)` are not proven dead), so keep the
- * positive form.
+ * The import stays DYNAMIC: the prose is a separate, lazily fetched chunk, so
+ * adding the manuscript library never inflates the initial payload.
  */
 export async function loadDraftHandbookRecords(): Promise<{ records: ParsedHandbookRecord[]; error: string | null }> {
-  if (import.meta.env.DEV) {
-    if (cachedRecords) return { records: cachedRecords, error: null };
-    if (cachedRecordsError) return { records: [], error: cachedRecordsError };
-    try {
-      const { RAW_HANDBOOK_SOURCES } = await import('./draftSources');
-      const context = importContext();
-      const records: ParsedHandbookRecord[] = [];
-      const problems: string[] = [];
-      for (const { fileName, raw } of RAW_HANDBOOK_SOURCES) {
-        const result = parseHandbookFile(fileName, raw, context);
-        if (result.status === 'valid' && result.record) records.push(result.record);
-        else problems.push(`${fileName}: ${result.errors.map((issue) => `${issue.code}: ${issue.detail}`).join('; ')}`);
-      }
-      if (problems.length > 0) {
-        cachedRecordsError = problems.join(' | ');
-        return { records: [], error: cachedRecordsError };
-      }
-      cachedRecords = records;
-      return { records, error: null };
-    } catch (error) {
-      cachedRecordsError = error instanceof Error ? error.message : String(error);
+  if (cachedRecords) return { records: cachedRecords, error: null };
+  if (cachedRecordsError) return { records: [], error: cachedRecordsError };
+  try {
+    await loadStageLabels();
+    const { RAW_HANDBOOK_SOURCES } = await import('./draftSources');
+    const context = importContext();
+    const records: ParsedHandbookRecord[] = [];
+    const problems: string[] = [];
+    for (const { fileName, raw } of RAW_HANDBOOK_SOURCES) {
+      const result = parseHandbookFile(fileName, raw, context);
+      if (result.status === 'valid' && result.record) records.push(result.record);
+      else problems.push(`${fileName}: ${result.errors.map((issue) => `${issue.code}: ${issue.detail}`).join('; ')}`);
+    }
+    if (problems.length > 0) {
+      cachedRecordsError = problems.join(' | ');
       return { records: [], error: cachedRecordsError };
     }
+    cachedRecords = records;
+    return { records, error: null };
+  } catch (error) {
+    cachedRecordsError = error instanceof Error ? error.message : String(error);
+    return { records: [], error: cachedRecordsError };
   }
-  return { records: [], error: null };
+}
+
+/**
+ * One shared load per page: concurrent callers (pattern page + reader + book
+ * view) await the same parse instead of repeating it. Synchronous lookups
+ * become reliable once this resolves.
+ */
+export function ensureDraftHandbookRecords(): Promise<{ records: ParsedHandbookRecord[]; error: string | null }> {
+  if (cachedRecords) return Promise.resolve({ records: cachedRecords, error: null });
+  if (cachedRecordsError) return Promise.resolve({ records: [], error: cachedRecordsError });
+  if (!inFlight) {
+    inFlight = loadDraftHandbookRecords().finally(() => {
+      inFlight = null;
+    });
+  }
+  return inFlight;
 }
 
 /** Test/dev reset for the module-level cache. */
 export function resetDraftHandbookCacheForTests(): void {
   cachedRecords = null;
   cachedRecordsError = null;
+  inFlight = null;
+  cachedStageLabels = {};
+}
+
+/**
+ * Test-only seed for the parsed cache. Node test runtimes cannot resolve
+ * Vite's raw-markdown imports, so suites parse the registered sources
+ * through the same importer and hand the result to the registry. Never used by
+ * app code.
+ */
+export function setDraftHandbookRecordsForTests(
+  records: ParsedHandbookRecord[],
+  error: string | null = null,
+): void {
+  cachedRecords = error ? null : records;
+  cachedRecordsError = error;
+  inFlight = null;
+}
+
+/**
+ * Test-only seed for the ledger projection. Node test runtimes cannot resolve
+ * the Vite virtual ledger module, so suites hand the stage labels in directly
+ * to prove the interface names a promoted manuscript by its real stage.
+ */
+export function setDraftStageLabelsForTests(labels: Record<string, string>): void {
+  cachedStageLabels = { ...labels };
 }
 
 /** Draft Brutal Guide lookup — draft records only, by slug. */
@@ -133,17 +210,22 @@ export function getDraftRecoveryGuideForPattern(patternId: string): RecoveryGuid
 
 /**
  * Which handbook manuscripts exist for a canonical pattern, split by whether
- * the runtime catalog already publishes them.
- *
- * `draft` can only be non-empty in development: the draft registry is
- * populated exclusively by the DEV-guarded loader, so a production build
- * reports published guides or nothing at all. Callers use this to show that a
- * pattern HAS a handbook pair instead of leaving the imported work invisible
- * until you happen to open the page.
+ * the runtime catalog already publishes them. Both halves are meaningful in
+ * every build: `draft` names a readable, unpublished manuscript — its
+ * editorial stage is stated separately, never used to hide it.
  */
 export interface HandbookAvailability {
   published: { brutal: boolean; recovery: boolean };
   draft: { brutal: boolean; recovery: boolean };
+}
+
+/** The draft guide ids attached to a pattern, so a card can label each half
+ * with its real editorial stage instead of a generic "draft". */
+export function draftGuideIdsForPattern(patternId: string): { brutal: string | null; recovery: string | null } {
+  return {
+    brutal: getDraftBrutalGuideForPattern(patternId)?.id ?? null,
+    recovery: getDraftRecoveryGuideForPattern(patternId)?.id ?? null,
+  };
 }
 
 export function handbookAvailabilityForPattern(pattern: PatternDefinition): HandbookAvailability {
@@ -163,18 +245,30 @@ export function handbookAvailabilityForPattern(pattern: PatternDefinition): Hand
  * One honest sentence for a card, or null when there is no handbook to point
  * at (never a placeholder that implies content exists). Counts are resolved
  * from the availability record, so a "pair" is only claimed when both halves
- * exist.
+ * exist. The optional stage labels (resolved from the ledger) are appended
+ * so a readable draft is named as the draft it is.
  */
-export function handbookAvailabilityLabel(availability: HandbookAvailability): string | null {
+export function handbookAvailabilityLabel(
+  availability: HandbookAvailability,
+  stages: { brutal?: string | null; recovery?: string | null } = {},
+): string | null {
   const publishedCount = Number(availability.published.brutal) + Number(availability.published.recovery);
   if (publishedCount === 2) return 'Satirical + Recovery handbooks';
   if (publishedCount === 1) return availability.published.brutal ? 'Satirical handbook' : 'Recovery handbook';
   const draftCount = Number(availability.draft.brutal) + Number(availability.draft.recovery);
   if (draftCount === 0) return null;
-  // Development visibility: the manuscripts exist and their state is stated
-  // plainly rather than hidden, because a reader in DEV can open them.
-  if (draftCount === 2) return 'Satirical + Recovery handbooks · draft';
-  return availability.draft.brutal ? 'Satirical handbook · draft' : 'Recovery handbook · draft';
+  const stageOf = (mode: 'brutal' | 'recovery') => {
+    const label = availability.draft[mode] ? stages[mode] : null;
+    return label ? ` · ${label.toLowerCase()}` : ' · draft';
+  };
+  if (draftCount === 2) {
+    const brutal = stageOf('brutal');
+    const recovery = stageOf('recovery');
+    return brutal === recovery
+      ? `Satirical + Recovery handbooks${brutal}`
+      : `Satirical handbook${brutal} · Recovery handbook${recovery}`;
+  }
+  return availability.draft.brutal ? `Satirical handbook${stageOf('brutal')}` : `Recovery handbook${stageOf('recovery')}`;
 }
 
 /** Draft editorial records for the development preview section. */

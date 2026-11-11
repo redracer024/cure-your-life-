@@ -43,6 +43,7 @@ import {
   getPatternCatalogIntegrity,
   buildPatternDynamicsSearchIndex,
   getPatternById,
+  getPatternBySlug,
   listPublishedPatterns,
 } from '../src/lib/patterns/catalog';
 import { parseHandbookFile, buildImportManifest, type HandbookImportContext } from '../src/lib/patterns/handbookImport';
@@ -141,11 +142,14 @@ console.log('1. catalog is healthy and fully covered by the gate');
   const searchIndex = buildPatternDynamicsSearchIndex();
   assert(
     searchIndex.every((entry) => !draftGuideSlugs.some((slug) => entry.id.includes(slug) || entry.title.toLowerCase().includes('complete moron'))),
-    'the unified search index never contains the unpublished draft guide or pattern',
+    'the unified search index never contains the unpublished draft guide (no unpublished handbook prose leaks)',
   );
+  // Complete-structure visibility: every canonical pattern — published or
+  // draft — is reachable from search. Publication stays a separate status the
+  // destination page badges honestly (see the detail-page suite).
   assert(
-    searchIndex.every((entry) => entry.id !== 'pattern-dynamics:martyr'),
-    'the unpublished draft pattern (martyr) is absent from the unified search index',
+    searchIndex.some((entry) => entry.id === 'pattern-dynamics:martyr') && getPatternBySlug('martyr') !== null,
+    'the draft pattern (martyr) is reachable from the unified search index and resolves to its real page',
   );
 }
 
@@ -455,17 +459,19 @@ console.log('7a. editorial ledger truthfulness (source-controlled promotion stat
       'no ledger entry claims published stage (approval != publication)',
     );
   }
-  // Bundle-exclusion source contract: exactly one module may import handbook
-  // prose, and nothing in the production graph statically imports it.
+  // Lazy-chunk source contract: exactly one module may import handbook prose,
+  // and nothing statically imports it — every build reads the same prose, but
+  // the library never rides the entry bundle.
   const sourcesModule = readFileSync(join(process.cwd(), 'src/lib/patterns/draftSources.ts'), 'utf8');
   assert(sourcesModule.includes('?raw'), 'draftSources.ts is the single ?raw import site');
   const registryModule = readFileSync(join(process.cwd(), 'src/lib/patterns/draftRegistry.ts'), 'utf8');
   assert(!registryModule.includes('?raw'), 'the draft registry carries no raw prose imports');
-  assert(registrySourceGated(), 'the only draftSources reference is the DEV-guarded dynamic import');
+  assert(registrySourceGated(), 'the only draftSources reference is the dynamic import (readable in every build)');
   function registrySourceGated(): boolean {
-    const positiveGuard = /if \(import\.meta\.env\.DEV\) \{[\s\S]*await import\('\.\/draftSources'\)/.test(registryModule);
+    const dynamicImport = /await import\('\.\/draftSources'\)/.test(registryModule);
     const noStaticImport = !/from '\.\/draftSources'/.test(registryModule);
-    return positiveGuard && noStaticImport;
+    const noDevGate = !/import\.meta\.env\.DEV/.test(registryModule);
+    return dynamicImport && noStaticImport && noDevGate;
   }
 }
 

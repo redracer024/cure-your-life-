@@ -4,9 +4,8 @@
  * for storage and rendering.
  *
  * - the article lives in src/data/patterns/strategies/avoider.ts as a
- *   PatternEntry rendered by PatternDetailPanel (direct module import: the
- *   record is a DEV-only preview and stays out of PATTERNS_DATA under tsx,
- *   exactly like production)
+ *   PatternEntry rendered by PatternDetailPanel (registered in PATTERNS_DATA
+ *   in every build behind honest Draft badges, exactly like production)
  * - short canonical description kept verbatim for cards and search
  * - full reader-facing prose preserved, INCLUDING the opening scene,
  *   recognition markers, incident loop, lookalikes, relationship lenses, and
@@ -16,13 +15,13 @@
  *   are needed; the shared canonical page already points every browse path at
  *   one place, and guides stay separate
  * - published canonical record, published avoidant-one classic, seed handbook
- *   fixtures, and public search index unchanged; full draft excluded from the
- *   production bundle
+ *   fixtures, and public search index unchanged; needs-review draft prose
+ *   ships only with its honest badges (verified below)
  */
 import { readFileSync } from 'node:fs';
 import { avoiderPattern } from '../src/data/patterns/strategies/avoider';
 import { PATTERNS_DATA } from '../src/data/patterns/index';
-import { PATTERN_DYNAMICS_CATALOG, getPatternById, getBrutalGuideForPattern, getRecoveryGuideForPattern, KNOWN_PRACTICE_IDS, KNOWN_LEGACY_PATTERN_IDS, listPublishedPatterns, buildPatternDynamicsSearchIndex } from '../src/lib/patterns/catalog';
+import { PATTERN_DYNAMICS_CATALOG, getPatternById, getBrutalGuideForPattern, getRecoveryGuideForPattern, KNOWN_PRACTICE_IDS, KNOWN_LEGACY_PATTERN_IDS, SHARED_LEGACY_ID_EXEMPTIONS, listPublishedPatterns, buildPatternDynamicsSearchIndex } from '../src/lib/patterns/catalog';
 import { genresForPattern } from '../src/lib/patterns/genreBrowse';
 import { getLegacyMapping } from '../src/lib/patterns/unifiedPatternSystem';
 import { validateCatalog } from '../src/lib/patterns/canonicalPattern';
@@ -72,6 +71,7 @@ console.log('2. canonical linkage unchanged: avoidant-one classic + seed guides'
     animals: PATTERN_DYNAMICS_CATALOG.animals,
     knownPracticeIds: KNOWN_PRACTICE_IDS,
     knownLegacyPatternIds: KNOWN_LEGACY_PATTERN_IDS,
+    sharedLegacyIdExemptions: SHARED_LEGACY_ID_EXEMPTIONS,
   });
   assert('2.6 catalog validates with the link in place', issues.length === 0, issues.slice(0, 3).map((i) => `${i.code}:${i.detail}`).join('; '));
 }
@@ -143,13 +143,13 @@ console.log('6. single genre: no entry points needed, shared canonical page cove
 }
 
 // ---------------------------------------------------------------------------
-console.log('7. DEV preview: public behavior and production bundle unchanged');
+console.log('7. universal registry: needs-review classic ships with badges');
 {
-  assert('7.1 classic excluded from the runtime registry here', !PATTERNS_DATA.some((p) => p.id === 'avoider'));
+  assert('7.1 classic ships in the runtime registry', PATTERNS_DATA.some((p) => p.id === 'avoider'));
   const indexSource = readFileSync('src/data/patterns/index.ts', 'utf8');
-  assert('7.2 registry uses the DEV guard', indexSource.includes('avoiderPattern') && indexSource.includes('import.meta.env?.DEV === true ? [selfAbandonerPattern, avoiderPattern]'));
+  assert('7.2 registry ships the classic unconditionally', indexSource.includes('avoiderPattern,') && !indexSource.includes('import.meta.env?.DEV === true ? [selfAbandonerPattern, avoiderPattern]'));
   const mapSource = readFileSync('src/lib/patterns/unifiedPatternSystem.ts', 'utf8');
-  assert('7.3 unified map gates the avoider self-link on DEV', mapSource.includes("map('avoider', 'avoider'") && mapSource.includes('import.meta.env?.DEV'));
+  assert('7.3 unified map carries the avoider self-link unconditionally', mapSource.includes("map('avoider', 'avoider'") && !mapSource.includes('import.meta.env?.DEV'));
   const searchIndex = buildPatternDynamicsSearchIndex();
   assert('7.4 public search index unchanged (canonical entry still the only avoider hit)', searchIndex.filter((r) => r.id.includes('avoider')).every((r) => r.id.startsWith('pattern-dynamics:') || r.id.startsWith('brutal-guide:') || r.id.startsWith('recovery-guide:')));
   assert('7.5 published library unchanged', listPublishedPatterns().some((p) => p.id === 'avoider'));

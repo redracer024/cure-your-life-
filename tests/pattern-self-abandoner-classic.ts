@@ -4,20 +4,20 @@
  * integration for storage and rendering.
  *
  * - the article lives in src/data/patterns/strategies/self-abandoner.ts as a
- *   PatternEntry rendered by PatternDetailPanel (direct module import: the
- *   record is a DEV-only preview and stays out of PATTERNS_DATA under tsx,
- *   exactly like production)
+ *   PatternEntry rendered by PatternDetailPanel (registered in PATTERNS_DATA
+ *   in every build behind honest Draft badges, exactly like production)
  * - short canonical description kept verbatim for cards and search
  * - full reader-facing prose preserved; Editorial Source Note in source only
  * - one shared article across caretaking-approval / shame-performance /
  *   identity-visibility via genreEntryPoints; guides stay separate
  * - published canonical record, seed handbook pair, and public search index
- *   unchanged; full draft excluded from the production bundle
+ *   unchanged; needs-review draft prose ships only with its honest badges
+ *   (verified below)
  */
 import { readFileSync } from 'node:fs';
 import { selfAbandonerPattern } from '../src/data/patterns/strategies/self-abandoner';
 import { PATTERNS_DATA } from '../src/data/patterns/index';
-import { PATTERN_DYNAMICS_CATALOG, getPatternById, KNOWN_PRACTICE_IDS, KNOWN_LEGACY_PATTERN_IDS, listPublishedPatterns, buildPatternDynamicsSearchIndex } from '../src/lib/patterns/catalog';
+import { PATTERN_DYNAMICS_CATALOG, getPatternById, KNOWN_PRACTICE_IDS, KNOWN_LEGACY_PATTERN_IDS, SHARED_LEGACY_ID_EXEMPTIONS, listPublishedPatterns, buildPatternDynamicsSearchIndex } from '../src/lib/patterns/catalog';
 import { genresForPattern } from '../src/lib/patterns/genreBrowse';
 import { validateCatalog } from '../src/lib/patterns/canonicalPattern';
 
@@ -60,6 +60,7 @@ console.log('2. canonical linkage: legacy self-link, guides untouched');
     animals: PATTERN_DYNAMICS_CATALOG.animals,
     knownPracticeIds: KNOWN_PRACTICE_IDS,
     knownLegacyPatternIds: KNOWN_LEGACY_PATTERN_IDS,
+    sharedLegacyIdExemptions: SHARED_LEGACY_ID_EXEMPTIONS,
   });
   assert('2.4 catalog validates with the link in place', issues.length === 0, issues.slice(0, 3).map((i) => `${i.code}:${i.detail}`).join('; '));
 }
@@ -128,13 +129,13 @@ console.log('6. one shared article across the three genres');
 }
 
 // ---------------------------------------------------------------------------
-console.log('7. DEV preview: public behavior and production bundle unchanged');
+console.log('7. universal registry: needs-review classic ships with badges');
 {
-  assert('7.1 classic excluded from the runtime registry here', !PATTERNS_DATA.some((p) => p.id === 'self-abandoner'));
+  assert('7.1 classic ships in the runtime registry', PATTERNS_DATA.some((p) => p.id === 'self-abandoner'));
   const indexSource = readFileSync('src/data/patterns/index.ts', 'utf8');
-  assert('7.2 registry uses the DEV guard', indexSource.includes('import.meta.env?.DEV === true ? [selfAbandonerPattern, avoiderPattern]'));
+  assert('7.2 registry ships the classic unconditionally', indexSource.includes('selfAbandonerPattern,') && !indexSource.includes('import.meta.env?.DEV === true ? [selfAbandonerPattern, avoiderPattern]'));
   const mapSource = readFileSync('src/lib/patterns/unifiedPatternSystem.ts', 'utf8');
-  assert('7.3 unified map gates the 13th self-link on DEV', mapSource.includes("map('self-abandoner', 'self-abandoner'") && mapSource.includes('import.meta.env?.DEV'));
+  assert('7.3 unified map carries the 13th self-link unconditionally', mapSource.includes("map('self-abandoner', 'self-abandoner'") && !mapSource.includes('import.meta.env?.DEV'));
   const searchIndex = buildPatternDynamicsSearchIndex();
   assert('7.4 public search index unchanged', !searchIndex.some((r) => r.id.includes('self-abandoner') && r.id.startsWith('pattern:')));
   assert('7.5 published library unchanged', listPublishedPatterns().some((p) => p.id === 'self-abandoner'));

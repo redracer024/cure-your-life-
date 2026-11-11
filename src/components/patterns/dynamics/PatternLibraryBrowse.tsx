@@ -1,14 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
-import {
-  PATTERN_DYNAMICS_CATALOG,
-  filterPublishedPatterns,
-  listPublishedPatterns,
-} from '../../../lib/patterns/catalog';
+import { AvailabilityDots, allLibraryPatterns } from './PatternAvailability';
 import { PATTERN_FAMILIES, PATTERN_FAMILY_IDS } from '../../../lib/patterns/taxonomy';
 import { AppBackButton } from '../../common/AppBackButton';
 import type { PatternDefinition } from '../../../lib/patterns/canonicalPattern';
-import { handbookAvailabilityForPattern, handbookAvailabilityLabel } from '../../../lib/patterns/draftRegistry';
+import { draftGuideIdsForPattern, draftStageLabelFor, handbookAvailabilityForPattern, handbookAvailabilityLabel } from '../../../lib/patterns/draftRegistry';
+import { useDraftHandbookRecords } from '../../../hooks/useDraftHandbookRecords';
 import { FamilyCompletenessStrip } from './PatternContentDashboard';
 
 // ---------------------------------------------------------------------------
@@ -28,9 +25,18 @@ export function PatternCard({ pattern, onOpen, showStatus = true }: PatternCardP
   const isDraft = pattern.status === 'draft' || pattern.status === 'needs-review';
   // The imported handbook pair is the reason most of these records exist, so a
   // card says whether handbooks are attached instead of leaving that fact
-  // discoverable only by opening the page. Resolves published guides first,
-  // then the DEV-only draft registry (production never sees the latter).
-  const handbookLabel = handbookAvailabilityLabel(handbookAvailabilityForPattern(pattern));
+  // discoverable only by opening the page. Published guides first, then the
+  // readable draft registry — in every build.
+  const draftLoad = useDraftHandbookRecords();
+  // Each attached manuscript is named by its ledger stage (Approved / Needs
+  // review / Draft), never by a blanket "draft": approval and readability are
+  // different facts and the card states both.
+  const draftIds = draftGuideIdsForPattern(pattern.id);
+  const handbookLabel = handbookAvailabilityLabel(handbookAvailabilityForPattern(pattern), {
+    brutal: draftIds.brutal ? draftStageLabelFor(draftIds.brutal) : null,
+    recovery: draftIds.recovery ? draftStageLabelFor(draftIds.recovery) : null,
+  });
+  void draftLoad.version;
   return (
     <button
       type="button"
@@ -53,6 +59,8 @@ export function PatternCard({ pattern, onOpen, showStatus = true }: PatternCardP
         </span>
       </span>
       {pattern.description && <span className="mt-1 block text-xs leading-relaxed text-slate-400">{pattern.description}</span>}
+      {!pattern.published && <span className="mt-1 block text-[10px] uppercase tracking-wider text-slate-400">Not published</span>}
+      <AvailabilityDots pattern={pattern} />
       {handbookLabel && (
         <span className="mt-2 inline-flex items-center rounded-full border border-amber-300/25 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-200">{handbookLabel}</span>
       )}
@@ -83,13 +91,9 @@ export function FamilyDetailView({ familyId, onBack, onOpenPattern }: FamilyDeta
   const family = PATTERN_FAMILIES[familyId as keyof typeof PATTERN_FAMILIES];
   const familyLabel = family?.label ?? familyId;
   // Derived from the registry; a multi-family pattern counts in every family
-  // it belongs to (counts are never hard-coded).
-  const familyPatterns = useMemo(() => listPublishedPatterns().concat(
-    // Draft expansion records: include unpublished drafts in DEV/editorial
-    // visibility. listPublishedPatterns filters to published; drafts are
-    // appended in dev only so the production bundle surfaces them nowhere.
-    import.meta.env.DEV ? unpublishedDrafts() : [],
-  ).filter((pattern) => pattern.families.includes(familyId as never)), [familyId]);
+  // it belongs to (counts are never hard-coded). Complete-structure
+  // visibility: every canonical record, honestly badged.
+  const familyPatterns = useMemo(() => allLibraryPatterns().filter((pattern) => pattern.families.includes(familyId as never)), [familyId]);
 
   return (
     <main className="mx-auto w-full max-w-3xl space-y-6 overflow-y-auto p-4 sm:p-6 md:p-10">
@@ -101,7 +105,7 @@ export function FamilyDetailView({ familyId, onBack, onOpenPattern }: FamilyDeta
         <p className="text-xs text-slate-500">
           {familyPatterns.length} pattern{familyPatterns.length === 1 ? '' : 's'} · a lens for browsing, not a category of person.
         </p>
-        {import.meta.env.DEV && <FamilyCompletenessStrip familyId={familyId} />}
+        <FamilyCompletenessStrip familyId={familyId} />
       </header>
       <ul className="space-y-3">
         {familyPatterns.map((pattern) => (
@@ -119,17 +123,7 @@ export function FamilyDetailView({ familyId, onBack, onOpenPattern }: FamilyDeta
   );
 }
 
-/** Unpublished canonicals (all currently-existing draft expansion records). DEV-only by call-site. */
-function unpublishedDrafts(): PatternDefinition[] {
-  return PATTERN_DYNAMICS_CATALOG.patterns.filter((pattern) => !pattern.published);
-}
 
-function fullCatalogPatterns(): PatternDefinition[] {
-  // Editorial/DEV visibility only: every call-site of this helper sits behind
-  // an `import.meta.env.DEV` guard; production paths use
-  // filterPublishedPatterns/listPublishedPatterns.
-  return PATTERN_DYNAMICS_CATALOG.patterns;
-}
 
 // ---------------------------------------------------------------------------
 // Browse All: alphabetical by default, family filter, status filter, search.
@@ -146,9 +140,8 @@ export function BrowseAllView({ onBack, onOpenPattern }: BrowseAllViewProps) {
   const [statusFilter, setStatusFilter] = useState('all');
 
   const results = useMemo(() => {
-    // In DEV, browse everything (editorial library mode). In production, the
-    // published filter stands.
-    const all = import.meta.env.DEV ? fullCatalogPatterns() : listPublishedPatterns();
+    // Complete-structure visibility: browse everything, honestly badged.
+    const all = allLibraryPatterns();
     const q = query.trim().toLowerCase();
     return all
       .filter((pattern) => (familyFilter === 'all' ? true : pattern.families.includes(familyFilter as never)))

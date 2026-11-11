@@ -257,32 +257,67 @@ const clusters = buildRawPatternClusters(entries);
   assert(report.includes('The Persecutor/Victim/Rescuer Triangle'), 'report contains the raw-only hidden-pattern name (editorial doc, not runtime)');
 }
 
-// 21: bundle safety — editorial inventory must not exist in production build
+// 21: production bundle carries the readable drafts — and nothing private
+//
+// SUPERSEDES the old "editorial inventory must not exist in the production
+// build" rule. Readability is the requested behavior: draft prose and its
+// stage labels ship in production because the normal library, the pattern
+// pages, and search open them there. What must never ship is editorial
+// private material (reviewer identity, review notes, promotion history,
+// fingerprints) and credentials.
 {
   assert(execSync('ls dist/assets 2>/dev/null | wc -l', { encoding: 'utf8' }).trim() !== '0', 'dist build present for bundle scan');
   const bundleFiles = readdirSync(join(process.cwd(), 'dist/assets')).filter((f) => f.endsWith('.js'));
   assert(bundleFiles.length > 0, `dist asset JS files present for scan (${bundleFiles.length})`);
-  // Evolution note: the PHASE-1 marker set predated the expansion. Since then,
-  // the sanctioned expansion batch made three of these names into REAL draft
-  // canonical records (seed/expansion.ts, published:false) that legitimately
-  // bundle with the seed catalog. The remaining true raw-only concepts (Soul
-  // Eater, Karpman Triangle) must still appear NOWHERE. In the Genre 11
-  // retained-title pass, Energy Vampire became a fourth: a sanctioned
-  // needs-review draft record (published:false) whose metadata legitimately
-  // bundles the same way — pinned below via the published-only accessor, which
-  // must never return it. The draft records' metadata in the seed bundle is
-  // intentional architecture, not an editorial-inventory leak: production
-  // accessors (published-only) verified separately.
-  const markers = ['Soul Eater', 'Persecutor/Victim/Rescuer'];
-  let leaked = false;
-  for (const f of bundleFiles) {
-    const text = readFileSync(join(process.cwd(), 'dist/assets', f), 'utf8');
-    if (markers.some((m) => text.includes(m))) {
-      console.error('        leak in', f);
-      leaked = true;
+  const bundleText = bundleFiles.map((f) => readFileSync(join(process.cwd(), 'dist/assets', f), 'utf8')).join('\n');
+
+  // 21.1 a real unpublished manuscript's prose is IN the production bundle.
+  const probe = 'It produces fewer conversations and more unresolved infrastructure.';
+  assert(read('content-import/pattern-handbooks/the-house-with-no-door.md').includes(probe), 'the probe sentence really lives in the Stonewaller manuscript');
+  assert(bundleText.includes(probe), 'unpublished draft prose SHIPS to production (readability is not an approval gate)');
+
+  // 21.2 the stage labels ship with it, so every surface can state its status.
+  assert(bundleText.includes('Needs review') && bundleText.includes('Draft'), 'Draft / Needs review labels ship with the bundle');
+
+  // 21.3 private editorial material does NOT ship: reviewer identity, review
+  // notes, promotion history, fingerprints, and the ledger's raw fields.
+  const ledger = JSON.parse(read('content-import/pattern-handbooks/editorial-status.json')) as {
+    entries: Array<{ review?: { note?: string }; history?: Array<{ note?: string }> }>;
+  };
+  const firstReviewNote = ledger.entries[0]?.review?.note ?? '';
+  assert(firstReviewNote.length > 40, 'the source ledger really carries private review notes');
+  const privateMarkers = ['reviewedBy', 'reviewedAt', 'promotedAt', firstReviewNote.slice(0, 60)];
+  const privateLeaks = privateMarkers.filter((marker) => bundleText.includes(marker));
+  assert(privateLeaks.length === 0, 'no reviewer identity, note, timestamp, or history ships in production', privateLeaks.join(', '));
+
+  // 21.4 no credential material rides along with the drafts.
+  // Key NAMES are not credentials (the client ships a redaction regex that
+  // literally contains `SUPABASE_SERVICE_ROLE_KEY`), and the public Supabase
+  // ANON key is meant to ship. What must never ship is a secret: no private
+  // key blocks, no secret-key literals, and no JWT whose payload claims
+  // `service_role`.
+  const secretLiterals = ['sk_live_', 'sk_test_51', 'sb_secret_', '-----BEGIN PRIVATE KEY-----'];
+  const literalLeaks = secretLiterals.filter((marker) => bundleText.includes(marker));
+  const privilegedJwts: string[] = [];
+  for (const token of bundleText.match(/eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g) ?? []) {
+    const payload = token.split('.')[1];
+    if (!payload) continue;
+    try {
+      const claims = JSON.parse(Buffer.from(payload.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8')) as { role?: string };
+      if (claims.role === 'service_role' || claims.role === 'supabase_admin') privilegedJwts.push(claims.role);
+    } catch {
+      /* not a decodable JWT: it is a pattern string, not a credential */
     }
   }
-  assert(!leaked, 'raw-only inventory names do NOT appear in any production bundle');
+  assert(literalLeaks.length === 0, 'no secret-key literal in the production bundle', literalLeaks.join(', '));
+  assert(privilegedJwts.length === 0, 'no service-role token in the production bundle', privilegedJwts.join(', '));
+
+  // 21.5 raw-only inventory names are still absent: they were never authored,
+  // so nothing may fabricate them into a bundle (this is not a visibility gate
+  // on written content — the prose above proves written content ships).
+  const markers = ['Soul Eater', 'Persecutor/Victim/Rescuer'];
+  const invented = markers.filter((marker) => bundleText.includes(marker));
+  assert(invented.length === 0, 'unauthored inventory names never appear in a production bundle', invented.join(', '));
   // The promoted Genre 11 name may bundle only as unpublished draft metadata:
   // the published-only accessor must not surface it.
   const energyVampireDraft = GENRE11_DRAFT_PATTERN_DEFINITIONS.find((p) => p.id === 'energy-vampire');

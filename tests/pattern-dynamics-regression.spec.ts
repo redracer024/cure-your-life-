@@ -13,8 +13,9 @@
  *      its own exists, and none is invented).
  *   E. Self-Abandoner's explicit editorial pairing is unchanged, in both
  *      directions.
- *   F. Unpublished imported handbooks never appear in the production bundle,
- *      browse, or search.
+ *   F. Unpublished imported handbooks ARE reachable in production — bundle,
+ *      browse, search, and reader — behind honest Draft / Not published
+ *      labels, while private editorial fields never ship.
  *   G. Unified search opens the canonical Pattern Dynamics record, not the
  *      same-named classic Pattern Dictionary entry.
  *
@@ -241,18 +242,10 @@ test('Self-Abandoner keeps its explicit Satire/Recovery pairing in both directio
 });
 
 // ---------------------------------------------------------------------------
-// F. Draft isolation in the production artifact
+// F. Draft readability in the production artifact
 // ---------------------------------------------------------------------------
-test('unpublished imported handbooks never reach the production bundle, browse, or search', async ({ page }) => {
-  // Manuscript identities that exist only as unpublished imports. None of them
-  // may appear in the shipped JavaScript, so no route can surface their prose.
-  const draftOnlyMarkers = [
-    'look-what-i-did-for-you',
-    'brutal-martyr-ledger',
-    'the-phantom-exit',
-    'The Phantom Exit',
-    'The Door You Can Choose',
-  ];
+test('unpublished imported handbooks are readable in production, labelled, and never carry private review data', async ({ page }) => {
+  test.setTimeout(120_000);
   const assetsDir = join(process.cwd(), 'dist', 'assets');
   const scripts = readdirSync(assetsDir).filter((file) => file.endsWith('.js'));
   expect(scripts.length, 'dist/assets contains built JavaScript (run npm run build first)').toBeGreaterThan(0);
@@ -261,32 +254,44 @@ test('unpublished imported handbooks never reach the production bundle, browse, 
     .join('\n');
   // Staleness guard: the repaired practice-link surface must be in this artifact.
   expect(bundle, 'the built bundle is the current build').toContain('practice-ask-for-space-clearly');
-  expect(bundle, 'the built bundle is the current build').toContain('recovery-practices-heading');
-  for (const marker of draftOnlyMarkers) {
-    expect(bundle.includes(marker), `unpublished imported content must not ship ("${marker}")`).toBe(false);
+
+  // 1. Readability replaced the old exclusion rule: the manuscripts ship.
+  for (const marker of ['look-what-i-did-for-you', 'the-phantom-exit', 'brutal-martyr-ledger']) {
+    expect(bundle.includes(marker), `readable draft must ship in production ("${marker}")`).toBe(true);
+  }
+  // 2. Their stage vocabulary ships with them.
+  expect(bundle).toContain('Needs review');
+
+  // 3. Private editorial material does not ship with the prose.
+  for (const marker of ['reviewedBy', 'reviewedAt', 'Human editorial approval completed']) {
+    expect(bundle.includes(marker), `private editorial data must not ship ("${marker}")`).toBe(false);
   }
 
-  // Search (Home carries the unified search box): neither the draft titles nor
-  // their slugs return results.
+  // 4. Search reaches the draft and states what it is. The manuscript chunk
+  //    loads after the first keystroke; the search re-runs on its ready event.
   const search = page.getByLabel('Search BodySignal');
   const listbox = page.getByRole('listbox', { name: 'Search results' });
-  for (const query of ['look what i did for you', 'the phantom exit', 'brutal-martyr-ledger', 'the door you can choose']) {
-    await search.fill(query);
-    await expect(listbox).toBeVisible();
-    await expect(listbox).not.toContainText('Look What I Did For You');
-    await expect(listbox).not.toContainText('The Phantom Exit');
-    await expect(listbox).not.toContainText('The Door You Can Choose');
-    await expect(listbox).not.toContainText('look-what-i-did-for-you');
-    await expect(listbox).not.toContainText('the-phantom-exit');
-  }
+  await search.fill('look what i did for you');
+  await expect(listbox).toBeVisible();
+  const draftOption = listbox.getByRole('option').filter({ hasText: 'Look What I Did For You' });
+  await expect(draftOption).toHaveCount(1);
+  await expect(draftOption).toContainText(/Draft|Needs review/);
+  await expect(draftOption).toContainText('Unpublished');
   await search.fill('');
 
-  // Browse: the DEV-only editorial drafts surface does not exist here.
+  // 5. Browse reaches an unpublished pattern, opens it, and keeps its status
+  //    separate from its readability.
   await goDynamics(page);
-  await expect(page.locator('section:has(#editorial-drafts-heading)')).toHaveCount(0);
-  // Published patterns remain fully browsable (guide publication state is a
-  // different record and does not hide the pattern).
-  await expect(librarySection(page).getByRole('button', { name: /The Avoider/ })).toBeVisible();
+  await page.getByRole('button', { name: /Browse all patterns/ }).first().click();
+  const browseSearch = page.locator('main').getByPlaceholder('title, alias, family…');
+  await browseSearch.fill('Martyr');
+  const martyrCard = page.getByRole('button', { name: /The Martyr/ }).first();
+  await expect(martyrCard).toContainText('Not published');
+  await expect(martyrCard).toContainText(/Draft|Needs review/);
+  await martyrCard.click();
+  await expect(page.getByRole('heading', { name: 'The Martyr' }).first()).toBeVisible();
+  await expect(page.getByText('Not published').first()).toBeVisible();
+  await expect(page.getByRole('tablist', { name: 'Pattern detail sections' })).toBeVisible();
 });
 
 // ---------------------------------------------------------------------------

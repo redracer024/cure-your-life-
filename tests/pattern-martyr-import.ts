@@ -9,7 +9,8 @@
  *  - exact section count/order, epistemic voices, heading levels
  *  - no fake recovery guide, no diagnosis mappings, no assessment scoring
  *  - prohibited-claim scan of the real draft (import-path integrity)
- *  - production browse/search exclusion of the unpublished draft
+ *  - complete-structure visibility: the unpublished draft is reachable in
+ *    every build behind honest badges; only approval/publication stay gated
  *
  * The prose is the approved editorial artifact: if any check fails, the
  * code/test is wrong — never the prose.
@@ -35,6 +36,7 @@ import {
   getPatternCatalogIntegrity,
   KNOWN_LEGACY_PATTERN_IDS,
   KNOWN_PRACTICE_IDS,
+  SHARED_LEGACY_ID_EXEMPTIONS,
   listPublishedBrutalGuides,
   listPublishedPatterns,
   PATTERN_DYNAMICS_CATALOG,
@@ -303,16 +305,19 @@ console.log('8. safety scans over the real draft + canonical record');
   assert('8.4 no guaranteed-recovery phrasing', !/guaranteed (healing|recovery)|complete cure|cured forever|you will be healed|never struggle again/i.test(guideText));
   assert('8.5 no caregiver-burden-equals-martyrdom claim (the approved distinction survived)', guideText.includes('does not automatically make someone a martyr') && guideText.includes('That is not automatically martyrdom.'));
   assert('8.6 full shipped catalog integrity stays clean with martyr present', getPatternCatalogIntegrity().length === 0);
-  assert('8.7 catalog validates with the real pattern included', validateCatalog({ patterns: PATTERN_DYNAMICS_CATALOG.patterns, brutalGuides: PATTERN_DYNAMICS_CATALOG.brutalGuides, recoveryGuides: PATTERN_DYNAMICS_CATALOG.recoveryGuides, animals: PATTERN_DYNAMICS_CATALOG.animals, knownPracticeIds: KNOWN_PRACTICE_IDS, knownLegacyPatternIds: KNOWN_LEGACY_PATTERN_IDS }).length === 0);
+  assert('8.7 catalog validates with the real pattern included', validateCatalog({ patterns: PATTERN_DYNAMICS_CATALOG.patterns, brutalGuides: PATTERN_DYNAMICS_CATALOG.brutalGuides, recoveryGuides: PATTERN_DYNAMICS_CATALOG.recoveryGuides, animals: PATTERN_DYNAMICS_CATALOG.animals, knownPracticeIds: KNOWN_PRACTICE_IDS, knownLegacyPatternIds: KNOWN_LEGACY_PATTERN_IDS, sharedLegacyIdExemptions: SHARED_LEGACY_ID_EXEMPTIONS }).length === 0);
 }
 
 // ---------------------------------------------------------------------------
-console.log('9. production exclusion, no fake recovery, manifest');
+console.log('9. publication stays gated, reachability is universal, no fake recovery, manifest');
 {
+  // Publication approval is its own status: the published accessors still
+  // exclude the draft, while the universal surfaces (library, search, page)
+  // reach the same record behind honest badges.
   assert('9.1 martyr excluded from published pattern accessors', !listPublishedPatterns().some((pattern) => pattern.id === 'martyr') && !filterPublishedPatterns({}).some((pattern) => pattern.id === 'martyr'));
   assert('9.2 draft guide excluded from published guide accessors', !listPublishedBrutalGuides().some((entry) => entry.id === 'brutal-martyr-ledger' || entry.slug === 'look-what-i-did-for-you'));
   const index = buildPatternDynamicsSearchIndex();
-  assert('9.3 search index excludes the draft guide and draft pattern', index.every((entry) => entry.id !== 'pattern-dynamics:martyr' && !entry.id.includes('look-what-i-did-for-you') && !entry.title.toLowerCase().includes('look what i did for you')));
+  assert('9.3 search index excludes the draft guide prose but reaches the draft pattern', index.every((entry) => !entry.id.includes('look-what-i-did-for-you') && !entry.title.toLowerCase().includes('look what i did for you')) && index.some((entry) => entry.id === 'pattern-dynamics:martyr'));
   assert('9.4 no recovery guide exists for martyr anywhere', PATTERN_DYNAMICS_CATALOG.recoveryGuides.every((entry) => !entry.patternIds.includes('martyr')));
   const manifest = buildImportManifest([result], NOW);
   const entry = manifest.entries[0];
@@ -320,21 +325,25 @@ console.log('9. production exclusion, no fake recovery, manifest');
 }
 
 // ---------------------------------------------------------------------------
-console.log('10. preview path is development-only by construction (no draft prose in the production graph)');
+console.log('10. universal draft readability (every build reads the manuscript; badges state the stage)');
 {
   const dynamicsSource = readFileSync('src/components/patterns/dynamics/PatternDynamics.tsx', 'utf8');
-  // The gate also covers the loading state (the hook resolves drafts async), so
-  // the DEV-only condition is pinned with the exact current shape.
-  const draftSectionGate = /\{\s*import\.meta\.env\.DEV && \(draftsLoading \|\| draftsError !== null \|\| editorialDrafts\.length > 0\) && \(/.test(dynamicsSource);
-  assert('10.1 the Editorial drafts section renders only when import.meta.env.DEV is true', draftSectionGate);
-  assert('10.2 the library view never computes draft data synchronously (hook owns the DEV branch)', !dynamicsSource.includes('listEditorialDrafts') && dynamicsSource.includes('useEditorialDrafts()'));
+  // The review-preview section renders in every build wherever drafts exist;
+  // honest badges (not a DEV gate) are what separate drafts from published.
+  const draftSectionGate = /\{\s*\(draftsLoading \|\| draftsError !== null \|\| editorialDrafts\.length > 0\) && \(/.test(dynamicsSource);
+  assert('10.1 the Editorial drafts section renders in every build', draftSectionGate && !/import\.meta\.env\.DEV && \(draftsLoading/.test(dynamicsSource));
+  assert('10.2 the library view never computes draft data synchronously (hook owns the load)', !dynamicsSource.includes('listEditorialDrafts') && dynamicsSource.includes('useEditorialDrafts()'));
   const registrySource = readFileSync('src/lib/patterns/draftRegistry.ts', 'utf8');
-  assert('10.3 the draft registry documents that published accessors never consult it', registrySource.includes('never through the\n//    published accessors'));
+  assert('10.3 draft lookups stay separate from published accessors', registrySource.includes('draft lookups resolve ONLY through this module') && registrySource.includes('`published: true`') && registrySource.includes('keeps exactly one meaning'));
   const readerSource = readFileSync('src/components/patterns/dynamics/BrutalGuideReader.tsx', 'utf8');
-  assert('10.4 the reader renders a draft only through the explicit preview prop and badges it', readerSource.includes('preview?: boolean') && readerSource.includes('Not published'));
+  assert('10.4 the reader resolves an unpublished manuscript with no preview gate and states its status', readerSource.includes('getBrutalGuideBySlug(slug) ?? draftGuide') && readerSource.includes('Not published') && !readerSource.includes('!guide.published && !preview'));
+  const recoveryReaderSource = readFileSync('src/components/patterns/dynamics/RecoveryGuideReader.tsx', 'utf8');
+  assert('10.4b the recovery reader resolves its own draft with no preview gate', recoveryReaderSource.includes('getRecoveryGuideBySlug(slug) ?? draftGuide') && recoveryReaderSource.includes('Not published') && !recoveryReaderSource.includes('!guide.published && !preview'));
   const detailSource = readFileSync('src/components/patterns/dynamics/PatternDynamicsDetail.tsx', 'utf8');
-  assert('10.5 the pattern detail preview path is opt-in via prop and never saves', detailSource.includes('preview?: boolean') && detailSource.includes('Reading a pattern never saves anything'));
-  assert('10.6 production app entry points never pass preview (no default-on preview)', !dynamicsSource.includes('preview: true })') || /setView\(\{ kind: '(brutal|pattern)', slug: draft\.slug, preview: true \}\)/.test(dynamicsSource));
+  assert('10.5 the pattern page resolves its draft pair unconditionally', detailSource.includes('const draftRecovery = getDraftRecoveryGuideForPattern(pattern.id);') && detailSource.includes('const draftSatire = getDraftBrutalGuideForPattern(pattern.id);') && !detailSource.includes('allowDraftGuides'));
+  assert('10.6 the open guide\'s stage label is resolved regardless of how it was opened', !/&& view\.preview\s*\n?\s*\? editorialDrafts/.test(dynamicsSource));
+  const catalogSource = readFileSync('src/lib/library/handbookCatalog.ts', 'utf8');
+  assert('10.6b the unified catalog loads drafts in every build (no DEV branch)', catalogSource.includes('loadDraftHandbookRecords()') && !catalogSource.includes('import.meta.env.DEV'));
 
   // Bundle-exclusion architecture: every real ?raw IMPORT (not comment
   // mentions) lives in a domain draftSources module, and each is consumed
@@ -369,29 +378,34 @@ console.log('10. preview path is development-only by construction (no draft pros
   assert('10.7b the pattern draftSources still carries the Martyr draft manuscript', sourcesModule.includes("look-what-i-did-for-you.md?raw"));
   const staticImportOfSources = rawImportingFiles.concat(draftRegistries).filter((file) => !expectedRawModules.includes(file) && /from '\.\/draftSources'|from '\.\.\/.*draftSources'/.test(readFileSync(file, 'utf8')));
   assert('10.8 nothing statically imports draftSources (only each guarded dynamic import)', staticImportOfSources.length === 0 && registrySource.includes("await import('./draftSources')") && readFileSync('src/lib/relationshipDynamics/draftRegistry.ts', 'utf8').includes("import('./draftSources')") && readFileSync('src/lib/safetyConstructs/draftRegistry.ts', 'utf8').includes("import('./draftSources')"), staticImportOfSources.join(', '));
-  assert('10.9 loadDraftHandbookRecords guards the dynamic import with the POSITIVE DEV form (Rollup tree-shakes the dead branch before resolving)', /if \(import\.meta\.env\.DEV\) \{/.test(registrySource) && registrySource.includes('POSITIVE `if (import.meta.env.DEV)` form'));
+  // Visibility + safety together: the loader is dynamic (lazy chunk) and has
+  // no DEV gate, so the manuscript is readable in every build; the stage
+  // labels, not exclusion, keep approval separate from readability.
+  assert('10.9 the registry loads drafts in every build through a dynamic chunk', registrySource.includes("await import('./draftSources')") && !registrySource.includes('import.meta.env.DEV') && /readable/i.test(registrySource));
   const hookSource = readFileSync('src/hooks/useEditorialDrafts.ts', 'utf8');
   assert('10.10 a failed draft load surfaces a clean editorial error and never falls back silently', hookSource.includes('setError(loadError)') && dynamicsSource.includes('Editorial draft sources failed to load'));
-  assert('10.11 the virtual ledger module is dev-only by construction (build-time throw)', readFileSync('vite.config.ts', 'utf8').includes('virtual:editorial-ledger must never be loaded during a production build'));
+  assert('10.11 the virtual ledger module ships stages-only to production (no history/reviewers/notes)', readFileSync('vite.config.ts', 'utf8').includes('STRIPPED') && readFileSync('vite.config.ts', 'utf8').includes('guide id plus stage only'));
 }
 
 // ---------------------------------------------------------------------------
-console.log('11. production bundle absence (mechanical dist check when dist/ exists)');
+console.log('11. production bundle availability (drafts ship as a lazy chunk, never the entry payload)');
 {
   const { existsSync, readdirSync: readdir } = await import('node:fs');
   if (existsSync('dist/assets')) {
-    const needles = ['look-what-i-did-for-you', 'Look What I Did For You', 'The bastard.', 'Ledger the Sphynx', 'Weaponized Martyrdom'];
+    const needles = ['look-what-i-did-for-you', 'The bastard.', 'Ledger the Sphynx'];
     const assets = readdir('dist/assets').map((name) => `dist/assets/${name}`);
-    const offenders: string[] = [];
-    for (const asset of assets) {
+    const carriers = assets.filter((asset) => {
       const text = readFileSync(asset, 'utf8');
-      for (const needle of needles) {
-        if (text.includes(needle)) offenders.push(`${asset} contains "${needle}"`);
-      }
+      return needles.some((needle) => text.includes(needle));
+    });
+    assert('11.1 the production build carries the registered Martyr manuscript', carriers.length >= 1, 'no asset carries the manuscript');
+    const entry = assets.filter((asset) => /\/index-[A-Za-z0-9_-]+\.js$/.test(asset));
+    const entryCarriers = entry.filter((asset) => needles.some((needle) => readFileSync(asset, 'utf8').includes(needle)));
+    assert('11.2 the manuscript rides a lazy chunk, not the entry bundle', entryCarriers.length === 0, entryCarriers.join(', '));
+    const allText = assets.map((asset) => readFileSync(asset, 'utf8')).join('\n');
+    for (const privateKey of ['reviewedBy', 'reviewedAt', 'reviewNotes', 'editorialNotes']) {
+      assert(`11.3 no private review field (${privateKey}) ships in dist`, !allText.includes(`"${privateKey}"`), privateKey);
     }
-    assert('11.1 no unpublished handbook string appears anywhere in dist assets', offenders.length === 0, offenders.join('; '));
-    const chunkNames = assets.join(' ');
-    assert('11.2 no raw handbook content chunk was emitted (no 100KB+ prose-only chunk from draftSources)', !chunkNames.includes('draftSources') && !chunkNames.includes('draftRegistry'), chunkNames.split(' ').filter((name) => name.includes('draft')).join(', ') || 'no draft-named chunks');
   } else {
     console.log('  (dist/ not built yet — run npm run build; the post-build check is mandatory)');
   }

@@ -21,7 +21,7 @@ import { SplitRevealHeading } from '../../ui/SplitRevealHeading';
 import type { BrutalGuide, PatternDefinition, RecoveryGuide } from '../../../lib/patterns/canonicalPattern';
 import type { SharedPageModel, SharedTabId } from '../../../lib/patterns/sharedPage';
 import { guideChapterText, useReadAloud } from '../../../hooks/useReadAloud';
-import { RecoveryTab, SatireTab, type PilotRecoveryIntro } from './PatternDetailTabs';
+import { DetailEmptyState, RecoveryTab, SatireTab, type PilotRecoveryIntro } from './PatternDetailTabs';
 import { PatternMediaHub } from './PatternMediaHub';
 import { ReadAloudButton } from './ReadAloudButton';
 import { JournalPromptDialog } from './JournalPromptDialog';
@@ -228,6 +228,16 @@ function TonePanel({
   const brutalParagraphs = showRevised && revised?.brutal?.length ? revised.brutal : model.tones.brutal;
   const activeText =
     tone === 'serious' ? serious.join('\n\n') : tone === 'witty' ? wittyParagraphs.join('\n\n') : brutalParagraphs.join('\n\n');
+  // Complete-structure visibility: every tone stays selectable; a tone with
+  // nothing behind it names exactly what is missing instead of vanishing.
+  const wittyExtras = !showRevised && model.tones.witty
+    ? [model.tones.witty.mainMetaphor, model.tones.witty.narrativeAnalogy].filter((part) => Boolean(part?.trim())).length
+    : 0;
+  const toneEmpty = {
+    serious: serious.length === 0,
+    witty: wittyParagraphs.length === 0 && wittyExtras === 0,
+    brutal: brutalParagraphs.length === 0,
+  };
 
   const movedHints: Record<string, string> = {
     overview: 'the core belief, protective strategy, and emotional signature are in Overview',
@@ -245,17 +255,17 @@ function TonePanel({
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Explanation tone">
           {(['serious', 'witty', 'brutal'] as const).map((option) => {
-            if (option === 'witty' && !hasWitty) return null;
-            if (option === 'brutal' && !hasBrutal) return null;
             const selected = tone === option;
+            const available = !toneEmpty[option];
             return (
             <button
               key={option}
               role="tab"
               aria-selected={selected}
               onClick={() => selectTone(option)}
+              title={available ? option : `${option} — not added yet`}
                 className={`min-h-10 rounded-xl border px-4 text-[11px] font-mono font-black uppercase tracking-widest transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 ${
-                  selected ? 'border-indigo-400/40 bg-white/10 text-white' : 'border-white/10 text-slate-400 hover:text-slate-200'
+                  selected ? 'border-indigo-400/40 bg-white/10 text-white' : available ? 'border-white/10 text-slate-400 hover:text-slate-200' : 'border-dashed border-white/10 text-slate-600 hover:text-slate-400'
                 }`}
               >
                 {option}
@@ -281,7 +291,9 @@ function TonePanel({
               ))}
             </div>
           )}
-          <ReadAloudButton state={readAloud} text={activeText} readKey={`tone-${tone}-${showRevised ? 'revised' : 'original'}`} label={`Read ${tone} aloud`} />
+          {activeText.trim().length > 0 && (
+            <ReadAloudButton state={readAloud} text={activeText} readKey={`tone-${tone}-${showRevised ? 'revised' : 'original'}`} label={`Read ${tone} aloud`} />
+          )}
         </div>
       </div>
 
@@ -289,7 +301,11 @@ function TonePanel({
         <p className="rounded-xl border border-amber-300/25 bg-amber-300/[0.04] p-3 text-[11px] leading-5 text-amber-200">{revised.note}</p>
       )}
 
-      {tone === 'serious' && (
+      {tone === 'serious' && toneEmpty.serious && (
+        <DetailEmptyState title="Serious profile hasn&apos;t been added yet." body="The long-form account for this pattern is still being authored. What exists on this page is everything so far — nothing is filled in on its behalf." />
+      )}
+
+      {tone === 'serious' && !toneEmpty.serious && (
         <div role="tabpanel" aria-label="Serious tone" className="space-y-3">
           <Prose>
             {serious.map((paragraph, index) => (
@@ -367,7 +383,11 @@ function TonePanel({
         </div>
       )}
 
-      {tone === 'witty' && model.tones.witty && (
+      {tone === 'witty' && toneEmpty.witty && (
+        <DetailEmptyState title="Witty profile hasn&apos;t been added yet." body="The tone layer for this pattern is still being authored. Nothing is substituted in its place." />
+      )}
+
+      {tone === 'witty' && !toneEmpty.witty && model.tones.witty && (
         <div role="tabpanel" aria-label="Witty tone" className="space-y-3">
           {!showRevised && model.tones.witty.mainMetaphor && (
             <div className="rounded-2xl border border-white/10 bg-black/25 p-4">
@@ -391,7 +411,11 @@ function TonePanel({
         </div>
       )}
 
-      {tone === 'brutal' && (
+      {tone === 'brutal' && toneEmpty.brutal && (
+        <DetailEmptyState title="Brutal profile hasn&apos;t been added yet." body="The blunt account of what this pattern can cost is still being authored. Nothing is substituted in its place." />
+      )}
+
+      {tone === 'brutal' && !toneEmpty.brutal && (
         <div role="tabpanel" aria-label="Brutal tone" className="space-y-3">
           <Prose>
             {brutalParagraphs.map((paragraph, index) => (
@@ -754,8 +778,22 @@ export function SharedPatternPage({
               </SectionShell>
             )}
 
+            {model.unresolvedPairings.length > 0 && (
+              <div className="rounded-2xl border border-dashed border-rose-300/30 p-4">
+                <p className="text-xs font-bold text-rose-200">Link needs fixing — {model.unresolvedPairings.length === 1 ? 'a pairing on this page points' : `${model.unresolvedPairings.length} pairings on this page point`} somewhere the catalog cannot open.</p>
+                <details className="mt-1">
+                  <summary className="cursor-pointer text-[10px] uppercase tracking-wider text-slate-500 hover:text-slate-300">Content details</summary>
+                  <ul className="mt-1 space-y-0.5 font-mono text-[11px] text-slate-500">
+                    {model.unresolvedPairings.map((id) => (
+                      <li key={id} className="break-words">paired pattern id: {id}</li>
+                    ))}
+                  </ul>
+                </details>
+              </div>
+            )}
+
             {sections.some((section) => section.id === 'pairings') && (
-              <SectionShell id="pairings" title="Pairings" hint="Only patterns that resolve in the catalog are linked.">
+              <SectionShell id="pairings" title="Pairings" hint="Only patterns that resolve in the catalog are linked; the rest are named above." >
                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                   {model.pairings.map((pairing) => (
                     <div key={pairing.id} className="space-y-2 rounded-2xl border border-white/10 bg-black/25 p-4">
@@ -783,10 +821,20 @@ export function SharedPatternPage({
               </SectionShell>
             )}
 
+            {sections.length === 0 && (
+              <DetailEmptyState title="Detailed explanation is still being developed" body="The title, definition, and family membership above are the honest current state of this record. Sections arrive as the classic entry and its lenses are authored — nothing is filled in on their behalf." />
+            )}
+
             {model.educationalNote && (
               <p className="rounded-2xl border border-white/10 bg-white/[0.015] p-4 text-[11px] leading-6 text-slate-400">{model.educationalNote}</p>
             )}
           </div>
+        </div>
+      )}
+
+      {activeTab === 'satire' && !satire && (
+        <div role="tabpanel" aria-label="Satire section" className="space-y-4">
+          <DetailEmptyState title="Satire handbook hasn&apos;t been added yet." body="The exaggerated handbook for this pattern is still being written. Nothing is substituted in its place — no other pattern's book, no generic demo." />
         </div>
       )}
 

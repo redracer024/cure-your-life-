@@ -22,9 +22,10 @@ function useCatalog() {
     loadHandbookCatalog().then(({ entries: next }) => {
       if (!live) return;
       setEntries(next);
-      // Development-only films for the approved second edition: the lookup
-      // folds away in production so the unpublished guide id never ships.
-      const martyr = import.meta.env.DEV ? next.find((entry) => entry.guideId === 'brutal-martyr-ledger') : undefined;
+      // Films for the approved second edition resolve wherever the handbook
+      // does — the lookup runs in every build but only development catalog
+      // loads carry the unpublished entry, with its honest badges.
+      const martyr = next.find((entry) => entry.guideId === 'brutal-martyr-ledger');
       setItems(allMediaItems(martyr ? martyrFilmItems(martyr.book) : []));
     });
     return () => {

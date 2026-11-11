@@ -6,9 +6,10 @@
  * wrote the approved People-Pleaser Witty/Brutal copy there. This suite proves
  * the corrected state:
  *
- *   - People-Pleaser exists as its own classic-library record
- *     (strategies/people-pleaser.ts), distinct from the Pattern Dynamics
- *     canonical `people-pleaser` seed record.
+ *   - People-Pleaser exists as its own classic-library record (the expanded
+ *     strategies/people-pleaser-classic.ts, same id), distinct from the
+ *     Pattern Dynamics canonical `people-pleaser` seed record. The base
+ *     strategies/people-pleaser.ts file is retained as documented history.
  *   - The Over-Responsible One is a DISTINCT pattern whose own Witty/Brutal
  *     copy was restored (pre-Batch-1 content, from repository truth).
  *   - The approved Batch-1 People-Pleaser anchors live ONLY in the
@@ -108,10 +109,13 @@ const martyr = PATTERNS_DATA.find((p) => p.id === 'martyr');
 // 7. registry wiring provenance (audit visible at the registry level)
 {
   const registry = read('src/data/patterns/index.ts');
-  assert(registry.includes("from './strategies/people-pleaser'"), 'registry imports the new PP record from its own file');
+  // Complete-structure visibility: the registry ships the expanded
+  // People-Pleaser Classic (same id, no duplicate) instead of the base
+  // record — the base file stays on disk as documented history.
+  assert(registry.includes("from './strategies/people-pleaser-classic'"), 'registry ships the expanded PP Classic record from its own file');
   assert(registry.includes("from './strategies/over-responsible-one'"), 'registry still imports ORO from its own file (no import redirection)');
   const ppSource = read('src/data/patterns/strategies/people-pleaser.ts');
-  assert(ppSource.includes('AUDIT NOTE'), 'PP file documents the Batch-1 mapping correction for future work');
+  assert(ppSource.includes('AUDIT NOTE'), 'PP base file documents the Batch-1 mapping correction for future work');
 }
 
 // 8. pattern-index/count sanity: exactly one new record, nothing renamed

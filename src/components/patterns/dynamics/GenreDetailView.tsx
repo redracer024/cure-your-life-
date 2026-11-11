@@ -3,10 +3,8 @@
 //
 // A genre never duplicates a pattern record: a multi-genre pattern renders
 // the same card here as in the family view and opens the same canonical
-// detail page. Visibility follows the same rule as every other browse
-// surface: published patterns in production, everything in DEV. A genre
-// whose patterns are all still unpublished renders its honest empty state
-// in production rather than a padded one.
+// detail page. Complete-structure visibility: every registered pattern
+// lists here in every build, honestly badged.
 
 import React, { useMemo } from 'react';
 import { AppBackButton } from '../../common/AppBackButton';
@@ -27,9 +25,8 @@ export function GenreDetailView({ genre, onBack, onOpenPattern }: GenreDetailVie
     const all = genre.patternIds
       .map((id) => getPatternById(id))
       .filter((pattern): pattern is NonNullable<typeof pattern> => pattern !== null);
-    // Production keeps the published-only rule; DEV previews the drafts too.
-    const visible = import.meta.env.DEV ? all : all.filter((pattern) => pattern.published);
-    return [...visible].sort((a, b) => a.title.localeCompare(b.title));
+    // Complete-structure visibility: every registered pattern, honestly badged.
+    return [...all].sort((a, b) => a.title.localeCompare(b.title));
   }, [genre]);
 
   const withHandbooks = useMemo(() => {
@@ -59,8 +56,7 @@ export function GenreDetailView({ genre, onBack, onOpenPattern }: GenreDetailVie
 
       {patterns.length === 0 ? (
         <p role="status" className="rounded-2xl border border-dashed border-white/15 p-4 text-sm text-slate-400">
-          This genre&apos;s patterns are still in editorial draft, so there is nothing published to browse here yet. The
-          manuscripts arrive through review — nothing is summarized or faked in the meantime.
+          No patterns registered in this genre yet.
         </p>
       ) : (
         <ul className="space-y-3">

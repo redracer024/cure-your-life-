@@ -25,12 +25,16 @@ import { GuideTableBlock } from './GuideTableBlock';
 import {
   buildGuideChapters,
   hasOwnChapterNumber,
+  manuscriptChapterNumber,
   sectionBlocks,
+  sectionHasBody,
   shouldRenderChapterCards,
   type GuideChapterGroup,
 } from '../../../lib/patterns/guideChapters';
-import { resolveGuideDisplayStatus } from '../../../lib/patterns/editorialPromotion';
+import { HandbookChapterVideo } from '../../media/ChapterVideo';
+import { resolveGuideDisplayStatus, REVIEW_PENDING_STAGE_LABELS } from '../../../lib/patterns/editorialPromotion';
 import { getDraftBrutalGuideForPattern, getDraftRecoveryGuideBySlug } from '../../../lib/patterns/draftRegistry';
+import { useDraftHandbookRecords } from '../../../hooks/useDraftHandbookRecords';
 import { PracticeLinkList } from './PracticeLinks';
 import { ACCOUNTABILITY_LINE, EPISTEMIC_LABEL_LABELS } from '../../../lib/patterns/taxonomy';
 
@@ -327,9 +331,10 @@ interface RecoveryGuideReaderProps {
   onOpenBrutal: (slug: string, options?: { sectionId?: string | null; preview?: boolean; resume?: boolean }) => void;
   onOpenPattern: (slug: string) => void;
   onNavigate: (tab: TabType) => void;
-  /** Editorial preview: allows rendering an unpublished draft with honest badges. Never set in production paths. */
+  /** Opened from the editorial drafts section — an accent only. Unpublished
+   * manuscripts are readable in every build; this flag never gates them. */
   preview?: boolean;
-  /** Ledger stage label for the preview badge (Draft / Needs review / ...). Resolved by the parent from the editorial ledger. */
+  /** Ledger stage label for the manuscript's badge (Draft / Needs review / ...). Resolved by the parent from the editorial ledger. */
   stageLabel?: string;
   /** Section to land on after a Brutal → Recovery switch (§11, §16). */
   initialSectionId?: string | null;
@@ -342,15 +347,16 @@ interface RecoveryGuideReaderProps {
 }
 
 export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern, onNavigate, preview = false, stageLabel = 'Draft', initialSectionId = null, resumeAtSavedPosition = false, backLabel, onActiveSectionChange }: RecoveryGuideReaderProps) {
-  // The synchronous draft lookup returns only what the DEV-guarded loader has
-  // already parsed; production builds never populate it.
+  // Readability is not approval: the published record wins, otherwise the
+  // registered draft of this slug is readable — in every build.
+  const draftLoad = useDraftHandbookRecords();
   const draftGuide = getDraftRecoveryGuideBySlug(slug);
-  const guide = preview ? (getRecoveryGuideBySlug(slug) ?? draftGuide) : getRecoveryGuideBySlug(slug);
-  // Editorial preview resolves the pattern behind a draft guide without the
-  // published-only filter; production keeps the published-only resolution.
+  const guide = getRecoveryGuideBySlug(slug) ?? draftGuide;
+  // The pattern behind an unpublished guide resolves without the published-only
+  // filter (the guide names the pattern; the pattern's own status is separate).
   const patterns = useMemo(
-    () => (guide ? (preview ? guide.patternIds.map((id) => getPatternById(id)).filter((pattern): pattern is NonNullable<typeof pattern> => pattern !== null) : getPatternsForGuide(guide)) : []),
-    [guide, preview],
+    () => (guide ? guide.patternIds.map((id) => getPatternById(id)).filter((pattern): pattern is NonNullable<typeof pattern> => pattern !== null) : []),
+    [guide, draftLoad.version],
   );
 
   const [initialApplied, setInitialApplied] = useState(false);
@@ -499,7 +505,7 @@ export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern,
     element.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   }, [initialSectionId, initialApplied, resumeAtSavedPosition]);
 
-  if (!guide || (!guide.published && !preview)) {
+  if (!guide) {
     return (
       <main className="mx-auto w-full max-w-3xl space-y-4 p-4 sm:p-6 md:p-10">
         <AppBackButton onBack={onBack} ariaLabel="Back to previous view" />
@@ -520,10 +526,9 @@ export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern,
   // counterpart first, because that pair is what is under review; a published
   // counterpart that merely shares a pattern must not replace it. Published
   // guides use the published lookup above.
-  const draftBrutal = preview
-    ? guide.patternIds.map((id) => getDraftBrutalGuideForPattern(id)).find((candidate): candidate is NonNullable<typeof candidate> => candidate !== null) ?? null
-    : null;
-  const brutal = guide.published ? publishedBrutal : draftBrutal ?? publishedBrutal;
+  const draftBrutal =
+    guide.patternIds.map((id) => getDraftBrutalGuideForPattern(id)).find((candidate): candidate is NonNullable<typeof candidate> => candidate !== null) ?? null;
+  const brutal = guide.published ? publishedBrutal ?? draftBrutal : draftBrutal ?? publishedBrutal;
   // One voice line per guide, in the header — not a caption repeated under
   // every section.
   const guideVoiceLine = Array.from(
@@ -554,16 +559,19 @@ export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern,
         <p className="text-xs leading-relaxed text-slate-500">Recovery here is not a straight line and not a finish line. Setbacks are part of the shape of this, not a verdict.</p>
         {(() => {
           // Central display rule: published runtime recovery guides never render
-          // Draft/review-pending language from stale seed import metadata.
+          // Draft/review-pending language from stale seed import metadata. An
+          // unpublished guide states its real stage and publication status in
+          // every build.
           const display = resolveGuideDisplayStatus({ published: guide.published, contentStatus: guide.contentStatus });
-          return !preview && display.reviewPending ? <p className="text-xs text-slate-500">Draft — editorial review pending.</p> : null;
+          if (!display.unpublished) return null;
+          return (
+            <p data-handbook-status="recovery" className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-200">
+              <span className="rounded-full border border-emerald-300/40 bg-emerald-300/10 px-2.5 py-1">{stageLabel}</span>
+              {REVIEW_PENDING_STAGE_LABELS.has(stageLabel) && <span className="rounded-full border border-emerald-300/40 px-2.5 py-1">Editorial review required</span>}
+              <span className="rounded-full border border-emerald-300/40 px-2.5 py-1">Not published</span>
+            </p>
+          );
         })()}
-        {preview && (
-          <p className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-200">
-            <span className="rounded-full border border-emerald-300/40 bg-emerald-300/10 px-2.5 py-1">{stageLabel}</span>
-            {!guide.published && <span className="rounded-full border border-emerald-300/40 px-2.5 py-1">Not published</span>}
-          </p>
-        )}
         {animal && <p className="text-xs text-slate-500">{animal.displayName} — {animal.description}</p>}
         {/* In-header, in-flow switch: Satire is this guide's other view. It is
             not sticky, so it can never cover chapter text, Field Notes, or
@@ -631,6 +639,13 @@ export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern,
                 <h2 id={`recovery-${chapter.lead.id}-heading`} className={chapter.kind === 'opening' ? 'text-base font-bold text-white' : 'text-lg font-bold text-white'}>{chapter.lead.heading}</h2>
                 {chapter.lead.arcStage && <span className="rounded-full border border-emerald-300/25 px-2 py-0.5 text-[10px] uppercase tracking-wider text-emerald-200">{chapter.lead.arcStage.replace(/-/g, ' ')}</span>}
               </div>
+              {/* The chapter's verified clip plays here when the chapter has
+                  one; chapters past the uploads name that honestly instead. */}
+              <HandbookChapterVideo
+                guideId={(guide as { id: string }).id}
+                chapter={manuscriptChapterNumber(chapter.lead.heading)}
+                hasBody={chapter.sections.some((candidate) => sectionHasBody(candidate))}
+              />
               <GuideSectionBody section={chapter.lead} />
               <div className="space-y-2 border-t border-white/5 pt-2">
                 {readBackFor(chapter.lead)}
@@ -686,6 +701,13 @@ export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern,
                 <h2 id={`recovery-${section.id}-heading`} className="text-lg font-bold text-white">{section.heading}</h2>
                 {section.arcStage && <span className="rounded-full border border-emerald-300/25 px-2 py-0.5 text-[10px] uppercase tracking-wider text-emerald-200">{section.arcStage.replace(/-/g, ' ')}</span>}
               </div>
+              {(section.level ?? 2) === 2 && (
+                <HandbookChapterVideo
+                  guideId={(guide as { id: string }).id}
+                  chapter={manuscriptChapterNumber(section.heading)}
+                  hasBody={sectionHasBody(section)}
+                />
+              )}
               <GuideSectionBody section={section} />
               <div className="border-t border-white/5 pt-2">
                 {noteAffordance(section)}

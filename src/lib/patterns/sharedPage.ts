@@ -14,8 +14,9 @@
 //     omissions — all in src/data/patterns/pageConfig.ts.
 //   - new writing: only the strings in that same config file.
 //
-// Gates preserved: a section renders only when it has substantive content; a
-// tab renders only when the viewer can fill it.
+// Gates preserved: a section renders only when it has substantive content.
+// Complete-structure visibility: all four tabs render in every build — an
+// empty tab names exactly what is missing instead of hiding the plan.
 
 import type { PatternDefinition, BrutalGuide, RecoveryGuide } from './canonicalPattern';
 import type { PatternEntry, PatternProfile } from '../../types/patterns';
@@ -67,7 +68,7 @@ export interface SharedPageModel {
   heroLine: string | null;
   contextNote: string | null;
   educationalNote: string | null;
-  /** Top-level tabs the viewer can actually fill, in fixed order. */
+  /** Top-level tabs in fixed order — always all four; an empty tab names what is missing. */
   tabs: SharedTabId[];
   tones: SharedToneContent;
   overview: {
@@ -84,6 +85,8 @@ export interface SharedPageModel {
   forms: { name: string; summary: string }[];
   lenses: SharedLens[];
   pairings: SharedPairing[];
+  /** Pairing target ids that do not resolve in the catalog: real names the page cannot open yet. */
+  unresolvedPairings: string[];
   journalPrompts: string[];
   sections: SharedUnderstandSection[];
   hiddenSections: SharedSectionId[];
@@ -180,11 +183,17 @@ export function buildSharedPageModel(input: BuildSharedPageInput): SharedPageMod
       };
     });
   // Cross-links only where the catalog actually resolves the target. Never a
-  // dead chip, never a guessed title.
+  // dead chip, never a guessed title. Targets that do not resolve are
+  // reported separately ("Link needs fixing") instead of silently dropped.
+  const unresolvedPairings: string[] = [];
   const pairings: SharedPairing[] = (classic?.patternPairings ?? [])
     .map((pairing) => {
       const target = getPatternById(pairing.pairedPatternId);
-      if (!target || target.id === pattern.id) return null;
+      if (!target) {
+        if (!unresolvedPairings.includes(pairing.pairedPatternId)) unresolvedPairings.push(pairing.pairedPatternId);
+        return null;
+      }
+      if (target.id === pattern.id) return null;
       return { id: target.id, title: target.title, summary: pairing.looksLike };
     })
     .filter((pairing): pairing is SharedPairing => pairing !== null);
@@ -196,27 +205,12 @@ export function buildSharedPageModel(input: BuildSharedPageInput): SharedPageMod
   // note instead of the generic panel.
   if ((pattern.clinicalOverlapIds ?? []).length === 0) hidden.add('clinical');
 
-  const hasUnderstandContent = Boolean(
-    filled(classic?.coreBelief) ||
-      filled(classic?.protectiveStrategy) ||
-      (classic?.emotionalSignature?.length ?? 0) > 0 ||
-      loopStages.length > 0 ||
-      triggers.length > 0 ||
-      developmentalOrigins.length > 0 ||
-      forms.length > 0 ||
-      lenses.length > 0 ||
-      journalPrompts.length > 0 ||
-      pairings.length > 0 ||
-      filled(pattern.description),
-  );
-
-  // A tab renders only where the viewer can fill it. Media is the shared shelf
-  // and always resolves (it renders honest empty lines per category).
-  const tabs: SharedTabId[] = [];
-  if (hasUnderstandContent) tabs.push('understand');
-  if (satire) tabs.push('satire');
-  if (recovery) tabs.push('recovery');
-  tabs.push('media');
+  // Complete-structure visibility: every planned tab renders in every build
+  // (fixed order). A tab with nothing behind it names exactly what is
+  // missing — Understand (definition-only when that is all there is), Satire,
+  // Recovery, then Media, the shared shelf with honest empty lines per
+  // category.
+  const tabs: SharedTabId[] = ['understand', 'satire', 'recovery', 'media'];
 
   const sections: SharedUnderstandSection[] = [];
   const push = (id: SharedUnderstandSectionId, present: boolean) => {
@@ -262,6 +256,7 @@ export function buildSharedPageModel(input: BuildSharedPageInput): SharedPageMod
     forms,
     lenses,
     pairings,
+    unresolvedPairings,
     journalPrompts,
     sections,
     hiddenSections: [...hidden],

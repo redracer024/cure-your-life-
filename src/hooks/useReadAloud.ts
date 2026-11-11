@@ -9,6 +9,7 @@
 // unmounting stops playback so a reader navigating away is never talked over.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { CHAPTER_FILM_PAUSE_EVENT } from '../satire/ChapterFilm';
 
 export interface ReadAloudState {
   supported: boolean;
@@ -48,6 +49,9 @@ export function useReadAloud(): ReadAloudState {
       if (!body) return;
       try {
         window.speechSynthesis.cancel();
+        // A new utterance pauses every mounted video first, so the two
+        // soundtracks can never overlap.
+        window.dispatchEvent(new CustomEvent(CHAPTER_FILM_PAUSE_EVENT, { detail: null }));
         const utterance = new window.SpeechSynthesisUtterance(body);
         utterance.onend = () => setSpeakingKey(null);
         utterance.onerror = () => setSpeakingKey(null);

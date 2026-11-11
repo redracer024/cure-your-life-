@@ -3,16 +3,16 @@
 // A consistent tabbed section structure for the canonical detail page:
 //   Understand | Witty | Brutal | Satire | Recovery | Practice | Related
 //
-// Voice tabs render only when the pattern HAS that voice: Witty and Brutal
-// need substantive authored profile copy, Satire needs the satire handbook.
-// A tab the pattern cannot fill is not rendered at all — no empty
-// placeholders for missing voices (the detail page falls back to
-// Understand). Recovery keeps its practices handoff, so it stays available
-// as long as a guide or practice links exist.
+// Complete-structure visibility: every planned tab renders in every build.
+// A tab the pattern cannot fill yet names exactly what is missing (an honest
+// empty state) instead of vanishing — the plan stays visible. Recovery keeps
+// its practices handoff, so it stays available as long as a guide or
+// practice links exist.
 //
 // Rules held here:
-//   - only MEANINGFUL sections render; unavailable content gets a short
-//     honest editorial empty state — never invented filler
+//   - every planned tab renders; unavailable content gets a short honest
+//     editorial empty state — never invented filler, never another pattern's
+//     content posed as this pattern's
 //   - OBSERVABLE / POSSIBLE FUNCTION / REFLECTION stay visually separate
 //     epistemics (§8); "may/middle" language is never fused into factual
 //     certainty
@@ -57,12 +57,18 @@ export const PATTERN_DETAIL_TABS: { id: PatternDetailTab; label: string; icon: R
 // Shared bits
 // ---------------------------------------------------------------------------
 
-export function DetailEmptyState({ title, body }: { title: string; body: string }) {
+export function DetailEmptyState({ title, body, details }: { title: string; body: string; details?: string | null }) {
   return (
-    <p className="rounded-2xl border border-dashed border-white/15 p-4 text-xs leading-relaxed text-slate-400">
+    <div className="rounded-2xl border border-dashed border-white/15 p-4 text-xs leading-relaxed text-slate-400">
       <strong className="block text-slate-300">{title}</strong>
-      {body}
-    </p>
+      <p>{body}</p>
+      {details && (
+        <details className="mt-2">
+          <summary className="cursor-pointer text-[10px] uppercase tracking-wider text-slate-500 hover:text-slate-300">Content details</summary>
+          <p className="mt-1 break-words font-mono text-[11px] text-slate-500">{details}</p>
+        </details>
+      )}
+    </div>
   );
 }
 
@@ -209,10 +215,20 @@ export function UnderstandTab({ pattern, classicCrosslinkLabel, onOpenClassic, s
 export function WittyTab({ witty, hasClassic, onOpenClassic, draftNote }: { witty: PatternProfile | null; hasClassic: boolean; onOpenClassic: () => void; draftNote?: string | null }) {
   const paragraphs = witty?.paragraphs ?? [];
   const hasCopy = Boolean(witty && (witty.mainMetaphor || witty.narrativeAnalogy || paragraphs.length > 0));
-  // The tab itself only renders when copy exists (see the detail page), so
-  // reaching here without copy means a stale render — render nothing rather
-  // than an empty placeholder.
-  if (!hasCopy || !witty) return null;
+  // Complete-structure visibility: the tab always renders — without copy it
+  // names exactly what is missing instead of vanishing.
+  if (!hasCopy || !witty) {
+    return (
+      <div className="space-y-3">
+        <DetailEmptyState title="Witty profile hasn&apos;t been added yet." body="The tone layer for this pattern is still being authored. Nothing is substituted in its place." />
+        {hasClassic && (
+          <button type="button" onClick={onOpenClassic} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 px-4 text-xs font-bold text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
+            More on this pattern in the classic entry <ArrowRight size={12} aria-hidden="true" />
+          </button>
+        )}
+      </div>
+    );
+  }
   return (
     <div className="space-y-4">
       {draftNote && (
@@ -250,7 +266,20 @@ export function WittyTab({ witty, hasClassic, onOpenClassic, draftNote }: { witt
 // ---------------------------------------------------------------------------
 
 export function BrutalProfileTab({ paragraphs, hasClassic, onOpenClassic, draftNote }: { paragraphs: string[]; hasClassic: boolean; onOpenClassic: () => void; draftNote?: string | null }) {
-  if (paragraphs.length === 0) return null;
+  // Complete-structure visibility: the tab always renders — without copy it
+  // names exactly what is missing instead of vanishing.
+  if (paragraphs.length === 0) {
+    return (
+      <div className="space-y-3">
+        <DetailEmptyState title="Brutal profile hasn&apos;t been added yet." body="The blunt account of what this pattern can cost is still being authored. Nothing is substituted in its place." />
+        {hasClassic && (
+          <button type="button" onClick={onOpenClassic} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 px-4 text-xs font-bold text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
+            More on this pattern in the classic entry <ArrowRight size={12} aria-hidden="true" />
+          </button>
+        )}
+      </div>
+    );
+  }
   return (
     <div className="space-y-4">
       {draftNote && (
@@ -572,7 +601,11 @@ export interface SatireTabProps {
 }
 
 export function SatireTab({ satire, sharedWithTitles, onOpenSatire }: SatireTabProps) {
-  if (!satire) return null;
+  // Complete-structure visibility: the tab always renders — without a
+  // handbook it names exactly what is missing instead of vanishing.
+  if (!satire) {
+    return <DetailEmptyState title="Satire handbook hasn&apos;t been added yet." body="The exaggerated handbook for this pattern is still being written. Nothing is substituted in its place — no other pattern's book, no generic demo." />;
+  }
   const satireIsDemo = isSeedFixtureGuide(satire);
   return (
     <div className="space-y-3">

@@ -57,17 +57,18 @@ function map(legacyId: string, canonicalId: string | null, relation: UnifiedRela
 // ---------------------------------------------------------------------------
 // Explicit legacy-entry reconciliation (audited 2026-11-03).
 //
-// 12 canonical records carry a verified `legacyPatternId` self-link; those
+// 17 canonical records carry a verified `legacyPatternId` self-link; those
 // are `exact` by construction. The remaining 5 legacy entries are ruled
 // below conservatively — renames stay renames, umbrellas stay umbrellas.
 // The Self-Abandoner, Avoider, Stonewaller, Chronic Interrupter, and Chronic
-// Procrastinator classic entries (needs-review DEV previews) join as 13th–17th
-// exact self-links only where the DEV preview registry includes them, so production and test
-// builds (DEV falsy) keep the audited 12-and-5 shape. The Avoider preview
-// coexists with the published avoidant-one → avoider rename mapping; the
-// canonical record keeps pointing at avoidant-one, so public crosslinks are
-// unchanged. The People-Pleaser Classic preview reuses the existing exact
-// self-link (same id, DEV-swapped record), so it needs no additional entry.
+// Procrastinator classic entries are needs-review draft prose that ships in
+// every build behind honest Draft badges, so they join as 13th–17th exact
+// self-links unconditionally. The Avoider draft coexists with the published
+// avoidant-one → avoider rename mapping; the canonical record keeps pointing
+// at avoidant-one (see SHARED_LEGACY_ID_EXEMPTIONS), so public crosslinks are
+// unchanged until editorial review promotes the same-name draft. The
+// People-Pleaser Classic reuses the existing exact self-link (same id,
+// classic-swapped record), so it needs no additional entry.
 // ---------------------------------------------------------------------------
 
 export const LEGACY_ENTRY_MAP: readonly LegacyEntryMapping[] = [
@@ -83,17 +84,13 @@ export const LEGACY_ENTRY_MAP: readonly LegacyEntryMapping[] = [
   map('avoidant-one', 'avoider', 'exact', 'Verified self-link: renamed id (legacy avoidant-one → canonical avoider), same concept.'),
   map('hypervigilant-one', 'hypervigilant-one', 'exact', 'Verified self-link: same concept, same id.'),
   map('chronic-liar', 'chronic-liar', 'exact', 'Verified self-link: same concept, same id.'),
-  // DEV previews: present exactly when the preview records are registered.
-  // Keeps the 1.1/1.2 map-coverage tests green in every build by construction.
-  ...(import.meta.env?.DEV === true
-    ? [
-        map('self-abandoner', 'self-abandoner', 'exact', 'Verified self-link: same concept, same id (needs-review DEV preview).'),
-        map('avoider', 'avoider', 'exact', 'Verified self-link: same concept, same id (needs-review DEV preview).'),
-        map('stonewaller', 'stonewaller', 'exact', 'Verified self-link: same concept, same id (needs-review DEV preview).'),
-        map('the-chronic-interrupter', 'the-chronic-interrupter', 'exact', 'Verified self-link: same concept, same id (needs-review DEV preview).'),
-        map('chronic-procrastinator', 'chronic-procrastinator', 'exact', 'Verified self-link: same concept, same id (needs-review DEV preview).'),
-      ]
-    : []),
+  // Needs-review draft classics: registered in every build behind honest
+  // Draft badges, so their verified self-links are unconditional.
+  map('self-abandoner', 'self-abandoner', 'exact', 'Verified self-link: same concept, same id (needs-review draft).'),
+  map('avoider', 'avoider', 'exact', 'Verified self-link: same concept, same id (needs-review draft; canonical crosslink stays at avoidant-one until review).'),
+  map('stonewaller', 'stonewaller', 'exact', 'Verified self-link: same concept, same id (needs-review draft).'),
+  map('the-chronic-interrupter', 'the-chronic-interrupter', 'exact', 'Verified self-link: same concept, same id (needs-review draft).'),
+  map('chronic-procrastinator', 'chronic-procrastinator', 'exact', 'Verified self-link: same concept, same id (needs-review draft).'),
   // -- The five without a self-link: conservative rulings, no silent merges --
   map(
     'silenced-one',

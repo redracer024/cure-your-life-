@@ -236,9 +236,24 @@ console.log('7. full copy fidelity: authoritative brutal source vs built record;
   const normalizeSource = (source: string) => {
     const body = source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '');
     const kept: string[] = [];
+    // Table rows stay in the record as ONE table block per consecutive run:
+    // cells joined with ' · ', rows joined with ' | ', separator rows dropped
+    // (see handbookImport). Normalize the source with the identical mechanical
+    // rule so each cell text is compared, not the pipe formatting.
+    const tableRows: string[][] = [];
+    const flushTable = () => {
+      if (tableRows.length > 0) kept.push(tableRows.map((row) => row.join(' · ')).join(' | '));
+      tableRows.length = 0;
+    };
     for (const rawLine of body.split(/\r?\n/)) {
       const line = rawLine.trim();
       if (!line || line === '---') continue;
+      if (/^\|.*\|$/.test(line)) {
+        if (/^\|[\s:|-]+\|$/.test(line)) continue;
+        tableRows.push(line.replace(/^\|/, '').replace(/\|$/, '').split('|').map((cell) => cell.trim()));
+        continue;
+      }
+      flushTable();
       let value = line;
       const heading = /^#{2,3}\s+(.+)$/.exec(value);
       if (heading) {
@@ -250,8 +265,7 @@ console.log('7. full copy fidelity: authoritative brutal source vs built record;
       }
       kept.push(value);
     }
-    // Table rows stay in the record as line-per-row paragraphs; normalize the
-    // source identically so each cell text is compared (mechanical only).
+    flushTable();
     return kept.join(' ').replace(/\s+/g, ' ').trim();
   };
   const normalizeRecord = (sections: NonNullable<typeof brutal>['sections']) => {
@@ -564,15 +578,15 @@ console.log('16. production exclusion of the unpublished pair');
 // ---------------------------------------------------------------------------
 console.log('17. structural bundle exclusion + source registration');
 {
-  // Bundle exclusion is enforced by the DEV-guarded dynamic import documented
-  // in draftRegistry/draftSources; assert the mechanism structurally so a
-  // future static import fails this test before it ships prose into dist.
+  // The manuscript is readable in every build (dynamic lazy chunk, no DEV
+  // gate); assert the mechanism structurally so a future static import fails
+  // this test before it inflates the entry bundle.
   const registrySource = readFileSync('src/lib/patterns/draftRegistry.ts', 'utf8');
   const sourcesModuleSource = readFileSync('src/lib/patterns/draftSources.ts', 'utf8');
   const hookSource = readFileSync('src/hooks/useEditorialDrafts.ts', 'utf8');
   assert('17.1 draftSources registers both new handbooks', sourcesModuleSource.includes('content-import/pattern-handbooks/the-phantom-exit.md?raw') && sourcesModuleSource.includes('content-import/pattern-handbooks/the-door-you-can-choose.md?raw'));
   assert('17.2 draftSources is documented as never-statically-imported', sourcesModuleSource.includes('must never be imported STATICALLY'));
-  assert('17.3 draftRegistry keeps the POSITIVE DEV guard (tree-shake contract)', registrySource.includes('if (import.meta.env.DEV) {'));
+  assert('17.3 draftRegistry loads drafts in every build (no DEV gate)', !registrySource.includes('import.meta.env.DEV'));
   assert('17.4 draftSources is reached ONLY through a dynamic import', registrySource.includes("await import('./draftSources')") && !registrySource.includes("from './draftSources'"));
   assert('17.5 editorial modules never touch saved-patterns storage', !registrySource.includes('localStorage') && !registrySource.includes('SAVED_PATTERNS') && !hookSource.includes('localStorage') && !hookSource.includes('SAVED_PATTERNS'));
   assert('17.6 raw body hash recorded for both sources (normalized source stream stable)', brutalSource.length > 10000 && recoverySource.length > 10000);

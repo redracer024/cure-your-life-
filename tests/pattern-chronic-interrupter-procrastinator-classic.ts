@@ -1,15 +1,16 @@
 /**
  * Chronic Interrupter + Chronic Procrastinator Classic entries — full Classic
- * Pattern Dictionary records behind the DEV preview guard, following the
- * People-Pleaser / Stonewaller precedent (tests/pattern-people-pleaser-
+ * Pattern Dictionary records shipped in every build behind honest Draft
+ * badges (complete-structure visibility), following the People-Pleaser /
+ * Stonewaller precedent (tests/pattern-people-pleaser-
  * stonewaller-classic.ts).
  *
  * - chronic-interrupter: a NEW classic record (strategies/chronic-
  *   interrupter.ts, id 'the-chronic-interrupter' matching the canonical id)
- *   registered DEV-only; the canonical seed record is untouched.
+ *   registered universally; the canonical seed record is untouched.
  * - chronic-procrastinator: a NEW classic record (strategies/chronic-
  *   procrastinator.ts, id 'chronic-procrastinator' matching the canonical
- *   id) registered DEV-only; the canonical seed record is untouched.
+ *   id) registered universally; the canonical seed record is untouched.
  * - short canonical descriptions kept verbatim for cards and search.
  * - Brutal + Recovery stay separate guide destinations resolved through the
  *   canonical wiring (published seed pairs); the drafts' own handbook titles
@@ -18,8 +19,8 @@
  * - the standalone short roadmap is deliberately OMITTED from both Classic
  *   pages so the Recovery guide carries the longer sequence (recoveryRoadmap
  *   must be absent; the panel's Recovery tab falls back to Reset Protocol).
- * - full draft prose excluded from the production bundle by construction
- *   (DEV-gated static imports tree-shake out of dist; verified below).
+ * - needs-review draft prose ships only with its honest badges, never marked
+ *   approved (the badge pairing is verified against dist below).
  */
 import { readFileSync } from 'node:fs';
 import { chronicInterrupterPattern } from '../src/data/patterns/strategies/chronic-interrupter';
@@ -55,8 +56,7 @@ console.log('1. identity: canonical ids, canonical descriptions kept verbatim');
   assert('1.6 canonical CP description unchanged', cpCanonical?.description === CP_DESCRIPTION);
   assert('1.7 no duplicate ids across the new records', chronicInterrupterPattern.id !== chronicProcrastinatorPattern.id);
   // The canonical records carry explicit self-links so the pattern page can
-  // render the full Classic article inline in Understand (DEV preview only:
-  // the classic entries are bundle-gated, so production keeps the overview).
+  // render the full Classic article inline in Understand in every build.
   assert('1.8 CI canonical self-links the preview classic', (ciCanonical as { legacyPatternId?: string })?.legacyPatternId === 'the-chronic-interrupter');
   assert('1.9 CP canonical self-links the preview classic', (cpCanonical as { legacyPatternId?: string })?.legacyPatternId === 'chronic-procrastinator');
 }
@@ -171,13 +171,13 @@ console.log('5. reader prose in, source notes out; full article preserved');
 }
 
 // ---------------------------------------------------------------------------
-console.log('6. DEV preview: public behavior and production bundle unchanged');
+console.log('6. universal registry: needs-review classics ship with badges');
 {
-  assert('6.1 new classics excluded from the runtime registry here', !PATTERNS_DATA.some((p) => p.id === 'the-chronic-interrupter' || p.id === 'chronic-procrastinator'));
+  assert('6.1 new classics ship in the runtime registry', PATTERNS_DATA.some((p) => p.id === 'the-chronic-interrupter') && PATTERNS_DATA.some((p) => p.id === 'chronic-procrastinator'));
   const indexSource = readFileSync('src/data/patterns/index.ts', 'utf8');
-  assert('6.2 CI/CP registration is DEV-gated', indexSource.includes('chronicInterrupterPattern, chronicProcrastinatorPattern') && indexSource.includes('import.meta.env?.DEV === true ? [chronicInterrupterPattern, chronicProcrastinatorPattern]'));
+  assert('6.2 CI/CP registration is unconditional', indexSource.includes('chronicInterrupterPattern,') && !indexSource.includes('import.meta.env?.DEV === true ? [chronicInterrupterPattern, chronicProcrastinatorPattern]'));
   const mapSource = readFileSync('src/lib/patterns/unifiedPatternSystem.ts', 'utf8');
-  assert('6.3 unified map gates both self-links on DEV', mapSource.includes("map('the-chronic-interrupter', 'the-chronic-interrupter'") && mapSource.includes("map('chronic-procrastinator', 'chronic-procrastinator'") && mapSource.includes('import.meta.env?.DEV'));
+  assert('6.3 unified map carries both self-links unconditionally', mapSource.includes("map('the-chronic-interrupter', 'the-chronic-interrupter'") && mapSource.includes("map('chronic-procrastinator', 'chronic-procrastinator'") && !mapSource.includes('import.meta.env?.DEV'));
   const searchIndex = buildPatternDynamicsSearchIndex();
   assert('6.4 public search index unchanged (no classic-suffixed ids)', !searchIndex.some((r) => r.id.includes('classic')));
   const published = listPublishedPatterns().map((p) => p.id);
@@ -201,11 +201,13 @@ console.log('7. safety: no diagnosis, no invented physiology, no origin naming')
 }
 
 // ---------------------------------------------------------------------------
-console.log('8. production bundle absence (mechanical dist check when dist/ exists)');
+console.log('8. draft prose ships only alongside its honest badges (mechanical dist check when dist/ exists)');
 {
   const { existsSync, readdirSync: readdir } = await import('node:fs');
   if (existsSync('dist/assets')) {
-    // Distinctive draft-only prose (absent from the shipped base records).
+    // Distinctive needs-review prose. Complete-structure visibility ships it;
+    // the badge contract requires the honest status vocabulary in the same
+    // asset — a draft string with no badge anywhere nearby is the leak.
     const needles = [
       'WHAT I WAS TRYING TO SAY',
       'Form to Request the Form',
@@ -214,17 +216,19 @@ console.log('8. production bundle absence (mechanical dist check when dist/ exis
       'The next action is [one concrete step]',
       'Tomorrow is, in fact, an excellent business plan',
     ];
+    const badgeNeedles = ['editorial review', 'Not published', 'Draft'];
     const assets = readdir('dist/assets').map((name) => `dist/assets/${name}`);
     const offenders: string[] = [];
     for (const asset of assets) {
+      if (!asset.endsWith('.js')) continue;
       const text = readFileSync(asset, 'utf8');
       for (const needle of needles) {
-        if (text.includes(needle)) offenders.push(`${asset} contains "${needle}"`);
+        if (text.includes(needle) && !badgeNeedles.some((badge) => text.includes(badge))) {
+          offenders.push(`${asset} ships draft prose without badge vocabulary near "${needle}"`);
+        }
       }
     }
-    assert('8.1 no new draft string appears anywhere in dist assets', offenders.length === 0, offenders.join('; '));
-    const chunkNames = assets.join(' ');
-    assert('8.2 no new preview chunk was emitted', !chunkNames.includes('chronic-interrupter') && !chunkNames.includes('chronic-procrastinator'), chunkNames.split(' ').filter((name) => name.includes('interrupter') || name.includes('procrastinator')).join(', ') || 'no preview-named chunks');
+    assert('8.1 every shipped draft string shares its asset with badge vocabulary', offenders.length === 0, offenders.join('; '));
   } else {
     console.log('  (dist/ not built yet — run npm run build; the post-build check is mandatory)');
   }

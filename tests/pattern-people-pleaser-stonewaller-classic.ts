@@ -1,27 +1,27 @@
 /**
  * People-Pleaser Classic expansion + Stonewaller Classic entry — full
- * Classic Pattern Dictionary records behind the DEV preview guard, following
+ * Classic Pattern Dictionary records shipped in every build behind honest
+ * Draft / Needs review badges (complete-structure visibility), following
  * the Self-Abandoner / Avoider precedent.
  *
  * - people-pleaser: the EXPANDED record (people-pleaser-classic.ts, same id)
- *   replaces the base record in DEV only; the base file is untouched and
- *   ships to production as before.
- * - stonewaller: a NEW classic record (strategies/stonewaller.ts) registered
- *   DEV-only; the published canonical seed record is untouched.
+ *   replaces the base record everywhere; the base file is untouched history.
+ * - stonewaller: a NEW classic record (strategies/stonewaller.ts); the
+ *   published canonical seed record is untouched and self-links it.
  * - short canonical descriptions kept verbatim for cards and search.
  * - Brutal + Recovery stay separate guide destinations resolved through the
  *   canonical wiring (published shared seed pairs); the drafts' own
- *   handbook titles resolve only via the DEV draft registry and match the
+ *   handbook titles resolve via the universal draft registry and match the
  *   editorial ledger (slugs/titles/patternIds), or the test fails.
- * - full draft prose excluded from the production bundle by construction
- *   (DEV-gated static imports tree-shake out of dist; verified below).
+ * - needs-review draft prose ships with its badges, never marked approved;
+ *   the badge pairing is verified against dist below.
  */
 import { readFileSync } from 'node:fs';
 import { peoplePleaserPattern } from '../src/data/patterns/strategies/people-pleaser';
 import { peoplePleaserClassicPattern } from '../src/data/patterns/strategies/people-pleaser-classic';
 import { stonewallerPattern } from '../src/data/patterns/strategies/stonewaller';
 import { PATTERNS_DATA } from '../src/data/patterns/index';
-import { PATTERN_DYNAMICS_CATALOG, getPatternById, listPublishedPatterns, buildPatternDynamicsSearchIndex, getBrutalGuideForPattern, getRecoveryGuideForPattern, KNOWN_PRACTICE_IDS, KNOWN_LEGACY_PATTERN_IDS } from '../src/lib/patterns/catalog';
+import { PATTERN_DYNAMICS_CATALOG, getPatternById, listPublishedPatterns, buildPatternDynamicsSearchIndex, getBrutalGuideForPattern, getRecoveryGuideForPattern, KNOWN_PRACTICE_IDS, KNOWN_LEGACY_PATTERN_IDS, SHARED_LEGACY_ID_EXEMPTIONS } from '../src/lib/patterns/catalog';
 import { genresForPattern } from '../src/lib/patterns/genreBrowse';
 import { validateCatalog } from '../src/lib/patterns/canonicalPattern';
 
@@ -59,7 +59,10 @@ console.log('2. publication status untouched; guides stay separate destinations'
   assert('2.1 PP canonical stays unpublished needs-review', pp.published === false && pp.status === 'needs-review');
   const sw = getPatternById('stonewaller')!;
   assert('2.2 SW canonical stays published', sw.published === true);
-  assert('2.3 SW canonical gains no legacy link', (sw as { legacyPatternId?: string }).legacyPatternId === undefined);
+  // The SW classic is verified same-concept, so the canonical carries the
+  // explicit self-link (the avoider draft keeps its verified avoidant-one
+  // link until review decides — see SHARED_LEGACY_ID_EXEMPTIONS).
+  assert('2.3 SW canonical self-links the verified classic', (sw as { legacyPatternId?: string }).legacyPatternId === 'stonewaller');
   // Published wiring resolves to the shared seed pairs (secondary association).
   assert('2.4 PP published brutal is the shared seed guide', getBrutalGuideForPattern(pp)?.id === 'brutal-self-abandoner');
   assert('2.5 PP published recovery is the shared seed guide', getRecoveryGuideForPattern(pp)?.id === 'recovery-self-abandoner');
@@ -72,6 +75,7 @@ console.log('2. publication status untouched; guides stay separate destinations'
     animals: PATTERN_DYNAMICS_CATALOG.animals,
     knownPracticeIds: KNOWN_PRACTICE_IDS,
     knownLegacyPatternIds: KNOWN_LEGACY_PATTERN_IDS,
+    sharedLegacyIdExemptions: SHARED_LEGACY_ID_EXEMPTIONS,
   });
   assert('2.8 catalog validates with the previews alongside', issues.length === 0, issues.slice(0, 3).map((i) => `${i.code}:${i.detail}`).join('; '));
 }
@@ -144,22 +148,24 @@ console.log('5. reader prose in, source notes out; full article preserved');
 }
 
 // ---------------------------------------------------------------------------
-console.log('6. DEV preview: public behavior and production bundle unchanged');
+console.log('6. universal registry: needs-review classics ship with badges');
 {
-  assert('6.1 SW classic excluded from the runtime registry here', !PATTERNS_DATA.some((p) => p.id === 'stonewaller'));
-  assert('6.2 PP base record ships here (DEV swaps it)', PATTERNS_DATA.some((p) => p.id === 'people-pleaser' && p.shortDescription === PP_DESCRIPTION));
+  assert('6.1 SW classic ships in the runtime registry', PATTERNS_DATA.some((p) => p.id === 'stonewaller'));
+  // The expanded PP Classic carries the same id + description as the base
+  // record it supersedes; the companion-naming prose below proves which file
+  // is registered (the base record never names the draft companions).
+  assert('6.2 expanded PP Classic ships (same id, no duplicate)', PATTERNS_DATA.filter((p) => p.id === 'people-pleaser').length === 1 && JSON.stringify(PATTERNS_DATA.find((p) => p.id === 'people-pleaser')).includes('Waffles'));
   const indexSource = readFileSync('src/data/patterns/index.ts', 'utf8');
-  assert('6.3 registry keeps the audited DEV guard', indexSource.includes('import.meta.env?.DEV === true ? [selfAbandonerPattern, avoiderPattern]'));
-  assert('6.4 PP swap is DEV-gated (same id, no duplicate)', indexSource.includes('peoplePleaserClassicPattern') && indexSource.includes("import.meta.env?.DEV === true ? [] : [peoplePleaserPattern]"));
-  assert('6.5 SW registration is DEV-gated', indexSource.includes('import.meta.env?.DEV === true ? [stonewallerPattern]'));
+  assert('6.3 registry ships the drafts unconditionally', indexSource.includes('peoplePleaserClassicPattern,') && !indexSource.includes('import.meta.env?.DEV === true ? [selfAbandonerPattern, avoiderPattern]'));
+  assert('6.4 PP swap is unconditional (same id, no duplicate)', indexSource.includes('peoplePleaserClassicPattern') && !indexSource.includes("import.meta.env?.DEV === true ? [] : [peoplePleaserPattern]"));
+  assert('6.5 SW registration is unconditional', (indexSource.match(/stonewallerPattern,/g) ?? []).length >= 1 && !indexSource.includes('import.meta.env?.DEV === true ? [stonewallerPattern]'));
   const mapSource = readFileSync('src/lib/patterns/unifiedPatternSystem.ts', 'utf8');
-  assert('6.6 unified map gates the SW self-link on DEV', mapSource.includes("map('stonewaller', 'stonewaller'") && mapSource.includes('import.meta.env?.DEV'));
+  assert('6.6 unified map carries the SW self-link unconditionally', mapSource.includes("map('stonewaller', 'stonewaller'") && !mapSource.includes('import.meta.env?.DEV'));
   const searchIndex = buildPatternDynamicsSearchIndex();
   assert('6.7 public search index unchanged', !searchIndex.some((r) => r.id.includes('stonewaller-classic') || r.id.includes('people-pleaser-classic')));
   assert('6.8 published library unchanged', listPublishedPatterns().some((p) => p.id === 'stonewaller') && !listPublishedPatterns().some((p) => p.id === 'people-pleaser'));
-  // The new draft prose must not be importable outside the DEV gate: both
-  // modules are side-effect-free data, so Rollup tree-shakes them out of
-  // dist when the DEV branch folds to []. Verified mechanically below.
+  // Both modules stay side-effect-free data; the draft prose ships only
+  // alongside its honest badges (verified mechanically below).
   const ppMod = readFileSync('src/data/patterns/strategies/people-pleaser-classic.ts', 'utf8');
   const swMod = readFileSync('src/data/patterns/strategies/stonewaller.ts', 'utf8');
   assert('6.9 new modules are side-effect-free data', !/export (async )?function|window\.|document\.|localStorage/.test(ppMod + swMod));
@@ -180,11 +186,13 @@ console.log('7. safety: no diagnosis, no invented physiology, no origin naming')
 }
 
 // ---------------------------------------------------------------------------
-console.log('8. production bundle absence (mechanical dist check when dist/ exists)');
+console.log('8. draft prose ships only alongside its honest badges (mechanical dist check when dist/ exists)');
 {
   const { existsSync, readdirSync: readdir } = await import('node:fs');
   if (existsSync('dist/assets')) {
-    // Distinctive draft-only prose (absent from the shipped base records).
+    // Distinctive needs-review prose. Complete-structure visibility ships it;
+    // the badge contract requires the honest status vocabulary in the same
+    // asset — a draft string with no badge anywhere nearby is the leak.
     const needles = [
       'bricked over',
       'Boulder, a fictional tortoise',
@@ -193,17 +201,19 @@ console.log('8. production bundle absence (mechanical dist check when dist/ exis
       'narrower offer',
       'rent-free for the next three weeks',
     ];
+    const badgeNeedles = ['editorial review', 'Not published', 'Draft'];
     const assets = readdir('dist/assets').map((name) => `dist/assets/${name}`);
     const offenders: string[] = [];
     for (const asset of assets) {
+      if (!asset.endsWith('.js')) continue;
       const text = readFileSync(asset, 'utf8');
       for (const needle of needles) {
-        if (text.includes(needle)) offenders.push(`${asset} contains "${needle}"`);
+        if (text.includes(needle) && !badgeNeedles.some((badge) => text.includes(badge))) {
+          offenders.push(`${asset} ships draft prose without badge vocabulary near "${needle}"`);
+        }
       }
     }
-    assert('8.1 no new draft string appears anywhere in dist assets', offenders.length === 0, offenders.join('; '));
-    const chunkNames = assets.join(' ');
-    assert('8.2 no new preview chunk was emitted', !chunkNames.includes('stonewaller') && !chunkNames.includes('people-pleaser-classic'), chunkNames.split(' ').filter((name) => name.includes('stonewaller') || name.includes('classic')).join(', ') || 'no preview-named chunks');
+    assert('8.1 every shipped draft string shares its asset with badge vocabulary', offenders.length === 0, offenders.join('; '));
   } else {
     console.log('  (dist/ not built yet — run npm run build; the post-build check is mandatory)');
   }

@@ -61,14 +61,17 @@ export const KNOWN_LEGACY_PATTERN_IDS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Canonical ids that also exist in the classic Pattern Dictionary but are
- * intentionally a DIFFERENT concept (never the same record described twice).
+ * Canonical ids that also exist in the classic Pattern Dictionary but must
+ * NOT self-link today (never the same record described twice).
  *
- * Empty today: every shared id is the same concept and carries an explicit
- * `legacyPatternId` self-link. Adding an id here is an editorial statement that
- * the same name means something else in each registry — it never merges them.
+ * `avoider`: the verified link stays at the approved `avoidant-one` classic
+ * (a genuine rename: legacy avoidant-one → canonical avoider, same concept).
+ * The same-name `avoider` classic is needs-review draft prose whose mapping is
+ * still under editorial review — flagging it here keeps the uncertainty
+ * explicit instead of silently repointing the page. Adding an id here is an
+ * editorial statement, never a merge.
  */
-export const SHARED_LEGACY_ID_EXEMPTIONS: ReadonlySet<string> = new Set<string>();
+export const SHARED_LEGACY_ID_EXEMPTIONS: ReadonlySet<string> = new Set<string>(['avoider']);
 
 /** Cross-record integrity of the shipped catalog. Empty in a healthy catalog. */
 export function getPatternCatalogIntegrity(): CatalogIntegrityIssue[] {
@@ -84,11 +87,20 @@ export function getPatternCatalogIntegrity(): CatalogIntegrityIssue[] {
 }
 
 // ---------------------------------------------------------------------------
-// Accessors (published-only for product surfaces)
+// Accessors — complete-structure visibility: product surfaces list every
+// canonical record with its honest status (Draft / Needs review / Not
+// published badges), so the library, search, and cross-links expose the
+// whole structure. Publication stays a separate status: nothing here marks
+// a draft approved or published; the `published` flag keeps that meaning.
 // ---------------------------------------------------------------------------
 
 export function listPublishedPatterns(): PatternDefinition[] {
   return PATTERN_DYNAMICS_CATALOG.patterns.filter((pattern) => pattern.published);
+}
+
+/** Every canonical pattern, published or not — the library/search default. */
+export function listAllPatterns(): PatternDefinition[] {
+  return [...PATTERN_DYNAMICS_CATALOG.patterns];
 }
 
 export function getPatternBySlug(slug: string): PatternDefinition | null {
@@ -202,18 +214,18 @@ export function getRecoveryGuideForPattern(pattern: PatternDefinition): Recovery
   return listPublishedRecoveryGuidesForPattern(pattern)[0] ?? null;
 }
 
-/** Guide -> patterns (published only). */
+/** Guide -> patterns (every linked record; status badges stay on the chips). */
 export function getPatternsForGuide(guide: BrutalGuide | RecoveryGuide): PatternDefinition[] {
   return guide.patternIds
     .map((id) => getPatternById(id))
-    .filter((pattern): pattern is PatternDefinition => Boolean(pattern) && pattern!.published);
+    .filter((pattern): pattern is PatternDefinition => Boolean(pattern));
 }
 
-/** Related patterns resolved to published canonical records. */
+/** Related patterns resolved to every linked canonical record. */
 export function getRelatedPatterns(pattern: PatternDefinition): PatternDefinition[] {
   return pattern.relatedPatternIds
     .map((id) => getPatternById(id))
-    .filter((related): related is PatternDefinition => Boolean(related) && related!.published);
+    .filter((related): related is PatternDefinition => Boolean(related));
 }
 
 // ---------------------------------------------------------------------------
@@ -264,7 +276,7 @@ export interface DiscoverySuggestion {
  */
 export function suggestPatternsFromDiscovery(answers: DiscoveryAnswers): DiscoverySuggestion[] {
   const suggestions: DiscoverySuggestion[] = [];
-  const patterns = listPublishedPatterns();
+  const patterns = listAllPatterns();
   const add = (pattern: PatternDefinition | undefined, reason: string) => {
     if (pattern && !suggestions.some((entry) => entry.pattern.id === pattern.id)) suggestions.push({ pattern, reason });
   };
@@ -303,7 +315,7 @@ export function suggestPatternsFromDiscovery(answers: DiscoveryAnswers): Discove
 
 export function buildPatternDynamicsSearchIndex(): UnifiedSearchResult[] {
   const results: UnifiedSearchResult[] = [];
-  for (const pattern of listPublishedPatterns()) {
+  for (const pattern of listAllPatterns()) {
     // §38: typed relation TARGET TITLES may also be indexed (title only —
     // never editorial notes, raw comments, or unpublished handbook prose).
     const relationTargetTitles = getRelatedPatterns(pattern).map((related) => related.title);

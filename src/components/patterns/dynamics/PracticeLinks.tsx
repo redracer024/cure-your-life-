@@ -3,10 +3,10 @@
 // `pattern.relatedPracticeIds` and `guide.relatedPracticeIds` are STABLE practice
 // ids, so every link resolves through getLibraryPracticeById() — never by title,
 // never by a fuzzy match, and never to an invented id. An id that does not
-// resolve, or that resolves to an unpublished practice (the development audio
-// fixture), is omitted instead of rendered as a generic button: the catalog
-// integrity gate already reports unknown practice ids, and a repeated
-// "Open Guided Practices" button per id told the reader nothing.
+// resolve is shown as "Link needs fixing" with its target in Content details
+// instead of being silently dropped; an id that resolves to an unpublished
+// practice (the development audio fixture) is omitted — a deliberate
+// omission, not a broken link.
 //
 // Opening a practice uses the existing `bodysignal:practice-open` mechanism with
 // the practice's real SLUG (the same door routing every other surface uses), so
@@ -47,9 +47,23 @@ export interface PracticeLinkListProps {
   headingId?: string;
 }
 
+/**
+ * Stable practice ids that resolve to nothing in the library: broken links
+ * the page names honestly instead of silently dropping. (Unpublished
+ * records are deliberate omissions, not broken links, and stay omitted.)
+ */
+export function unresolvedPracticeIds(practiceIds: readonly string[]): string[] {
+  const missing: string[] = [];
+  for (const practiceId of practiceIds) {
+    if (!getLibraryPracticeById(practiceId) && !missing.includes(practiceId)) missing.push(practiceId);
+  }
+  return missing;
+}
+
 export function PracticeLinkList({ practiceIds, title, description, onBrowseAll, browseLabel = 'Browse all Guided Practices', headingId }: PracticeLinkListProps) {
   const practices = resolvePracticeLinks(practiceIds);
-  if (practices.length === 0) return null;
+  const missing = unresolvedPracticeIds(practiceIds);
+  if (practices.length === 0 && missing.length === 0) return null;
 
   return (
     <section aria-labelledby={headingId} aria-label={headingId ? undefined : title} className="space-y-2 rounded-2xl border border-cyan-300/15 bg-cyan-300/[0.03] p-4">
@@ -71,6 +85,19 @@ export function PracticeLinkList({ practiceIds, title, description, onBrowseAll,
           </li>
         ))}
       </ul>
+      {missing.length > 0 && (
+        <div className="rounded-xl border border-dashed border-rose-300/30 p-3">
+          <p className="text-xs font-bold text-rose-200">Link needs fixing — {missing.length === 1 ? 'a practice link' : `${missing.length} practice links`} on this page resolve${missing.length === 1 ? 's' : ''} nowhere.</p>
+          <details className="mt-1">
+            <summary className="cursor-pointer text-[10px] uppercase tracking-wider text-slate-500 hover:text-slate-300">Content details</summary>
+            <ul className="mt-1 space-y-0.5 font-mono text-[11px] text-slate-500">
+              {missing.map((id) => (
+                <li key={id} className="break-words">practice id: {id}</li>
+              ))}
+            </ul>
+          </details>
+        </div>
+      )}
       {onBrowseAll && (
         <button type="button" onClick={onBrowseAll} className="min-h-10 rounded-lg border border-cyan-300/20 px-3 text-xs text-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
           {browseLabel} <ArrowRight size={12} aria-hidden="true" className="inline" />

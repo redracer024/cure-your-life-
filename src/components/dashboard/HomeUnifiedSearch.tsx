@@ -1,12 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
-import { searchBodySignal, type UnifiedSearchResult, type UnifiedSearchType } from '../../lib/search/unifiedSearch';
+import { searchBodySignal, subscribeDraftHandbookReadiness, type UnifiedSearchResult, type UnifiedSearchType } from '../../lib/search/unifiedSearch';
 
 const TYPE_LABELS: Record<UnifiedSearchType, string> = { medical: 'Medical Dictionary', pattern: 'Pattern Dictionary', attachment: 'Attachment Dynamics', 'relationship-tool': 'Relationship tool', 'regulation-tool': 'Regulation', 'reflection-tool': 'Reflection', practice: 'Practice', profile: 'Profile & privacy', feedback: 'Feedback', 'pattern-dynamics': 'Pattern Dynamics', 'relationship-dynamic': 'Relationship Dynamic', 'safety-construct': 'Safety Construct' };
 
 export function HomeUnifiedSearch({ onSelect }: { onSelect: (result: UnifiedSearchResult) => void }) {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
+  // The manuscript chunk parses after the first keystroke; re-run the query
+  // when it lands so drafts are searchable without typing again.
+  const [, setDraftTick] = useState(0);
+  useEffect(() => subscribeDraftHandbookReadiness(() => setDraftTick((tick) => tick + 1)), []);
   const results = searchBodySignal(query);
   const listOpen = query.trim().length > 0;
   const inputRef = useRef<HTMLInputElement>(null);

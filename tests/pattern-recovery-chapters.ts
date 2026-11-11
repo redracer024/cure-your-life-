@@ -203,33 +203,39 @@ console.log('7. scoping: nothing else changes layout');
   const reader = readFileSync('src/components/patterns/dynamics/RecoveryGuideReader.tsx', 'utf8');
   assert('the reader gates chapter cards through the explicit opt-in', reader.includes('shouldRenderChapterCards(guide)') && reader.includes('buildGuideChapters('));
   assert('the per-section flat path still exists for every other guide', reader.includes('guide.sections.map((section, index) =>'));
-  assert('the brutal reader is untouched (no chapter grouping there)', !readFileSync('src/components/patterns/dynamics/BrutalGuideReader.tsx', 'utf8').includes('guideChapters'));
+  // The brutal reader never groups sections into chapter cards — it may still
+  // play the per-section verified chapter clip (manuscriptChapterNumber +
+  // HandbookChapterVideo), which is per-section media, not grouping.
+  const brutalReader = readFileSync('src/components/patterns/dynamics/BrutalGuideReader.tsx', 'utf8');
+  assert('the brutal reader is untouched (no chapter grouping there)', !brutalReader.includes('buildGuideChapters') && !brutalReader.includes('shouldRenderChapterCards'));
   const groupingSource = readFileSync('src/lib/patterns/guideChapters.ts', 'utf8');
   const chapterHeadings = guide.sections.filter((section) => /^\s*chapter\s+\d+/i.test(section.heading)).map((section) => section.heading);
   assert('grouping is derived from heading levels, never from chapter text', chapterHeadings.length === 12 && chapterHeadings.every((heading) => !groupingSource.includes(heading)) && /section\.level \?\? 2/.test(groupingSource));
 }
 
 // ---------------------------------------------------------------------------
-console.log('8. production isolation (unpublished recovery prose stays out of dist)');
+console.log('8. production availability (the recovery manuscript is readable, on a lazy chunk)');
 {
   if (!existsSync('dist/assets')) {
     console.log('  (no dist/ build present — bundle needle check skipped)');
   } else {
     const needles = [
-      'ledgers-guide-to-giving-without-a-receipt',
       "Ledger's Guide to Giving Without a Receipt",
       'he will not record a debt merely because you incurred a cost',
       'Stop Saying Yes With a Silent Invoice Attached',
     ];
-    const offenders: string[] = [];
+    const carriers: string[] = [];
+    const entryCarriers: string[] = [];
     for (const name of readdirSync('dist/assets')) {
-      if (!/\\.(js|css|html)$/.test(name)) continue;
+      if (!/\.(js|css|html)$/.test(name)) continue;
       const text = readFileSync(`dist/assets/${name}`, 'utf8');
-      for (const needle of needles) {
-        if (text.includes(needle)) offenders.push(`${name} contains "${needle}"`);
+      if (needles.some((needle) => text.includes(needle))) {
+        carriers.push(name);
+        if (/^index-/.test(name)) entryCarriers.push(name);
       }
     }
-    assert('no unpublished Martyr recovery prose reaches the production bundle', offenders.length === 0, offenders.join('; '));
+    assert('the Martyr recovery manuscript is readable in the production build', carriers.length >= 1, 'no asset carries the prose');
+    assert('the manuscript rides a lazy chunk, not the entry bundle', entryCarriers.length === 0, entryCarriers.join(', '));
   }
 }
 

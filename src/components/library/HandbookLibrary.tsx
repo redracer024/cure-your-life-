@@ -2,9 +2,9 @@
 // to be read, not summarized.
 //
 // Ported from the experimental worktree. Two adaptations:
-//   - entries come from the unified catalog (published always, DEV drafts
-//     with honest stage badges) instead of the drafts-only registry, so the
-//     room keeps the application's publication gates;
+//   - entries come from the unified catalog (published guides plus readable
+//     drafts with honest stage badges), so approval stays a separate status
+//     from whether the manuscript can be read;
 //   - books open in-tab via callback instead of full-page hrefs.
 // Search, kind/pattern filters, satire/recovery pairing, and Continue Reading
 // (per-handbook stored places, keys unchanged) are preserved.
@@ -91,14 +91,22 @@ export function HandbookLibrary({ onOpenBook, onNavigateBar }: HandbookLibraryPr
   const [filter, setFilter] = useState<KindFilter>('all');
   const [pattern, setPattern] = useState('all');
 
+  // `settled` is what the shelf's coverage sentence is allowed to depend on:
+  // the fast path below renders the PUBLISHED catalog first, and claiming
+  // "every shelved handbook is published" before the manuscript registry has
+  // answered would be a false statement about the very drafts this shelf is
+  // meant to include.
+  const [settled, setSettled] = useState(false);
+
   useEffect(() => {
     let live = true;
-    // Synchronous fast path: published catalog needs no loading state.
+    // Synchronous fast path: the published catalog needs no loading state.
     setEntries(listHandbookEntries(null));
     loadHandbookCatalog().then(({ entries: next, error: nextError }) => {
       if (!live) return;
       setEntries(next);
       setError(nextError);
+      setSettled(true);
     });
     return () => {
       live = false;
@@ -141,14 +149,16 @@ export function HandbookLibrary({ onOpenBook, onNavigateBar }: HandbookLibraryPr
         <p className="lib-deck">
           Every handbook, satirical and practical. Satire exaggerates a pattern so it is easier to
           recognize; recovery states the terms and changes what is unfair. The two channels never
-          mix.          {import.meta.env.DEV && draftCount > 0
-            ? `${draftCount} draft${draftCount === 1 ? '' : 's'} shelved for editorial review — badges say so on each.`
-            : 'Only published handbooks are shelved here, including short demo fixtures (badged as such) until their full manuscripts complete review.'}
+          mix.          {draftCount > 0
+            ? `${draftCount} unpublished manuscript${draftCount === 1 ? '' : 's'} shelved and readable — each badge states its editorial stage.`
+            : settled
+              ? 'Every shelved handbook is published; short demo fixtures are badged as such.'
+              : 'Reading the manuscript registry…'}
         </p>
 
         {error && (
           <p className="lib-empty" role="alert">
-            The draft registry reported no handbooks: {error}
+            The manuscript registry could not be read: {error}
           </p>
         )}
         {entries === null && !error && <p className="lib-empty">Reading the registry…</p>}

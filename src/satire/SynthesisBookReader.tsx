@@ -19,9 +19,10 @@
 //   • The chapter spine is compact and expands over the desk, so the spread
 //     keeps the width it needs for a 58–68 character measure.
 //
-// Deliberate limits, stated in the reader itself: the manuscript is a draft,
-// shown only from the development-only registry; the notes are the edition's
-// voice, not the manuscript's; the gauge is drawn, not measured.
+// Deliberate limits, stated in the reader itself: an unpublished manuscript is
+// readable in every build from the draft registry, and its real editorial
+// stage is printed beside it; the notes are the edition's voice, not the
+// manuscript's; the gauge is drawn, not measured.
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Book } from '../compare/twoBooks';
@@ -42,10 +43,13 @@ import {
 import { argumentFor, editionFor, normalizeQuotes } from './synthesisEdition';
 import { ChapterFilm } from './ChapterFilm';
 import { filmForCardKey } from './chapterFilms';
+import { chapterVideoForCardKey, guideHasChapterVideos } from './handbookChapterVideos';
+import { HandbookChapterVideo } from '../components/media/ChapterVideo';
 import { balloonSet, BodyUnit, insertMap, noteMap, type NoteEntry } from './synthesisBlocks';
 import { ManuscriptTable } from './ManuscriptTable';
 import { paginate, textByUnit, type PagePlan, type PlanBlock } from './bookPagination';
 import { READING_SCALE, readPlace, writePlace, useBookPreferences, storageScopeForGuide, type BookStorageScope } from './bookPrefs';
+import { REVIEW_PENDING_STAGE_LABELS } from '../lib/patterns/editorialPromotion';
 import './synthesis.css';
 import './synthesis-book.css';
 
@@ -623,6 +627,8 @@ interface PageViewProps {
   /** Martyr-only apparatus gates, threaded from the reader config. */
   editionEnabled: boolean;
   filmsEnabled: boolean;
+  /** Handbook id for verified chapter clips (null hides the video UI). */
+  chapterVideoGuideId?: string | null;
   pageRef?: React.Ref<HTMLElement>;
 }
 
@@ -639,6 +645,7 @@ function PageView({
   draft,
   editionEnabled,
   filmsEnabled,
+  chapterVideoGuideId,
   pageRef,
 }: PageViewProps) {
   if (leaf.kind === 'blank') {
@@ -728,6 +735,7 @@ function PageView({
             edition={editionEnabled ? editionFor(chapter.cardKey) : null}
             editionEnabled={editionEnabled}
             filmsEnabled={filmsEnabled}
+            chapterVideoGuideId={chapterVideoGuideId}
             draft={draft}
           />
         ) : (
@@ -763,12 +771,14 @@ function ChapterOpening({
   edition,
   editionEnabled,
   filmsEnabled,
+  chapterVideoGuideId,
   draft,
 }: {
   chapter: ManuscriptChapter;
   edition: ReturnType<typeof editionFor>;
   editionEnabled: boolean;
   filmsEnabled: boolean;
+  chapterVideoGuideId?: string | null;
   draft: boolean;
 }) {
   const argument = editionEnabled ? argumentFor(chapter) : null;
@@ -818,6 +828,16 @@ function ChapterOpening({
             heading and the argument: chapters without a film render nothing,
             so their openings keep their composed shape. */}
         {film && <ChapterFilm film={film} title={chapter.title} />}
+        {/* The chapter's verified handbook clip plays here when the chapter
+            has one; chapters past the uploads name that honestly instead.
+            Unnumbered matter renders nothing. */}
+        {chapterVideoGuideId && guideHasChapterVideos(chapterVideoGuideId) && (
+          <HandbookChapterVideo
+            guideId={chapterVideoGuideId}
+            chapter={chapterVideoForCardKey(chapterVideoGuideId, chapter.cardKey)?.chapter ?? null}
+            hasBody={chapter.words > 0}
+          />
+        )}
 
         <p className={`${SKIN}__byline`}>
           {chapter.sections.length} {chapter.sections.length === 1 ? 'section' : 'sections'} ·{' '}
@@ -880,11 +900,14 @@ export interface HandbookReaderConfig {
   /** Martyr-only chapter films. Card keys alone would leak them into any
    * handbook whose chapter numbers match. */
   filmsEnabled: boolean;
+  /** Editorial stage label for an unpublished manuscript's marks (Draft /
+   * Needs review / Approved). Ignored for published guides. */
+  stageLabel?: string;
   backHref: string;
   /** In-app back navigation; when set the reader backs via callback. */
   onBack?: () => void;
   /** False for published handbooks: the missing-book state drops the
-   * development-only kicker. Defaults to true (lab behavior). */
+   * unpublished kicker. Defaults to true (draft presentation). */
   draft?: boolean;
   imprint: string;
   footerNote: string;
@@ -919,10 +942,10 @@ export function recoveryFooterNote(title: string): string {
  * published-first, then draft. Both hooks run unconditionally and the config
  * picks the result. */
 function useReaderBook(config: HandbookReaderConfig) {
-  // The Martyr pair resolves only in development: the id comparison below
-  // folds away in production, so the unpublished guide id never ships.
+  // The Martyr pair resolves through its own two-book loader in every build —
+  // readability is not approval, and the reader states the stage.
   const isDevMartyr =
-    import.meta.env.DEV && config.contentType === 'brutal-guide' && config.guideId === MARTYR_SATIRE_CONFIG.guideId;
+    config.contentType === 'brutal-guide' && config.guideId === MARTYR_SATIRE_CONFIG.guideId;
   const martyr = useSatireBook();
   const generic = useLibraryBook(config.contentType, config.guideId, !isDevMartyr);
   if (isDevMartyr) return martyr;
@@ -938,6 +961,8 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
   // published handbook (no draft marks anywhere); anything else keeps the
   // lab's draft presentation.
   const isDraft = config.draft !== false;
+  const stageLabel = isDraft ? (config.stageLabel ?? 'Draft') : 'Published';
+  const reviewPending = isDraft && REVIEW_PENDING_STAGE_LABELS.has(stageLabel);
   const { size, lamp, setSize, setLamp } = useBookPreferences(storageScope);
   const mode = useReaderMode();
   const [contents, setContents] = useState(false);
@@ -1250,7 +1275,7 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
               : state.status === 'empty'
                 ? state.message
                 : isDraft
-                  ? 'Reading the development-only draft registry and setting the chapter into pages.'
+                  ? 'Reading the manuscript registry and setting the chapter into pages.'
                   : 'Setting the chapter into pages.'
           }
         />
@@ -1417,7 +1442,11 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
                 Pagination overflow: {overflow.join(', ')}
               </p>
             )}
-            {isDraft && <span className={`${SKIN}__draftmark`}>Draft · editorial review required</span>}
+            {isDraft && (
+              <span className={`${SKIN}__draftmark`}>
+                {stageLabel}{reviewPending ? ' · editorial review required' : ''} · not published
+              </span>
+            )}
           </div>
           )}
 
@@ -1468,6 +1497,7 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
               edition={edition}
               editionEnabled={config.editionEnabled}
               filmsEnabled={config.filmsEnabled}
+              chapterVideoGuideId={config.guideId}
               draft={isDraft}
             />
           ) : leaves.length === 0 ? (
@@ -1503,6 +1533,7 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
                             draft={isDraft}
                             editionEnabled={config.editionEnabled}
                             filmsEnabled={config.filmsEnabled}
+                            chapterVideoGuideId={config.guideId}
                             pageRef={active && slot === 0 ? pageRef : undefined}
                           />
                         </React.Fragment>
@@ -1547,7 +1578,11 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
                     Pagination overflow: {overflow.join(', ')}
                   </span>
                 )}
-                {isDraft && <span className={`${SKIN}__draftmark`}>Draft · editorial review required</span>}
+                {isDraft && (
+                  <span className={`${SKIN}__draftmark`}>
+                    {stageLabel}{reviewPending ? ' · editorial review required' : ''} · not published
+                  </span>
+                )}
               </span>
             )}
             <button
@@ -1572,7 +1607,7 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
       <footer className={`${SKIN}__foot`}>
         <p>{config.footerNote}</p>
         <p className={`${SKIN}__foot-small`}>
-          {isDraft ? 'Draft manuscript · development only · ' : ''}Keyboard: ← and → turn the page, Home and End go to
+          {isDraft ? `${stageLabel} manuscript · unpublished · ` : ''}Keyboard: ← and → turn the page, Home and End go to
           the ends of the chapter.
         </p>
       </footer>
@@ -1602,6 +1637,7 @@ function MobileColumn({
   edition,
   editionEnabled,
   filmsEnabled,
+  chapterVideoGuideId,
   draft,
 }: {
   blocks: readonly BlockSpec[];
@@ -1610,6 +1646,7 @@ function MobileColumn({
   edition: ReturnType<typeof editionFor>;
   editionEnabled: boolean;
   filmsEnabled: boolean;
+  chapterVideoGuideId?: string | null;
   draft: boolean;
 }) {
   const notesByUnit = new Map(chapterNotes.map((note) => [note.unit, note]));
@@ -1621,6 +1658,7 @@ function MobileColumn({
           edition={edition}
           editionEnabled={editionEnabled}
           filmsEnabled={filmsEnabled}
+          chapterVideoGuideId={chapterVideoGuideId}
           draft={draft}
         />
       </div>

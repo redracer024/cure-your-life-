@@ -1,20 +1,18 @@
 // THIS MODULE IS THE ONLY PLACE that imports handbook source text with Vite's
-// ?raw suffix, and it must never be imported STATICALLY by production code.
+// ?raw suffix, and it must never be imported STATICALLY by app code.
 //
 // Why this module exists:
-//   draftRegistry.ts used to statically import the real handbook via ?raw, so
-//   Vite inlined the full unpublished prose into the production
-//   PatternDynamics chunk even though no production surface renders it. Now
-//   the only consumer is draftRegistry's DEV-guarded dynamic import:
+//   Every registered manuscript is READABLE in development and production —
+//   approval is a status, not a visibility gate. The prose still must not
+//   inflate the initial payload, so the registry reaches this module through a
+//   DYNAMIC import:
 //
-//     if (!import.meta.env.DEV) return [];
 //     const { RAW_HANDBOOK_SOURCES } = await import('./draftSources');
 //     ...
 //
-//   In the production build Vite statically replaces import.meta.env.DEV with
-//   false, Rollup sees the dynamic import is unreachable dead code and tree-
-//   shakes it — the ?raw chunk is never emitted and the unpublished prose
-//   never enters dist. This is a build-time branch, not a runtime condition.
+//   Vite emits the raw markdown as its own lazy chunk, fetched the first time
+//   a library room, pattern page, or handbook reader asks for a manuscript.
+//   The entry bundle never carries the library.
 //
 // Adding a handbook: append one entry here. Nothing else registers sources.
 import rawMartyrHandbook from '../../../content-import/pattern-handbooks/look-what-i-did-for-you.md?raw';

@@ -12,7 +12,6 @@ import {
 } from '../../../lib/guideMode/guideUrlState';
 import {
   PATTERN_DYNAMICS_CATALOG,
-  filterPublishedPatterns,
   getBrutalGuideBySlug,
   getPatternById,
   getPatternBySlug,
@@ -21,6 +20,7 @@ import {
   suggestPatternsFromDiscovery,
   type DiscoveryAnswers,
 } from '../../../lib/patterns/catalog';
+import { AvailabilityDots, allLibraryPatterns } from './PatternAvailability';
 import { BROWSE_GENRES, getBrowseGenre } from '../../../lib/patterns/genreBrowse';
 import { mediaForPattern } from '../../../data/patternMedia';
 import { GenreDetailView } from './GenreDetailView';
@@ -65,14 +65,7 @@ interface PatternDynamicsProps {
   onConsumeInitialGenreId?: () => void;
 }
 
-/**
- * Full canonical registry access for editorial (DEV-only) library surfaces.
- * Production call-sites must use filterPublishedPatterns/listPublishedPatterns
- * instead; this helper is only ever invoked behind import.meta.env.DEV guards.
- */
-function allLibraryPatterns(): PatternDefinition[] {
-  return PATTERN_DYNAMICS_CATALOG.patterns;
-}
+
 
 /**
  * Which handbook presentation an Open action lands on: the existing paged
@@ -176,10 +169,9 @@ export function PatternDynamics({ onNavigate, initialSlug, onConsumeInitialSlug,
   useEffect(() => () => clearGuideViewUrlState(), []);
 
   const darkHumor = profileResult?.status === 'ok' && profileResult.profile?.preferences.guideTone === 'dark-humor';
-  // Editorial-visibility rule for the in-page search wall: DEV shows ALL
-  // canonical records (drafts included, honestly badged); production shows
-  // published only — consistent with the family/browse views.
-  const results = useMemo(() => (import.meta.env.DEV ? allLibraryPatterns() : filterPublishedPatterns({})).filter((pattern) => {
+  // Complete-structure visibility: the search wall lists every canonical
+  // record in every build, each behind its honest status badges.
+  const results = useMemo(() => allLibraryPatterns().filter((pattern) => {
     if (family !== 'all' && !pattern.families.includes(family as never)) return false;
     if (strategy !== 'all' && !pattern.survivalStrategies.includes(strategy as never)) return false;
     if (attachmentContext !== 'all' && !pattern.attachmentContexts.includes(attachmentContext as never)) return false;
@@ -190,13 +182,12 @@ export function PatternDynamics({ onNavigate, initialSlug, onConsumeInitialSlug,
     }
     return true;
   }), [query, family, strategy, attachmentContext]);
-  // The stage label of a previewed draft guide is derived from the editorial
-  // drafts list at render time (ledger-authoritative), so entering the reader
-  // through a pattern detail page shows the same honest stage as entering
-  // through the drafts section. The click-time state is only a pre-load
-  // fallback for the async draft load.
+  // The stage label of the open guide is derived from the editorial drafts
+  // list at render time (ledger-authoritative), so entering the reader through
+  // a pattern detail page shows the same honest stage as entering through the
+  // drafts section. The click-time state is only a pre-load fallback.
   const previewedDraft =
-    (view.kind === 'brutal' || view.kind === 'recovery') && view.preview
+    view.kind === 'brutal' || view.kind === 'recovery'
       ? editorialDrafts.find((entry) => (entry.kind === 'brutal-guide' || entry.kind === 'recovery-guide') && entry.slug === view.slug)
       : undefined;
 
@@ -218,7 +209,7 @@ export function PatternDynamics({ onNavigate, initialSlug, onConsumeInitialSlug,
       <BrowseAllView
         onBack={() => setView({ kind: 'library' })}
         onOpenPattern={(slug) => {
-          const ordered = (import.meta.env.DEV ? allLibraryPatterns() : filterPublishedPatterns({})).map((pattern) => pattern.id);
+          const ordered = allLibraryPatterns().map((pattern) => pattern.id);
           rememberPatternNavContext({ sourceType: 'browse', orderedPatternIds: ordered, currentIndex: ordered.indexOf(getPatternBySlug(slug)?.id ?? '') });
           setView({ kind: 'pattern', slug });
         }}
@@ -235,12 +226,9 @@ export function PatternDynamics({ onNavigate, initialSlug, onConsumeInitialSlug,
         </main>
       );
     }
-    // Neighbors walk the genre's own order (published-only in production),
+    // Neighbors walk the genre's own order (every record, honestly badged),
     // so ‹ Previous / Next › stays inside the genre the reader is browsing.
-    const visibleIds = genre.patternIds.filter((id) => {
-      const pattern = getPatternById(id);
-      return pattern && (import.meta.env.DEV || pattern.published);
-    });
+    const visibleIds = genre.patternIds.filter((id) => getPatternById(id) !== null);
     return (
       <GenreDetailView
         genre={genre}
@@ -408,11 +396,10 @@ export function PatternDynamics({ onNavigate, initialSlug, onConsumeInitialSlug,
         <p className="max-w-2xl text-xs leading-relaxed text-slate-400">Genres are the handbook production collections — pick one to see its patterns, their handbooks, and their video and audio.</p>
         <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {BROWSE_GENRES.map((genre) => {
-            // Production keeps the published-only rule; DEV previews drafts too.
+            // Complete-structure visibility: every genre record, honestly badged.
             const genrePatterns = genre.patternIds
               .map((id) => getPatternById(id))
-              .filter((pattern): pattern is NonNullable<typeof pattern> => pattern !== null)
-              .filter((pattern) => import.meta.env.DEV || pattern.published);
+              .filter((pattern): pattern is NonNullable<typeof pattern> => pattern !== null);
             const withHandbooks = genrePatterns.filter((pattern) => {
               const availability = handbookAvailabilityForPattern(pattern);
               return availability.published.brutal || availability.published.recovery || availability.draft.brutal || availability.draft.recovery;
@@ -537,7 +524,9 @@ export function PatternDynamics({ onNavigate, initialSlug, onConsumeInitialSlug,
                     <span className="flex flex-wrap gap-1">{pattern.families.slice(0, 2).map((id) => <span key={id} className="rounded-full border border-white/15 px-2 py-0.5 text-[10px] text-slate-300">{PATTERN_FAMILIES[id]?.label ?? id}</span>)}</span>
                   </span>
                   {pattern.description && <span className="mt-1 block text-xs leading-relaxed text-slate-400">{pattern.description}</span>}
+                  {!pattern.published && <span className="mt-1 block text-[10px] uppercase tracking-wider text-slate-400">Not published</span>}
                   {resolveGuideDisplayStatus({ published: pattern.published, contentStatus: pattern.status }).reviewPending && pattern.editorialReviewRequired && <span className="mt-1 block text-[10px] uppercase tracking-wider text-amber-300">Draft — editorial review pending</span>}
+                  <AvailabilityDots pattern={pattern} />
                 </button>
               </li>
             ))}
@@ -549,10 +538,10 @@ export function PatternDynamics({ onNavigate, initialSlug, onConsumeInitialSlug,
           only honest signal that the imported preview exists at all, and
           parsing the whole imported library takes a moment in development
           (148 manuscripts, one module each). */}
-      {import.meta.env.DEV && (draftsLoading || draftsError !== null || editorialDrafts.length > 0) && (
+      {(draftsLoading || draftsError !== null || editorialDrafts.length > 0) && (
         <section aria-labelledby="editorial-drafts-heading" className="space-y-3 rounded-2xl border border-dashed border-amber-300/30 bg-amber-300/[0.02] p-4 sm:p-5">
-          <h2 id="editorial-drafts-heading" className="text-lg font-bold text-white">Editorial drafts <span className="rounded-full border border-amber-300/40 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-200">Development preview</span></h2>
-          <p className="text-xs leading-relaxed text-slate-400">Visible only while BodySignal runs in development. These imported records are unpublished editorial imports — each badge shows its editorial-ledger stage — and they never appear in production browse or search.</p>
+          <h2 id="editorial-drafts-heading" className="text-lg font-bold text-white">Editorial drafts <span className="rounded-full border border-amber-300/40 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-200">Review preview</span></h2>
+          <p className="text-xs leading-relaxed text-slate-400">Unpublished editorial imports — each badge shows its editorial-ledger stage. Drafts render with the same honest badges everywhere; nothing here is approved or published.</p>
           {draftsError !== null && (
             <p role="alert" className="rounded-xl border border-red-300/30 bg-red-300/[0.05] p-3 text-xs leading-relaxed text-red-200">
               Editorial draft sources failed to load — preview unavailable, no fallback shown: {draftsError}
@@ -568,6 +557,11 @@ export function PatternDynamics({ onNavigate, initialSlug, onConsumeInitialSlug,
                     if (draft.kind === 'brutal-guide') {
                       setPreviewStageLabel(draft.stageLabel);
                       setView({ kind: 'brutal', slug: draft.slug, preview: true });
+                    } else if (draft.kind === 'recovery-guide') {
+                      // A recovery manuscript is a GUIDE slug, never a pattern
+                      // slug: opening it as a pattern would resolve nothing.
+                      setPreviewStageLabel(draft.stageLabel);
+                      setView({ kind: 'recovery', slug: draft.slug, preview: true });
                     } else {
                       setView({ kind: 'pattern', slug: draft.slug, preview: true });
                     }
