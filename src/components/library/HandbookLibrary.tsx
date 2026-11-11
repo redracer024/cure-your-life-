@@ -20,7 +20,17 @@ import {
 } from '../../lib/library/handbookCatalog';
 import { LibraryBar, type LibrarySection } from './LibraryBar';
 
-type KindFilter = 'all' | 'satire' | 'recovery' | 'continue';
+export type KindFilter = 'all' | 'satire' | 'recovery' | 'continue';
+
+/** The shelf's search/filter state. Owned above the shelf so opening a book
+ * and coming back restores the search and filters the reader left behind. */
+export interface HandbookLibraryFilters {
+  query: string;
+  kind: KindFilter;
+  pattern: string;
+}
+
+export const EMPTY_LIBRARY_FILTERS: HandbookLibraryFilters = { query: '', kind: 'all', pattern: 'all' };
 
 function readStoredPlace(guideId: string): { chapterKey: string; unit: number; at?: string } | null {
   try {
@@ -72,6 +82,11 @@ function BookCard({ entry, onOpen }: { entry: HandbookEntry; onOpen: (guideId: s
           {entry.book.words.toLocaleString()} words
         </p>
         <StageBadge entry={entry} />
+        {entry.sharedPatternIds.length > 1 && (
+          <p className="lib-card__meta">
+            Shared book — it is the same fixture for {entry.sharedPatternIds.join(' · ')}, not a separate manuscript.
+          </p>
+        )}
         {resume && <p className="lib-card__resume">{resume}</p>}
         <span className="lib-card__open">Open the book →</span>
       </button>
@@ -82,14 +97,19 @@ function BookCard({ entry, onOpen }: { entry: HandbookEntry; onOpen: (guideId: s
 export interface HandbookLibraryProps {
   onOpenBook: (guideId: string) => void;
   onNavigateBar: (section: LibrarySection) => void;
+  filters: HandbookLibraryFilters;
+  onFiltersChange: (next: HandbookLibraryFilters) => void;
 }
 
-export function HandbookLibrary({ onOpenBook, onNavigateBar }: HandbookLibraryProps) {
+export function HandbookLibrary({ onOpenBook, onNavigateBar, filters, onFiltersChange }: HandbookLibraryProps) {
   const [entries, setEntries] = useState<HandbookEntry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<KindFilter>('all');
-  const [pattern, setPattern] = useState('all');
+  const query = filters.query;
+  const filter = filters.kind;
+  const pattern = filters.pattern;
+  const setQuery = (next: string) => onFiltersChange({ ...filters, query: next });
+  const setFilter = (next: KindFilter) => onFiltersChange({ ...filters, kind: next });
+  const setPattern = (next: string) => onFiltersChange({ ...filters, pattern: next });
 
   // `settled` is what the shelf's coverage sentence is allowed to depend on:
   // the fast path below renders the PUBLISHED catalog first, and claiming
@@ -149,7 +169,8 @@ export function HandbookLibrary({ onOpenBook, onNavigateBar }: HandbookLibraryPr
         <p className="lib-deck">
           Every handbook, satirical and practical. Satire exaggerates a pattern so it is easier to
           recognize; recovery states the terms and changes what is unfair. The two channels never
-          mix.          {draftCount > 0
+          mix.{' '}
+          {draftCount > 0
             ? `${draftCount} unpublished manuscript${draftCount === 1 ? '' : 's'} shelved and readable — each badge states its editorial stage.`
             : settled
               ? 'Every shelved handbook is published; short demo fixtures are badged as such.'

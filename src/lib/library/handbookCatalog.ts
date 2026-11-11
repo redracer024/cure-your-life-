@@ -27,11 +27,19 @@ import { placeKeyForGuide as bookPlaceKeyForGuide } from '../../satire/bookPrefs
 export interface HandbookEntry {
   /** Stable guide id from the manuscript frontmatter, e.g. 'brutal-martyr-ledger'. */
   guideId: string;
+  /** The guide's slug — the key the continuous readers resolve manuscripts by. */
+  slug: string;
   contentType: 'brutal-guide' | 'recovery-guide';
   kind: BookKind;
   title: string;
   subtitle: string;
   patternIds: string[];
+  /**
+   * Every pattern this guide legitimately names, when it names more than one.
+   * A shared seed fixture is shelved once, but its card states the other
+   * patterns it also serves instead of posing as one pattern's own book.
+   */
+  sharedPatternIds: string[];
   animalId: string | null;
   disclaimer: string | null;
   /** The paged book: chapters, word counts, integrity-checked by the packer. */
@@ -79,6 +87,7 @@ export function listHandbookEntries(
 ): HandbookEntry[] {
   const entries: HandbookEntry[] = listPublishedBrutalGuides().map((guide) => ({
     guideId: guide.id,
+    slug: guide.slug,
     contentType: 'brutal-guide' as const,
     kind: 'satire' as const,
     title: guide.title,
@@ -86,6 +95,7 @@ export function listHandbookEntries(
     patternIds: [...guide.patternIds],
     animalId: typeof guide.animalId === 'string' ? guide.animalId : null,
     disclaimer: typeof guide.disclaimer === 'string' ? guide.disclaimer : null,
+    sharedPatternIds: guide.patternIds.length > 1 ? [...guide.patternIds] : [],
     book: toBook(guide, 'satire'),
     published: true,
     stageLabel: 'Published',
@@ -94,6 +104,7 @@ export function listHandbookEntries(
   for (const guide of listPublishedRecoveryGuides()) {
     entries.push({
       guideId: guide.id,
+      slug: guide.slug,
       contentType: 'recovery-guide' as const,
       kind: 'recovery' as const,
       title: guide.title,
@@ -101,6 +112,7 @@ export function listHandbookEntries(
       patternIds: [...guide.patternIds],
       animalId: typeof guide.animalId === 'string' ? guide.animalId : null,
       disclaimer: null,
+      sharedPatternIds: guide.patternIds.length > 1 ? [...guide.patternIds] : [],
       book: toBook(guide, 'recovery'),
       published: true,
       stageLabel: 'Published',
@@ -117,6 +129,7 @@ export function listHandbookEntries(
       const kind: BookKind = record.contentType === 'brutal-guide' ? 'satire' : 'recovery';
       const guide = record.guide as unknown as {
         id: string;
+        slug: string;
         title: string;
         subtitle?: string;
         patternIds: string[];
@@ -126,11 +139,13 @@ export function listHandbookEntries(
       const stage = stageOfLedger(ledger, record.guide.id);
       entries.push({
         guideId: record.guide.id,
+        slug: guide.slug,
         contentType: record.contentType,
         kind,
         title: guide.title,
         subtitle: guide.subtitle ?? '',
         patternIds: [...guide.patternIds],
+        sharedPatternIds: guide.patternIds.length > 1 ? [...guide.patternIds] : [],
         animalId: typeof guide.animalId === 'string' ? guide.animalId : null,
         disclaimer: typeof guide.disclaimer === 'string' ? guide.disclaimer : null,
         book: { ...toBook(record.guide, kind), stage },
@@ -214,6 +229,29 @@ export function companionFor(
     if (other) return other;
   }
   return null;
+}
+
+/**
+ * The paged book's chapter key for a section the continuous reader reports.
+ * A chapter's key is its lead section id, so a lead matches directly; any
+ * section inside the chapter resolves to that chapter's key. Used when a
+ * view switch must carry the chapter from Continuous view into Book view.
+ */
+export function chapterKeyForSection(book: Book, sectionId: string | null): string | null {
+  if (!sectionId) return null;
+  for (const chapter of book.chapters) {
+    if (chapter.key === sectionId) return chapter.key;
+    if (chapter.sections.some((section) => section.id === sectionId)) return chapter.key;
+  }
+  return null;
+}
+
+/** The chapter title a view switch announces, or null when the section is
+ * not part of a chapter in this book. */
+export function chapterTitleForSection(book: Book, sectionId: string | null): string | null {
+  const key = chapterKeyForSection(book, sectionId);
+  if (!key) return null;
+  return book.chapters.find((chapter) => chapter.key === key)?.title ?? null;
 }
 
 /** A reader that has a stored place, for Continue Reading. Keys match the

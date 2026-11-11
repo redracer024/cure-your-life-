@@ -36,6 +36,13 @@ import { useEditorialDrafts } from '../../../hooks/useEditorialDrafts';
 import { handbookAvailabilityForPattern } from '../../../lib/patterns/draftRegistry';
 import { PatternDynamicsDetail } from './PatternDynamicsDetail';
 import { PatternHandbookView } from './PatternHandbookView';
+import { initialHandbookView } from '../../../lib/guideMode/handbookView';
+import type { PatternDetailTab } from './PatternDetailTabs';
+import {
+  clearPatternUrlState,
+  readPatternUrlState,
+  writePatternUrlState,
+} from '../../../lib/navigation/patternUrlState';
 import { FamilyDetailView, BrowseAllView } from './PatternLibraryBrowse';
 import { PatternContentDashboard } from './PatternContentDashboard';
 import {
@@ -53,7 +60,7 @@ type DynamicsView =
   | { kind: 'genre'; genreId: string }
   | { kind: 'browse' }
   | { kind: 'dashboard' }
-  | { kind: 'pattern'; slug: string; preview?: boolean; fromFamily?: string; sourceType?: PatternNavSourceType; tab?: 'satire' | 'recovery' }
+  | { kind: 'pattern'; slug: string; preview?: boolean; fromFamily?: string; sourceType?: PatternNavSourceType; tab?: PatternDetailTab }
   | { kind: 'brutal'; slug: string; preview?: boolean; sectionId?: string | null; resume?: boolean; origin?: { patternSlug: string; tab: 'satire' | 'recovery' }; handbookView?: 'book' | 'continuous' }
   | { kind: 'recovery'; slug: string; preview?: boolean; sectionId?: string | null; resume?: boolean; origin?: { patternSlug: string; tab: 'satire' | 'recovery' }; handbookView?: 'book' | 'continuous' };
 
@@ -68,15 +75,13 @@ interface PatternDynamicsProps {
 
 
 /**
- * Which handbook presentation an Open action lands on: the existing paged
- * book on desktop, the continuous reader on phones. Mirrors the book's own
- * single/mobile breakpoint so the two never disagree about the viewport.
+ * Which handbook presentation an Open action lands on: the reader's explicit
+ * choice when they have made one, otherwise the paged book on desktop and the
+ * continuous reader on phones. Shared with the Handbook Library reader, so an
+ * explicit switch on one entry path is honored on the other.
  */
 function defaultHandbookView(): 'book' | 'continuous' {
-  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-    if (window.matchMedia('(max-width: 899px)').matches) return 'continuous';
-  }
-  return 'book';
+  return initialHandbookView();
 }
 
 export function PatternDynamics({ onNavigate, initialSlug, onConsumeInitialSlug, initialGenreId, onConsumeInitialGenreId }: PatternDynamicsProps) {
@@ -129,6 +134,7 @@ export function PatternDynamics({ onNavigate, initialSlug, onConsumeInitialSlug,
   const applyingHistory = useRef(false);
   useEffect(() => {
     const deepLink = readGuideViewUrlState();
+    const patternLink = readPatternUrlState();
     if (deepLink.guide && (getBrutalGuideBySlug(deepLink.guide) || getRecoveryGuideBySlug(deepLink.guide))) {
       if (deepLink.mode) setGuideMode(deepLink.mode, true);
       setView({
@@ -136,9 +142,14 @@ export function PatternDynamics({ onNavigate, initialSlug, onConsumeInitialSlug,
         slug: deepLink.guide,
         sectionId: deepLink.section,
       });
+    } else if (patternLink.pattern && getPatternBySlug(patternLink.pattern)) {
+      // ?pattern=<slug>&ptab=<tab> survives a reload: reopen the same pattern
+      // on the same tab. An unknown slug opens the library, never a blank page.
+      setView({ kind: 'pattern', slug: patternLink.pattern, tab: patternLink.tab ?? undefined });
     }
     const onPopState = () => {
       const state = readGuideViewUrlState();
+      const patternState = readPatternUrlState();
       applyingHistory.current = true;
       if (state.guide && (getBrutalGuideBySlug(state.guide) || getRecoveryGuideBySlug(state.guide))) {
         if (state.mode) setGuideMode(state.mode, true);
@@ -147,6 +158,8 @@ export function PatternDynamics({ onNavigate, initialSlug, onConsumeInitialSlug,
           slug: state.guide,
           sectionId: state.section,
         });
+      } else if (patternState.pattern && getPatternBySlug(patternState.pattern)) {
+        setView({ kind: 'pattern', slug: patternState.pattern, tab: patternState.tab ?? undefined });
       } else {
         setView({ kind: 'library' });
       }
@@ -160,13 +173,25 @@ export function PatternDynamics({ onNavigate, initialSlug, onConsumeInitialSlug,
       return;
     }
     if (view.kind === 'brutal' || view.kind === 'recovery') {
+      // A handbook is a different destination from the pattern page; only one
+      // of the two deep-link schemes may be in the URL at a time.
+      clearPatternUrlState();
       writeGuideViewUrlState({ guide: view.slug, mode: view.kind, section: view.sectionId ?? null }, 'push');
     } else if (view.kind === 'pattern') {
       clearGuideViewUrlState();
+      writePatternUrlState({ pattern: view.slug, tab: view.tab ?? null }, 'push');
+    } else {
+      clearPatternUrlState();
     }
   }, [view]);
 
-  useEffect(() => () => clearGuideViewUrlState(), []);
+  useEffect(
+    () => () => {
+      clearGuideViewUrlState();
+      clearPatternUrlState();
+    },
+    [],
+  );
 
   const darkHumor = profileResult?.status === 'ok' && profileResult.profile?.preferences.guideTone === 'dark-humor';
   // Complete-structure visibility: the search wall lists every canonical

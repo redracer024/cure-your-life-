@@ -7,21 +7,44 @@
 //   - entries come from the unified catalog (published always, DEV drafts);
 //   - masthead links and the companion navigate in-tab via callbacks.
 // Imprints stay honest: published books never carry a draft imprint.
+//
+// A library book is read with the SAME two presentations as a handbook opened
+// from a pattern page: Book view (the paged reader) and Continuous view (the
+// same manuscript's section reader). The view default and the reader's saved
+// choice live in lib/guideMode/handbookView, and the current chapter is
+// carried across a switch through the book's own stored place.
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   MARTYR_SATIRE_CONFIG,
   recoveryFooterNote,
   SynthesisBookReader,
   type HandbookReaderConfig,
 } from '../../satire/SynthesisBookReader';
-import { companionFor, loadHandbookCatalog, type HandbookEntry } from '../../lib/library/handbookCatalog';
+import {
+  chapterKeyForSection,
+  chapterTitleForSection,
+  companionFor,
+  loadHandbookCatalog,
+  type HandbookEntry,
+} from '../../lib/library/handbookCatalog';
+import { readPlace, storageScopeForGuide, writePlace } from '../../satire/bookPrefs';
+import { initialHandbookView, writeHandbookViewChoice, type HandbookView } from '../../lib/guideMode/handbookView';
+import { HandbookViewSwitch } from '../patterns/dynamics/HandbookViewSwitch';
+import { BrutalGuideReader } from '../patterns/dynamics/BrutalGuideReader';
+import { RecoveryGuideReader } from '../patterns/dynamics/RecoveryGuideReader';
+import type { TabType } from '../../hooks/useDictionaryNavigation';
+import { AppBackButton } from '../common/AppBackButton';
 import { LibraryBar, type LibrarySection } from './LibraryBar';
 
 export interface HandbookReaderNav {
   onBack: () => void;
   onOpenBook: (guideId: string) => void;
   onNavigateBar: (section: LibrarySection) => void;
+  /** Non-library tabs, for the continuous reader's cross-links. */
+  onNavigate: (tab: TabType) => void;
+  /** The pattern behind a section link, opened in Pattern Dynamics. */
+  onOpenPattern: (slug: string) => void;
 }
 
 /**
@@ -99,6 +122,19 @@ function configForEntry(
 export function HandbookReader({ guideId, nav }: { guideId: string; nav: HandbookReaderNav }) {
   const [entries, setEntries] = useState<HandbookEntry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The reader's saved choice (or the viewport default when they have none) and
+  // the chapter both views stand on: a book chapter key, which is also the
+  // lead section id the continuous reader can land on.
+  const [view, setView] = useState<HandbookView>(() => initialHandbookView());
+  const [chapterKey, setChapterKey] = useState<string | null>(() => {
+    const stored = readPlace(storageScopeForGuide(guideId));
+    return stored?.chapterKey ?? null;
+  });
+  const [landed, setLanded] = useState<string | null>(null);
+  // The continuous reader reports every section it scrolls through. That is a
+  // live position, not a remount key: tracking it in a ref keeps reading
+  // uninterrupted, while a view switch can still carry the live chapter.
+  const liveSection = useRef<string | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -114,6 +150,53 @@ export function HandbookReader({ guideId, nav }: { guideId: string; nav: Handboo
 
   const entry = entries?.find((candidate) => candidate.guideId === guideId) ?? null;
   const config = entry && entries ? configForEntry(entry, entries, nav) : null;
+  const companion = useMemo(
+    () => (entry && entries ? companionFor(entries, entry.guideId) : null),
+    [entry, entries],
+  );
+
+  const scope = useMemo(() => storageScopeForGuide(guideId), [guideId]);
+  const handleActiveSection = useCallback((sectionId: string | null) => {
+    if (sectionId) liveSection.current = sectionId;
+  }, []);
+
+  const switchView = (next: HandbookView) => {
+    if (next === view) return;
+    // Only a reader action reaches here, so this is the explicit choice both
+    // entry paths honor from now on.
+    writeHandbookViewChoice(next);
+    if (!entry) {
+      setView(next);
+      return;
+    }
+    if (next === 'book') {
+      // Continuous → book: the live section becomes the chapter the book opens
+      // on. A place is written before the reader mounts, which is how the paged
+      // reader restores a chapter.
+      const key = chapterKeyForSection(entry.book, liveSection.current ?? chapterKey);
+      if (key) {
+        writePlace({ chapterKey: key, unit: 0 }, scope);
+        setChapterKey(key);
+        const title = chapterTitleForSection(entry.book, key);
+        setLanded(title ? `Book view · ${title}` : 'Book view');
+      } else {
+        setLanded('Book view');
+      }
+    } else {
+      // Book → continuous: the stored place is where the paged reader actually
+      // stopped, so it outranks the chapter this shell last saw.
+      liveSection.current = null;
+      const key = readPlace(scope)?.chapterKey ?? chapterKey;
+      if (key) {
+        setChapterKey(key);
+        const title = chapterTitleForSection(entry.book, key);
+        setLanded(title ? `Continuous view · ${title}` : 'Continuous view');
+      } else {
+        setLanded('Continuous view');
+      }
+    }
+    setView(next);
+  };
 
   if (entries === null && !error) {
     return (
@@ -126,7 +209,7 @@ export function HandbookReader({ guideId, nav }: { guideId: string; nav: Handboo
     );
   }
 
-  if (!config) {
+  if (!config || !entry) {
     return (
       <div className="lib-room">
         <LibraryBar current="book" onNavigate={nav.onNavigateBar} />
@@ -143,7 +226,61 @@ export function HandbookReader({ guideId, nav }: { guideId: string; nav: Handboo
     );
   }
 
-  return <SynthesisBookReader config={config} />;
+  const backLabel = 'Handbook Library';
+  const openCompanion = (target: HandbookEntry | null) => {
+    if (target) nav.onOpenBook(target.guideId);
+  };
+
+  return (
+    <div className="lib-room">
+      <div className="mx-auto w-full max-w-5xl space-y-3 px-4 pt-4 sm:px-6">
+        <AppBackButton onBack={nav.onBack} label={backLabel} ariaLabel={`Back to the ${backLabel}`} />
+        <HandbookViewSwitch view={view} onChange={switchView} />
+        {landed && (
+          <p role="status" data-handbook-landing className="rounded-xl border border-white/10 p-3 text-xs text-slate-300">
+            {landed}
+          </p>
+        )}
+      </div>
+      {view === 'book' ? (
+        <React.Fragment key={`book-${guideId}-${chapterKey ?? 'start'}`}>
+          <SynthesisBookReader config={config} />
+        </React.Fragment>
+      ) : entry.kind === 'satire' ? (
+        <React.Fragment key={`continuous-${guideId}-${chapterKey ?? 'start'}`}>
+          <BrutalGuideReader
+            slug={entry.slug}
+            preview={!entry.published}
+            stageLabel={entry.stageLabel}
+            initialSectionId={chapterKey}
+            backLabel={backLabel}
+            onActiveSectionChange={handleActiveSection}
+            onBack={nav.onBack}
+            onOpenRecovery={() => openCompanion(companion)}
+            onOpenPattern={nav.onOpenPattern}
+            onNavigate={nav.onNavigate}
+            trackUrl={false}
+          />
+        </React.Fragment>
+      ) : (
+        <React.Fragment key={`continuous-${guideId}-${chapterKey ?? 'start'}`}>
+          <RecoveryGuideReader
+            slug={entry.slug}
+            preview={!entry.published}
+            stageLabel={entry.stageLabel}
+            initialSectionId={chapterKey}
+            backLabel={backLabel}
+            onActiveSectionChange={handleActiveSection}
+            onBack={nav.onBack}
+            onOpenBrutal={() => openCompanion(companion)}
+            onOpenPattern={nav.onOpenPattern}
+            onNavigate={nav.onNavigate}
+            trackUrl={false}
+          />
+        </React.Fragment>
+      )}
+    </div>
+  );
 }
 
 export default HandbookReader;

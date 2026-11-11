@@ -6,15 +6,25 @@
 // links (pattern pages, the homepage, media tiles) arrive as an initial
 // book or media id and are consumed once, mirroring the existing
 // initialDynamicsSlug / initialPracticeSlug plumbing.
+//
+// Back is entry-point aware: a book opened from the shelf returns to the
+// shelf with its search and filters intact, and a book opened from a media
+// detail returns to that detail rather than dropping the reader one level
+// too far.
 
 import React, { useEffect, useRef, useState } from 'react';
 import type { TabType } from '../../hooks/useDictionaryNavigation';
 import { getPatternById } from '../../lib/patterns/catalog';
-import { HandbookLibrary } from './HandbookLibrary';
+import {
+  EMPTY_LIBRARY_FILTERS,
+  HandbookLibrary,
+  type HandbookLibraryFilters,
+} from './HandbookLibrary';
 import { HandbookReader } from './HandbookReaderRoute';
 import { MediaCenter } from './MediaCenter';
 import { MediaDetail } from './MediaDetail';
 import type { LibrarySection } from './LibraryBar';
+import { clearLibraryUrlState, readLibraryUrlState, writeLibraryUrlState } from '../../lib/navigation/libraryUrlState';
 import './library.css';
 
 export interface LibraryExperienceProps {
@@ -34,8 +44,17 @@ export function LibraryExperience({
   onConsumeInitial,
   onOpenPattern,
 }: LibraryExperienceProps) {
-  const [openBookId, setOpenBookId] = useState<string | null>(initialBookId);
-  const [openMediaId, setOpenMediaId] = useState<string | null>(initialMediaId);
+  // A reload reopens the book (or media detail) it was on; the reader's own
+  // stored place then restores the chapter and view preference.
+  const [urlOnMount] = useState(() => readLibraryUrlState());
+  const [openBookId, setOpenBookId] = useState<string | null>(initialBookId ?? urlOnMount.book);
+  const [openMediaId, setOpenMediaId] = useState<string | null>(initialMediaId ?? urlOnMount.media);
+  // The shelf's search/filter state lives here, above the reader, so coming
+  // back from a book restores the shelf the reader left.
+  const [shelfFilters, setShelfFilters] = useState<HandbookLibraryFilters>(EMPTY_LIBRARY_FILTERS);
+  // A book opened from a media detail returns there; a book opened from the
+  // shelf returns to the shelf.
+  const [mediaReturnId, setMediaReturnId] = useState<string | null>(null);
 
   useEffect(() => {
     if (initialBookId) {
@@ -51,6 +70,15 @@ export function LibraryExperience({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialBookId, initialMediaId]);
 
+  // The URL names whatever is open, so a reload returns here.
+  useEffect(() => {
+    writeLibraryUrlState({ book: openBookId, media: openMediaId });
+  }, [openBookId, openMediaId]);
+
+  // Leaving the library room drops the deep link; the shelf is not a page
+  // state worth carrying into another tab.
+  useEffect(() => () => clearLibraryUrlState(), []);
+
   // A section switch lands on the shelf, never inside a stale overlay —
   // unless the switch itself carries a deep link, which the effect above
   // has already applied.
@@ -61,6 +89,7 @@ export function LibraryExperience({
       if (!initialBookId && !initialMediaId) {
         setOpenBookId(null);
         setOpenMediaId(null);
+        setMediaReturnId(null);
       }
     }
   }, [section, initialBookId, initialMediaId]);
@@ -71,11 +100,17 @@ export function LibraryExperience({
     if (next === 'martyr') {
       if (import.meta.env.DEV) {
         setOpenMediaId(null);
+        setMediaReturnId(null);
         setOpenBookId('brutal-martyr-ledger');
         if (section !== 'library') onSelectSection('library');
       }
       return;
     }
+    // A room link leaves any open book or media detail: the masthead link is a
+    // way out of the reader, not a re-render of it.
+    setOpenBookId(null);
+    setOpenMediaId(null);
+    setMediaReturnId(null);
     onSelectSection(next === 'media' ? 'mediaCenter' : 'library');
   };
 
@@ -84,13 +119,35 @@ export function LibraryExperience({
     if (pattern) onOpenPattern(pattern.slug);
   };
 
+  const openBookFromShelf = (guideId: string) => {
+    setMediaReturnId(null);
+    setOpenMediaId(null);
+    setOpenBookId(guideId);
+  };
+
+  const openBookFromMediaDetail = (guideId: string) => {
+    setMediaReturnId(openMediaId);
+    setOpenMediaId(null);
+    setOpenBookId(guideId);
+  };
+
   const bookNav = {
-    onBack: () => setOpenBookId(null),
+    // Back restores the real entry point: the media detail the book was opened
+    // from, or the Handbook Library shelf.
+    onBack: () => {
+      setOpenBookId(null);
+      if (mediaReturnId) {
+        setOpenMediaId(mediaReturnId);
+        setMediaReturnId(null);
+      }
+    },
     onOpenBook: (guideId: string) => {
       setOpenMediaId(null);
       setOpenBookId(guideId);
     },
     onNavigateBar: navigateBar,
+    onNavigate: onSelectSection,
+    onOpenPattern,
   };
 
   if (section === 'media') {
@@ -99,13 +156,13 @@ export function LibraryExperience({
         <MediaDetail
           mediaId={openMediaId}
           nav={{
-            onOpenBook: (guideId) => {
-              setOpenMediaId(null);
-              setOpenBookId(guideId);
-            },
+            onOpenBook: openBookFromMediaDetail,
             onOpenMedia: (mediaId) => setOpenMediaId(mediaId),
             onOpenPattern: openPatternById,
-            onBack: () => setOpenMediaId(null),
+            onBack: () => {
+              setOpenMediaId(null);
+              setMediaReturnId(null);
+            },
             onNavigateBar: navigateBar,
           }}
         />
@@ -117,6 +174,7 @@ export function LibraryExperience({
     return (
       <MediaCenter
         onOpenBook={(guideId) => {
+          setMediaReturnId(null);
           setOpenBookId(guideId);
         }}
         onOpenMedia={(mediaId) => setOpenMediaId(mediaId)}
@@ -129,7 +187,14 @@ export function LibraryExperience({
   if (openBookId) {
     return <HandbookReader guideId={openBookId} nav={bookNav} />;
   }
-  return <HandbookLibrary onOpenBook={(guideId) => setOpenBookId(guideId)} onNavigateBar={navigateBar} />;
+  return (
+    <HandbookLibrary
+      onOpenBook={openBookFromShelf}
+      onNavigateBar={navigateBar}
+      filters={shelfFilters}
+      onFiltersChange={setShelfFilters}
+    />
+  );
 }
 
 export default LibraryExperience;

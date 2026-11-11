@@ -7,6 +7,7 @@ import { RecoveryGuideReader } from './RecoveryGuideReader';
 import { SynthesisBookReader, recoveryFooterNote, type HandbookReaderConfig } from '../../../satire/SynthesisBookReader';
 import { readPlace, storageScopeForGuide, writePlace } from '../../../satire/bookPrefs';
 import { readGuideViewUrlState } from '../../../lib/guideMode/guideUrlState';
+import { initialHandbookView, writeHandbookViewChoice } from '../../../lib/guideMode/handbookView';
 import {
   getBrutalGuideBySlug,
   getPatternById,
@@ -48,15 +49,6 @@ interface PatternHandbookViewProps {
   onNavigate: (tab: TabType) => void;
   /** Reports Book <-> Continuous switches so the host can keep the default. */
   onViewChange?: (next: HandbookView) => void;
-}
-
-function defaultViewForViewport(): HandbookView {
-  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-    // Mirrors the book's own single/mobile breakpoint: below it the phone
-    // gets the continuous reader, at/above it the paged book.
-    if (window.matchMedia('(max-width: 899px)').matches) return 'continuous';
-  }
-  return 'book';
 }
 
 type ResolvedGuide = { guide: BrutalGuide | RecoveryGuide; published: boolean } | null;
@@ -115,7 +107,9 @@ export function PatternHandbookView({
   onNavigate,
   onViewChange,
 }: PatternHandbookViewProps) {
-  const [view, setView] = useState<HandbookView>(() => defaultView ?? defaultViewForViewport());
+  // Same default and same stored choice as the Handbook Library reader: an
+  // explicit switch on either entry path is honored on both.
+  const [view, setView] = useState<HandbookView>(() => defaultView ?? initialHandbookView());
   // The chapter both views stand on: a lead section id valid in the
   // manuscript, hence in the paged book (chapter key) and the continuous
   // reader (section anchor) alike.
@@ -189,6 +183,7 @@ export function PatternHandbookView({
 
   const switchView = useCallback(
     (next: HandbookView) => {
+      if (next !== view) writeHandbookViewChoice(next);
       if (next === view || !guide || !guideId) {
         setView(next);
         return;

@@ -1,0 +1,4719 @@
+{
+  "generated": "2026-11-11",
+  "note": "148 draft manuscripts parsed (148 registered sources)",
+  "patterns": [
+    {
+      "id": "people-pleaser",
+      "slug": "people-pleaser",
+      "name": "The People-Pleaser",
+      "patternStatus": "needs-review",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": "people-pleaser",
+        "present": true,
+        "overview": true
+      },
+      "tones": {
+        "serious": 13,
+        "witty": 1,
+        "brutal": 130,
+        "wittySource": "classic",
+        "brutalSource": "classic"
+      },
+      "satire": {
+        "guideId": "brutal-people-pleaser-waffles",
+        "slug": "sure-whatever-you-want",
+        "title": "Sure, Whatever You Want",
+        "stage": "Approved",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 19,
+        "totalChapters": 23,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-people-pleaser-waffles",
+        "slug": "waffles-guide-to-having-a-damn-preference",
+        "title": "Waffles' Guide to Having a Damn Preference",
+        "stage": "Approved",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 0,
+        "totalChapters": 14,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": "Waffles the Border Collie",
+      "journalPrompts": 7,
+      "relatedPatterns": 3,
+      "relatedPractices": 5,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": []
+    },
+    {
+      "id": "chronic-liar",
+      "slug": "chronic-liar",
+      "name": "The Chronic Liar",
+      "patternStatus": "needs-review",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": "chronic-liar",
+        "present": true,
+        "overview": true
+      },
+      "tones": {
+        "serious": 8,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-chronic-liar-echo",
+        "slug": "the-version-you-told-last-time",
+        "title": "The Version You Told Last Time",
+        "stage": "Approved",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 19,
+        "totalChapters": 23,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-chronic-liar-echo",
+        "slug": "echos-guide-to-having-only-one-version",
+        "title": "Echo's Guide to Having Only One Version",
+        "stage": "Approved",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 0,
+        "totalChapters": 16,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": "Echo the Parrot",
+      "journalPrompts": 7,
+      "relatedPatterns": 3,
+      "relatedPractices": 5,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "Witty tone missing",
+        "Brutal tone missing"
+      ]
+    },
+    {
+      "id": "self-abandoner",
+      "slug": "self-abandoner",
+      "name": "The Self-Abandoner",
+      "patternStatus": "draft",
+      "published": true,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": "self-abandoner",
+        "present": true,
+        "overview": true
+      },
+      "tones": {
+        "serious": 8,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-self-abandoner",
+        "slug": "how-to-disappear-politely",
+        "title": "How to Disappear Politely",
+        "stage": "Published",
+        "published": true,
+        "seedFixture": true,
+        "numberedChapters": 0,
+        "totalChapters": 3,
+        "videoClips": 0,
+        "sharedWith": true
+      },
+      "recovery": {
+        "guideId": "recovery-self-abandoner",
+        "slug": "coming-back-to-yourself",
+        "title": "Coming Back to Yourself",
+        "stage": "Published",
+        "published": true,
+        "seedFixture": true,
+        "numberedChapters": 0,
+        "totalChapters": 4,
+        "videoClips": 0,
+        "sharedWith": true
+      },
+      "mascot": "The Chameleon",
+      "journalPrompts": 7,
+      "relatedPatterns": 2,
+      "relatedPractices": 2,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "Witty tone missing",
+        "Brutal tone missing"
+      ]
+    },
+    {
+      "id": "avoider",
+      "slug": "avoider",
+      "name": "The Avoider",
+      "patternStatus": "draft",
+      "published": true,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": "avoidant-one",
+        "present": true,
+        "overview": true
+      },
+      "tones": {
+        "serious": 5,
+        "witty": 1,
+        "brutal": 8,
+        "wittySource": "classic",
+        "brutalSource": "classic"
+      },
+      "satire": {
+        "guideId": "brutal-avoider",
+        "slug": "the-noble-art-of-never-being-reachable",
+        "title": "The Noble Art of Never Being Reachable",
+        "stage": "Published",
+        "published": true,
+        "seedFixture": true,
+        "numberedChapters": 0,
+        "totalChapters": 3,
+        "videoClips": 0,
+        "sharedWith": true
+      },
+      "recovery": {
+        "guideId": "recovery-avoider",
+        "slug": "staying-within-reach",
+        "title": "Staying Within Reach",
+        "stage": "Published",
+        "published": true,
+        "seedFixture": true,
+        "numberedChapters": 0,
+        "totalChapters": 4,
+        "videoClips": 0,
+        "sharedWith": true
+      },
+      "mascot": "The Hedgehog",
+      "journalPrompts": 12,
+      "relatedPatterns": 2,
+      "relatedPractices": 2,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": []
+    },
+    {
+      "id": "shame-bearer",
+      "slug": "shame-bearer",
+      "name": "Shame Bearer",
+      "patternStatus": "draft",
+      "published": true,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": "shame-bearer",
+        "present": true,
+        "overview": true
+      },
+      "tones": {
+        "serious": 7,
+        "witty": 1,
+        "brutal": 10,
+        "wittySource": "classic",
+        "brutalSource": "classic"
+      },
+      "satire": {
+        "guideId": "brutal-shame-bearer-i-apologize-for-my-own-reflection",
+        "slug": "i-apologize-for-my-own-reflection",
+        "title": "I Apologize for My Own Reflection",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-shame-bearer-name-the-act",
+        "slug": "name-the-act-drop-the-life-sentence",
+        "title": "Name the Act. Drop the Life Sentence.",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 12,
+      "relatedPatterns": 2,
+      "relatedPractices": 2,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": []
+    },
+    {
+      "id": "intellectualizer",
+      "slug": "intellectualizer",
+      "name": "The Intellectualizer",
+      "patternStatus": "draft",
+      "published": true,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-intellectualizer-feeling-referred-to-committee",
+        "slug": "the-feeling-has-been-referred-to-committee",
+        "title": "The Feeling Has Been Referred to Committee",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-intellectualizer-answer-the-question-your-theory-is-avoiding",
+        "slug": "answer-the-question-your-theory-is-avoiding",
+        "title": "Answer the Question Your Theory Is Avoiding",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 2,
+      "relatedPractices": 2,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts"
+      ]
+    },
+    {
+      "id": "perfectionist",
+      "slug": "perfectionist",
+      "name": "Perfectionist",
+      "patternStatus": "draft",
+      "published": true,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": "perfectionist",
+        "present": true,
+        "overview": true
+      },
+      "tones": {
+        "serious": 5,
+        "witty": 1,
+        "brutal": 6,
+        "wittySource": "classic",
+        "brutalSource": "classic"
+      },
+      "satire": {
+        "guideId": "brutal-perfectionist-measure-twice-cut-never",
+        "slug": "measure-twice-cut-never",
+        "title": "Measure Twice, Cut Never",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-perfectionist-set-the-standard",
+        "slug": "set-the-standard-finish-the-work",
+        "title": "Set the Standard. Finish the Work.",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 8,
+      "relatedPatterns": 2,
+      "relatedPractices": 2,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": []
+    },
+    {
+      "id": "chronic-procrastinator",
+      "slug": "chronic-procrastinator",
+      "name": "Chronic Procrastinator",
+      "patternStatus": "draft",
+      "published": true,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": "chronic-procrastinator",
+        "present": true,
+        "overview": true
+      },
+      "tones": {
+        "serious": 8,
+        "witty": 1,
+        "brutal": 5,
+        "wittySource": "draft voice",
+        "brutalSource": "draft voice"
+      },
+      "satire": {
+        "guideId": "brutal-procrastinator-excellent-business-plan",
+        "slug": "tomorrow-has-an-excellent-business-plan",
+        "title": "Tomorrow Has an Excellent Business Plan",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-procrastinator-next-action",
+        "slug": "name-the-next-action-do-that-part",
+        "title": "Name the Next Action. Do That Part.",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 7,
+      "relatedPatterns": 2,
+      "relatedPractices": 2,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": []
+    },
+    {
+      "id": "emotional-flooder",
+      "slug": "emotional-flooder",
+      "name": "Emotional Flooder",
+      "patternStatus": "draft",
+      "published": true,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-emotional-flooder-house-with-no-drain",
+        "slug": "the-house-with-no-drain",
+        "title": "The House With No Drain",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 6,
+        "totalChapters": 7,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-emotional-flooder-stop-adding-water",
+        "slug": "stop-adding-water",
+        "title": "Stop Adding Water",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 10,
+        "totalChapters": 11,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 2,
+      "relatedPractices": 3,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts"
+      ]
+    },
+    {
+      "id": "anxious-clinger",
+      "slug": "anxious-clinger",
+      "name": "Anxious Clinger",
+      "patternStatus": "draft",
+      "published": true,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-anxious-clinger-do-you-hate-me-now",
+        "slug": "do-you-hate-me-now",
+        "title": "Do You Hate Me Now?",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 6,
+        "totalChapters": 8,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-anxious-clinger-let-the-answer-count",
+        "slug": "let-the-answer-count",
+        "title": "Let the Answer Count",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 10,
+        "totalChapters": 12,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": "The Golden Retriever",
+      "journalPrompts": 0,
+      "relatedPatterns": 5,
+      "relatedPractices": 2,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts"
+      ]
+    },
+    {
+      "id": "fearful-avoidant",
+      "slug": "fearful-avoidant",
+      "name": "Fearful-Avoidant",
+      "patternStatus": "draft",
+      "published": true,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-fearful-avoidant-door-no-answer",
+        "slug": "the-door-that-never-gives-an-answer",
+        "title": "The Door That Never Gives an Answer",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 6,
+        "totalChapters": 7,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-fearful-avoidant-choice-both-survive",
+        "slug": "make-a-choice-both-signals-can-survive",
+        "title": "Make a Choice Both Signals Can Survive",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 10,
+        "totalChapters": 11,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": "The Hedgehog",
+      "journalPrompts": 0,
+      "relatedPatterns": 5,
+      "relatedPractices": 2,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts"
+      ]
+    },
+    {
+      "id": "stonewaller",
+      "slug": "stonewaller",
+      "name": "Stonewaller",
+      "patternStatus": "draft",
+      "published": true,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": "stonewaller",
+        "present": true,
+        "overview": true
+      },
+      "tones": {
+        "serious": 8,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-stonewaller-house-with-no-door",
+        "slug": "the-house-with-no-door",
+        "title": "The House With No Door",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 7,
+        "totalChapters": 12,
+        "videoClips": 7,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-stonewaller-door-a-pause-a-way-back",
+        "slug": "a-door-a-pause-a-way-back",
+        "title": "A Door, a Pause, a Way Back",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 11,
+        "totalChapters": 13,
+        "videoClips": 11,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 7,
+      "relatedPatterns": 2,
+      "relatedPractices": 2,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "Witty tone missing",
+        "Brutal tone missing"
+      ]
+    },
+    {
+      "id": "chronic-comparer",
+      "slug": "chronic-comparer",
+      "name": "Chronic Comparer",
+      "patternStatus": "draft",
+      "published": true,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-chronic-comparer-keeping-score",
+        "slug": "keeping-score-in-a-game-nobody-else-is-playing",
+        "title": "Keeping Score in a Game Nobody Else Is Playing",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-chronic-comparer-your-life-your-measures",
+        "slug": "your-life-your-measures",
+        "title": "Your Life, Your Measures",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 10,
+        "totalChapters": 12,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 6,
+      "relatedPractices": 2,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts"
+      ]
+    },
+    {
+      "id": "martyr",
+      "slug": "martyr",
+      "name": "The Martyr",
+      "patternStatus": "needs-review",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": "martyr",
+        "present": true,
+        "overview": true
+      },
+      "tones": {
+        "serious": 6,
+        "witty": 1,
+        "brutal": 105,
+        "wittySource": "classic",
+        "brutalSource": "classic"
+      },
+      "satire": {
+        "guideId": "brutal-martyr-ledger",
+        "slug": "look-what-i-did-for-you",
+        "title": "Look What I Did For You",
+        "stage": "Approved",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 16,
+        "totalChapters": 20,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-martyr-giving-without-a-receipt",
+        "slug": "ledgers-guide-to-giving-without-a-receipt",
+        "title": "Ledger's Guide to Giving Without a Receipt",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": "Ledger",
+      "journalPrompts": 14,
+      "relatedPatterns": 2,
+      "relatedPractices": 6,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": []
+    },
+    {
+      "id": "invisible-one",
+      "slug": "invisible-one",
+      "name": "The Invisible One",
+      "patternStatus": "needs-review",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": "invisible-one",
+        "present": true,
+        "overview": true
+      },
+      "tones": {
+        "serious": 3,
+        "witty": 1,
+        "brutal": 4,
+        "wittySource": "classic",
+        "brutalSource": "classic"
+      },
+      "satire": {
+        "guideId": "brutal-invisible-one-claude",
+        "slug": "sorry-did-you-say-something",
+        "title": "Sorry, Did You Say Something?",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 11,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-invisible-one-claude",
+        "slug": "claudes-guide-to-taking-up-a-little-space",
+        "title": "Claude's Guide to Taking Up a Little Space",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 0,
+        "totalChapters": 17,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": "Claude the Chameleon",
+      "journalPrompts": 7,
+      "relatedPatterns": 3,
+      "relatedPractices": 5,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": []
+    },
+    {
+      "id": "the-angry-one",
+      "slug": "the-angry-one",
+      "name": "The Angry One",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-angry-one-human-hand-grenade",
+        "slug": "the-human-hand-grenade",
+        "title": "The Human Hand Grenade",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 6,
+        "totalChapters": 7,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-angry-one-keep-the-anger",
+        "slug": "keep-the-anger-stop-the-damage",
+        "title": "Keep the Anger. Stop the Damage.",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 10,
+        "totalChapters": 11,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 5,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns"
+      ]
+    },
+    {
+      "id": "the-defensive-one",
+      "slug": "the-defensive-one",
+      "name": "The Defensive One",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-defensive-drawbridge",
+        "slug": "the-drawbridge-goes-up-before-the-sentence-ends",
+        "title": "The Drawbridge Goes Up Before the Sentence Ends",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 6,
+        "totalChapters": 7,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-defensive-hear-the-point",
+        "slug": "hear-the-point-before-you-fight-it",
+        "title": "Hear the Point Before You Fight It",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 10,
+        "totalChapters": 11,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 5,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns"
+      ]
+    },
+    {
+      "id": "the-passive-aggressive-one",
+      "slug": "the-passive-aggressive-one",
+      "name": "The Passive-Aggressive One",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-pasagg-smiling-standoff",
+        "slug": "the-smiling-standoff",
+        "title": "The Smiling Standoff",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 6,
+        "totalChapters": 7,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-pasagg-say-the-no",
+        "slug": "say-the-no-drop-the-penalty",
+        "title": "Say the No. Drop the Penalty.",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 10,
+        "totalChapters": 11,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 5,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns"
+      ]
+    },
+    {
+      "id": "the-chronic-interrupter",
+      "slug": "the-chronic-interrupter",
+      "name": "The Chronic Interrupter",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": "the-chronic-interrupter",
+        "present": true,
+        "overview": true
+      },
+      "tones": {
+        "serious": 8,
+        "witty": 1,
+        "brutal": 4,
+        "wittySource": "draft voice",
+        "brutalSource": "draft voice"
+      },
+      "satire": {
+        "guideId": "brutal-chronic-interrupter-sentence-ends",
+        "slug": "i-know-how-your-sentence-ends",
+        "title": "I Know How Your Sentence Ends",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-chronic-interrupter-give-the-floor",
+        "slug": "give-the-floor-back",
+        "title": "Give the Floor Back",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 7,
+      "relatedPatterns": 0,
+      "relatedPractices": 5,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no related patterns"
+      ]
+    },
+    {
+      "id": "the-over-explainer",
+      "slug": "the-over-explainer",
+      "name": "The Over-Explainer",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-over-explainer-appendix",
+        "slug": "the-statement-is-somewhere-in-the-appendix",
+        "title": "The Statement Is Somewhere in the Appendix",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-over-explainer-make-the-point",
+        "slug": "make-the-point-let-them-answer",
+        "title": "Make the Point. Let Them Answer.",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 5,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns"
+      ]
+    },
+    {
+      "id": "the-workaholic",
+      "slug": "the-workaholic",
+      "name": "The Workaholic",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-workaholic-one-more-thing",
+        "slug": "one-more-thing-until-there-is-nothing-else",
+        "title": "One More Thing, Until There Is Nothing Else",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-workaholic-give-an-ending",
+        "slug": "give-work-an-ending",
+        "title": "Give Work an Ending",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "the-chronic-escapist",
+      "slug": "the-chronic-escapist",
+      "name": "The Chronic Escapist",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-chronic-escapist-leave-every-room",
+        "slug": "how-to-leave-every-room-youre-standing-in",
+        "title": "How to Leave Every Room You’re Standing In",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 0,
+        "totalChapters": 8,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-chronic-escapist-finish-the-decision",
+        "slug": "finish-the-decision-before-you-change-the-scenery",
+        "title": "Finish the Decision Before You Change the Scenery",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 0,
+        "totalChapters": 12,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "the-oversharer",
+      "slug": "the-oversharer",
+      "name": "The Oversharer",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": null,
+        "slug": null,
+        "title": null,
+        "stage": null,
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 0,
+        "totalChapters": 0,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": null,
+        "slug": null,
+        "title": null,
+        "stage": null,
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 0,
+        "totalChapters": 0,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no Satire manuscript",
+        "no Recovery manuscript",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "the-undersharer",
+      "slug": "the-undersharer",
+      "name": "The Undersharer",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-undersharer-vault-with-no-visitor-policy",
+        "slug": "the-vault-with-no-visitor-policy",
+        "title": "The Vault With No Visitor Policy",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 0,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-undersharer-choose-what-they-need-to-know",
+        "slug": "choose-what-they-need-to-know",
+        "title": "Choose What They Need to Know",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 0,
+        "totalChapters": 11,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "the-doom-spiraler",
+      "slug": "the-doom-spiraler",
+      "name": "The Doom-Spiraler",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-doom-spiraler-sequel",
+        "slug": "the-sequel-has-not-happened",
+        "title": "The Sequel Has Not Happened",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-doom-spiraler-answer-the-fact",
+        "slug": "answer-the-fact-not-the-whole-disaster-film",
+        "title": "Answer the Fact, Not the Whole Disaster Film",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "the-withdrawn-one",
+      "slug": "the-withdrawn-one",
+      "name": "The Withdrawn One",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-withdrawn-one-human-ghost",
+        "slug": "the-human-ghost",
+        "title": "The Human Ghost",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 13,
+        "videoClips": 8,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-withdrawn-one-way-back-that-fits",
+        "slug": "a-way-back-that-fits",
+        "title": "A Way Back That Fits",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 11,
+        "totalChapters": 13,
+        "videoClips": 11,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "the-self-silencer",
+      "slug": "the-self-silencer",
+      "name": "The Self-Silencer",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-self-silencer-art-of-the-void",
+        "slug": "the-art-of-the-void",
+        "title": "The Art of the Void",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 10,
+        "totalChapters": 15,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-self-silencer-voice-with-choices",
+        "slug": "a-voice-with-choices",
+        "title": "A Voice With Choices",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 11,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "the-chronic-withholder",
+      "slug": "the-chronic-withholder",
+      "name": "The Chronic Withholder",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-chronic-withholder-door-that-never-opens",
+        "slug": "the-door-that-never-opens",
+        "title": "The Door That Never Opens",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 0,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-chronic-withholder-make-your-participation-real",
+        "slug": "make-your-participation-real",
+        "title": "Make Your Participation Real",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 0,
+        "totalChapters": 11,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "the-deflector",
+      "slug": "the-deflector",
+      "name": "The Deflector",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-deflector-every-question",
+        "slug": "every-question-except-the-one-asked",
+        "title": "Every Question Except the One Asked",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 0,
+        "totalChapters": 8,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-deflector-answer-decline",
+        "slug": "answer-decline-or-name-what-you-dont-know",
+        "title": "Answer, Decline, or Name What You Don’t Know",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 0,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "the-chronic-insomniac",
+      "slug": "the-chronic-insomniac",
+      "name": "The Chronic Insomniac",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-insomniac-bedside-review",
+        "slug": "the-bedside-performance-review",
+        "title": "The Bedside Performance Review",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-insomniac-stop-prosecuting",
+        "slug": "stop-prosecuting-your-sleep-get-the-right-help",
+        "title": "Stop Prosecuting Your Sleep. Get the Right Help.",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "commitment-phobe",
+      "slug": "commitment-phobe",
+      "name": "The Commitment-Phobe",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-commitment-phobe-next-clearing",
+        "slug": "the-next-clearing",
+        "title": "The Next Clearing",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 0,
+        "totalChapters": 8,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-commitment-phobe-choose-negotiate-or-end",
+        "slug": "choose-it-negotiate-it-or-end-it",
+        "title": "Choose It, Negotiate It, or End It",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 0,
+        "totalChapters": 12,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "the-boundary-less-one",
+      "slug": "the-boundary-less-one",
+      "name": "The Boundary-Less One",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-boundary-less-house-with-no-doors",
+        "slug": "the-house-with-no-doors",
+        "title": "The House With No Doors",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 6,
+        "totalChapters": 8,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-boundary-less-put-a-door-on-it",
+        "slug": "put-a-door-on-it",
+        "title": "Put a Door on It",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 7,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "the-compulsive-caretaker",
+      "slug": "the-compulsive-caretaker",
+      "name": "The Compulsive Caretaker",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-compulsive-caretaker-i-swear-im-not-your-mother",
+        "slug": "i-swear-im-not-your-mother",
+        "title": "I Swear I'm Not Your Mother",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 6,
+        "totalChapters": 8,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-compulsive-caretaker-help-without-taking-over",
+        "slug": "help-without-taking-over",
+        "title": "Help Without Taking Over",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 7,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "the-enabler",
+      "slug": "the-enabler",
+      "name": "The Enabler",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-enabler-co-pilot-of-the-crash",
+        "slug": "the-co-pilot-of-the-crash",
+        "title": "The Co-Pilot of the Crash",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 6,
+        "totalChapters": 8,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-enabler-stop-covering-for-the-damage",
+        "slug": "stop-covering-for-the-damage",
+        "title": "Stop Covering for the Damage",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 7,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "the-white-knight",
+      "slug": "the-white-knight",
+      "name": "The White Knight",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-white-knight-i-can-fix-them",
+        "slug": "i-can-fix-them",
+        "title": "I Can Fix Them",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 6,
+        "totalChapters": 8,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-white-knight-put-down-the-cape",
+        "slug": "put-down-the-cape",
+        "title": "Put Down the Cape",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 7,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "the-chronic-apologizer",
+      "slug": "the-chronic-apologizer",
+      "name": "The Chronic Apologizer",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-chronic-apologizer-sorry-about-the-apology",
+        "slug": "sorry-about-the-apology",
+        "title": "Sorry About the Apology",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 6,
+        "totalChapters": 8,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-chronic-apologizer-apologize-for-the-actual-thing",
+        "slug": "apologize-for-the-actual-thing",
+        "title": "Apologize for the Actual Thing",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 7,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "the-conflict-avoidant",
+      "slug": "the-conflict-avoidant",
+      "name": "The Conflict-Avoidant",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-conflict-avoidant-hard-conversation",
+        "slug": "the-hard-conversation-that-never-happens",
+        "title": "The Hard Conversation That Never Happens",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-conflict-avoidant-peace-with-room",
+        "slug": "peace-with-room-for-disagreement",
+        "title": "Peace With Room for Disagreement",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 14,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "the-pollyanna",
+      "slug": "the-pollyanna",
+      "name": "The Pollyanna",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": null,
+        "slug": null,
+        "title": null,
+        "stage": null,
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 0,
+        "totalChapters": 0,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": null,
+        "slug": null,
+        "title": null,
+        "stage": null,
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 0,
+        "totalChapters": 0,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no Satire manuscript",
+        "no Recovery manuscript",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "the-spiritual-bypasser",
+      "slug": "the-spiritual-bypasser",
+      "name": "The Spiritual Bypasser",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-spiritual-bypasser-complaint-raised-to-a-higher-vibration",
+        "slug": "the-complaint-has-been-raised-to-a-higher-vibration",
+        "title": "The Complaint Has Been Raised to a Higher Vibration",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-spiritual-bypasser-keep-the-practice-answer-the-problem",
+        "slug": "keep-the-practice-answer-the-problem",
+        "title": "Keep the Practice. Answer the Problem.",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "the-chronic-rescuer-of-strays",
+      "slug": "the-chronic-rescuer-of-strays",
+      "name": "The Chronic Rescuer of Strays",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-chronic-rescuer-of-strays-no-one-left-behind-except-the-care-plan",
+        "slug": "no-one-left-behind-except-the-care-plan",
+        "title": "No One Left Behind Except the Care Plan",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 6,
+        "totalChapters": 8,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-chronic-rescuer-of-strays-make-the-rescue-real",
+        "slug": "make-the-rescue-real",
+        "title": "Make the Rescue Real",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 10,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "over-responsible-one",
+      "slug": "over-responsible-one",
+      "name": "The Over-Responsible One",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": "over-responsible-one",
+        "present": true,
+        "overview": true
+      },
+      "tones": {
+        "serious": 6,
+        "witty": 1,
+        "brutal": 12,
+        "wittySource": "classic",
+        "brutalSource": "classic"
+      },
+      "satire": {
+        "guideId": "brutal-over-responsible-human-safety-net",
+        "slug": "the-human-safety-net",
+        "title": "The Human Safety Net",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 6,
+        "totalChapters": 8,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-over-responsible-carry-your-part",
+        "slug": "carry-your-part",
+        "title": "Carry Your Part",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 7,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 12,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "overloaded-one",
+      "slug": "overloaded-one",
+      "name": "The Overloaded One",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": "overloaded-one",
+        "present": true,
+        "overview": true
+      },
+      "tones": {
+        "serious": 6,
+        "witty": 1,
+        "brutal": 12,
+        "wittySource": "classic",
+        "brutalSource": "classic"
+      },
+      "satire": {
+        "guideId": "brutal-overloaded-atlas-accepted-another-meeting",
+        "slug": "atlas-accepted-another-meeting",
+        "title": "Atlas Accepted Another Meeting",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 6,
+        "totalChapters": 8,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-overloaded-make-the-load-fit",
+        "slug": "make-the-load-fit",
+        "title": "Make the Load Fit",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 10,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 12,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "approval-seeker",
+      "slug": "approval-seeker",
+      "name": "The Approval Seeker",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-approval-seeker-clapping-for-your-own-captivity",
+        "slug": "clapping-for-your-own-captivity",
+        "title": "Clapping for Your Own Captivity",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 9,
+        "totalChapters": 14,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-approval-seeker-without-a-standing-ovation",
+        "slug": "a-life-that-does-not-need-a-standing-ovation",
+        "title": "A Life That Does Not Need a Standing Ovation",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 11,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "serial-fixer",
+      "slug": "serial-fixer",
+      "name": "The Serial Fixer",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-serial-fixer-in-love-with-the-blueprint",
+        "slug": "in-love-with-the-blueprint",
+        "title": "In Love With the Blueprint",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 6,
+        "totalChapters": 8,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-serial-fixer-their-life-is-not-your-draft",
+        "slug": "their-life-is-not-your-draft",
+        "title": "Their Life Is Not Your Draft",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 10,
+        "totalChapters": 12,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "chronic-rescuer",
+      "slug": "chronic-rescuer",
+      "name": "The Chronic Rescuer",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-chronic-rescuer-dispatch-is-on-his-way",
+        "slug": "dispatch-is-on-his-way",
+        "title": "Dispatch Is on His Way",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-chronic-rescuer-check-the-scene",
+        "slug": "check-the-scene-before-you-launch",
+        "title": "Check the Scene Before You Launch",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "the-unheld-one",
+      "slug": "the-unheld-one",
+      "name": "The Unheld One",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": "unheld-one",
+        "present": true,
+        "overview": true
+      },
+      "tones": {
+        "serious": 3,
+        "witty": 1,
+        "brutal": 5,
+        "wittySource": "classic",
+        "brutalSource": "classic"
+      },
+      "satire": {
+        "guideId": "brutal-unheld-fortress-of-solitude",
+        "slug": "the-fortress-of-solitude",
+        "title": "The Fortress of Solitude",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 6,
+        "totalChapters": 8,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-unheld-let-useful-help-through",
+        "slug": "let-useful-help-through",
+        "title": "Let Useful Help Through",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 9,
+        "totalChapters": 11,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 9,
+      "relatedPatterns": 6,
+      "relatedPractices": 5,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": []
+    },
+    {
+      "id": "the-avoidant-anxious-pendulum",
+      "slug": "the-avoidant-anxious-pendulum",
+      "name": "The Avoidant/Anxious Pendulum",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-pendulum-forever-until-the-flicker",
+        "slug": "forever-until-the-flicker",
+        "title": "Forever Until the Flicker",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 0,
+        "totalChapters": 8,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-pendulum-stop-promising-from-the-top",
+        "slug": "stop-promising-from-the-top-of-the-swing",
+        "title": "Stop Promising From the Top of the Swing",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 0,
+        "totalChapters": 14,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "the-restrictor",
+      "slug": "the-restrictor",
+      "name": "The Restrictor",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-restrictor-permission-denied",
+        "slug": "permission-has-been-denied-again",
+        "title": "Permission Has Been Denied Again",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-restrictor-review-the-rule",
+        "slug": "review-the-rule-meet-the-need",
+        "title": "Review the Rule. Meet the Need.",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "the-over-exerciser",
+      "slug": "the-over-exerciser",
+      "name": "The Over-Exerciser",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-over-exerciser-rest-day",
+        "slug": "the-rest-day-has-been-rescheduled-again",
+        "title": "The Rest Day Has Been Rescheduled Again",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-over-exerciser-train-for-purpose",
+        "slug": "train-for-a-purpose-stop-paying-with-yourself",
+        "title": "Train for a Purpose. Stop Paying With Yourself.",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "the-saboteur",
+      "slug": "the-saboteur",
+      "name": "The Saboteur",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-saboteur-fire-plan",
+        "slug": "the-fire-was-not-in-the-original-plan",
+        "title": "The Fire Was Not in the Original Plan",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-saboteur-stop-the-damage",
+        "slug": "stop-the-damage-make-the-actual-decision",
+        "title": "Stop the Damage. Make the Actual Decision.",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "the-handbook-collector",
+      "slug": "the-handbook-collector",
+      "name": "The Handbook Collector",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-handbook-collector-read-the-manual-never-build-the-shelf",
+        "slug": "read-the-manual-never-build-the-shelf",
+        "title": "Read the Manual, Never Build the Shelf",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-handbook-collector-use-one-lesson-before-collecting-the-next",
+        "slug": "use-one-lesson-before-collecting-the-next",
+        "title": "Use One Lesson Before Collecting the Next",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "the-handbook-writer",
+      "slug": "the-handbook-writer",
+      "name": "The Handbook Writer",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-handbook-writer-everyone-else-is-in-the-book",
+        "slug": "everyone-else-is-in-the-book",
+        "title": "Everyone Else Is in the Book",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-handbook-writer-write-the-page-make-the-move",
+        "slug": "write-the-page-make-the-move",
+        "title": "Write the Page. Make the Move.",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "the-naive-one",
+      "slug": "the-naive-one",
+      "name": "The Naive One",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-naive-one-visitor-approved-access",
+        "slug": "the-visitor-has-approved-their-own-access",
+        "title": "The Visitor Has Approved Their Own Access",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-naive-one-keep-the-kindness",
+        "slug": "keep-the-kindness-check-the-terms",
+        "title": "Keep the Kindness. Check the Terms.",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 6,
+      "relatedPractices": 5,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts"
+      ]
+    },
+    {
+      "id": "the-fantasy-prone-one",
+      "slug": "the-fantasy-prone-one",
+      "name": "The Fantasy-Prone One",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-fantasy-prone-nobody-else-received-the-script",
+        "slug": "nobody-else-received-the-script",
+        "title": "Nobody Else Received the Script",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-fantasy-prone-let-the-real-person-answer",
+        "slug": "let-the-real-person-answer",
+        "title": "Let the Real Person Answer",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 3,
+      "relatedPractices": 4,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts"
+      ]
+    },
+    {
+      "id": "the-mask",
+      "slug": "the-mask",
+      "name": "The Mask",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-mask-fine-is-the-costume",
+        "slug": "fine-is-the-costume",
+        "title": "Fine Is the Costume",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-mask-let-the-relevant-truth-in",
+        "slug": "let-the-relevant-truth-into-the-room",
+        "title": "Let the Relevant Truth Into the Room",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "the-performer",
+      "slug": "the-performer",
+      "name": "The Performer",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-performer-the-show-is-excellent",
+        "slug": "the-show-is-excellent-the-answer-is-missing",
+        "title": "The Show Is Excellent. The Answer Is Missing.",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-performer-give-an-accurate-answer",
+        "slug": "give-an-accurate-answer-even-if-it-does-not-land",
+        "title": "Give an Accurate Answer, Even if It Does Not Land.",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "the-resentful-one",
+      "slug": "the-resentful-one",
+      "name": "The Resentful One",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-resentful-museum-of-every-wrong",
+        "slug": "the-museum-of-every-wrong",
+        "title": "The Museum of Every Wrong",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 6,
+        "totalChapters": 7,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-resentful-stop-living-in-the-evidence-room",
+        "slug": "stop-living-in-the-evidence-room",
+        "title": "Stop Living in the Evidence Room",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 10,
+        "totalChapters": 11,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 6,
+      "relatedPractices": 5,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts"
+      ]
+    },
+    {
+      "id": "the-envious-one",
+      "slug": "the-envious-one",
+      "name": "The Envious One",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-envious-next-nest",
+        "slug": "the-next-nest",
+        "title": "The Next Nest",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 6,
+        "totalChapters": 7,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-envious-want-something-you-actually-want",
+        "slug": "want-something-you-actually-want",
+        "title": "Want Something You Actually Want",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 10,
+        "totalChapters": 11,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 4,
+      "relatedPractices": 5,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts"
+      ]
+    },
+    {
+      "id": "the-jealous-one",
+      "slug": "the-jealous-one",
+      "name": "The Jealous One",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-jealous-search-warrant",
+        "slug": "love-with-a-search-warrant",
+        "title": "Love With a Search Warrant",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 6,
+        "totalChapters": 8,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-jealous-your-fear-is-not-a-warrant",
+        "slug": "your-fear-is-not-a-warrant",
+        "title": "Your Fear Is Not a Warrant",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 10,
+        "totalChapters": 12,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 5,
+      "relatedPractices": 5,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts"
+      ]
+    },
+    {
+      "id": "the-observer",
+      "slug": "the-observer",
+      "name": "The Observer",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": null,
+        "slug": null,
+        "title": null,
+        "stage": null,
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 0,
+        "totalChapters": 0,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": null,
+        "slug": null,
+        "title": null,
+        "stage": null,
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 0,
+        "totalChapters": 0,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 0,
+      "relatedPractices": 0,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no Satire manuscript",
+        "no Recovery manuscript",
+        "no journal prompts",
+        "no related patterns",
+        "no related practices"
+      ]
+    },
+    {
+      "id": "controller",
+      "slug": "controller",
+      "name": "The Controller",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": "controller",
+        "present": true,
+        "overview": true
+      },
+      "tones": {
+        "serious": 3,
+        "witty": 1,
+        "brutal": 4,
+        "wittySource": "classic",
+        "brutalSource": "classic"
+      },
+      "satire": {
+        "guideId": "brutal-controller-my-way",
+        "slug": "my-way-or-the-lonely-way",
+        "title": "My Way or the Lonely Way",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 10,
+        "totalChapters": 11,
+        "videoClips": 10,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-controller-not-a-permit",
+        "slug": "your-preference-is-not-a-permit",
+        "title": "Your Preference Is Not a Permit",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 6,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 7,
+      "relatedPatterns": 0,
+      "relatedPractices": 5,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "Recovery video gap 6/12",
+        "no related patterns"
+      ]
+    },
+    {
+      "id": "hypervigilant-one",
+      "slug": "hypervigilant-one",
+      "name": "The Hypervigilant One",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": "hypervigilant-one",
+        "present": true,
+        "overview": true
+      },
+      "tones": {
+        "serious": 6,
+        "witty": 1,
+        "brutal": 10,
+        "wittySource": "classic",
+        "brutalSource": "classic"
+      },
+      "satire": {
+        "guideId": "brutal-hypervig-radar",
+        "slug": "the-radar-that-reports-everything",
+        "title": "The Radar That Reports Everything",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-hypervig-alarm-information",
+        "slug": "an-alarm-is-information-not-a-verdict",
+        "title": "An Alarm Is Information, Not a Verdict",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 12,
+      "relatedPatterns": 0,
+      "relatedPractices": 5,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no related patterns"
+      ]
+    },
+    {
+      "id": "im-not-angry-one",
+      "slug": "im-not-angry-one",
+      "name": "The \"I'm Not Angry\" One",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-im-not-angry-thermostat",
+        "slug": "the-thermostat-says-fine",
+        "title": "The Thermostat Says Fine",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 6,
+        "totalChapters": 7,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-im-not-angry-admit",
+        "slug": "admit-the-feeling-choose-the-response",
+        "title": "Admit the Feeling. Choose the Response.",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 10,
+        "totalChapters": 11,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 5,
+      "relatedPractices": 5,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts"
+      ]
+    },
+    {
+      "id": "guilt-tripper",
+      "slug": "guilt-tripper",
+      "name": "The Guilt-Tripper",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-guilt-tripper-everyone-owes",
+        "slug": "the-house-where-everyone-owes-you",
+        "title": "The House Where Everyone Owes You",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-guilt-tripper-ask",
+        "slug": "ask-without-putting-their-character-on-trial",
+        "title": "Ask Without Putting Their Character on Trial",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 5,
+      "relatedPractices": 5,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts"
+      ]
+    },
+    {
+      "id": "persecutor",
+      "slug": "persecutor",
+      "name": "The Persecutor",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-persecutor-on-trial",
+        "slug": "everyone-else-is-on-trial",
+        "title": "Everyone Else Is on Trial",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-persecutor-address-the-act",
+        "slug": "address-the-act-stop-prosecuting-the-person",
+        "title": "Address the Act. Stop Prosecuting the Person.",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 5,
+      "relatedPractices": 5,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts"
+      ]
+    },
+    {
+      "id": "self-righteous-one",
+      "slug": "self-righteous-one",
+      "name": "The Self-Righteous One",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-self-righteous-above-review",
+        "slug": "correct-certified-and-above-review",
+        "title": "Correct, Certified, and Above Review",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-self-righteous-lose-exemption",
+        "slug": "keep-your-principles-lose-the-exemption",
+        "title": "Keep Your Principles. Lose the Exemption.",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 6,
+      "relatedPractices": 5,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts"
+      ]
+    },
+    {
+      "id": "negative-nelly",
+      "slug": "negative-nelly",
+      "name": "Negative Nelly",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-negative-nelly-forecast",
+        "slug": "the-forecast-is-terrible-regardless-of-the-weather",
+        "title": "The Forecast Is Terrible, Regardless of the Weather",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-negative-nelly-whole-truth",
+        "slug": "tell-the-whole-truth-including-what-is-going-right",
+        "title": "Tell the Whole Truth, Including What Is Going Right",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 6,
+      "relatedPractices": 5,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts"
+      ]
+    },
+    {
+      "id": "cynic",
+      "slug": "cynic",
+      "name": "The Cynic",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-cynic-must-be-a-catch",
+        "slug": "there-must-be-a-catch-even-if-i-have-to-supply-it",
+        "title": "There Must Be a Catch, Even if I Have to Supply It",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-cynic-check-evidence",
+        "slug": "check-the-evidence-stop-rigging-the-verdict",
+        "title": "Check the Evidence. Stop Rigging the Verdict.",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 7,
+      "relatedPractices": 5,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts"
+      ]
+    },
+    {
+      "id": "chronic-binger",
+      "slug": "chronic-binger",
+      "name": "The Chronic Binger",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-binger-one-more-tomorrow",
+        "slug": "one-more-with-tomorrow-paying",
+        "title": "One More, With Tomorrow Paying",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-binger-name-the-behavior",
+        "slug": "name-the-behavior-use-the-right-help",
+        "title": "Name the Behavior. Use the Right Help.",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 3,
+      "relatedPractices": 4,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts"
+      ]
+    },
+    {
+      "id": "self-saboteur",
+      "slug": "self-saboteur",
+      "name": "The Self-Saboteur",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-self-saboteur-good-explanation",
+        "slug": "the-obstacle-has-a-very-good-explanation",
+        "title": "The Obstacle Has a Very Good Explanation",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-self-saboteur-find-the-point",
+        "slug": "find-the-point-you-can-change",
+        "title": "Find the Point You Can Change",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 5,
+      "relatedPractices": 4,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts"
+      ]
+    },
+    {
+      "id": "chronic-dater",
+      "slug": "chronic-dater",
+      "name": "The Chronic Dater",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-chronic-dater-someone-is-always-next",
+        "slug": "someone-is-always-next",
+        "title": "Someone Is Always Next",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-chronic-dater-choose-the-person",
+        "slug": "choose-the-person-not-just-the-occupied-evening",
+        "title": "Choose the Person, Not Just the Occupied Evening",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 6,
+      "relatedPractices": 4,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts"
+      ]
+    },
+    {
+      "id": "serial-monogamist",
+      "slug": "serial-monogamist",
+      "name": "The Serial Monogamist",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-serial-monogamist-new-life-before-old-decision",
+        "slug": "a-new-life-before-the-old-decision-is-finished",
+        "title": "A New Life, Before the Old Decision Is Finished",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-serial-monogamist-build-an-agreement",
+        "slug": "build-an-agreement-not-a-replacement-life",
+        "title": "Build an Agreement, Not a Replacement Life",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 6,
+      "relatedPractices": 4,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts"
+      ]
+    },
+    {
+      "id": "chaotic-one",
+      "slug": "chaotic-one",
+      "name": "The Chaotic One",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-chaotic-one-committee-arrived",
+        "slug": "nothing-was-wrong-until-the-committee-arrived",
+        "title": "Nothing Was Wrong Until the Committee Arrived",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-chaotic-one-stop-adding-to-the-fire",
+        "slug": "stop-adding-to-the-fire",
+        "title": "Stop Adding to the Fire",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 5,
+      "relatedPractices": 4,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts"
+      ]
+    },
+    {
+      "id": "hypochondriac",
+      "slug": "hypochondriac",
+      "name": "Hypochondriac",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-hypochondriac-one-more-check",
+        "slug": "one-more-check-and-then-ill-relax",
+        "title": "One More Check and Then I'll Relax",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-hypochondriac-care-plan",
+        "slug": "get-a-care-plan-stop-asking-for-forever",
+        "title": "Get a Care Plan. Stop Asking for Forever.",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 2,
+      "relatedPractices": 4,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts"
+      ]
+    },
+    {
+      "id": "emotional-manipulator",
+      "slug": "emotional-manipulator",
+      "name": "The Emotional Manipulator",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-emotional-manipulator-complaint-apology",
+        "slug": "your-complaint-has-been-returned-as-an-apology",
+        "title": "Your Complaint Has Been Returned as an Apology",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-emotional-manipulator-answer-directly",
+        "slug": "answer-without-rewriting-the-other-person",
+        "title": "Answer Without Rewriting the Other Person",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 4,
+      "relatedPractices": 4,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts"
+      ]
+    },
+    {
+      "id": "energy-vampire",
+      "slug": "energy-vampire",
+      "name": "Energy Vampire",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-energy-vampire-friend-infrastructure",
+        "slug": "your-friend-has-been-promoted-to-infrastructure",
+        "title": "Your Friend Has Been Promoted to Infrastructure",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-energy-vampire-support-without-taking-over",
+        "slug": "ask-for-support-without-taking-over-the-person",
+        "title": "Ask for Support Without Taking Over the Person",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 4,
+      "relatedPractices": 4,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts"
+      ]
+    },
+    {
+      "id": "the-user",
+      "slug": "the-user",
+      "name": "The User",
+      "patternStatus": "draft",
+      "published": false,
+      "editorialReviewRequired": true,
+      "classic": {
+        "legacyId": null,
+        "present": false,
+        "overview": true
+      },
+      "tones": {
+        "serious": 0,
+        "witty": 0,
+        "brutal": 0,
+        "wittySource": null,
+        "brutalSource": null
+      },
+      "satire": {
+        "guideId": "brutal-user-paid-in-compliments",
+        "slug": "paid-in-compliments",
+        "title": "Paid in Compliments",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 8,
+        "totalChapters": 9,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "recovery": {
+        "guideId": "recovery-user-state-the-terms",
+        "slug": "state-the-terms-meet-the-obligation",
+        "title": "State the Terms. Meet the Obligation.",
+        "stage": "Needs review",
+        "published": false,
+        "seedFixture": false,
+        "numberedChapters": 12,
+        "totalChapters": 13,
+        "videoClips": 0,
+        "sharedWith": false
+      },
+      "mascot": null,
+      "journalPrompts": 0,
+      "relatedPatterns": 4,
+      "relatedPractices": 4,
+      "sharedPageTabs": [
+        "understand",
+        "satire",
+        "recovery",
+        "media"
+      ],
+      "reachable": true,
+      "blockers": [
+        "no Classic source entry",
+        "Witty tone missing",
+        "Brutal tone missing",
+        "no journal prompts"
+      ]
+    }
+  ]
+}

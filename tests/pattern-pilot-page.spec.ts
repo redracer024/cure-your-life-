@@ -70,22 +70,22 @@ test('pilot interrupter: full page verification', async ({ page }) => {
   // Back button returns to the library
   await page.getByRole('button', { name: /Back/i }).first().click();
   await expect(page.getByText('Recognize a pattern, see what may drive it')).toBeVisible({ timeout: 20_000 });
-  // Reload is safe: no crash, app boots to the home landing (pattern view
-  // state is in-memory, not hash-persisted), pattern re-opens afterwards.
+  // Reload is safe AND restores the open pattern and the tab it was read on:
+  // the URL names both (?pattern=…&ptab=…), so the reader is not dumped back
+  // on Home and does not lose their place in the page structure.
   await openPatternFromBrowseAll(page, 'The Chronic Interrupter');
+  const tablist = page.getByRole('tablist', { name: 'Pattern sections' });
+  const selectedTab = await tablist.getByRole('tab', { selected: true }).textContent();
   const errors: string[] = [];
   page.on('pageerror', (e: any) => errors.push(String(e)));
   // domcontentloaded: the dev HMR socket can hold the full load event open;
   // what matters is the app boots to a sane surface with no crash.
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await expect(page.getByText('Human behavior is complicated. Understanding it shouldn')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('heading', { name: 'The Chronic Interrupter', level: 1 })).toBeVisible({ timeout: 30_000 });
+  const restoredTab = selectedTab?.trim() ?? '';
+  await expect(tablist.getByRole('tab', { selected: true })).toHaveText(restoredTab);
   // The dev HMR socket closing on reload is server noise, not an app crash.
   await expect(errors.filter((e) => !/WebSocket closed without opened/.test(e))).toEqual([]);
-  await goDynamics(page);
-  await openPatternFromBrowseAll(page, 'The Chronic Interrupter');
-  // Shared page keeps its own tab state (§24 does not apply): re-opening
-  // lands on Understand, the default tab.
-  await expect(page.getByRole('tab', { name: 'Understand' })).toHaveAttribute('aria-selected', 'true');
 });
 
 test('shared page: chronic procrastinator pilot', async ({ page }) => {
@@ -220,18 +220,22 @@ test('shared page: Write about this saves to the existing Journal', async ({ pag
 test('controls: pollyanna hides voices, avoider shows both + fixtures', async ({ page }) => {
   await dismiss(page);
   await goDynamics(page);
+  // Complete-structure visibility: every shared page renders all four tabs;
+  // a pattern with no handbook states that in the tab instead of hiding it.
   await openPatternFromBrowseAll(page, 'The Pollyanna');
-  await expect(page.getByRole('tab', { name: 'Witty' })).toHaveCount(0);
-  await expect(page.getByRole('tab', { name: 'Brutal' })).toHaveCount(0);
-  await expect(page.getByRole('tab', { name: 'Satire' })).toHaveCount(0);
-  await expect(page.getByRole('tab', { name: 'Recovery' })).toHaveCount(0);
-  await expect(page.getByRole('tab', { name: 'Understand' })).toHaveAttribute('aria-selected', 'true');
+  const pollyannaTabs = page.getByRole('tablist', { name: 'Pattern sections' });
+  for (const label of ['Understand', 'Satire', 'Recovery', 'Media']) {
+    await expect(pollyannaTabs.getByRole('tab', { name: label })).toBeVisible();
+  }
+  await expect(pollyannaTabs.getByRole('tab', { name: 'Understand' })).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('tab', { name: 'Satire' }).click();
+  await expect(page.getByText(/Satire handbook hasn.t been added yet|not added yet/i).first()).toBeVisible();
   await page.getByRole('button', { name: /Back/i }).first().click();
   await expect(page.getByText('Recognize a pattern, see what may drive it')).toBeVisible({ timeout: 20_000 });
   await openPatternFromBrowseAll(page, 'The Avoider');
-  await expect(page.getByRole('tab', { name: 'Witty' })).toBeVisible();
-  await page.getByRole('tab', { name: 'Brutal' }).click();
-  await expect(page.getByText('The Noble Art of Never Being Reachable')).toHaveCount(0);
+  // Witty and Brutal are tones inside Understand, not top-level tabs.
+  const avoiderTones = page.getByRole('tablist', { name: 'Explanation tone' });
+  await expect(avoiderTones.getByRole('tab', { name: 'witty' })).toBeVisible();
   await page.getByRole('tab', { name: 'Satire' }).click();
   await expect(page.getByRole('button', { name: /The Noble Art of Never Being Reachable/ })).toBeVisible();
   await expect(page.getByText(/Shared demo — also published as/)).toBeVisible();

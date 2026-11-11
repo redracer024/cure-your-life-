@@ -8,6 +8,7 @@ import { useGuideReaderPosition } from '../../../hooks/useGuideReaderPosition';
 import { getLastBrutalOrigin, resolveReverseToggleTarget } from '../../../lib/guideLinks/resolve';
 import { resolveLinkPatternId } from '../../../lib/guideLinks/registry';
 import { writeGuideSectionUrlState } from '../../../lib/guideMode/guideUrlState';
+import { settleAfterScroll } from '../../../lib/guideMode/scrollSettle';
 import { FIELD_NOTE_MAX_LENGTH, listFieldNotes, saveFieldNote, type FieldNoteRecord } from '../../../lib/guideMode/fieldNotesStorage';
 import { useAuth } from '../../../context/AuthContext';
 import { resolveListOwner } from '../../../lib/storage/ownerScopedStorage';
@@ -344,9 +345,15 @@ interface RecoveryGuideReaderProps {
   backLabel?: string;
   /** Live section report for a hosting two-view flow (view switches keep the chapter). */
   onActiveSectionChange?: (sectionId: string | null) => void;
+  /**
+   * Whether reading here should own the guide view URL state. The pattern page
+   * tracks ?guide/?section; the Handbook Library opens the same reader inside
+   * its own room and leaves that URL alone.
+   */
+  trackUrl?: boolean;
 }
 
-export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern, onNavigate, preview = false, stageLabel = 'Draft', initialSectionId = null, resumeAtSavedPosition = false, backLabel, onActiveSectionChange }: RecoveryGuideReaderProps) {
+export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern, onNavigate, preview = false, stageLabel = 'Draft', initialSectionId = null, resumeAtSavedPosition = false, backLabel, onActiveSectionChange, trackUrl = true }: RecoveryGuideReaderProps) {
   // Readability is not approval: the published record wins, otherwise the
   // registered draft of this slug is readable — in every build.
   const draftLoad = useDraftHandbookRecords();
@@ -366,6 +373,9 @@ export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern,
   // intermediate chapter instead of the landing. Suppress reports until the
   // jump has had time to settle; afterwards tracking resumes normally.
   const landingSettled = useRef(true);
+  // The landing watch is released on unmount only (see the landing effect).
+  const settleCleanup = useRef<null | (() => void)>(null);
+  useEffect(() => () => settleCleanup.current?.(), []);
   // §68: optional Field Note entry — explicit saves only, no gamification.
   const auth = useAuth();
   const owner = React.useMemo(
@@ -481,9 +491,9 @@ export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern,
     if (!guide || !landingSettled.current) return;
     const target = activeChapterId ?? activeSectionId;
     if (!target) return;
-    writeGuideSectionUrlState(guide.slug, 'recovery', target);
+    if (trackUrl) writeGuideSectionUrlState(guide.slug, 'recovery', target);
     onActiveSectionChange?.(target);
-  }, [guide, activeSectionId, activeChapterId, onActiveSectionChange]);
+  }, [guide, activeSectionId, activeChapterId, onActiveSectionChange, trackUrl]);
 
   // Land on the section the reviewed link selected (§16): focus first so the
   // keyboard/AT position follows, then scroll — respecting reduced motion.
@@ -494,12 +504,14 @@ export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern,
     if (!element) return;
     setInitialApplied(true);
     landingSettled.current = false;
-    // No effect cleanup for this timeout: the setInitialApplied above
-    // re-renders and re-runs this effect, and a cleanup would cancel the
-    // settle before it fires. Setting a ref after unmount is harmless.
-    window.setTimeout(() => {
+    // No effect cleanup for this watch: the setInitialApplied above re-renders
+    // and re-runs this effect, and a cleanup here would cancel the settle
+    // before it fires. The browser's own scrollend completes it; the helper's
+    // timer is the fallback, and unmount releases both.
+    settleCleanup.current?.();
+    settleCleanup.current = settleAfterScroll(() => {
       landingSettled.current = true;
-    }, 1200);
+    });
     const reduce = isBrowserRuntime() && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     element.focus({ preventScroll: true });
     element.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });

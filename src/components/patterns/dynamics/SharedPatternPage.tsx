@@ -39,6 +39,8 @@ export interface SharedPatternPageProps {
   practiceIds: string[];
   genres: { genreId: string; genreTitle: string }[];
   initialTab?: SharedTabId;
+  /** Reports a top-level tab change so the host can keep the URL honest. */
+  onTabChange?: (tab: SharedTabId) => void;
   onOpenSatire: (slug: string, options?: { preview?: boolean }) => void;
   onOpenRecovery: (slug: string, options?: { preview?: boolean }) => void;
   onNavigatePractices: () => void;
@@ -495,6 +497,7 @@ export function SharedPatternPage({
   practiceIds,
   genres,
   initialTab,
+  onTabChange,
   onOpenSatire,
   onOpenRecovery,
   onNavigatePractices,
@@ -505,6 +508,12 @@ export function SharedPatternPage({
 }: SharedPatternPageProps) {
   const [tab, setTab] = useState<SharedTabId>(initialTab && model.tabs.includes(initialTab) ? initialTab : (model.tabs[0] ?? 'understand'));
   const activeTab: SharedTabId = model.tabs.includes(tab) ? tab : (model.tabs[0] ?? 'understand');
+  // One selection path, so the host learns about a tab change from the same
+  // place the page itself does (top-level tabs and in-page jump links alike).
+  const selectTab = (next: SharedTabId) => {
+    setTab(next);
+    onTabChange?.(next);
+  };
   const sectionsRef = useRef<HTMLDivElement | null>(null);
 
   const [editorPrompt, setEditorPrompt] = useState<{ prompt: string; opener: HTMLElement | null } | null>(null);
@@ -555,6 +564,19 @@ export function SharedPatternPage({
             {model.definition && <p className={`${PROSE} text-sm leading-7 text-slate-300 sm:text-base`}>{model.definition}</p>}
           </div>
           <div className="flex flex-wrap items-center justify-start gap-1.5">
+            {/* Publication and review are separate facts. The page never hides a
+                readable draft, and it never implies approval that has not
+                happened — the record's own status is stated here. */}
+            {pattern.status !== 'published' && (
+              <span className="rounded-full border border-amber-300/40 bg-amber-300/10 px-2.5 py-1 text-[10px] uppercase tracking-wider text-amber-200">
+                Not published
+              </span>
+            )}
+            {pattern.status !== 'published' && pattern.status !== 'draft' && (
+              <span className="rounded-full border border-white/15 px-2.5 py-1 text-[10px] uppercase tracking-wider text-slate-300">
+                {pattern.status === 'needs-review' ? 'Needs review' : pattern.status === 'approved' ? 'Approved' : pattern.status}
+              </span>
+            )}
             {model.meta.familyLabels.map((label) => (
               <span key={label} className="rounded-full border border-white/15 px-2.5 py-1 text-[10px] uppercase tracking-wider text-slate-300">
                 {label}
@@ -590,7 +612,7 @@ export function SharedPatternPage({
                 key={id}
                 role="tab"
                 aria-selected={selected}
-                onClick={() => setTab(id)}
+                onClick={() => selectTab(id)}
                 className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3.5 text-[11px] font-bold uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 ${
                   selected ? 'border-cyan-300/40 bg-cyan-300/10 text-cyan-100' : 'border-white/10 text-slate-300 hover:bg-white/5'
                 }`}
@@ -688,7 +710,7 @@ export function SharedPatternPage({
 
                 <div className="pt-1">
                   <p className="mb-2 text-[10px] font-mono uppercase tracking-widest text-slate-500">Tone</p>
-                  <TonePanel model={model} color={color} revised={revisedTones} openSection={jumpToSection} openTab={setTab} />
+                  <TonePanel model={model} color={color} revised={revisedTones} openSection={jumpToSection} openTab={selectTab} />
                 </div>
               </SectionShell>
             )}

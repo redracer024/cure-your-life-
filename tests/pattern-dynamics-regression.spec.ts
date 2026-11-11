@@ -88,7 +88,7 @@ async function openPatternDetail(page: Page, title: string) {
     .first()
     .click();
   await expect(page.getByRole('heading', { name: title }).first()).toBeVisible();
-  await expect(page.getByRole('tablist', { name: 'Pattern detail sections' })).toBeVisible();
+  await expect(page.getByRole('tablist', { name: /Pattern (detail )?sections/i })).toBeVisible();
 }
 
 /** The pattern page's own section panel for a given tab. */
@@ -99,6 +99,19 @@ const brutalGuideCard = (page: Page) => page.getByRole('button', { name: /Demo S
 
 /** Recovery guide card on the pattern page's Recovery tab. */
 const recoveryGuideCard = (page: Page) => page.getByRole('button', { name: /Demo recovery guide/ });
+
+/**
+ * The continuous presentation. Desktop opens a handbook as the paged book;
+ * these flows assert continuous-reader controls (mode switch, chapter list,
+ * practice sections), so they choose that view explicitly — the same reader,
+ * not a different one.
+ */
+async function openContinuous(page: Page) {
+  const continuous = page.getByRole('radio', { name: /Continuous view/ });
+  await expect(continuous).toBeVisible({ timeout: 20_000 });
+  await continuous.click();
+  await expect(page.getByRole('radio', { name: /Continuous view/ })).toHaveAttribute('aria-checked', 'true');
+}
 
 test.beforeEach(async ({ page }) => {
   await bringAppUp(page);
@@ -111,9 +124,9 @@ test('Avoider resolves its published Brutal and Recovery guides and switches bot
   await openPatternDetail(page, 'The Avoider');
 
   // Satire side: a published handbook exists even though the canonical record
-  // has no explicit brutalGuideId. The Avoider also has authored Brutal profile
-  // copy, so both the Brutal and Satire tabs render — the card lives on Satire.
-  await expect(page.getByRole('tab', { name: 'Brutal' })).toBeVisible();
+  // has no explicit brutalGuideId. The Avoider's authored Brutal profile copy
+  // lives inside Understand's tone switcher; the handbook card lives on Satire.
+  await expect(page.getByRole('tablist', { name: 'Explanation tone' }).getByRole('tab', { name: 'brutal' })).toBeVisible();
   await page.getByRole('tab', { name: 'Satire' }).click();
   const brutal = brutalGuideCard(page);
   await expect(brutal).toHaveCount(1);
@@ -131,6 +144,7 @@ test('Avoider resolves its published Brutal and Recovery guides and switches bot
   // Open the satire reader and confirm the real published title.
   await page.getByRole('tab', { name: 'Satire' }).click();
   await brutal.click();
+  await openContinuous(page);
   await expect(page.getByRole('heading', { name: AVOIDER_BRUTAL })).toBeVisible();
   await expect(page.getByRole('note', { name: 'Satire notice' })).toBeVisible();
   await expect(page.getByText('This guide is not available yet.')).toHaveCount(0);
@@ -153,8 +167,10 @@ test('Avoider resolves its published Brutal and Recovery guides and switches bot
 // ---------------------------------------------------------------------------
 test('Avoider Practice tab lists real practices and opens the exact one in read mode', async ({ page }) => {
   await openPatternDetail(page, 'The Avoider');
-  await page.getByRole('tab', { name: 'Practice' }).click();
-  const panel = tabPanel(page, /Practice/);
+  // Practice links live with the recovery side of the shared page (there is no
+  // separate top-level Practice tab in the current shared-page design).
+  await page.getByRole('tab', { name: 'Recovery' }).click();
+  const panel = tabPanel(page, /Recovery/);
 
   const ask = panel.getByRole('button', { name: /^Ask for Space Clearly/ });
   const stepBack = panel.getByRole('button', { name: /^Step Back Without Vanishing/ });
@@ -185,6 +201,7 @@ test('Avoider recovery reader lists its real practices and opens the chosen one'
   await openPatternDetail(page, 'The Avoider');
   await page.getByRole('tab', { name: 'Recovery' }).click();
   await recoveryGuideCard(page).click();
+  await openContinuous(page);
   await expect(page.getByRole('heading', { name: AVOIDER_RECOVERY })).toBeVisible();
 
   const practices = page.locator('[aria-labelledby="recovery-practices-heading"]');
@@ -203,20 +220,20 @@ test('Avoider recovery reader lists its real practices and opens the chosen one'
 // ---------------------------------------------------------------------------
 // D. Stonewaller: the SHARED published guide
 // ---------------------------------------------------------------------------
-test('Stonewaller resolves the shared published guide without inventing one of its own', async ({ page }) => {
+test('Stonewaller reads its own manuscript and never presents another pattern\'s book as its own', async ({ page }) => {
   await openPatternDetail(page, 'Stonewaller');
   await page.getByRole('tab', { name: 'Satire' }).click();
-  const brutal = brutalGuideCard(page);
-  await expect(brutal).toHaveCount(1);
-  await expect(brutal).toContainText(AVOIDER_BRUTAL);
-  await brutal.click();
-
-  await expect(page.getByRole('heading', { name: AVOIDER_BRUTAL })).toBeVisible();
-  // The shared association is stated accurately: the guide belongs to both
-  // patterns, not to a Stonewaller-only manuscript that does not exist.
-  const patterns = page.locator('[aria-labelledby="brutal-patterns-heading"]');
-  await expect(patterns.getByRole('button', { name: 'The Avoider' })).toBeVisible();
-  await expect(patterns.getByRole('button', { name: 'Stonewaller' })).toBeVisible();
+  const own = page.getByRole('button', { name: /Full Satire Guide · satire/ });
+  await expect(own).toContainText('The House With No Door');
+  // Its own imported manuscript replaced the shared fixture: the shelf must
+  // not still advertise another pattern's book under this pattern's name.
+  await expect(page.getByText(/Shared demo — also published as/)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Demo Satire Guide · satire/ })).toHaveCount(0);
+  await own.click();
+  await openContinuous(page);
+  await expect(page.getByRole('heading', { name: 'The House With No Door' })).toBeVisible();
+  // The manuscript is honest about its own editorial state.
+  await expect(page.getByText('Not published').first()).toBeVisible();
 });
 
 // ---------------------------------------------------------------------------
@@ -228,6 +245,7 @@ test('Self-Abandoner keeps its explicit Satire/Recovery pairing in both directio
   const brutal = brutalGuideCard(page);
   await expect(brutal).toContainText(SELF_ABANDONER_BRUTAL);
   await brutal.click();
+  await openContinuous(page);
   await expect(page.getByRole('heading', { name: SELF_ABANDONER_BRUTAL })).toBeVisible();
 
   // Flip section hands off to the paired recovery guide.
@@ -275,7 +293,7 @@ test('unpublished imported handbooks are readable in production, labelled, and n
   await expect(listbox).toBeVisible();
   const draftOption = listbox.getByRole('option').filter({ hasText: 'Look What I Did For You' });
   await expect(draftOption).toHaveCount(1);
-  await expect(draftOption).toContainText(/Draft|Needs review/);
+  await expect(draftOption).toContainText(/Draft|Needs review|Approved/);
   await expect(draftOption).toContainText('Unpublished');
   await search.fill('');
 
@@ -287,11 +305,11 @@ test('unpublished imported handbooks are readable in production, labelled, and n
   await browseSearch.fill('Martyr');
   const martyrCard = page.getByRole('button', { name: /The Martyr/ }).first();
   await expect(martyrCard).toContainText('Not published');
-  await expect(martyrCard).toContainText(/Draft|Needs review/);
+  await expect(martyrCard).toContainText(/Draft|Needs review|Approved/);
   await martyrCard.click();
   await expect(page.getByRole('heading', { name: 'The Martyr' }).first()).toBeVisible();
   await expect(page.getByText('Not published').first()).toBeVisible();
-  await expect(page.getByRole('tablist', { name: 'Pattern detail sections' })).toBeVisible();
+  await expect(page.getByRole('tablist', { name: /Pattern (detail )?sections/i })).toBeVisible();
 });
 
 // ---------------------------------------------------------------------------
@@ -315,7 +333,7 @@ test('unified search opens the canonical Pattern Dynamics record, not the classi
   // Destination is the canonical detail page (tabbed architecture), not the
   // single-page classic entry.
   await expect(page.getByRole('heading', { name: 'Perfectionist' }).first()).toBeVisible();
-  await expect(page.getByRole('tablist', { name: 'Pattern detail sections' })).toBeVisible();
+  await expect(page.getByRole('tablist', { name: /Pattern (detail )?sections/i })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Understand' })).toBeVisible();
 });
 
@@ -346,7 +364,7 @@ test('responsive smoke at 320 / 390 / 768 / 1440: navigation, guide controls, pr
       .first()
       .click();
     await expect(page.getByRole('heading', { name: 'The Avoider' }).first()).toBeVisible();
-    await expect(page.getByRole('tablist', { name: 'Pattern detail sections' })).toBeVisible();
+    await expect(page.getByRole('tablist', { name: /Pattern (detail )?sections/i })).toBeVisible();
 
     // Guide controls reachable at every width.
     await page.getByRole('tab', { name: 'Satire' }).click();
@@ -354,13 +372,13 @@ test('responsive smoke at 320 / 390 / 768 / 1440: navigation, guide controls, pr
     expect(await overflowAt(), `no horizontal overflow on the Satire tab at ${width}px`).toBeLessThanOrEqual(1);
 
     // Practice links usable (visible, labelled, tappable size) at every width.
-    await page.getByRole('tab', { name: 'Practice' }).click();
-    const ask = tabPanel(page, /Practice/).getByRole('button', { name: /^Ask for Space Clearly/ });
+    await page.getByRole('tab', { name: 'Recovery' }).click();
+    const ask = tabPanel(page, /Recovery/).getByRole('button', { name: /^Ask for Space Clearly/ });
     await expect(ask).toBeVisible();
     const box = await ask.boundingBox();
     expect(box, `practice link has a rendered box at ${width}px`).not.toBeNull();
     expect(box!.height, `practice link meets the 44px touch target at ${width}px`).toBeGreaterThanOrEqual(40);
-    expect(await overflowAt(), `no horizontal overflow on the Practice tab at ${width}px`).toBeLessThanOrEqual(1);
+    expect(await overflowAt(), `no horizontal overflow on the Recovery tab at ${width}px`).toBeLessThanOrEqual(1);
 
     // Leave Pattern Dynamics so the next viewport re-enters it from a clean
     // top-level state instead of inheriting the deep pattern view.

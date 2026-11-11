@@ -250,3 +250,138 @@ test('a sparse pattern page states what it does not have instead of inventing it
   await expect(body).toContainText(/Metadata only|Partial record|still being developed|in development/i);
   await expect(page.getByText(/Draft pattern|Not published/).first()).toBeVisible();
 });
+
+// ---------------------------------------------------------------------------
+// 8. A library book is the same reading surface as a pattern-page handbook:
+//    same Book/Continuous controls, same chapter carried across the switch,
+//    and Back returns to the shelf with its search intact.
+// ---------------------------------------------------------------------------
+test('a library book switches Book/Continuous views, keeps its chapter, and returns to the shelf', async ({ page }) => {
+  await goLibrary(page);
+  const search = page.getByPlaceholder(/Search titles, patterns/);
+  await search.fill('Controller');
+  await page.locator('.lib-card').filter({ hasText: 'My Way or the Lonely Way' }).click();
+
+  const viewSwitch = handbookSwitch(page);
+  await expect(viewSwitch).toBeVisible();
+  // No saved choice on a desktop: Book view.
+  await expect(page.getByRole('radio', { name: /Book view/ })).toHaveAttribute('aria-checked', 'true');
+
+  // Chapter 1, then its real uploaded clip.
+  await page.getByRole('button', { name: /^Chapter 1/ }).first().click();
+  const bookVideo = page.locator('video').first();
+  await expect(bookVideo).toHaveAttribute('src', /controller-b01\.mp4/, { timeout: 20_000 });
+  await bookVideo.scrollIntoViewIfNeeded();
+  await bookVideo.evaluate((element) => void (element as HTMLVideoElement).play().catch(() => undefined));
+  await expect
+    .poll(() => bookVideo.evaluate((element) => (element as HTMLVideoElement).currentTime), { timeout: 30_000 })
+    .toBeGreaterThan(0);
+
+  // Switch mid-chapter: the same chapter and the same clip, in the other view.
+  await page.getByRole('radio', { name: /Continuous view/ }).click();
+  await expect(page.getByRole('radio', { name: /Continuous view/ })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('status').filter({ hasText: 'Continuous view · Convert Preference Into Policy' })).toBeVisible();
+  const continuousVideo = page.locator('[data-handbook-video]').first().locator('video');
+  await expect(continuousVideo).toHaveAttribute('src', /controller-b01\.mp4/);
+  await continuousVideo.scrollIntoViewIfNeeded();
+  await continuousVideo.evaluate((element) => void (element as HTMLVideoElement).play().catch(() => undefined));
+  await expect
+    .poll(() => continuousVideo.evaluate((element) => (element as HTMLVideoElement).currentTime), { timeout: 30_000 })
+    .toBeGreaterThan(0);
+  // Reading inside the library never deep-links the pattern tab.
+  expect(new URL(page.url()).searchParams.get('guide')).toBeNull();
+
+  // And back to Book view is still chapter 1.
+  await page.getByRole('radio', { name: /Book view/ }).click();
+  await expect(page.locator('video').first()).toHaveAttribute('src', /controller-b01\.mp4/);
+
+  // Back returns to the shelf the book was opened from, search intact.
+  await page.getByRole('button', { name: 'Back to the Handbook Library' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Unusual field guides' })).toBeVisible();
+  await expect(search).toHaveValue('Controller');
+});
+
+test('a library book restores its chapter after a reload', async ({ page }) => {
+  await goLibrary(page);
+  await page.getByPlaceholder(/Search titles, patterns/).fill('Controller');
+  await page.locator('.lib-card').filter({ hasText: 'My Way or the Lonely Way' }).click();
+  await page.getByRole('button', { name: /^Chapter 1/ }).first().click();
+  await expect(page.locator('video').first()).toHaveAttribute('src', /controller-b01\.mp4/, { timeout: 20_000 });
+
+  await page.reload();
+  const dialog = page.getByRole('dialog', { name: 'Medical & Health Disclaimer' });
+  if (await dialog.isVisible().catch(() => false)) {
+    await page.getByRole('button', { name: 'I understand and acknowledge' }).click();
+  }
+  // The reload reopens the SAME book (the URL names it) and the stored place
+  // restores the chapter — no re-navigation needed.
+  await expect(handbookSwitch(page)).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('video').first()).toHaveAttribute('src', /controller-b01\.mp4/, { timeout: 20_000 });
+});
+
+// ---------------------------------------------------------------------------
+// 11. A pattern URL names the pattern and its selected tab, and survives a
+//     reload. An unknown pattern URL opens a usable destination.
+// ---------------------------------------------------------------------------
+test('a pattern URL keeps the pattern and its selected tab across a reload', async ({ page }) => {
+  await openPatternFromBrowse(page, 'The Controller');
+  await expect(page).toHaveURL(/pattern=controller/);
+  await page.getByRole('tab', { name: 'Satire' }).click();
+  await expect(page).toHaveURL(/ptab=satire/);
+
+  await page.reload();
+  const dialog = page.getByRole('dialog', { name: 'Medical & Health Disclaimer' });
+  if (await dialog.isVisible().catch(() => false)) {
+    await page.getByRole('button', { name: 'I understand and acknowledge' }).click();
+  }
+  await expect(page.getByRole('heading', { name: 'The Controller' }).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('tab', { name: 'Satire' })).toHaveAttribute('aria-selected', 'true');
+});
+
+test('an unknown pattern URL opens the library instead of a blank page', async ({ page }) => {
+  await page.goto('/?pattern=no-such-pattern-record');
+  const dialog = page.getByRole('dialog', { name: 'Medical & Health Disclaimer' });
+  if (await dialog.isVisible().catch(() => false)) {
+    await page.getByRole('button', { name: 'I understand and acknowledge' }).click();
+  }
+  await expect(page.getByRole('heading', { name: 'Patterns, guides, and what to do instead' })).toBeVisible({
+    timeout: 20_000,
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 9. Phones default to Continuous; an explicit choice then survives resizing
+//    and reloads, and the reader's place is not thrown away by either.
+// ---------------------------------------------------------------------------
+test('a phone opens Continuous view by default and an explicit Book choice survives resize and reload', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await goLibrary(page);
+  await page.getByPlaceholder(/Search titles, patterns/).fill('Controller');
+  await page.locator('.lib-card').filter({ hasText: 'Your Preference Is Not a Permit' }).click();
+  await expect(page.getByRole('radio', { name: /Continuous view/ })).toHaveAttribute('aria-checked', 'true');
+
+  // Explicit choice: Book view, on the same chapter.
+  await page.getByRole('radio', { name: /Book view/ }).click();
+  await expect(page.getByRole('radio', { name: /Book view/ })).toHaveAttribute('aria-checked', 'true');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(page.getByRole('radio', { name: /Book view/ })).toHaveAttribute('aria-checked', 'true');
+
+  await page.reload();
+  const dialog = page.getByRole('dialog', { name: 'Medical & Health Disclaimer' });
+  if (await dialog.isVisible().catch(() => false)) {
+    await page.getByRole('button', { name: 'I understand and acknowledge' }).click();
+  }
+  // The reload reopens the same book, on the view the reader chose.
+  await expect(handbookSwitch(page)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('radio', { name: /Book view/ })).toHaveAttribute('aria-checked', 'true');
+});
+
+// ---------------------------------------------------------------------------
+// 10. Back from a pattern-page handbook returns to the pattern tab it left.
+// ---------------------------------------------------------------------------
+test('a pattern-page handbook returns to its originating pattern tab', async ({ page }) => {
+  await openSatireReader(page, 'The Controller', /Full Satire Guide · satire[^]*My Way or the Lonely Way/);
+  await page.getByRole('button', { name: /Back to The Controller \(satire\)/ }).first().click();
+  await expect(page.getByRole('heading', { name: 'The Controller' }).first()).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Satire' })).toHaveAttribute('aria-selected', 'true');
+});

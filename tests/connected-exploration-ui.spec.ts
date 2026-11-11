@@ -131,7 +131,7 @@ test.describe('pattern page + origin-aware navigation', () => {
     // page exposes the way in (the Brutal and Recovery tabs) and the readers
     // own the switch — asserted here so the duplicate control cannot creep
     // back onto the pattern page.
-    const detailTabs = page.getByRole('tablist', { name: /Pattern detail sections/i });
+    const detailTabs = page.getByRole('tablist', { name: /Pattern (detail )?sections/i });
     await expect(detailTabs.getByRole('tab', { name: /Brutal/i })).toBeVisible();
     await expect(detailTabs.getByRole('tab', { name: /Recovery/i })).toBeVisible();
     await expect(page.getByRole('radiogroup', { name: /Guide mode/i })).toHaveCount(0);

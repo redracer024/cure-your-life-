@@ -10,6 +10,7 @@ import { resolveListOwner } from '../../../lib/storage/ownerScopedStorage';
 import { resolveToggleTarget, recordBrutalOrigin } from '../../../lib/guideLinks/resolve';
 import { getGuidePivot, resolveLinkPatternId } from '../../../lib/guideLinks/registry';
 import { writeGuideSectionUrlState } from '../../../lib/guideMode/guideUrlState';
+import { settleAfterScroll } from '../../../lib/guideMode/scrollSettle';
 import { isBrowserRuntime } from '../../../lib/env';
 import { getBrutalGuideBySlug, getPatternById, getPatternsForGuide, getRecoveryGuideForPattern, isSeedFixtureGuide } from '../../../lib/patterns/catalog';
 import { EDITORIAL_STAGE_LABELS, resolveGuideDisplayStatus, REVIEW_PENDING_STAGES } from '../../../lib/patterns/editorialPromotion';
@@ -40,6 +41,13 @@ interface BrutalGuideReaderProps {
   backLabel?: string;
   /** Live section report for a hosting two-view flow (view switches keep the chapter). */
   onActiveSectionChange?: (sectionId: string | null) => void;
+  /**
+   * Whether reading here should own the guide view URL state. The pattern page
+   * hosts guides in a route, so it tracks ?guide/?section; the Handbook
+   * Library opens the same reader inside its own room and leaves that URL
+   * alone (a library read must not deep-link the pattern tab on the next mount).
+   */
+  trackUrl?: boolean;
 }
 
 const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -48,7 +56,7 @@ const prefersReducedMotion = () => typeof window !== 'undefined' && window.match
 // central resolver's stage set — no duplicated display rules here).
 const REVIEW_PENDING_STAGE_LABELS = new Set<string>([...REVIEW_PENDING_STAGES].map((stage) => EDITORIAL_STAGE_LABELS[stage]));
 
-export function BrutalGuideReader({ slug, onBack, onOpenRecovery, onOpenPattern, onNavigate, preview = false, stageLabel = 'Draft', initialSectionId = null, resumeAtSavedPosition = false, backLabel, onActiveSectionChange }: BrutalGuideReaderProps) {
+export function BrutalGuideReader({ slug, onBack, onOpenRecovery, onOpenPattern, onNavigate, preview = false, stageLabel = 'Draft', initialSectionId = null, resumeAtSavedPosition = false, backLabel, onActiveSectionChange, trackUrl = true }: BrutalGuideReaderProps) {
   // Readability is not approval: the published record wins, otherwise the
   // registered draft of this slug is readable — in every build.
   const draftLoad = useDraftHandbookRecords();
@@ -79,6 +87,11 @@ export function BrutalGuideReader({ slug, onBack, onOpenRecovery, onOpenPattern,
   // intermediate chapter instead of the landing. Suppress reports until the
   // jump has had time to settle; afterwards tracking resumes normally.
   const landingSettled = useRef(true);
+  // Cleanup for the landing's completion watch, released on unmount only: the
+  // effect that starts it re-runs on state changes, and clearing the watcher
+  // there would strand the reader in permanent suppression.
+  const settleCleanup = useRef<null | (() => void)>(null);
+  useEffect(() => () => settleCleanup.current?.(), []);
   const auth = useAuth();
   const owner = useMemo(
     () => resolveListOwner(auth.authResolved, auth.authUser),
@@ -102,9 +115,9 @@ export function BrutalGuideReader({ slug, onBack, onOpenRecovery, onOpenPattern,
   // Keep ?section= current while reading (deep link / restore after navigation).
   useEffect(() => {
     if (!guide || !acknowledged || !activeSectionId || !landingSettled.current) return;
-    writeGuideSectionUrlState(guide.slug, 'brutal', activeSectionId);
+    if (trackUrl) writeGuideSectionUrlState(guide.slug, 'brutal', activeSectionId);
     onActiveSectionChange?.(activeSectionId);
-  }, [guide, acknowledged, activeSectionId, onActiveSectionChange]);
+  }, [guide, acknowledged, activeSectionId, onActiveSectionChange, trackUrl]);
 
   // Land on the section a reviewed link selected when arriving back here (§16).
   useEffect(() => {
@@ -114,13 +127,14 @@ export function BrutalGuideReader({ slug, onBack, onOpenRecovery, onOpenPattern,
     if (!element) return;
     appliedInitialSection.current = true;
     landingSettled.current = false;
-    const settle = window.setTimeout(() => {
+    settleCleanup.current?.();
+    settleCleanup.current = settleAfterScroll(() => {
       landingSettled.current = true;
-    }, 1200);
+    });
     const reduce = isBrowserRuntime() && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     element.focus({ preventScroll: true });
     element.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-    return () => window.clearTimeout(settle);
+    return undefined;
   }, [initialSectionId, acknowledged, resumeAtSavedPosition]);
 
   if (!guide) {

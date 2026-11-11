@@ -1,7 +1,10 @@
 import React from 'react';
 import { BookOpen, Rows3 } from 'lucide-react';
+import type { HandbookView } from '../../../lib/guideMode/handbookView';
 
-export type HandbookView = 'book' | 'continuous';
+// The view type lives with the shared preference (see lib/guideMode/handbookView)
+// so the library reader and the pattern reader cannot disagree about it.
+export type { HandbookView };
 
 /**
  * Visible Book view · Continuous view switch shared by both handbook

@@ -41,6 +41,7 @@ import { LensChip } from '../../common/LensChip';
 import { ConnectionChipRow } from '../../common/ConnectionChipRow';
 import { getPatternBodyLinkChips } from '../../../lib/connections/pageConnections';
 import { openDoor } from '../../../lib/navigation/doorNavigation';
+import { writePatternUrlState } from '../../../lib/navigation/patternUrlState';
 import { ReflectionQuestionSlot } from '../../journal/ReflectionPrompt';
 import { PATTERNS_DATA } from '../../../data/patterns';
 import { CLINICAL_OVERLAP_GENERIC_COPY } from '../../../lib/patterns/canonicalPattern';
@@ -281,6 +282,14 @@ export function PatternDynamicsDetail({ slug, onBack, onOpenPattern, onOpenBruta
     : null;
   const activeTab: PatternDetailTab = availableTabs.includes(tab) ? tab : 'understand';
 
+  // The URL always names the pattern actually open AND the tab actually shown:
+  // a reload or a shared link returns to this view instead of Home. Tab changes
+  // replace the entry — reading tabs must not fill the history stack.
+  useEffect(() => {
+    if (!pattern) return;
+    writePatternUrlState({ pattern: pattern.slug, tab: activeTab }, 'replace');
+  }, [pattern, activeTab]);
+
   // Where a previous/next jump should land: a guide or media tab the reader
   // is already in wins; otherwise the explicitly chosen global mode (brutal
   // mode means the satire handbook); otherwise Understand. The result is
@@ -475,7 +484,12 @@ export function PatternDynamicsDetail({ slug, onBack, onOpenPattern, onOpenBruta
       {isSharedPage && sharedModel && (
         <SharedPatternPage
           model={sharedModel}
-          initialTab={initialTab === 'satire' || initialTab === 'recovery' ? initialTab : undefined}
+          initialTab={
+            initialTab === 'understand' || initialTab === 'satire' || initialTab === 'recovery' || initialTab === 'media'
+              ? initialTab
+              : undefined
+          }
+          onTabChange={handleTabChange}
           pattern={pattern}
           color={legacyEntry?.color ?? '#8FB996'}
           satire={satire}

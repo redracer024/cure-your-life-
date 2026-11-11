@@ -69,9 +69,20 @@ export function useDictionaryNavigation(): DictionaryNavigation {
   // the first render — so StrictMode double-effects and parent/child effect
   // ordering can never observe a mismatched tab and overwrite the link with
   // the tab hash. The journal "Edit in topic" round trip depends on this.
-  const [activeTab, setActiveTab] = useState<TabType>(() =>
-    typeof window !== 'undefined' && /^#attachment\//.test(window.location.hash) ? 'attachment' : 'home',
-  );
+  const [activeTab, setActiveTab] = useState<TabType>(() => {
+    if (typeof window === 'undefined') return 'home';
+    if (/^#attachment\//.test(window.location.hash)) return 'attachment';
+    // ?pattern=<slug> is a deep link to Pattern Dynamics: reloading a pattern
+    // page returns to that page, never to Home. (The pattern view itself
+    // resolves the slug and ignores an unknown one.)
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('pattern')) return 'patternDynamics';
+    // A reloaded library book/media detail reopens its room; the reader's own
+    // stored place restores the chapter.
+    if (params.get('media')) return 'mediaCenter';
+    if (params.get('book') || window.location.hash === '#/library') return 'library';
+    return 'home';
+  });
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedAilment, setSelectedAilment] = useState<Ailment | null>(null);
