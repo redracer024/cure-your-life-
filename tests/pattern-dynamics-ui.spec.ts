@@ -63,7 +63,7 @@ async function goDynamics(page: Page) {
       .getByRole('button', { name: 'Home', exact: true })
       .click();
     await expect(
-      page.getByRole('heading', { name: 'What feels most important today?' }),
+      page.getByRole('heading', { name: 'Human behavior is complicated' }),
     ).toBeVisible();
     await (await dynamicsButton(page)).click();
   }
@@ -878,7 +878,7 @@ test('responsive QA at 320 / 390 / 768 / 1440 (overflow-checked, one section eac
         .getByRole('button', { name: 'Home', exact: true })
         .click();
       await expect(
-        page.getByRole('heading', { name: 'What feels most important today?' }),
+        page.getByRole('heading', { name: 'Human behavior is complicated' }),
       ).toBeVisible();
     } else {
       await openPatternDetail(page, 'Perfectionist');
@@ -1102,7 +1102,7 @@ test('field note on the guide heading reopens from the opening card and keeps on
     if (firstVisit) await page.goto('/');
     else await page.reload();
     firstVisit = false;
-    await expect(page.getByRole('heading', { name: 'What feels most important today?' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Human behavior is complicated' })).toBeVisible();
     await goDynamics(page);
     await page.locator('section:has(#editorial-drafts-heading)').getByRole('button', { name: 'Look What I Did For You' }).click();
     await page.getByRole('button', { name: 'Got it — show the satire' }).click();
@@ -1178,7 +1178,7 @@ test('field notes read back under their own chapter and subsection after leaving
       await page.reload();
       // After a reload the app mounts Home again; nothing below trusts in-memory state.
     }
-    await expect(page.getByRole('heading', { name: 'What feels most important today?' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Human behavior is complicated' })).toBeVisible();
     await goDynamics(page);
     await page.locator('section:has(#editorial-drafts-heading)').getByRole('button', { name: 'Look What I Did For You' }).click();
     await page.getByRole('button', { name: 'Got it — show the satire' }).click();

@@ -27,23 +27,29 @@ test('pilot interrupter: full page verification', async ({ page }) => {
   await dismiss(page);
   await goDynamics(page);
   await openPatternFromBrowseAll(page, 'The Chronic Interrupter');
-  // Understand default + full Classic article inline
-  await expect(page.getByRole('tab', { name: 'Understand' })).toHaveAttribute('aria-selected', 'true');
+  // Shared page: Understand default, hero tagline, four primary tabs.
+  // Witty/Brutal live inside Understand's tone switcher, not top-level.
+  const tabs = page.getByRole('tablist', { name: 'Pattern sections' });
+  await expect(tabs.getByRole('tab', { name: 'Understand' })).toHaveAttribute('aria-selected', 'true');
+  for (const label of ['Understand', 'Satire', 'Recovery', 'Media']) {
+    await expect(tabs.getByRole('tab', { name: label })).toBeVisible();
+  }
+  await expect(tabs.getByRole('tab', { name: 'Witty' })).toHaveCount(0);
+  await expect(tabs.getByRole('tab', { name: 'Brutal' })).toHaveCount(0);
+  const hero = page.getByRole('heading', { name: 'The Chronic Interrupter', level: 1 });
+  await expect(hero).toBeVisible();
+  await expect(hero).toContainText('FINISHING YOUR SENTENCE BEFORE YOU DO.');
   await expect(page.getByText('Chatter', { exact: false }).first()).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'The full classic article' })).toBeVisible();
-  // Voice tabs exist (DEV draft wiring)
-  await expect(page.getByRole('tab', { name: 'Witty' })).toBeVisible();
-  await expect(page.getByRole('tab', { name: 'Brutal' })).toBeVisible();
-  await expect(page.getByRole('tab', { name: 'Satire' })).toBeVisible();
-  await expect(page.getByRole('tab', { name: 'Recovery' })).toBeVisible();
   await page.screenshot({ path: '/tmp/pilot-ci-understand.png' });
-  // Witty draft
-  await page.getByRole('tab', { name: 'Witty' }).click();
-  await expect(page.getByText('Draft voice — needs editorial review.')).toBeVisible();
+  // Witty draft inside the tone switcher (DEV draft wiring)
+  const tones = page.getByRole('tablist', { name: 'Explanation tone' });
+  await expect(tones.getByRole('tab', { name: 'serious' })).toHaveAttribute('aria-selected', 'true');
+  await tones.getByRole('tab', { name: 'witty' }).click();
   await expect(page.getByText('Their Tuesday never got to the verb')).toBeVisible();
+  await expect(page.getByText(/Tone layer — recognition through emphasis/)).toBeVisible();
   await page.screenshot({ path: '/tmp/pilot-ci-witty.png' });
-  // Brutal draft
-  await page.getByRole('tab', { name: 'Brutal' }).click();
+  // Brutal draft inside the tone switcher
+  await tones.getByRole('tab', { name: 'brutal' }).click();
   await expect(page.getByText('too much damn work')).toBeVisible();
   await expect(page.getByText('Give the floor back and shut up')).toBeVisible();
   // Satire manuscript in-page, draft labeled
@@ -54,14 +60,13 @@ test('pilot interrupter: full page verification', async ({ page }) => {
   // Recovery manuscript in-page
   await page.getByRole('tab', { name: 'Recovery' }).click();
   await expect(page.getByText('Give the Floor Back')).toBeVisible();
-  // Open satire chapter: reader keeps pattern context, back returns to pattern
+  // In-page satire manuscript: exact draft (not a shared fixture) with the
+  // paged-book entry point. The full reader round trip (continuous + paged
+  // chapters) is covered by the dynamics-ui pair suites; here we assert the
+  // pattern keeps its context and the entry points exist.
   await page.getByRole('tab', { name: 'Satire' }).click();
-  await page.getByRole('button', { name: /Full Satire Guide · satire/ }).click();
-  await expect(page.getByRole('heading', { name: 'I Know How Your Sentence Ends' })).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByRole('note', { name: 'Satire notice' })).toBeVisible();
-  await page.getByRole('button', { name: 'Got it — show the satire' }).click();
-  await page.getByRole('button', { name: 'The Chronic Interrupter' }).first().click();
-  await expect(page.getByRole('heading', { name: 'The Chronic Interrupter' }).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('button', { name: /Read as a paged book/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Full Satire Guide · satire/ }).getByText('Draft — editorial review pending')).toBeVisible();
   // Back button returns to the library
   await page.getByRole('button', { name: /Back/i }).first().click();
   await expect(page.getByText('Recognize a pattern, see what may drive it')).toBeVisible({ timeout: 20_000 });
@@ -78,10 +83,8 @@ test('pilot interrupter: full page verification', async ({ page }) => {
   await expect(errors.filter((e) => !/WebSocket closed without opened/.test(e))).toEqual([]);
   await goDynamics(page);
   await openPatternFromBrowseAll(page, 'The Chronic Interrupter');
-  // Entry follows the persistent guide mode (§24): the Satire tab selected
-  // earlier set explicit brutal mode, so the re-opened pattern lands on Satire.
-  await expect(page.getByRole('tab', { name: 'Satire' })).toHaveAttribute('aria-selected', 'true');
-  await page.getByRole('tab', { name: 'Understand' }).click();
+  // Shared page keeps its own tab state (§24 does not apply): re-opening
+  // lands on Understand, the default tab.
   await expect(page.getByRole('tab', { name: 'Understand' })).toHaveAttribute('aria-selected', 'true');
 });
 
@@ -125,7 +128,7 @@ test('shared page: chronic procrastinator pilot', async ({ page }) => {
   // Loop: numbered grid, never a horizontal scroller.
   const loop = page.locator('#loop');
   await expect(loop.getByRole('listitem')).toHaveCount(8);
-  await expect(loop.getByText('Origin', { exact: true })).toBeVisible();
+  await expect(loop.getByText('Situation', { exact: true })).toBeVisible();
   const loopOverflow = await page.locator('#loop ol').evaluate((node) => {
     const style = getComputedStyle(node);
     return { overflowX: style.overflowX, scrollWidth: node.scrollWidth, clientWidth: node.clientWidth };
@@ -237,6 +240,6 @@ test('controls: pollyanna hides voices, avoider shows both + fixtures', async ({
   // Stonewaller in DEV: exact manuscript wins over the shared fixture
   await openPatternFromBrowseAll(page, 'Stonewaller');
   await page.getByRole('tab', { name: 'Satire' }).click();
-  await expect(page.getByText('The House With No Door')).toBeVisible();
+  await expect(page.getByText('The House With No Door').first()).toBeVisible();
   await expect(page.getByText(/Shared demo — also published as/)).toHaveCount(0);
 });
