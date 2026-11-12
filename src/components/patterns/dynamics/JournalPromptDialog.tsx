@@ -20,16 +20,10 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Loader2, PenLine, X } from 'lucide-react';
 import { useQuestionJournalFeed } from '../../../hooks/useQuestionJournalFeed';
+import { patternPromptId, promptKey } from '../../../lib/journal/promptIdentity';
 import type { JournalQuestionSnapshot, JournalSource } from '../../../types/journal';
 
 const DRAFT_PREFIX = 'pattern-prompt-draft:v1';
-
-/** Stable short id for one prompt string (no crypto dependency). */
-function promptKey(text: string): string {
-  let hash = 5381;
-  for (let i = 0; i < text.length; i += 1) hash = ((hash << 5) + hash + text.charCodeAt(i)) | 0;
-  return Math.abs(hash).toString(36);
-}
 
 function draftStorageKey(patternId: string, prompt: string): string {
   return `${DRAFT_PREFIX}:${patternId}:${promptKey(prompt)}`;
@@ -107,7 +101,7 @@ export function JournalPromptDialog({ open, prompt, patternId, patternTitle, onC
     if (!answer) return;
     setStatus('saving');
     const question: JournalQuestionSnapshot = {
-      id: `pattern-prompt-${promptKey(prompt)}`,
+      id: patternPromptId(prompt),
       version: '1',
       textSnapshot: prompt,
       responseType: 'long-text',

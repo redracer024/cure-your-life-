@@ -25,6 +25,8 @@ import { DetailEmptyState, RecoveryTab, SatireTab, type PilotRecoveryIntro } fro
 import { PatternMediaHub } from './PatternMediaHub';
 import { ReadAloudButton } from './ReadAloudButton';
 import { JournalPromptDialog } from './JournalPromptDialog';
+import { LongformError, LongformLoading, LongformUnderstand } from './LongformUnderstand';
+import { usePatternLongform } from '../../../hooks/usePatternLongform';
 
 const PROSE = 'max-w-[68ch]';
 
@@ -534,6 +536,10 @@ export function SharedPatternPage({
     node.focus({ preventScroll: true });
   }, []);
 
+  // Long-form manuscript: when this pattern has one, it IS the Understand
+  // column. The compact sections stay for patterns still without a manuscript
+  // — same page, same tabs, same journal path.
+  const longform = usePatternLongform(pattern.id);
   const { overview, sections } = model;
   // Agreements render only where pageConfig supplied them (lensDetails); the
   // subtitle must not promise a repair agreement the page does not show.
@@ -625,7 +631,24 @@ export function SharedPatternPage({
         </div>
       </div>
 
-      {activeTab === 'understand' && (
+      {activeTab === 'understand' && longform.status !== 'none' && (
+        <div role="tabpanel" aria-label="Understand section" className="space-y-4">
+          {longform.status === 'loading' && <LongformLoading color={color} />}
+          {longform.status === 'error' && <LongformError />}
+          {longform.status === 'ready' && (
+            <LongformUnderstand
+              model={longform.model}
+              color={color}
+              patternId={pattern.id}
+              patternTitle={pattern.title}
+              onWritePrompt={openEditor}
+              onOpenPattern={onOpenPattern}
+            />
+          )}
+        </div>
+      )}
+
+      {activeTab === 'understand' && longform.status === 'none' && (
         <div role="tabpanel" aria-label="Understand section" className="space-y-4">
           {sections.length > 1 && (
             <nav aria-label="On this page" className="rounded-2xl border border-white/10 p-4">

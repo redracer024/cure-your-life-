@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Long-form manuscript integration — visual record</title>
+    <style>
+      :root { color-scheme: dark; }
+      body { margin: 0; background: #05070b; color: #e2e8f0; font: 15px/1.6 ui-sans-serif, system-ui, sans-serif; }
+      header { padding: 32px 24px 8px; max-width: 1200px; margin: 0 auto; }
+      h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: -0.01em; }
+      p { color: #94a3b8; margin: 0 0 8px; max-width: 78ch; }
+      main { max-width: 1200px; margin: 0 auto; padding: 16px 24px 64px; display: grid; gap: 28px; }
+      figure { margin: 0; border: 1px solid #1e293b; border-radius: 16px; overflow: hidden; background: #0b1017; }
+      figcaption { padding: 12px 16px; font-size: 12px; color: #94a3b8; border-bottom: 1px solid #1e293b; }
+      figcaption strong { color: #e2e8f0; display: block; font-size: 13px; margin-bottom: 2px; }
+      img { display: block; width: 100%; height: auto; }
+      .phone { max-width: 420px; }
+      .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; align-items: start; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Sixteen long-form manuscripts, as rendered</h1>
+      <p>
+        Captured from the production build in real Chrome by
+        <code>tests/pattern-longform-ui.spec.ts</code>. Each shot is the shared pattern page's Understand
+        column, opened through Pattern Dynamics → Browse all → card.
+      </p>
+    </header>
+    <main>
+      <figure>
+        <figcaption><strong>01 · Hero and full-manuscript header — The Chronic Binger</strong>Split-title hero, tagline, and the “complete as supplied” line above the topic navigation.</figcaption>
+        <img src="01-hero-desktop.png" alt="Pattern hero with split title above the manuscript header" />
+      </figure>
+      <figure>
+        <figcaption><strong>02 · Definition and recognition</strong>Two manuscript sections (Short Definition, Recognition) inside one topic, each under its own source heading.</figcaption>
+        <img src="02-definition-desktop.png" alt="Definition and recognition topic" />
+      </figure>
+      <figure>
+        <figcaption><strong>03 · Tone profiles — The Cynic, serious</strong>Three voices stay separate: serious, witty, brutal, each rendering its own scenes.</figcaption>
+        <img src="03-tones-desktop.png" alt="Tone profile tabs above serious prose" />
+      </figure>
+      <figure>
+        <figcaption><strong>04 · Relationships — Family, separated from the other three contexts</strong>Partnership, Friendships, Family and Work each hold their own text; cross-context notes sit below.</figcaption>
+        <img src="04-relationships-family-desktop.png" alt="Family relationship panel" />
+      </figure>
+      <figure>
+        <figcaption><strong>05 · Practical roadmap — The Approval Seeker</strong>Twelve steps, each with Purpose / Action / Example / Obstacle / Smaller version rows.</figcaption>
+        <img src="05-roadmap-desktop.png" alt="Roadmap step cards" />
+      </figure>
+      <figure>
+        <figcaption><strong>06 · The longest topic</strong>88 blocks, scrolled to its final row — no clamp, no hidden overflow.</figcaption>
+        <img src="06-longest-topic-desktop.png" alt="End of the longest topic" />
+      </figure>
+      <figure>
+        <figcaption><strong>07 · Journal prompts — Negative Nelly</strong>Each prompt opens the existing editor; a save lands under this pattern's id.</figcaption>
+        <img src="07-journal-prompts-desktop.png" alt="Journal prompt cards with Write about this" />
+      </figure>
+      <div class="row">
+        <figure class="phone">
+          <figcaption><strong>08 · Phone, top of page</strong>390 × 844. Navigation wraps; prose holds a 15px measure.</figcaption>
+          <img src="08-phone-top.png" alt="Phone layout at the top of a manuscript" />
+        </figure>
+        <figure class="phone">
+          <figcaption><strong>09 · Phone, roadmap</strong>Step cards stack; nothing scrolls sideways.</figcaption>
+          <img src="09-phone-roadmap.png" alt="Phone layout of the roadmap" />
+        </figure>
+        <figure class="phone">
+          <figcaption><strong>10 · Phone, relationships (Work)</strong>Context tabs wrap and the panel switches in place.</figcaption>
+          <img src="10-phone-relationships.png" alt="Phone layout of the Work relationship context" />
+        </figure>
+      </div>
+      <figure>
+        <figcaption><strong>11 · Lookalikes and adjacent patterns</strong>Only catalog-verified names are linked; everything else stays readable text.</figcaption>
+        <img src="11-lookalikes-desktop.png" alt="Lookalikes section with verified pattern links" />
+      </figure>
+    </main>
+  </body>
+</html>
