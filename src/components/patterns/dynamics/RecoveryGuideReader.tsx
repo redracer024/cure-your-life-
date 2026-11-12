@@ -25,6 +25,7 @@ import type { BrutalGuide, ContentSections } from '../../../lib/patterns/canonic
 import { GuideTableBlock } from './GuideTableBlock';
 import {
   buildGuideChapters,
+  chapterBodyPresence,
   hasOwnChapterNumber,
   manuscriptChapterNumber,
   sectionBlocks,
@@ -32,6 +33,7 @@ import {
   shouldRenderChapterCards,
   type GuideChapterGroup,
 } from '../../../lib/patterns/guideChapters';
+import { handbookEditionLabelFor } from '../../../lib/patterns/handbookEditions';
 import { HandbookChapterVideo } from '../../media/ChapterVideo';
 import { resolveGuideDisplayStatus, REVIEW_PENDING_STAGE_LABELS } from '../../../lib/patterns/editorialPromotion';
 import { getDraftBrutalGuideForPattern, getDraftRecoveryGuideBySlug } from '../../../lib/patterns/draftRegistry';
@@ -351,9 +353,13 @@ interface RecoveryGuideReaderProps {
    * its own room and leaves that URL alone.
    */
   trackUrl?: boolean;
+  /** False when the host already renders the Back control above this reader
+   * (the Handbook Library room does), so the same affordance is not printed
+   * twice in one scroll view. */
+  showBack?: boolean;
 }
 
-export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern, onNavigate, preview = false, stageLabel = 'Draft', initialSectionId = null, resumeAtSavedPosition = false, backLabel, onActiveSectionChange, trackUrl = true }: RecoveryGuideReaderProps) {
+export function RecoveryGuideReader({ showBack = true, slug, onBack, onOpenBrutal, onOpenPattern, onNavigate, preview = false, stageLabel = 'Draft', initialSectionId = null, resumeAtSavedPosition = false, backLabel, onActiveSectionChange, trackUrl = true }: RecoveryGuideReaderProps) {
   // Readability is not approval: the published record wins, otherwise the
   // registered draft of this slug is readable — in every build.
   const draftLoad = useDraftHandbookRecords();
@@ -424,6 +430,9 @@ export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern,
     />
   );
   const sectionIds = useMemo(() => (guide ? guide.sections.map((section) => section.id) : []), [guide]);
+  // A chapter lead answers for its whole chapter: imported prose usually sits
+  // in the level-3 subsections under the "Chapter N" heading.
+  const bodyPresence = useMemo(() => chapterBodyPresence(guide?.sections ?? []), [guide]);
   // Notes stored under ONE section id used by the read-back lists below.
   const storedNotesFor = (sectionId: string) => storedNotes.filter((note) => note.sectionId === sectionId);
   // Read-back block for one section: the stored notes under its exact id, plus
@@ -555,12 +564,24 @@ export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern,
 
   return (
     <main className="mx-auto w-full max-w-3xl space-y-6 overflow-y-auto p-4 sm:p-6 md:p-10">
-      <AppBackButton onBack={onBack} label={backLabel ?? 'All patterns'} ariaLabel="Back to previous view" />
+      {showBack && <AppBackButton onBack={onBack} label={backLabel ?? 'All patterns'} ariaLabel="Back to previous view" />}
 
       <header className="space-y-3">
         <p className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-emerald-300"><HeartHandshake size={14} aria-hidden="true" /> Recovery guide</p>
         <h1 className="text-3xl font-black uppercase text-white sm:text-4xl">{guide.title}</h1>
         {guide.subtitle && <p className="max-w-2xl text-sm text-slate-300">{guide.subtitle}</p>}
+        {/* Which edition this is, when the guide id has more than one on disk.
+            Same resolution the registry enforces, so the label and the served
+            manuscript cannot disagree. */}
+        {(() => {
+          const edition = handbookEditionLabelFor((guide as { id: string }).id);
+          if (!edition) return null;
+          return (
+            <p data-handbook-edition={edition} className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+              {edition} · the source the editorial ledger records for this guide
+            </p>
+          );
+        })()}
         {isSeedFixtureGuide(guide) && (
           <p role="note" className="rounded-xl border border-dashed border-white/20 bg-white/[0.03] p-4 text-sm leading-relaxed text-slate-300">
             Demo fixture: this short sample proves the reading architecture. The full guide manuscript exists and is working through editorial review — nothing here is the complete guide.
@@ -717,7 +738,7 @@ export function RecoveryGuideReader({ slug, onBack, onOpenBrutal, onOpenPattern,
                 <HandbookChapterVideo
                   guideId={(guide as { id: string }).id}
                   chapter={manuscriptChapterNumber(section.heading)}
-                  hasBody={sectionHasBody(section)}
+                  hasBody={bodyPresence.get(section.id) ?? sectionHasBody(section)}
                 />
               )}
               <GuideSectionBody section={section} />

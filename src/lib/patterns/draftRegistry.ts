@@ -35,6 +35,7 @@ import type { BrutalGuide, PatternDefinition, RecoveryGuide } from './canonicalP
 import { PATTERN_DYNAMICS_CATALOG, KNOWN_PRACTICE_IDS, getBrutalGuideForPattern, getRecoveryGuideForPattern } from './catalog';
 import { parseHandbookFile, type HandbookImportContext, type ParsedHandbookRecord } from './handbookImport';
 import { EDITORIAL_STAGE_LABELS, editorialStageOf, type EditorialStatusLedger } from './editorialPromotion';
+import { isSupersededEdition, primaryHandbookEdition } from './handbookEditions';
 
 function importContext(): HandbookImportContext {
   return {
@@ -111,10 +112,40 @@ export async function loadDraftHandbookRecords(): Promise<{ records: ParsedHandb
     const context = importContext();
     const records: ParsedHandbookRecord[] = [];
     const problems: string[] = [];
+    // guide id → source file that won. A guide id resolves to exactly one
+    // edition (see ./handbookEditions); a second manuscript for the same id is
+    // either a declared earlier edition (skipped) or a collision (an error).
+    const servedGuideIds = new Map<string, string>();
     for (const { fileName, raw } of RAW_HANDBOOK_SOURCES) {
       const result = parseHandbookFile(fileName, raw, context);
-      if (result.status === 'valid' && result.record) records.push(result.record);
-      else problems.push(`${fileName}: ${result.errors.map((issue) => `${issue.code}: ${issue.detail}`).join('; ')}`);
+      if (result.status !== 'valid' || !result.record) {
+        problems.push(`${fileName}: ${result.errors.map((issue) => `${issue.code}: ${issue.detail}`).join('; ')}`);
+        continue;
+      }
+      const record = result.record;
+      const guideId = record.guide.id;
+      if (isSupersededEdition(guideId, record.sourceFile)) {
+        // A declared earlier edition: kept in the repository as editorial
+        // history, never served under the shared guide id. Silence is correct —
+        // the resolution states which edition is current.
+        continue;
+      }
+      const primary = primaryHandbookEdition(guideId);
+      if (primary && record.sourceFile !== primary.sourceFile) {
+        problems.push(
+          `${fileName}: edition-mismatch: ${guideId} resolves to ${primary.sourceFile}, not ${record.sourceFile}`,
+        );
+        continue;
+      }
+      const alreadyServed = servedGuideIds.get(guideId);
+      if (alreadyServed) {
+        problems.push(
+          `${fileName}: duplicate-guide-id: ${guideId} is already served from ${alreadyServed}; declare the editions in handbookEditions.ts`,
+        );
+        continue;
+      }
+      servedGuideIds.set(guideId, record.sourceFile);
+      records.push(record);
     }
     if (problems.length > 0) {
       cachedRecordsError = problems.join(' | ');

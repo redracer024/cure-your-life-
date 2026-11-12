@@ -130,6 +130,7 @@ function buildBlocks(
   edition: ReturnType<typeof editionFor>,
   chapter: ManuscriptChapter | null,
   draft: boolean,
+  tone: 'satire' | 'recovery',
 ): BlockSpec[] {
   const notes = noteMap(units, edition);
   const inserts = insertMap(units, edition);
@@ -273,7 +274,7 @@ function buildBlocks(
       unit: -1,
       role: 'insert',
       text: null,
-      node: <ChapterColophon chapter={chapter} edition={edition} draft={draft} />,
+      node: <ChapterColophon chapter={chapter} edition={edition} draft={draft} tone={tone} />,
       keepWithNext: false,
       note: null,
       lead: false,
@@ -629,6 +630,8 @@ interface PageViewProps {
   filmsEnabled: boolean;
   /** Handbook id for verified chapter clips (null hides the video UI). */
   chapterVideoGuideId?: string | null;
+  /** Names the chapter in the reader's own tone (a satire notice is not a recovery note). */
+  tone: 'satire' | 'recovery';
   pageRef?: React.Ref<HTMLElement>;
 }
 
@@ -646,13 +649,14 @@ function PageView({
   editionEnabled,
   filmsEnabled,
   chapterVideoGuideId,
+  tone,
   pageRef,
 }: PageViewProps) {
   if (leaf.kind === 'blank') {
     return <div className={`${SKIN}__page ${SKIN}__page--blank`} aria-hidden="true" />;
   }
 
-  const label = chapterLabel(chapter);
+  const label = chapterLabel(chapter, tone);
   const title = chapter.title;
   const notesOnPage = chapterNotes.filter((note) => notePages.get(note.unit) === index);
   // The note band's own rule and lead-in, which the reserve does not include
@@ -852,10 +856,12 @@ function ChapterColophon({
   chapter,
   edition,
   draft,
+  tone,
 }: {
   chapter: ManuscriptChapter;
   edition: ReturnType<typeof editionFor>;
   draft: boolean;
+  tone: 'satire' | 'recovery';
 }) {
   return (
     <div className={`${SKIN}__colophon`}>
@@ -865,7 +871,7 @@ function ChapterColophon({
           <path d="M60 4c8 4 12 8 12 8s-4 4-12 8c-8-4-12-8-12-8s4-4 12-8Z" stroke="currentColor" strokeWidth="1" />
         </svg>
       </span>
-      <p className={`${SKIN}__colophon-line`}>{edition?.colophon ?? `End of ${chapterLabel(chapter)}.`}</p>
+      <p className={`${SKIN}__colophon-line`}>{edition?.colophon ?? `End of ${chapterLabel(chapter, tone)}.`}</p>
       {draft && (
         <p className={`${SKIN}__colophon-small`}>
           Draft manuscript · editorial review required.
@@ -1003,8 +1009,8 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
   );
   const units = useMemo(() => (chapter ? chapterUnits(chapter) : []), [chapter]);
   const blocks = useMemo(
-    () => (chapter ? buildBlocks(units, edition, chapter, isDraft) : []),
-    [chapter, units, edition, isDraft],
+    () => (chapter ? buildBlocks(units, edition, chapter, isDraft, config.tone) : []),
+    [chapter, units, edition, isDraft, config.tone],
   );
 
   const chapterNotes = useMemo(
@@ -1203,9 +1209,9 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
           : (leaves[next]?.plan?.fragments ?? []).some((fragment) => fragment.block === 'z-colophon')
             ? ' End of chapter.'
             : '';
-      setAnnouncement(`${chapter ? chapterLabel(chapter) : ''}, ${span} of ${leaves.length}.${edge}`.trim());
+      setAnnouncement(`${chapter ? chapterLabel(chapter, config.tone) : ''}, ${span} of ${leaves.length}.${edge}`.trim());
     },
-    [chapter, chapterIndex, commitPlace, goToChapter, leaves, mode, perSheet, sheetStart],
+    [chapter, chapterIndex, commitPlace, config.tone, goToChapter, leaves, mode, perSheet, sheetStart],
   );
 
   const onKeyDown = useCallback(
@@ -1381,7 +1387,7 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
                   type="button"
                   className={`${SKIN}__numeral-btn`}
                   aria-current={index === chapterIndex ? 'page' : undefined}
-                  aria-label={`${chapterLabel(entry)}: ${entry.title}`}
+                  aria-label={`${chapterLabel(entry, config.tone)}: ${entry.title}`}
                   title={entry.title}
                   data-chapter-key={entry.key}
                   onClick={() => goToChapter(index)}
@@ -1429,7 +1435,7 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
           {mode === 'mobile' && (
           <div className={`${SKIN}__statusbar`}>
             <p className={`${SKIN}__place`}>
-              {chapterLabel(chapter)}
+              {chapterLabel(chapter, config.tone)}
               {leaves.length > 0 ? ` · ${placeText}` : ''}
             </p>
             {plan.integrity !== 'ok' && plan.integrity !== 'pending' && (
@@ -1453,7 +1459,7 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
           <button type="button" className={`${SKIN}__contents`} onClick={() => setContents(true)}>
             <span aria-hidden="true">☰</span> Contents
             <span className={`${SKIN}__contents-now`}>
-              {chapterLabel(chapter)} · {chapter.title}
+              {chapterLabel(chapter, config.tone)} · {chapter.title}
             </span>
           </button>
 
@@ -1499,6 +1505,7 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
               filmsEnabled={config.filmsEnabled}
               chapterVideoGuideId={config.guideId}
               draft={isDraft}
+              tone={config.tone}
             />
           ) : leaves.length === 0 ? (
             <div className={`${SKIN}__spread ${SKIN}__spread--loading`} aria-busy="true">
@@ -1534,6 +1541,7 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
                             editionEnabled={config.editionEnabled}
                             filmsEnabled={config.filmsEnabled}
                             chapterVideoGuideId={config.guideId}
+                            tone={config.tone}
                             pageRef={active && slot === 0 ? pageRef : undefined}
                           />
                         </React.Fragment>
@@ -1556,7 +1564,7 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
             >
               <span aria-hidden="true">←</span>
               <span className={`${SKIN}__turn-label`}>
-                {atStart ? (previousChapter ? chapterLabel(previousChapter) : 'Start of the book') : 'Previous page'}
+                {atStart ? (previousChapter ? chapterLabel(previousChapter, config.tone) : 'Start of the book') : 'Previous page'}
               </span>
             </button>
             <span className={`${SKIN}__turn-pos`}>
@@ -1565,7 +1573,7 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
             {mode !== 'mobile' && (
               <span className={`${SKIN}__turn-mid`}>
                 <span className={`${SKIN}__place`}>
-                  {chapterLabel(chapter)}
+                  {chapterLabel(chapter, config.tone)}
                   {leaves.length > 0 ? ` · ${placeText}` : ''}
                 </span>
                 {plan.integrity !== 'ok' && plan.integrity !== 'pending' && (
@@ -1592,7 +1600,7 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
               disabled={atEnd && !nextChapter}
             >
               <span className={`${SKIN}__turn-label`}>
-                {atEnd ? (nextChapter ? chapterLabel(nextChapter) : 'End of the book') : 'Next page'}
+                {atEnd ? (nextChapter ? chapterLabel(nextChapter, config.tone) : 'End of the book') : 'Next page'}
               </span>
               <span aria-hidden="true">→</span>
             </button>
@@ -1639,6 +1647,7 @@ function MobileColumn({
   filmsEnabled,
   chapterVideoGuideId,
   draft,
+  tone,
 }: {
   blocks: readonly BlockSpec[];
   chapterNotes: { unit: number; block: string; number: number; body: string; kind: string }[];
@@ -1648,6 +1657,7 @@ function MobileColumn({
   filmsEnabled: boolean;
   chapterVideoGuideId?: string | null;
   draft: boolean;
+  tone: 'satire' | 'recovery';
 }) {
   const notesByUnit = new Map(chapterNotes.map((note) => [note.unit, note]));
   return (
@@ -1690,7 +1700,7 @@ function MobileColumn({
           );
         })}
       </div>
-      <ChapterColophon chapter={chapter} edition={edition} draft={draft} />
+      <ChapterColophon chapter={chapter} edition={edition} draft={draft} tone={tone} />
     </div>
   );
 }

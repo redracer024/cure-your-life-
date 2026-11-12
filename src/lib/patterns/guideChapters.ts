@@ -76,6 +76,41 @@ export function sectionHasBody(section: ContentSections): boolean {
   return sectionBlocks(section).length > 0;
 }
 
+/**
+ * Written-text presence per section, with each chapter lead answering for its
+ * whole chapter.
+ *
+ * An imported chapter usually carries its prose in level-3 subsections and
+ * only a heading in the level-2 lead ("Chapter 1: …" followed by "### The
+ * history…"). Judging that lead on its own would tell a reader the chapter's
+ * text "has not been added yet" while the text sits directly beneath it — a
+ * false claim about real writing. The map therefore reports a chapter lead as
+ * having body when the lead OR any of its subsections does; every subsection
+ * reports only itself.
+ */
+export function chapterBodyPresence(sections: readonly ContentSections[]): Map<string, boolean> {
+  const presence = new Map<string, boolean>();
+  let leadId: string | null = null;
+  let chapterHasBody = false;
+  const flush = () => {
+    if (leadId) presence.set(leadId, chapterHasBody);
+  };
+  for (const section of sections) {
+    const level = section.level ?? 2;
+    const body = sectionHasBody(section);
+    if (level === 2) {
+      flush();
+      leadId = section.id;
+      chapterHasBody = body;
+      continue;
+    }
+    chapterHasBody = chapterHasBody || body;
+    presence.set(section.id, body);
+  }
+  flush();
+  return presence;
+}
+
 function normalizeHeading(value: string): string {
   return value
     .toLowerCase()

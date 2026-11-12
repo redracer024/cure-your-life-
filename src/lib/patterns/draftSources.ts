@@ -15,7 +15,13 @@
 //   The entry bundle never carries the library.
 //
 // Adding a handbook: append one entry here. Nothing else registers sources.
-import rawMartyrHandbook from '../../../content-import/pattern-handbooks/look-what-i-did-for-you.md?raw';
+// The Martyr satire has TWO registered candidates on disk. The editorial
+// ledger records `the-complete-morons-handbook-to-behavioral-martyrdom.md` (the
+// approved second edition) as the source for `brutal-martyr-ledger`; the
+// earlier `look-what-i-did-for-you.md` is superseded. Resolution is declared in
+// ./handbookEditions and enforced in ./draftRegistry, so the app serves the
+// approved edition and never "whichever file happens to be listed first".
+import rawMartyrHandbook from '../../../content-import/pattern-handbooks/the-complete-morons-handbook-to-behavioral-martyrdom.md?raw';
 import rawPeoplePleaserBrutal from '../../../content-import/pattern-handbooks/sure-whatever-you-want.md?raw';
 import rawPeoplePleaserRecovery from '../../../content-import/pattern-handbooks/waffles-guide-to-having-a-damn-preference.md?raw';
 import rawChronicLiarBrutal from '../../../content-import/pattern-handbooks/the-version-you-told-last-time.md?raw';
@@ -210,7 +216,7 @@ import rawBrutalUnheldFortressOfSolitude from '../../../content-import/pattern-h
 import rawRecoveryUnheldLetUsefulHelpThrough from '../../../content-import/pattern-handbooks/let-useful-help-through.md?raw';
 
 export const RAW_HANDBOOK_SOURCES: { fileName: string; raw: string }[] = [
-  { fileName: 'look-what-i-did-for-you.md', raw: rawMartyrHandbook },
+  { fileName: 'the-complete-morons-handbook-to-behavioral-martyrdom.md', raw: rawMartyrHandbook },
   { fileName: 'sure-whatever-you-want.md', raw: rawPeoplePleaserBrutal },
   { fileName: 'waffles-guide-to-having-a-damn-preference.md', raw: rawPeoplePleaserRecovery },
   { fileName: 'the-version-you-told-last-time.md', raw: rawChronicLiarBrutal },

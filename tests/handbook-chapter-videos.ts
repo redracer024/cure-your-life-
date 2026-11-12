@@ -109,7 +109,21 @@ assert('unknown guide has no clips', handbookChapterVideo('brutal-martyr-ledger'
 assert('martyr book shows no video UI', guideHasChapterVideos('brutal-martyr-ledger') === false);
 assert('controller satire shows video UI', guideHasChapterVideos('brutal-controller-my-way') === true);
 
-// 5. Same public origin as the pattern-media registry.
+// 5. The table equals the recorded bucket listing, key for key. The listing is
+// refreshed from the Cloudflare R2 API (see
+// scripts/verify-handbook-video-inventory.ts); a new upload that the app does
+// not serve, or a stale entry the bucket does not hold, fails here.
+const listing = JSON.parse(readFileSync('content-import/media/r2-handbook-videos-listing.json', 'utf8')) as {
+  objectCount: number;
+  objects: { key: string }[];
+};
+assert('listing object count matches its objects', listing.objectCount === listing.objects.length, `${listing.objectCount} vs ${listing.objects.length}`);
+const bucketKeys = new Set(listing.objects.map((object) => object.key));
+const servedKeys = new Set(clips.map((clip) => clip.url.replace(`${R2_MEDIA_BASE}/`, '')));
+for (const key of bucketKeys) assert(`bucket object is served: ${key}`, servedKeys.has(key));
+for (const key of servedKeys) assert(`served clip exists in the bucket: ${key}`, bucketKeys.has(key));
+
+// 6. Same public origin as the pattern-media registry.
 assert(
   'playback origin matches registry',
   clips.every((c) => c.url.startsWith('https://pub-61a6f2a3fc254836a9d34227d4473a6c.r2.dev/video/handbooks/')),

@@ -2,8 +2,10 @@
 //
 // Desktop: a small centred dialog. Mobile: a bottom sheet. Same component,
 // same save path — the existing owner-scoped Journal store through
-// useQuestionJournalFeed/saveQuestionObservation, with the same account rules:
-// no signed-in owner means nothing is written and the page says so.
+// useQuestionJournalFeed/saveQuestionObservation. Writes land in the current
+// owner namespace: a signed-in account or the browser's anonymous one, matching
+// every other journal surface. A refusal (owner unresolved, storage blocked)
+// writes nothing and the editor says so.
 //
 // Text safety:
 //   - the draft is mirrored to localStorage on every keystroke, so signing in
@@ -126,7 +128,7 @@ export function JournalPromptDialog({ open, prompt, patternId, patternTitle, onC
     }
     if (result.status === 'unavailable' || result.status === 'invalid-owner') {
       setStatus('unavailable');
-      setMessage('Journal needs a signed-in account. Your writing is kept here — sign in and save again.');
+      setMessage('Journal storage is not available in this browser right now. Your writing is kept here — try again in a moment.');
       return;
     }
     setStatus('error');

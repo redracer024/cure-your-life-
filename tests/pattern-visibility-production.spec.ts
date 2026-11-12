@@ -55,6 +55,23 @@ async function openPatternFromBrowse(page: Page, title: string) {
 const handbookSwitch = (page: Page) => page.getByRole('radiogroup', { name: 'Handbook view' });
 
 /**
+ * A satire book is gated in both presentations, including the Handbook
+ * Library's paged book. Acknowledging it is part of opening the book, exactly
+ * as on the pattern page.
+ */
+async function acknowledgeSatireIfGated(page: Page) {
+  const gate = page.getByRole('button', { name: 'Got it — show the satire' });
+  // The library reader resolves its catalog asynchronously: for a moment after
+  // the click it is neither gated nor book, so a bare visibility check reads
+  // "no gate" and leaves the manuscript behind the disclaimer.
+  await expect(gate.or(handbookSwitch(page)).first()).toBeVisible({ timeout: 20_000 });
+  if (await gate.isVisible().catch(() => false)) {
+    await gate.click();
+    await expect(gate).toBeHidden();
+  }
+}
+
+/**
  * Opens a pattern's Satire manuscript for reading. The first-exposure satire
  * notice is a reading gate, not a visibility gate: acknowledging it reveals the
  * sections, and a draft is never hidden behind it.
@@ -99,6 +116,7 @@ test('the Handbook Library shelves unpublished manuscripts with honest stage lab
   // Opening the book keeps the status on the masthead: approval is separate
   // from readability, and the reader is told both.
   await satireCard.click();
+  await acknowledgeSatireIfGated(page);
   // The masthead keeps BOTH facts: the editorial stage and the publication
   // status, stated separately from "this is readable right now".
   await expect(page.getByText(/Needs review · editorial review required · not published/i).first()).toBeVisible({ timeout: 20_000 });
@@ -128,7 +146,7 @@ test('an unpublished pattern opens from the normal library and reaches its own d
 
   // Satire: the pattern's OWN imported satire manuscript.
   await page.getByRole('tab', { name: 'Satire' }).click();
-  await expect(page.getByText('Look What I Did For You').first()).toBeVisible();
+  await expect(page.getByText("The Complete Moron's Handbook to Behavioral Martyrdom").first()).toBeVisible();
   await expect(page.getByText(/Draft — editorial review pending/).first()).toBeVisible();
 
   // Recovery: the pattern's OWN recovery manuscript — not the satire's title.
@@ -261,6 +279,7 @@ test('a library book switches Book/Continuous views, keeps its chapter, and retu
   const search = page.getByPlaceholder(/Search titles, patterns/);
   await search.fill('Controller');
   await page.locator('.lib-card').filter({ hasText: 'My Way or the Lonely Way' }).click();
+  await acknowledgeSatireIfGated(page);
 
   const viewSwitch = handbookSwitch(page);
   await expect(viewSwitch).toBeVisible();
@@ -305,6 +324,7 @@ test('a library book restores its chapter after a reload', async ({ page }) => {
   await goLibrary(page);
   await page.getByPlaceholder(/Search titles, patterns/).fill('Controller');
   await page.locator('.lib-card').filter({ hasText: 'My Way or the Lonely Way' }).click();
+  await acknowledgeSatireIfGated(page);
   await page.getByRole('button', { name: /^Chapter 1/ }).first().click();
   await expect(page.locator('video').first()).toHaveAttribute('src', /controller-b01\.mp4/, { timeout: 20_000 });
 
@@ -316,6 +336,7 @@ test('a library book restores its chapter after a reload', async ({ page }) => {
   // The reload reopens the SAME book (the URL names it) and the stored place
   // restores the chapter — no re-navigation needed.
   await expect(handbookSwitch(page)).toBeVisible({ timeout: 20_000 });
+  await acknowledgeSatireIfGated(page);
   await expect(page.locator('video').first()).toHaveAttribute('src', /controller-b01\.mp4/, { timeout: 20_000 });
 });
 

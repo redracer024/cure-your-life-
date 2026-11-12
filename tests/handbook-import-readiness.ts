@@ -28,6 +28,7 @@ import {
   summarizeSourceLayers,
 } from '../content-import/pattern-library/handbookSourceDiscovery';
 import { buildReadinessReports } from '../scripts/check-handbook-import-readiness';
+import { listHandbookEditionResolutions } from '../src/lib/patterns/handbookEditions';
 
 let failures = 0;
 function assert(condition: unknown, message: string) {
@@ -88,13 +89,30 @@ const ledgerResult = parseEditorialStatusLedger(fs.readFileSync(path.resolve(EDI
 assert(ledgerResult.status === 'ok', 'ledger parses valid from disk');
 const ledgerEntries = ledgerResult.status === 'ok' ? ledgerResult.ledger.entries : [];
 
+/** Guide id declared by a source file, or null when it has none. */
+function sourceGuideId(fileName: string): string | null {
+  const raw = fs.readFileSync(path.join(realDir, fileName), 'utf8');
+  return /^id: ([a-z0-9-]+)$/m.exec(raw)?.[1] ?? null;
+}
+
 const reports = buildReadinessReports();
 assert(reports.length === sources.length, `one readiness report per discovered source (${reports.length})`);
 for (const report of reports) {
   assert(report.canonicalTargetResolved && report.declaredPatternIds.every((id) => registryIds.has(id)), `${report.fileName}: canonical target(s) resolve (${report.declaredPatternIds.join(', ')})`);
   assert(report.rawFileSha256.length === 64 && report.normalizedBodySha256?.length === 64, `${report.fileName}: both hashes computed`);
-  const ledgerEntry = ledgerEntries.find((entry) => entry.sourceFile === report.fileName);
+  // A source is "imported" when the ledger names its file, or when it shares a
+  // guide id with a ledger entry recorded under another file. The martyr
+  // brutal guide has two manuscripts on disk on purpose (the approved second
+  // edition, which the reader serves, and the superseded first edition), so
+  // matching by source file alone would report the same import twice — once
+  // imported, once not.
+  const ledgerEntry =
+    ledgerEntries.find((entry) => entry.sourceFile === report.fileName) ??
+    ledgerEntries.find((entry) => entry.guideId === sourceGuideId(report.fileName));
   assert(report.alreadyImported === Boolean(ledgerEntry), `${report.fileName}: alreadyImported matches the ledger (${report.readiness})`);
+  if (ledgerEntry && ledgerEntry.sourceFile !== report.fileName) {
+    console.log(`  ·  ${report.fileName}: shares guide id ${ledgerEntry.guideId} with ${ledgerEntry.sourceFile} (ledger's recorded source); readiness derives from the shared import`);
+  }
   assert(report.readiness === 'ALREADY IMPORTED' || report.readiness === 'READY' || report.readiness === 'NOT READY' || report.readiness === 'BLOCKED', `${report.fileName}: valid verdict`);
 }
 
@@ -149,8 +167,27 @@ console.log('\n--- Every imported manuscript is registered for the reader (dev r
   const registrySource = fs.readFileSync(new URL('../src/lib/patterns/draftSources.ts', import.meta.url), 'utf8');
   const registered = new Set([...registrySource.matchAll(/fileName: '([^']+)'/g)].map((match) => match[1]));
   const onDisk = fs.readdirSync(realDir).filter((file) => file.endsWith('.md'));
-  const unregistered = onDisk.filter((file) => !registered.has(file));
+  // Two manuscripts can carry the same guide id (the Martyr satire has an
+  // earlier first edition and the approved second edition). The registry may
+  // serve exactly one of them, and it must be the one the editorial ledger
+  // records; the other is declared as a superseded edition and stays out.
+  // See src/lib/patterns/handbookEditions.ts.
+  const ledgerSourceByGuide = new Map(ledgerEntries.map((entry) => [entry.guideId, entry.sourceFile]));
+  const supersededByResolution = listHandbookEditionResolutions().flatMap((resolution) =>
+    resolution.editions.filter((edition) => !edition.primary).map((edition) => edition.sourceFile),
+  );
+  const unregistered = onDisk.filter((file) => !registered.has(file) && !supersededByResolution.includes(file));
   assert(unregistered.length === 0, `every handbook source on disk is registered for preview (${unregistered.length} missing${unregistered.length ? `: ${unregistered.join(', ')}` : ''})`);
+  const registeredSuperseded = supersededByResolution.filter((file) => registered.has(file));
+  assert(registeredSuperseded.length === 0, `declared superseded editions stay out of the reader registry (${registeredSuperseded.join(', ') || 'none'})`);
+  // The registered source for a multi-edition guide id is the ledger's source
+  // of record, so the reader cannot serve a draft the ledger superseded.
+  for (const resolution of listHandbookEditionResolutions()) {
+    const primary = resolution.editions.find((edition) => edition.primary);
+    if (!primary) continue;
+    assert(registered.has(primary.sourceFile), `${resolution.guideId}: the registered source is the resolved primary edition (${primary.label})`);
+    assert(ledgerSourceByGuide.get(resolution.guideId) === primary.sourceFile, `${resolution.guideId}: the resolved primary edition is the ledger source of record`);
+  }
   const catalogueContext = { knownPatternIds: new Set(PATTERN_DYNAMICS_CATALOG.patterns.map((p) => p.id)) };
   const withoutAnyManuscript = PATTERN_DYNAMICS_CATALOG.patterns
     .filter((pattern) => !onDisk.some((file) => new RegExp(`^patternIds:.*\\b${pattern.id}\\b`, 'm').test(fs.readFileSync(path.join(realDir, file), 'utf8'))))

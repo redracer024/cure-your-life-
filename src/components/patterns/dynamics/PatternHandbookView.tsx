@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { TabType } from '../../../hooks/useDictionaryNavigation';
 import { AppBackButton } from '../../common/AppBackButton';
 import { HandbookViewSwitch, type HandbookView } from './HandbookViewSwitch';
+import { SatireGate } from './SatireGate';
 import { BrutalGuideReader } from './BrutalGuideReader';
 import { RecoveryGuideReader } from './RecoveryGuideReader';
 import { SynthesisBookReader, recoveryFooterNote, type HandbookReaderConfig } from '../../../satire/SynthesisBookReader';
@@ -21,6 +22,7 @@ import {
 import { getDraftBrutalGuideBySlug, getDraftBrutalGuideForPattern, getDraftRecoveryGuideBySlug, getDraftRecoveryGuideForPattern } from '../../../lib/patterns/draftRegistry';
 import { useDraftHandbookRecords } from '../../../hooks/useDraftHandbookRecords';
 import { buildGuideChapters } from '../../../lib/patterns/guideChapters';
+import { handbookEditionLabelFor } from '../../../lib/patterns/handbookEditions';
 import { getGuidePivot, resolveLinkPatternId } from '../../../lib/guideLinks/registry';
 import { getLastBrutalOrigin, recordBrutalOrigin, resolveReverseToggleTarget, resolveToggleTarget } from '../../../lib/guideLinks/resolve';
 import type { BrutalGuide, RecoveryGuide } from '../../../lib/patterns/canonicalPattern';
@@ -115,10 +117,28 @@ export function PatternHandbookView({
   // reader (section anchor) alike.
   const [chapterKey, setChapterKey] = useState<string | null>(initialSectionId);
   const [landed, setLanded] = useState<string | null>(null);
+  // The paged book is a reading mode of the satirical manuscript, so it sits
+  // behind the same acknowledgment gate as the continuous reader: satire is
+  // never revealed by switching views.
+  const [satireAcknowledged, setSatireAcknowledged] = useState(false);
+  // Remounts the continuous reader when the VIEW asks it to land somewhere
+  // (book → continuous, deep link). The reader's own scrolling reports sections
+  // back through `chapterKey`; re-keying on that would tear the reader down
+  // mid-jump and undo the scroll, so the key ignores it.
+  const [readerNonce, setReaderNonce] = useState(0);
+  // The section the VIEW asked the reader to land on. Deliberately separate
+  // from `chapterKey` (the section the reader reports while scrolling): feeding
+  // a reported section back as a landing request would cancel the reader's own
+  // jump — select a chapter and a reported section would scroll it away again.
+  const [landingSection, setLandingSection] = useState<string | null>(initialSectionId ?? null);
+  useEffect(() => {
+    setLandingSection(initialSectionId ?? null);
+  }, [initialSectionId]);
   // A mode switch opens the counterpart manuscript: the previous landing note
   // names the wrong guide, so it clears until the next view switch.
   useEffect(() => {
     setLanded(null);
+    setSatireAcknowledged(false);
   }, [mode, slug]);
 
   // Drafts load through a shared lazy chunk; `draftLoad.version` is the memo
@@ -206,9 +226,11 @@ export function PatternHandbookView({
         const lead = stored?.chapterKey ?? chapterKey ?? initialSectionId;
         if (lead) {
           setChapterKey(lead);
+          setLandingSection(lead);
           const heading = headingFor(guide as never, lead);
           setLanded(`Continuous view · ${heading ?? lead}`);
         }
+        setReaderNonce((nonce) => nonce + 1);
       }
       setView(next);
       onViewChange?.(next);
@@ -236,6 +258,10 @@ export function PatternHandbookView({
     const title = (guide as { title: string }).title;
     const pivot = mode === 'brutal' ? getGuidePivot(resolveLinkPatternId([...guide.patternIds]) ?? '') : null;
     void pivot;
+    // A guide id with more than one manuscript on disk names the edition it
+    // serves in the imprint, from the same resolution the registry enforces.
+    const edition = handbookEditionLabelFor(guideId);
+    const editionNote = edition ? ` · ${edition.toLowerCase()}` : '';
     return {
       contentType: mode === 'brutal' ? 'brutal-guide' : 'recovery-guide',
       guideId,
@@ -249,7 +275,7 @@ export function PatternHandbookView({
       onBack,
       draft: !published,
       imprint:
-        tone === 'recovery'
+        (tone === 'recovery'
           ? demo
             ? 'Recovery handbook · demo fixture'
             : published
@@ -259,7 +285,7 @@ export function PatternHandbookView({
             ? 'Facing-page edition · satire · demo fixture'
             : published
               ? 'Facing-page edition · satire'
-              : `Facing-page edition · satire · ${stageLabel.toLowerCase()}`,
+              : `Facing-page edition · satire · ${stageLabel.toLowerCase()}`) + editionNote,
       footerNote:
         demo
           ? `Demo fixture: a short sample of ${title}, set into pages. The full handbook manuscript exists and is working through editorial review — this sample is not the complete guide.`
@@ -312,7 +338,11 @@ export function PatternHandbookView({
   const backLabel = originPattern ? `Back to ${originPattern.title} (${origin.tab})` : 'Back';
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-6 md:p-10">
+    // The app's content region clips its children (`overflow-hidden`) and each
+    // page supplies its own scroller. Without this one, a long handbook in
+    // Continuous view was painted past the fold and could not be read at all.
+    <div className="flex-1 min-h-0 w-full overflow-y-auto">
+      <div className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-6 md:p-10">
       <div className="flex flex-wrap items-center gap-2">
         <AppBackButton onBack={onBack} label={originPattern?.title ?? 'Pattern'} ariaLabel={backLabel} />
       </div>
@@ -323,7 +353,9 @@ export function PatternHandbookView({
         </p>
       )}
       {view === 'book' ? (
-        bookConfig ? (
+        mode === 'brutal' && !satireAcknowledged ? (
+          <SatireGate onAcknowledge={() => setSatireAcknowledged(true)} />
+        ) : bookConfig ? (
           <React.Fragment key={`book-${guideId}-${chapterKey ?? 'start'}`}>
             <SynthesisBookReader config={bookConfig} />
           </React.Fragment>
@@ -335,13 +367,17 @@ export function PatternHandbookView({
           </main>
         )
       ) : mode === 'brutal' ? (
-        <React.Fragment key={`continuous-${slug}-${chapterKey ?? 'start'}`}>
+        <React.Fragment key={`continuous-brutal-${slug}-${readerNonce}`}>
         <BrutalGuideReader
           slug={slug}
           preview={preview}
           stageLabel={stageLabel}
-          initialSectionId={chapterKey ?? initialSectionId}
-          resumeAtSavedPosition={resume && !chapterKey}
+          initialSectionId={landingSection}
+          // The mapped counterpart section is only a FALLBACK: a reader coming
+          // back through the mode switch gets the paragraph they actually
+          // stopped at. Suppressing resume whenever a chapter key existed
+          // landed them on the mapped heading instead of their place.
+          resumeAtSavedPosition={resume}
           backLabel={originPattern?.title ?? 'All patterns'}
           onActiveSectionChange={handleActiveSection}
           onBack={onBack}
@@ -351,13 +387,17 @@ export function PatternHandbookView({
         />
         </React.Fragment>
       ) : (
-        <React.Fragment key={`continuous-${slug}-${chapterKey ?? 'start'}`}>
+        <React.Fragment key={`continuous-recovery-${slug}-${readerNonce}`}>
         <RecoveryGuideReader
           slug={slug}
           preview={preview}
           stageLabel={stageLabel}
-          initialSectionId={chapterKey ?? initialSectionId}
-          resumeAtSavedPosition={resume && !chapterKey}
+          initialSectionId={landingSection}
+          // The mapped counterpart section is only a FALLBACK: a reader coming
+          // back through the mode switch gets the paragraph they actually
+          // stopped at. Suppressing resume whenever a chapter key existed
+          // landed them on the mapped heading instead of their place.
+          resumeAtSavedPosition={resume}
           backLabel={originPattern?.title ?? 'All patterns'}
           onActiveSectionChange={handleActiveSection}
           onBack={onBack}
@@ -367,6 +407,7 @@ export function PatternHandbookView({
         />
         </React.Fragment>
       )}
+      </div>
     </div>
   );
 }

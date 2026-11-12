@@ -96,6 +96,9 @@ export function PatternPrevNext({ previous, next, onOpen, sourceLabel, variant =
           than the strip at every width) keeps it off cards and text. */}
       <nav
         aria-label="Previous and next pattern"
+        // Lets the shell reserve room in its footer (index.css) so this fixed
+        // strip cannot sit on top of the legal links it is anchored beside.
+        data-pattern-prev-next="mobile"
         style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
         className="fixed inset-x-0 bottom-0 z-30 flex items-stretch gap-2 border-t border-white/10 bg-black/85 px-3 pt-2 backdrop-blur-xl lg:hidden"
       >

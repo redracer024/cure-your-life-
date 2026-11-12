@@ -375,7 +375,15 @@ console.log('10. universal draft readability (every build reads the manuscript; 
     return out;
   }
   assert('10.7 exactly the domain draftSources modules carry the ?raw imports', rawImportingFiles.length === expectedRawModules.length && expectedRawModules.every((file) => rawImportingFiles.includes(file)), rawImportingFiles.join(', '));
-  assert('10.7b the pattern draftSources still carries the Martyr draft manuscript', sourcesModule.includes("look-what-i-did-for-you.md?raw"));
+  // The guide id now resolves to ONE edition: the second edition the editorial
+  // ledger records as approved. The earlier first edition stays in the
+  // repository as editorial history but is not registered, so two manuscripts
+  // can never answer to the same id (see handbookEditions.ts).
+  assert(
+    '10.7b the pattern draftSources serves the ledger-approved Martyr edition',
+    sourcesModule.includes("the-complete-morons-handbook-to-behavioral-martyrdom.md?raw") &&
+      !sourcesModule.includes("look-what-i-did-for-you.md?raw"),
+  );
   const staticImportOfSources = rawImportingFiles.concat(draftRegistries).filter((file) => !expectedRawModules.includes(file) && /from '\.\/draftSources'|from '\.\.\/.*draftSources'/.test(readFileSync(file, 'utf8')));
   assert('10.8 nothing statically imports draftSources (only each guarded dynamic import)', staticImportOfSources.length === 0 && registrySource.includes("await import('./draftSources')") && readFileSync('src/lib/relationshipDynamics/draftRegistry.ts', 'utf8').includes("import('./draftSources')") && readFileSync('src/lib/safetyConstructs/draftRegistry.ts', 'utf8').includes("import('./draftSources')"), staticImportOfSources.join(', '));
   // Visibility + safety together: the loader is dynamic (lazy chunk) and has
@@ -392,7 +400,7 @@ console.log('11. production bundle availability (drafts ship as a lazy chunk, ne
 {
   const { existsSync, readdirSync: readdir } = await import('node:fs');
   if (existsSync('dist/assets')) {
-    const needles = ['look-what-i-did-for-you', 'The bastard.', 'Ledger the Sphynx'];
+    const needles = ['The Complete Moron', 'The bastard.', 'Ledger the Sphynx'];
     const assets = readdir('dist/assets').map((name) => `dist/assets/${name}`);
     const carriers = assets.filter((asset) => {
       const text = readFileSync(asset, 'utf8');

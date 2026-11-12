@@ -53,11 +53,17 @@ function assert(condition: unknown, message: string) {
 }
 
 const HANDBOOK_DIR = 'content-import/pattern-handbooks';
-const DOWNLOADS_DIR = '/home/ni/Downloads';
-const HYPOCHONDRIAC_PKG = `${DOWNLOADS_DIR}/BodySignal_Hypochondriac_Editorial_Package.md`;
-const EMOTIONAL_MANIPULATOR_PKG = `${DOWNLOADS_DIR}/BodySignal_Emotional_Manipulator_Editorial_Package.md`;
-const ENERGY_VAMPIRE_PKG = `${DOWNLOADS_DIR}/BodySignal_Energy_Vampire_Editorial_Package.md`;
-const USER_PKG = `${DOWNLOADS_DIR}/BodySignal_User_Editorial_Package.md`;
+// The four genre-11 editorial packages this suite verifies per-pattern copy
+// against used to live only in ~/Downloads, so the checks silently depended on
+// one machine's scratch folder. The originals were located (still in
+// `~/Downloads/cure your life app/APP - Patterns/`) and copied into the
+// repository unchanged; their provenance is recorded in
+// content-import/pattern-library/editorial-packages/README.md.
+const PACKAGE_DIR = 'content-import/pattern-library/editorial-packages';
+const HYPOCHONDRIAC_PKG = `${PACKAGE_DIR}/BodySignal_Hypochondriac_Editorial_Package.md`;
+const EMOTIONAL_MANIPULATOR_PKG = `${PACKAGE_DIR}/BodySignal_Emotional_Manipulator_Editorial_Package.md`;
+const ENERGY_VAMPIRE_PKG = `${PACKAGE_DIR}/BodySignal_Energy_Vampire_Editorial_Package.md`;
+const USER_PKG = `${PACKAGE_DIR}/BodySignal_User_Editorial_Package.md`;
 
 interface GuideSpec {
   id: string;

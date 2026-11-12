@@ -128,15 +128,21 @@ export function chapterTitle(chapter: ManuscriptChapter): string {
   return chapter.title;
 }
 
-/** "Chapter 6" for numbered chapters, the manuscript's own label otherwise. */
-export function chapterLabel(chapter: ManuscriptChapter): string {
+/**
+ * "Chapter 6" for numbered chapters, the manuscript's own label otherwise.
+ *
+ * `tone` names the reader the label is printed in: a satire handbook's opening
+ * chapter *is* the satire notice, while a recovery handbook opens on a plain
+ * note — printing "Satire notice" over a recovery book mislabels the surface.
+ */
+export function chapterLabel(chapter: ManuscriptChapter, tone: 'satire' | 'recovery' = 'satire'): string {
   const heading = chapter.sections[0]?.heading ?? '';
   const numbered = /^\s*chapter\s+(\d+)/i.exec(heading);
   if (numbered) return `Chapter ${numbered[1]}`;
   const appendix = /^\s*appendix\s+([a-z])\b/i.exec(heading);
   if (appendix) return `Appendix ${appendix[1].toUpperCase()}`;
   if (/^\s*introduction\b/i.test(heading)) return 'Introduction';
-  if (chapter.kind === 'opening') return 'Satire notice';
+  if (chapter.kind === 'opening') return tone === 'recovery' ? 'Opening note' : 'Satire notice';
   if (/conclusion/i.test(heading)) return 'Conclusion';
   if (/reflection/i.test(heading)) return 'Reflection';
   return chapter.title;

@@ -274,7 +274,7 @@ test('unpublished imported handbooks are readable in production, labelled, and n
   expect(bundle, 'the built bundle is the current build').toContain('practice-ask-for-space-clearly');
 
   // 1. Readability replaced the old exclusion rule: the manuscripts ship.
-  for (const marker of ['look-what-i-did-for-you', 'the-phantom-exit', 'brutal-martyr-ledger']) {
+  for (const marker of ['the-complete-morons-handbook-to-behavioral-martyrdom', 'the-phantom-exit', 'brutal-martyr-ledger']) {
     expect(bundle.includes(marker), `readable draft must ship in production ("${marker}")`).toBe(true);
   }
   // 2. Their stage vocabulary ships with them.
@@ -289,9 +289,9 @@ test('unpublished imported handbooks are readable in production, labelled, and n
   //    loads after the first keystroke; the search re-runs on its ready event.
   const search = page.getByLabel('Search BodySignal');
   const listbox = page.getByRole('listbox', { name: 'Search results' });
-  await search.fill('look what i did for you');
+  await search.fill('complete moron');
   await expect(listbox).toBeVisible();
-  const draftOption = listbox.getByRole('option').filter({ hasText: 'Look What I Did For You' });
+  const draftOption = listbox.getByRole('option').filter({ hasText: 'The Complete Moron' });
   await expect(draftOption).toHaveCount(1);
   await expect(draftOption).toContainText(/Draft|Needs review|Approved/);
   await expect(draftOption).toContainText('Unpublished');

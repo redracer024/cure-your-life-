@@ -630,15 +630,52 @@ body {
   transform: translateY(0.32em);
 }
 
-/* On narrow phones the longest reveal lines still overflow one line even
-   at the floor size — pack the strip tighter rather than clipping it. */
+/* On a phone the one-line rule cannot hold: the longest pattern titles are
+   wider than the band at the floor size, and the band clips its overflow
+   ("The Chronic Interrupter" lost its last letter at 390px). Rather than
+   shrink type until the longest name is unreadable, the title wraps to two
+   lines here and the gold reveal strip becomes a caption under it. */
 @media (max-width: 639px) {
-  .split-title--pattern span:nth-child(3),
-  .shell-root .split-title--pattern span:nth-child(3) {
+  .split-title--pattern,
+  .shell-root .split-title--pattern {
+    position: static;
+    transform: none;
+    width: auto;
+    max-width: 100%;
+    white-space: normal;
+    text-wrap: balance;
+    color: #f8fafc;
+    font-size: 1.75rem;
+    line-height: 1.12;
+  }
+
+  /* The two gradient halves are absolutely positioned duplicates of the
+     title; with the heading back in flow they would print the name twice. */
+  .split-title--pattern > span:nth-child(1),
+  .split-title--pattern > span:nth-child(2) {
+    display: none;
+  }
+
+  .split-title--pattern > span:nth-child(3),
+  .shell-root .split-title--pattern > span:nth-child(3) {
+    position: static;
+    display: block;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    margin-top: 0.55rem;
+    transform: none;
+    background: none;
+    box-shadow: none;
+    color: #c9a44c;
     font-size: 0.62rem;
     letter-spacing: 0.1em;
     text-indent: 0.1em;
-    padding: 0.4em 0.7em;
+    text-align: inherit;
+    white-space: normal;
+    text-wrap: balance;
+    overflow: visible;
+    padding: 0;
   }
 }
 
@@ -648,4 +685,14 @@ body {
 
 .split-title--pattern:hover span:nth-child(2) {
   transform: translateY(10px);
+}
+
+/* The pattern page's phone strip is fixed to the viewport bottom, which put it
+   directly over the shell footer's legal links. Reserve that height in the
+   footer only on pages that actually render the strip (sticky-positioning the
+   strip inside the scroller would lose it until the reader reached the end). */
+@media (max-width: 1023px) {
+  .shell-root:has([data-pattern-prev-next='mobile']) .shell-footer {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
 }

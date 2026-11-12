@@ -22,15 +22,20 @@ async function bringAppUp(page: Page) {
   await expect(dialog).toBeHidden();
 }
 
+/**
+ * A full-length manuscript, not a short seed demo: the position assertions
+ * need a column taller than the viewport, otherwise a scroll to 600px is
+ * clamped to the top of a page that already fits. The Stonewaller's imported
+ * satire is 25 sections long and carries reviewed per-section voices.
+ */
 async function openPublishedBrutalGuide(page: Page) {
   await (await sectionDestination(page, 'Dynamics')).click();
-  await page
-    .locator('section:has(#library-heading)')
-    .getByRole('button', { name: /The Self-Abandoner/ })
-    .first()
-    .click();
+  await page.getByRole('button', { name: /Browse all patterns/ }).first().click();
+  await page.getByPlaceholder(/title, alias, family/i).fill('Stonewaller');
+  await page.getByRole('button', { name: /Stonewaller/ }).first().click();
+  await expect(page.getByRole('heading', { name: /Stonewaller/ }).first()).toBeVisible({ timeout: 20_000 });
   await page.getByRole('tab', { name: 'Satire' }).click();
-  await page.getByRole('button', { name: /Demo Satire Guide/ }).click();
+  await page.getByRole('button', { name: /The House With No Door/ }).first().click();
   // Desktop opens the paged book; these flows read the continuous column.
   await page.getByRole('radio', { name: /Continuous view/ }).click();
   await page.getByRole('button', { name: 'Got it — show the satire' }).click();
@@ -44,28 +49,39 @@ async function openPublishedBrutalGuide(page: Page) {
  * scrolls nested / the window depending on viewport height, so hard-coding
  * <main> asserted the wrong element.
  */
+/**
+ * The guide's real reading scroller: the scrollable element that actually
+ * carries the sections (the tallest one). The app's content region clips its
+ * children, so the page itself does not scroll; picking by "nearest ancestor"
+ * could land on an inner box that never moves.
+ */
+const SCROLLER = `(() => {
+  const sections = [...document.querySelectorAll('section[id^="guide-section-"]')];
+  const candidates = [...document.querySelectorAll('*')].filter((node) => {
+    const style = window.getComputedStyle(node);
+    if (style.overflowY !== 'auto' && style.overflowY !== 'scroll') return false;
+    if (node.scrollHeight <= node.clientHeight + 4) return false;
+    return sections.some((section) => node.contains(section));
+  });
+  candidates.sort((a, b) => b.scrollHeight - a.scrollHeight);
+  return candidates[0] ?? (document.scrollingElement ?? document.documentElement);
+})()`;
+
 async function scrollReader(page: Page, top: number): Promise<number> {
-  const applied = await page.evaluate((value) => {
-    const first = document.querySelector('section[id^="guide-section-"]');
-    const doc = document.scrollingElement ?? document.documentElement;
-    let node = first ? first.parentElement : null;
-    let container: HTMLElement | Element = doc;
-    while (node && node !== document.body && node !== document.documentElement) {
-      const overflowY = window.getComputedStyle(node).overflowY;
-      if ((overflowY === 'auto' || overflowY === 'scroll') && node.scrollHeight > node.clientHeight + 4) {
-        container = node;
-        break;
+  const applied = await page.evaluate(
+    ({ expression, value }) => {
+      const container = eval(expression) as HTMLElement | Element;
+      const doc = document.scrollingElement ?? document.documentElement;
+      if (container === doc) {
+        window.scrollTo({ top: value, behavior: 'auto' });
+        return Math.round(window.scrollY);
       }
-      node = node.parentElement;
-    }
-    if (container === doc) {
-      window.scrollTo({ top: value, behavior: 'auto' });
-      return Math.round(window.scrollY);
-    }
-    (container as HTMLElement).scrollTop = value;
-    container.dispatchEvent(new Event('scroll'));
-    return Math.round((container as HTMLElement).scrollTop);
-  }, top);
+      container.scrollTop = value;
+      container.dispatchEvent(new Event('scroll'));
+      return Math.round((container as HTMLElement).scrollTop);
+    },
+    { expression: SCROLLER, value: top },
+  );
   // Storage writes are debounced; wait for the save to land.
   await page.waitForTimeout(700);
   return applied;
@@ -84,19 +100,11 @@ async function switchMode(page: Page, label: 'Satire' | 'Recovery') {
 }
 
 async function readerScrollTop(page: Page) {
-  return page.evaluate(() => {
-    const first = document.querySelector('section[id^="guide-section-"]');
+  return page.evaluate((expression) => {
+    const container = eval(expression) as HTMLElement | Element;
     const doc = document.scrollingElement ?? document.documentElement;
-    let node = first ? first.parentElement : null;
-    while (node && node !== document.body && node !== document.documentElement) {
-      const overflowY = window.getComputedStyle(node).overflowY;
-      if ((overflowY === 'auto' || overflowY === 'scroll') && node.scrollHeight > node.clientHeight + 4) {
-        return Math.round((node as HTMLElement).scrollTop);
-      }
-      node = node.parentElement;
-    }
-    return Math.round(window.scrollY);
-  });
+    return container === doc ? Math.round(window.scrollY) : Math.round((container as HTMLElement).scrollTop);
+  }, SCROLLER);
 }
 
 test.beforeEach(async ({ page }) => {

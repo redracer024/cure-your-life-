@@ -776,7 +776,10 @@ for (const spec of SPECS) {
 // Martyr satirical guide: pre-existing approved authoritative source untouched.
 const martyrSat = ledger.entries.find((e) => e.guideId === 'brutal-martyr-ledger');
 assert(martyrSat?.stage === 'approved', 'Martyr: existing satirical guide remains approved/authoritative (audit-only, untouched)');
-assert(martyrSat?.sourceFile === 'look-what-i-did-for-you.md', 'Martyr: existing satirical source path unchanged');
+// The ledger's source of record is the approved SECOND edition of the Martyr
+// satire; this batch did not change it. (The reader's registration was the
+// part that had drifted, and now resolves to this same file.)
+assert(martyrSat?.sourceFile === 'the-complete-morons-handbook-to-behavioral-martyrdom.md', 'Martyr: ledger source of record remains the approved second edition');
 
 // §30 audit: the People-Pleaser definitive pair pre-exists and is untouched.
 const ppSat = ledger.entries.find((e) => e.guideId === 'brutal-people-pleaser-waffles');

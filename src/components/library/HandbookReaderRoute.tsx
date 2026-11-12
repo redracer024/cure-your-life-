@@ -31,6 +31,8 @@ import {
 import { readPlace, storageScopeForGuide, writePlace } from '../../satire/bookPrefs';
 import { initialHandbookView, writeHandbookViewChoice, type HandbookView } from '../../lib/guideMode/handbookView';
 import { HandbookViewSwitch } from '../patterns/dynamics/HandbookViewSwitch';
+import { SatireGate } from '../patterns/dynamics/SatireGate';
+import { handbookEditionLabelFor } from '../../lib/patterns/handbookEditions';
 import { BrutalGuideReader } from '../patterns/dynamics/BrutalGuideReader';
 import { RecoveryGuideReader } from '../patterns/dynamics/RecoveryGuideReader';
 import type { TabType } from '../../hooks/useDictionaryNavigation';
@@ -67,6 +69,8 @@ function configForEntry(
   // The approved second edition keeps its own presentation (plates, chapter
   // films) wherever it is read; readability is not approval, so the entry's
   // real stage label rides along.
+  const edition = handbookEditionLabelFor(entry.guideId);
+  const editionNote = edition ? ` · ${edition.toLowerCase()}` : '';
   if (entry.guideId === MARTYR_SATIRE_CONFIG.guideId) {
     return {
       ...MARTYR_SATIRE_CONFIG,
@@ -74,6 +78,7 @@ function configForEntry(
       onBack: nav.onBack,
       draft: !entry.published,
       stageLabel: entry.stageLabel,
+      imprint: `Facing-page edition · annotated${entry.published ? '' : ` · ${entry.stageLabel.toLowerCase()}`}${editionNote}`,
       links,
       companion: companion
         ? { href: `/library/book/${encodeURIComponent(companion.guideId)}`, label: `Companion: ${companion.title}`, onOpen: () => nav.onOpenBook(companion.guideId) }
@@ -95,7 +100,7 @@ function configForEntry(
     draft: !entry.published,
     stageLabel: entry.stageLabel,
     imprint:
-      tone === 'recovery'
+      (tone === 'recovery'
         ? demo
           ? 'Recovery handbook · demo fixture'
           : entry.published
@@ -105,7 +110,7 @@ function configForEntry(
           ? 'Facing-page edition · satire · demo fixture'
           : entry.published
             ? 'Facing-page edition · satire'
-            : `Facing-page edition · satire · ${entry.stageLabel.toLowerCase()}`,
+            : `Facing-page edition · satire · ${entry.stageLabel.toLowerCase()}`) + editionNote,
     footerNote:
       demo
         ? `Demo fixture: a short sample of ${entry.title}, set into pages. The full handbook manuscript exists and is working through editorial review — this sample is not the complete guide.`
@@ -131,6 +136,13 @@ export function HandbookReader({ guideId, nav }: { guideId: string; nav: Handboo
     return stored?.chapterKey ?? null;
   });
   const [landed, setLanded] = useState<string | null>(null);
+  // Satire is acknowledged once per book, in BOTH presentations. The paged book
+  // is the same manuscript as the continuous reader, so entering the library
+  // cannot be a shorter path past the notice.
+  const [satireAcknowledged, setSatireAcknowledged] = useState(false);
+  useEffect(() => {
+    setSatireAcknowledged(false);
+  }, [guideId]);
   // The continuous reader reports every section it scrolls through. That is a
   // live position, not a remount key: tracking it in a ref keeps reading
   // uninterrupted, while a view switch can still carry the live chapter.
@@ -243,9 +255,15 @@ export function HandbookReader({ guideId, nav }: { guideId: string; nav: Handboo
         )}
       </div>
       {view === 'book' ? (
-        <React.Fragment key={`book-${guideId}-${chapterKey ?? 'start'}`}>
-          <SynthesisBookReader config={config} />
-        </React.Fragment>
+        entry.kind === 'satire' && !satireAcknowledged ? (
+          <div className="px-4 py-6">
+            <SatireGate onAcknowledge={() => setSatireAcknowledged(true)} />
+          </div>
+        ) : (
+          <React.Fragment key={`book-${guideId}-${chapterKey ?? 'start'}`}>
+            <SynthesisBookReader config={config} />
+          </React.Fragment>
+        )
       ) : entry.kind === 'satire' ? (
         <React.Fragment key={`continuous-${guideId}-${chapterKey ?? 'start'}`}>
           <BrutalGuideReader
@@ -254,6 +272,10 @@ export function HandbookReader({ guideId, nav }: { guideId: string; nav: Handboo
             stageLabel={entry.stageLabel}
             initialSectionId={chapterKey}
             backLabel={backLabel}
+            // This room's own bar, directly above the reader, is the Back
+            // control; printing the reader's too put two identical
+            // "Handbook Library" buttons at the top of one scroll view.
+            showBack={false}
             onActiveSectionChange={handleActiveSection}
             onBack={nav.onBack}
             onOpenRecovery={() => openCompanion(companion)}
@@ -270,6 +292,7 @@ export function HandbookReader({ guideId, nav }: { guideId: string; nav: Handboo
             stageLabel={entry.stageLabel}
             initialSectionId={chapterKey}
             backLabel={backLabel}
+            showBack={false}
             onActiveSectionChange={handleActiveSection}
             onBack={nav.onBack}
             onOpenBrutal={() => openCompanion(companion)}

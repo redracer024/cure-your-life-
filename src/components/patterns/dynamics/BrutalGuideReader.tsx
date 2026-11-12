@@ -17,7 +17,8 @@ import { EDITORIAL_STAGE_LABELS, resolveGuideDisplayStatus, REVIEW_PENDING_STAGE
 import { getDraftBrutalGuideBySlug, getDraftRecoveryGuideForPattern } from '../../../lib/patterns/draftRegistry';
 import { useDraftHandbookRecords } from '../../../hooks/useDraftHandbookRecords';
 import type { BrutalGuide, ContentBlock, RecoveryGuide } from '../../../lib/patterns/canonicalPattern';
-import { manuscriptChapterNumber, sectionHasBody } from '../../../lib/patterns/guideChapters';
+import { chapterBodyPresence, manuscriptChapterNumber, sectionHasBody } from '../../../lib/patterns/guideChapters';
+import { handbookEditionLabelFor } from '../../../lib/patterns/handbookEditions';
 import { HandbookChapterVideo } from '../../media/ChapterVideo';
 import { GuideTableBlock } from './GuideTableBlock';
 import { ACCOUNTABILITY_LINE, EPISTEMIC_LABEL_LABELS } from '../../../lib/patterns/taxonomy';
@@ -48,6 +49,10 @@ interface BrutalGuideReaderProps {
    * alone (a library read must not deep-link the pattern tab on the next mount).
    */
   trackUrl?: boolean;
+  /** False when the host already renders the Back control above this reader
+   * (the Handbook Library room does), so the same affordance is not printed
+   * twice in one scroll view. */
+  showBack?: boolean;
 }
 
 const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -56,7 +61,7 @@ const prefersReducedMotion = () => typeof window !== 'undefined' && window.match
 // central resolver's stage set — no duplicated display rules here).
 const REVIEW_PENDING_STAGE_LABELS = new Set<string>([...REVIEW_PENDING_STAGES].map((stage) => EDITORIAL_STAGE_LABELS[stage]));
 
-export function BrutalGuideReader({ slug, onBack, onOpenRecovery, onOpenPattern, onNavigate, preview = false, stageLabel = 'Draft', initialSectionId = null, resumeAtSavedPosition = false, backLabel, onActiveSectionChange, trackUrl = true }: BrutalGuideReaderProps) {
+export function BrutalGuideReader({ showBack = true, slug, onBack, onOpenRecovery, onOpenPattern, onNavigate, preview = false, stageLabel = 'Draft', initialSectionId = null, resumeAtSavedPosition = false, backLabel, onActiveSectionChange, trackUrl = true }: BrutalGuideReaderProps) {
   // Readability is not approval: the published record wins, otherwise the
   // registered draft of this slug is readable — in every build.
   const draftLoad = useDraftHandbookRecords();
@@ -79,6 +84,9 @@ export function BrutalGuideReader({ slug, onBack, onOpenRecovery, onOpenPattern,
   }, [initialSectionId]);
 
   const sectionIds = useMemo(() => (guide ? guide.sections.map((section) => section.id) : []), [guide]);
+  // A chapter lead answers for its whole chapter: imported prose usually sits
+  // in the level-3 subsections under the "Chapter N" heading.
+  const bodyPresence = useMemo(() => chapterBodyPresence(guide?.sections ?? []), [guide]);
   const activeSectionId = useActiveSection(acknowledged ? sectionIds : []);
   const appliedInitialSection = useRef(false);
   // While the landing jump is still travelling, the observer reports every
@@ -186,12 +194,24 @@ export function BrutalGuideReader({ slug, onBack, onOpenRecovery, onOpenPattern,
 
   return (
     <main className="mx-auto w-full max-w-3xl space-y-6 overflow-y-auto p-4 sm:p-6 md:p-10">
-      <AppBackButton onBack={onBack} label={backLabel ?? 'All patterns'} ariaLabel="Back to previous view" />
+      {showBack && <AppBackButton onBack={onBack} label={backLabel ?? 'All patterns'} ariaLabel="Back to previous view" />}
 
       <header className="space-y-3">
         <p className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-amber-300"><Skull size={14} aria-hidden="true" /> Brutal guide · satirical recognition</p>
         <h1 className="text-3xl font-black uppercase text-white sm:text-4xl">{guide.title}</h1>
         {guide.subtitle && <p className="max-w-2xl text-sm text-slate-300">{guide.subtitle}</p>}
+        {/* Which edition this is, when the guide id has more than one on disk.
+            The label comes from the same resolution the registry enforces, so
+            the page can never name a different edition than it serves. */}
+        {(() => {
+          const edition = handbookEditionLabelFor((guide as { id: string }).id);
+          if (!edition) return null;
+          return (
+            <p data-handbook-edition={edition} className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+              {edition} · the source the editorial ledger records for this guide
+            </p>
+          );
+        })()}
         {isSeedFixtureGuide(guide) && (
           <p role="note" className="rounded-xl border border-dashed border-white/20 bg-white/[0.03] p-4 text-sm leading-relaxed text-slate-300">
             Demo fixture: this short sample proves the reading architecture. The full handbook manuscript exists and is working through editorial review — nothing here is the complete guide.
@@ -349,7 +369,7 @@ export function BrutalGuideReader({ slug, onBack, onOpenRecovery, onOpenPattern,
                   <HandbookChapterVideo
                     guideId={(guide as { id: string }).id}
                     chapter={manuscriptChapterNumber(section.heading)}
-                    hasBody={sectionHasBody(section)}
+                    hasBody={bodyPresence.get(section.id) ?? sectionHasBody(section)}
                   />
                 )}
                 {rendered}
