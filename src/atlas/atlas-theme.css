@@ -126,6 +126,12 @@ body {
   backdrop-filter: blur(8px);
 }
 
+/* Five doors on a phone: the labels keep their full words, so the tracking
+   tightens instead (the chevrons are dropped in Navigation.tsx below sm). */
+.shell-subnav .shell-nav-tabs {
+  letter-spacing: 0.06em;
+}
+
 .shell-wordmark {
   display: inline-flex;
   align-items: center;
@@ -171,11 +177,14 @@ body {
 
 .shell-nav-tabs {
   font-family: var(--bs-mono);
-  font-size: 10px;
+  /* 10px mono was legible on a specimen plate and not on a phone held at
+     arm's length; every door is now 12px. Tracking stays tight enough that
+     the five-door strip still fits a 360px viewport. */
+  font-size: 12px;
   font-weight: 400;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--bs-graphite);
+  color: var(--bs-bone-dim);
 }
 
 .shell-nav-tabs button {
@@ -211,8 +220,8 @@ body {
   border-radius: 0;
   color: var(--bs-bone-dim);
   font-family: var(--bs-mono);
-  font-size: 10px;
-  letter-spacing: 0.1em;
+  font-size: 12px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
@@ -233,9 +242,9 @@ body {
   color: var(--bs-lamp);
   box-shadow: none;
   font-family: var(--bs-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 400;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.08em;
   transform: none;
 }
 
@@ -330,13 +339,13 @@ body {
   border: 1px solid transparent;
   border-radius: 2px;
   background: transparent;
-  color: var(--bs-graphite);
+  color: var(--bs-bone-dim);
   font-family: var(--bs-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 400;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 3px 8px;
+  padding: 5px 8px;
   min-height: 0;
   transition: color 160ms var(--bs-ease), border-color 160ms var(--bs-ease), background 160ms var(--bs-ease);
 }
@@ -400,8 +409,8 @@ body {
   background: transparent;
   color: var(--bs-bone-dim);
   font-family: var(--bs-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  letter-spacing: 0.06em;
   padding-block: 0;
 }
 
@@ -460,17 +469,19 @@ body {
 
 .shell-footer {
   border-top: var(--bs-rule);
-  background: rgba(8, 9, 12, 0.96);
-  color: var(--bs-graphite);
+  /* Opaque on purpose: the legal band sits directly below the scroll region,
+     so a 96% ground let the last line of a manuscript ghost through it. */
+  background: #08090c;
+  color: var(--bs-bone-dim);
   font-family: var(--bs-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  letter-spacing: 0.06em;
 }
 
 .shell-footer button {
-  color: var(--bs-graphite);
+  color: var(--bs-bone-dim);
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
 }
 
 .shell-footer button:hover {
@@ -486,7 +497,54 @@ body {
 }
 
 .shell-footer__note {
-  color: var(--bs-graphite);
+  color: var(--bs-bone-dim);
+}
+
+/* The legal row is boilerplate, not navigation: on a phone it wraps to four
+   lines at the desktop tracking, which pinned ~185px of an 844px screen under
+   every page. Tighter tracking fits three links per line while keeping the
+   11px size. */
+@media (max-width: 639px) {
+  .shell-footer {
+    letter-spacing: 0.02em;
+    padding-block: 6px;
+  }
+
+  .shell-footer button {
+    letter-spacing: 0.02em;
+  }
+}
+
+/* ------------------------------------------------------- reading chrome -- */
+
+/* On a phone the shell bands are pinned above and below the scroll region:
+   branding, five doors, the account row and the legal footer took ~35% of an
+   844px screen before the manuscript began, and the footer sat permanently over
+   the last lines of text. While the reader is scrolled into the long-form
+   manuscript (LongformUnderstand sets data-reading-scrolled on <body>), those
+   bands step out of the way; the sticky pattern tabs, the topic selector and
+   the previous/next strip stay. Scrolling back to the top restores them, and
+   leaving the manuscript removes the attribute entirely. */
+@media (max-width: 1023px) {
+  body[data-reading-scrolled='true'] .shell-nav,
+  body[data-reading-scrolled='true'] .shell-subnav,
+  body[data-reading-scrolled='true'] .shell-auth,
+  body[data-reading-scrolled='true'] .shell-footer {
+    display: none;
+  }
+}
+
+/* The reading tab bar is clamped by the shell's 16px top padding, so while a
+   manuscript is scrolling a 16px band shows above it and the previous line of
+   prose peeks through. Once reading starts, fill that band with the bar's own
+   ground; at the top of the page nothing is drawn because the attribute is off. */
+body[data-reading-scrolled='true'] div[data-current-topic]::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: -1rem;
+  height: 1rem;
+  background: #05070b;
 }
 
 /* -------------------------------------------------------- short windows -- */

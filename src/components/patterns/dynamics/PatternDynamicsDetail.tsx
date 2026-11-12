@@ -27,7 +27,6 @@ import {
 import { resolvePracticeLinks } from './PracticeLinks';
 import { getDevVoiceDraft } from '../../../data/patterns/voiceDrafts';
 import { resolveSourceAnimalForPattern } from '../../../lib/patterns/seed/sourceAnimals';
-import { evaluatePatternCompleteness } from '../../../lib/patterns/contentCompleteness';
 import { getRelationsForPattern } from '../../../lib/patterns/relationshipGraph';
 import { getDraftBrutalGuideForPattern, getDraftRecoveryGuideForPattern } from '../../../lib/patterns/draftRegistry';
 import { useDraftHandbookRecords } from '../../../hooks/useDraftHandbookRecords';
@@ -192,7 +191,6 @@ export function PatternDynamicsDetail({ slug, onBack, onOpenPattern, onOpenBruta
     () => (legacyEntry ? getPatternBodyLinkChips(legacyEntry) : []),
     [legacyEntry],
   );
-  const completeness = evaluatePatternCompleteness(pattern, { hasSourceAnimal: Boolean(sourceAnimal) });
   // The crosslink requires the classic entry to actually be registered, not
   // just linked: a needs-review DEV-preview classic (self-abandoner) leaves
   // production with the honest no-classic empty states instead of a dead end.
@@ -459,7 +457,7 @@ export function PatternDynamicsDetail({ slug, onBack, onOpenPattern, onOpenBruta
       {isPilot && !isSharedPage && <PatternCartoon patternId={pattern.id} />}
 
       {!pattern.published && (
-        <PatternDraftStatusBanner pattern={pattern} completeness={completeness} />
+        <PatternDraftStatusBanner pattern={pattern} />
       )}
 
       {/* Pattern-page media slot. The manifest decides which asset to deliver at

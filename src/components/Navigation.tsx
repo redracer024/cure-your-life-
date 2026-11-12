@@ -163,7 +163,7 @@ export const Navigation: React.FC<NavigationProps> = ({ activeTab, setActiveTab,
         {/* Five doors must fit a 360px viewport without scrolling, so the row is
             denser below sm. The scroller remains as a graceful fallback for
             narrower-than-360 viewports. */}
-        <div className="shell-nav-tabs flex snap-x items-center gap-0.5 overflow-x-auto whitespace-nowrap px-3 py-1.5 scrollbar-hide sm:gap-2 sm:px-4">
+        <div className="shell-nav-tabs flex snap-x items-center gap-0.5 overflow-x-auto whitespace-nowrap px-2 py-1.5 scrollbar-hide sm:gap-2 sm:px-4">
           <button
             type="button"
             onClick={() => { setOpenGroup(null); setActiveTab('home'); }}
@@ -188,7 +188,13 @@ export const Navigation: React.FC<NavigationProps> = ({ activeTab, setActiveTab,
                 className="inline-flex min-h-11 shrink-0 snap-start items-center gap-1 px-1"
               >
                 {group.mobileLabel}
-                <ChevronDown size={11} aria-hidden="true" className={expanded ? 'rotate-180 transition-transform' : 'transition-transform'} />
+                {/* The chevron is an affordance, not a word: on a phone it is
+                    dropped so all five doors fit without clipping a label. */}
+                <ChevronDown
+                  size={11}
+                  aria-hidden="true"
+                  className={`hidden sm:block ${expanded ? 'rotate-180 transition-transform' : 'transition-transform'}`}
+                />
               </button>
             );
           })}

@@ -197,7 +197,7 @@ copy — those sentences are reader-facing and stay.
 | `tests/pattern-content-completeness.ts` | ALL PASSED (30) |
 | `tests/library-unified.ts` | all assertions pass |
 | `tests/handbook-chapter-videos.ts` | 53 clips verified |
-| `playwright.longform.config.ts` (production build, Chrome) | 23 passed |
+| `playwright.longform.config.ts` (production build, Chrome) | 25 passed (11 Nov: 23; two layout cases added) |
 
 The long-form browser suite opens **all sixteen** patterns through Pattern
 Dynamics → Browse all → card and proves, per pattern: the manuscript’s own
@@ -217,10 +217,17 @@ isolation**, and neither touches the sixteen patterns or the Understand path.
 
 ### Visual record
 
-`docs/content-qa/longform-shots/` holds eleven production-build screenshots plus
-[index.html](./longform-shots/index.html), a local gallery: hero, definition,
-tone profiles, relationships (Family), roadmap, end of the longest topic, journal
-prompts, three phone views, and lookalikes.
+`docs/content-qa/longform-shots/` holds thirteen production-build screenshots plus
+[index.html](./longform-shots/index.html), a gallery: hero, definition, tone
+profiles, relationships (Family), roadmap, end of the longest topic, journal
+prompts, lookalikes, the measured desktop column, and four phone views
+(390 × 844 and a 375 × 667 short phone). Each file is the viewport it was
+captured at, so any of them can be opened at native size.
+
+The 12 November layout pass — centered reading column, larger type, phone chrome
+that steps aside while reading, a readable topic list, roadmap/lookalike
+breathing room, provenance behind the disclosure — is written up separately in
+[longform-layout-pass-2026-11-12.md](./longform-layout-pass-2026-11-12.md).
 
 ## 7. Editorial observations (no rewrite performed)
 

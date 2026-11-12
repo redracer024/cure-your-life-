@@ -693,6 +693,6 @@ body {
    strip inside the scroller would lose it until the reader reached the end). */
 @media (max-width: 1023px) {
   .shell-root:has([data-pattern-prev-next='mobile']) .shell-footer {
-    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(3.6rem + env(safe-area-inset-bottom));
   }
 }

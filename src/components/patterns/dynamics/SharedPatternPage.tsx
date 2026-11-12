@@ -510,6 +510,9 @@ export function SharedPatternPage({
 }: SharedPatternPageProps) {
   const [tab, setTab] = useState<SharedTabId>(initialTab && model.tabs.includes(initialTab) ? initialTab : (model.tabs[0] ?? 'understand'));
   const activeTab: SharedTabId = model.tabs.includes(tab) ? tab : (model.tabs[0] ?? 'understand');
+  // The manuscript reports the topic currently in view; the sticky bar names it
+  // so a reader deep inside a long chapter always knows where they are.
+  const [activeTopic, setActiveTopic] = useState<{ index: number; total: number; title: string } | null>(null);
   // One selection path, so the host learns about a tab change from the same
   // place the page itself does (top-level tabs and in-page jump links alike).
   const selectTab = (next: SharedTabId) => {
@@ -608,31 +611,54 @@ export function SharedPatternPage({
         </div>
       </header>
 
-      {/* ── Four primary tabs ────────────────────────────────────────────── */}
-      <div className="sticky top-0 z-20 -mx-4 -mt-2 bg-[#05070b]/92 px-4 py-2 backdrop-blur-xl sm:-mx-6 sm:px-6 md:-mx-8 md:px-8">
-        <div role="tablist" aria-label="Pattern sections" className="flex flex-wrap gap-1.5">
-          {model.tabs.map((id) => {
-            const selected = activeTab === id;
-            return (
-              <button
-                key={id}
-                role="tab"
-                aria-selected={selected}
-                onClick={() => selectTab(id)}
-                className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3.5 text-[11px] font-bold uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 ${
-                  selected ? 'border-cyan-300/40 bg-cyan-300/10 text-cyan-100' : 'border-white/10 text-slate-300 hover:bg-white/5'
-                }`}
-              >
-                {TAB_META[id].icon}
-                {TAB_META[id].label}
-              </button>
-            );
-          })}
+      {/* ── Four primary tabs ──────────────────────────────────────────────
+          The bar is full-bleed (its backdrop must cover the sticky band) but its
+          contents sit on the same centered reading column as the prose below,
+          and the current theme chapter is named beside them. */}
+      <div
+        className="sticky top-0 z-20 -mx-4 -mt-2 bg-[#05070b]/92 px-4 py-2 backdrop-blur-xl sm:-mx-6 sm:px-6 md:-mx-8 md:px-8"
+        data-current-topic={activeTab === 'understand' && activeTopic ? activeTopic.title : ''}
+      >
+        <div className="mx-auto flex w-full max-w-[46rem] flex-col gap-1.5">
+          <div className="flex items-stretch gap-1.5">
+            <div role="tablist" aria-label="Pattern sections" className="flex flex-1 flex-wrap gap-1.5">
+              {model.tabs.map((id) => {
+                const selected = activeTab === id;
+                return (
+                  <button
+                    key={id}
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => selectTab(id)}
+                    className={`inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border px-2 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 sm:min-h-11 sm:px-3.5 ${
+                      selected ? 'border-cyan-300/40 bg-cyan-300/10 text-cyan-100' : 'border-white/10 text-slate-300 hover:bg-white/5'
+                    }`}
+                  >
+                    {/* On a phone the four labels alone fit one row; the icons
+                        return from sm up, where there is room for both. */}
+                    <span className="hidden sm:inline-flex">{TAB_META[id].icon}</span>
+                    {TAB_META[id].label}
+                  </button>
+                );
+              })}
+            </div>
+            {activeTab === 'understand' && activeTopic && (
+              <p className="hidden max-w-[16rem] shrink-0 items-center truncate pl-2 text-right text-[12px] leading-5 text-slate-400 lg:flex">
+                {String(activeTopic.index + 1).padStart(2, '0')} / {String(activeTopic.total).padStart(2, '0')} ·{' '}
+                {activeTopic.title}
+              </p>
+            )}
+          </div>
+          {activeTab === 'understand' && activeTopic && (
+            <p aria-live="polite" className="truncate text-[12px] leading-5 text-slate-400 lg:hidden">
+              {activeTopic.title}
+            </p>
+          )}
         </div>
       </div>
 
       {activeTab === 'understand' && longform.status !== 'none' && (
-        <div role="tabpanel" aria-label="Understand section" className="space-y-4">
+        <div role="tabpanel" aria-label="Understand section" className="mx-auto w-full max-w-[46rem] space-y-4">
           {longform.status === 'loading' && <LongformLoading color={color} />}
           {longform.status === 'error' && <LongformError />}
           {longform.status === 'ready' && (
@@ -643,6 +669,7 @@ export function SharedPatternPage({
               patternTitle={pattern.title}
               onWritePrompt={openEditor}
               onOpenPattern={onOpenPattern}
+              onActiveTopic={setActiveTopic}
             />
           )}
         </div>

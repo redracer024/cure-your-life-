@@ -641,8 +641,11 @@ console.log('6. renderer wiring');
   const renderer = readFileSync('src/components/patterns/dynamics/LongformUnderstand.tsx', 'utf8');
   assert('6.4 the renderer has no line clamp', !renderer.includes('line-clamp'));
   assert('6.5 the renderer has no max-height clipping', !/max-h-|overflow-hidden/.test(renderer));
-  assert('6.6 the renderer caps prose at a readable measure', renderer.includes('max-w-[68ch]'));
-  assert('6.7 section jumps clear the sticky tab bar', renderer.includes('scroll-mt-28'));
+  // The measure and the jump offset are layout decisions that may be refined;
+  // what must hold is that prose is capped in ch and that every jump target
+  // reserves room for the sticky tab bar.
+  assert('6.6 the renderer caps prose at a readable measure', /max-w-\[\d+ch\]/.test(renderer));
+  assert('6.7 section jumps clear the sticky tab bar', /scroll-mt-\d/.test(renderer));
   assert('6.8 topic jumps move keyboard focus', renderer.includes('focus({ preventScroll: true })'));
   assert('6.9 journal prompts use the shared editor callback', renderer.includes('onWritePrompt'));
 

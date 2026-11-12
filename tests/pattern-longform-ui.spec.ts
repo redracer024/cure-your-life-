@@ -134,14 +134,32 @@ async function openPattern(page: Page, title: string) {
   await page.getByPlaceholder(/title, alias, family/i).fill(title);
   await page.getByRole('button', { name: new RegExp(`^${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`) }).first().click();
   await expect(page.getByRole('heading', { name: title }).first()).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText('Full manuscript').first()).toBeVisible({ timeout: 30_000 });
+  await expect(topicNav(page)).toBeVisible({ timeout: 30_000 });
 }
 
 const topicNav = (page: Page) => page.getByRole('navigation', { name: 'Topics in this manuscript' });
 
+/**
+ * Jumps to a topic through whichever control the viewport offers: the contents
+ * list on a desktop, the labelled selector on a phone. Both land on the same
+ * section and move focus there.
+ */
 async function jumpTo(page: Page, topicTitle: string) {
+  const select = topicNav(page).getByLabel('Jump to a topic');
+  if (await select.isVisible().catch(() => false)) {
+    const value = await select.evaluate((node, title) => {
+      const options = Array.from((node as HTMLSelectElement).options);
+      return options.find((option) => (option.textContent ?? '').includes(title))?.value ?? '';
+    }, topicTitle);
+    expect(value, `a topic option matches “${topicTitle}”`).not.toBe('');
+    await select.selectOption(value);
+    return;
+  }
   await topicNav(page).getByRole('button', { name: new RegExp(topicTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }).click();
 }
+
+/** The sticky tab bar, which names the topic currently in view. */
+const stickyBar = (page: Page) => page.locator('div.sticky').filter({ has: page.getByRole('tablist', { name: 'Pattern sections' }) }).first();
 
 const TONE_KEYS = ['serious', 'witty', 'brutal'] as const;
 
@@ -378,7 +396,7 @@ test('a manuscript journal prompt saves under its own pattern', async ({ page })
   // A reload re-parses the manuscript and re-renders the section from scratch.
   // Every prompt keeps the id it had: the id is the sentence, not its position.
   await page.reload();
-  await expect(page.getByText('Full manuscript').first()).toBeVisible({ timeout: 30_000 });
+  await expect(topicNav(page)).toBeVisible({ timeout: 30_000 });
   await jumpTo(page, 'Journal prompts');
   expect(await promptIds()).toEqual(idsBefore);
 
@@ -391,23 +409,46 @@ test('a manuscript journal prompt saves under its own pattern', async ({ page })
 // 7. Phone layout
 // ---------------------------------------------------------------------------
 
-test('the phone layout is readable, wraps its navigation, and never scrolls sideways', async ({ page }) => {
+async function pageOverflow(page: Page) {
+  return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+}
+
+async function scrollReading(page: Page, top: number) {
+  await page.evaluate((value) => {
+    const main = document.querySelector('main');
+    if (main instanceof HTMLElement) main.scrollTop = value;
+  }, top);
+}
+
+test('the phone layout is readable, compact, and gives the reading the viewport', async ({ page }) => {
   const fixture = byId('the-boundary-less-one');
   await page.setViewportSize({ width: 390, height: 844 });
   await bringAppUp(page);
   await openPattern(page, fixture.patternTitle);
 
-  const overflow = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    innerWidth: window.innerWidth,
-  }));
-  expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth + 1);
+  expect(await pageOverflow(page)).toBeLessThanOrEqual(1);
 
+  // Topic navigation is one labelled selector on a phone — every topic still
+  // listed, nothing reduced to a row of thirteen tiny pills.
   const nav = topicNav(page);
-  await expect(nav.first()).toBeVisible();
+  await expect(nav).toBeVisible();
+  const select = nav.getByLabel('Jump to a topic');
+  await expect(select).toBeVisible();
+  await expect(select.locator('option')).toHaveCount(fixture.model.topics.length);
   const navHeight = await nav.evaluate((node) => node.getBoundingClientRect().height);
-  expect(navHeight).toBeGreaterThan(80); // wraps rather than overflowing
+  expect(navHeight).toBeLessThan(170);
 
+  // The four reading tabs keep their labels, fit one row, and are not tiny.
+  const tablist = page.getByRole('tablist', { name: 'Pattern sections' });
+  const tabTops = await tablist.getByRole('tab').evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().top)));
+  expect(new Set(tabTops).size).toBe(1);
+  for (const label of ['Understand', 'Satire', 'Recovery', 'Media']) {
+    await expect(tablist.getByRole('tab', { name: label })).toBeVisible();
+  }
+  const tabFont = await tablist.getByRole('tab', { name: 'Understand' }).evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
+  expect(tabFont).toBeGreaterThanOrEqual(13);
+
+  // Body prose: at least 16px, inside the viewport.
   const definition = page.locator('#longform-definition');
   await expect(definition).toBeVisible();
   const paragraph = definition.locator('p').filter({ hasText: /.{120,}/ }).first();
@@ -415,22 +456,154 @@ test('the phone layout is readable, wraps its navigation, and never scrolls side
     const computed = window.getComputedStyle(node);
     return { fontSize: computed.fontSize, lineHeight: computed.lineHeight, width: node.getBoundingClientRect().width };
   });
-  expect(textStyle.fontSize).toBe('15px');
+  expect(parseFloat(textStyle.fontSize)).toBeGreaterThanOrEqual(16);
+  expect(parseFloat(textStyle.lineHeight) / parseFloat(textStyle.fontSize)).toBeGreaterThanOrEqual(1.6);
   expect(textStyle.width).toBeLessThanOrEqual(390);
 
   await page.screenshot({ path: `${SHOT_DIR}/08-phone-top.png` });
 
+  // The shell bands are pinned above and below the scroll region: they step
+  // out of the way once reading starts, and come back at the top of the page.
+  const primaryNav = page.locator('nav[aria-label="Primary navigation"]');
+  const footer = page.locator('footer');
+  await scrollReading(page, 0);
+  await expect(primaryNav).toBeVisible();
+  await expect(footer).toBeVisible();
+  await scrollReading(page, 700);
+  await expect(primaryNav).toBeHidden();
+  await expect(footer).toBeHidden();
+  await expect(tablist).toBeVisible();
+
   await jumpTo(page, 'Practical roadmap');
   const roadmap = page.locator('#longform-roadmap');
   await expect(roadmap).toBeFocused();
-  await roadmap.scrollIntoViewIfNeeded();
+  await expect(stickyBar(page)).toHaveAttribute('data-current-topic', 'Practical roadmap');
+  const geometry = await page.evaluate(() => {
+    const node = document.querySelector('#longform-roadmap');
+    const bar = document.querySelector('[role="tablist"][aria-label="Pattern sections"]');
+    return node && bar ? { top: node.getBoundingClientRect().top, barBottom: bar.getBoundingClientRect().bottom } : null;
+  });
+  expect(geometry, 'jump geometry readable').not.toBeNull();
+  expect((geometry as { top: number }).top).toBeGreaterThanOrEqual((geometry as { barBottom: number }).barBottom - 2);
   await page.screenshot({ path: `${SHOT_DIR}/09-phone-roadmap.png` });
+
+  // Labels sit above their values once the field grid stacks.
+  const stacked = await roadmap.locator('article').first().evaluate((article) => {
+    const labels = Array.from(article.querySelectorAll('p'));
+    const label = labels.find((node) => (node.textContent ?? '').trim() === 'Purpose');
+    const value = labels.find((node) => (node.textContent ?? '').trim().length > 60);
+    if (!label || !value) return null;
+    const labelBox = label.getBoundingClientRect();
+    const valueBox = value.getBoundingClientRect();
+    return { labelBottom: labelBox.bottom, valueTop: valueBox.top, labelLeft: labelBox.left, valueLeft: valueBox.left };
+  });
+  expect(stacked, 'a labelled roadmap field').not.toBeNull();
+  expect((stacked as { valueTop: number }).valueTop).toBeGreaterThanOrEqual((stacked as { labelBottom: number }).labelBottom - 1);
+  expect(Math.abs((stacked as { valueLeft: number }).valueLeft - (stacked as { labelLeft: number }).labelLeft)).toBeLessThanOrEqual(2);
 
   await jumpTo(page, 'Relationships');
   const relationships = page.locator('#longform-relationships');
   await relationships.getByRole('tab', { name: /work/i }).click();
   await relationships.scrollIntoViewIfNeeded();
+  await expect(relationships.getByRole('tab', { name: /work/i })).toHaveAttribute('aria-selected', 'true');
   await page.screenshot({ path: `${SHOT_DIR}/10-phone-relationships.png` });
+});
+
+test('a short phone keeps a full-height reading region and no sideways scroll', async ({ page }) => {
+  const fixture = byId('cynic');
+  await page.setViewportSize({ width: 375, height: 667 });
+  await bringAppUp(page);
+  await openPattern(page, fixture.patternTitle);
+
+  await scrollReading(page, 900);
+  await expect(page.locator('nav[aria-label="Primary navigation"]')).toBeHidden();
+  await expect(page.locator('footer')).toBeHidden();
+
+  const region = await page.evaluate(() => {
+    const main = document.querySelector('main');
+    return { height: main instanceof HTMLElement ? main.clientHeight : 0, viewport: window.innerHeight };
+  });
+  expect(region.height).toBeGreaterThanOrEqual(region.viewport - 4);
+  expect(await pageOverflow(page)).toBeLessThanOrEqual(1);
+
+  // A jump still clears the sticky stack at this height.
+  await jumpTo(page, 'Tone profiles');
+  const layout = await page.evaluate(() => {
+    const node = document.querySelector('#longform-tones');
+    const bar = document.querySelector('[role="tablist"][aria-label="Pattern sections"]');
+    return node && bar ? { top: node.getBoundingClientRect().top, barBottom: bar.getBoundingClientRect().bottom } : null;
+  });
+  expect(layout).not.toBeNull();
+  expect((layout as { top: number }).top).toBeGreaterThanOrEqual((layout as { barBottom: number }).barBottom - 2);
+
+  await page.screenshot({ path: `${SHOT_DIR}/12-short-phone-tones.png` });
+});
+
+// ---------------------------------------------------------------------------
+// 7b. Desktop reading column
+// ---------------------------------------------------------------------------
+
+test('the desktop reading column is centered, readable, and free of integration copy', async ({ page }) => {
+  const fixture = byId('chronic-binger');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await bringAppUp(page);
+  await openPattern(page, fixture.patternTitle);
+
+  const metrics = await page.evaluate(() => {
+    const main = document.querySelector('main');
+    const section = document.querySelector('#longform-definition');
+    if (!(main instanceof HTMLElement) || !(section instanceof HTMLElement)) return null;
+    const panel = section.getBoundingClientRect();
+    const region = main.getBoundingClientRect();
+    const paragraphs = Array.from(section.querySelectorAll('p')) as HTMLElement[];
+    const prose = paragraphs.find((node) => (node.textContent ?? '').trim().length > 160);
+    if (!prose) return null;
+    const box = prose.getBoundingClientRect();
+    const computed = getComputedStyle(prose);
+    return {
+      panelLeft: panel.left - region.left,
+      panelRightGap: region.right - panel.right,
+      proseLeft: box.left - panel.left,
+      proseRightGap: panel.right - box.right,
+      proseWidth: box.width,
+      fontSize: parseFloat(computed.fontSize),
+      lineHeight: parseFloat(computed.lineHeight) / parseFloat(computed.fontSize),
+    };
+  });
+  expect(metrics, 'reading metrics readable').not.toBeNull();
+  const m = metrics as {
+    panelLeft: number;
+    panelRightGap: number;
+    proseLeft: number;
+    proseRightGap: number;
+    proseWidth: number;
+    fontSize: number;
+    lineHeight: number;
+  };
+  // Centered: the two margins around the topic panel are the same.
+  expect(Math.abs(m.panelLeft - m.panelRightGap)).toBeLessThanOrEqual(8);
+  // A comfortable measure, not a 68ch ribbon pinned to the left edge.
+  expect(m.proseWidth).toBeGreaterThan(500);
+  expect(m.proseWidth).toBeLessThan(780);
+  expect(Math.abs(m.proseLeft - m.proseRightGap)).toBeLessThanOrEqual(80);
+  // Desktop body copy is 17px or larger with generous leading.
+  expect(m.fontSize).toBeGreaterThanOrEqual(17);
+  expect(m.lineHeight).toBeGreaterThanOrEqual(1.6);
+
+  // Integration/provenance copy stays out of the reading flow.
+  await expect(page.getByText('complete as supplied')).toBeHidden();
+  await expect(page.getByText(/reader sections/)).toBeHidden();
+  await expect(page.getByText(/Source file:/)).toBeHidden();
+  await page.getByText('About this manuscript').click();
+  await expect(page.getByText(/reader sections/)).toBeVisible();
+  await expect(page.getByText(/Source file:/)).toBeVisible();
+  await page.getByText('About this manuscript').click();
+
+  // The sticky bar names the current topic as the reader moves.
+  await jumpTo(page, 'Tone profiles');
+  await expect(stickyBar(page)).toHaveAttribute('data-current-topic', 'Tone profiles');
+
+  await page.screenshot({ path: `${SHOT_DIR}/13-desktop-reading-column.png` });
 });
 
 // ---------------------------------------------------------------------------

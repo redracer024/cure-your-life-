@@ -34,7 +34,6 @@ import {
   summariseGroupedRelations,
   RELATION_GROUP_LABELS,
 } from '../../../lib/patterns/relationshipGraph';
-import type { PatternCompleteness } from '../../../lib/patterns/contentCompleteness';
 import { isSeedFixtureGuide } from '../../../lib/patterns/catalog';
 import { LensChip } from '../../common/LensChip';
 import { isFilledLensChip, lensChipKindForRelation } from '../../../lib/patterns/lensChips';
@@ -870,12 +869,18 @@ export function PatternDetailTabBar({ tabs, active, onChange }: TabBarProps) {
   );
 }
 
-/** Compact editorial DEV-only status banner for draft records (§34). */
-export function PatternDraftStatusBanner({ pattern, completeness }: { pattern: PatternDefinition; completeness: PatternCompleteness }) {
+/**
+ * Compact editorial DEV-only status banner for draft records (§34).
+ *
+ * Editorial status only: the aggregate completeness score is page metadata and
+ * lives in the editorial surfaces, so the reading view names the review state
+ * without putting an import statistic above the manuscript.
+ */
+export function PatternDraftStatusBanner({ pattern }: { pattern: PatternDefinition }) {
   if (pattern.published) return null;
   return (
     <p className="rounded border border-dashed border-amber-300/40 bg-amber-300/[0.04] px-3 py-2 text-[10px] text-amber-200" role="note">
-      Draft pattern · editorial review required · content completeness: {completeness.aggregate}% — editorial metadata only, this describes the page, not the person.
+      Draft pattern · editorial review required. This describes the page's editorial status, not the person.
     </p>
   );
 }
