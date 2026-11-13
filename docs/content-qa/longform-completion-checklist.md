@@ -1,13 +1,14 @@
-# Long-form completion checklist — all 77 canonical patterns
+# Long-form completion checklist — every canonical Pattern Dynamics pattern
 
 **Audit date:** 13 November 2026
+**Catalog size at this audit:** 77 canonical patterns
 **Branch:** `feature/ux-overhaul-v3` at `83f3851`
 **Scope:** Pattern Dynamics → Understand. Read-only inventory: no manuscript, status, layout or app behaviour was changed.
-**Companion data:** [longform-completion-checklist.csv](./longform-completion-checklist.csv) — 77 rows, one per canonical pattern, with every field named below.
+**Companion data:** [longform-completion-checklist.csv](./longform-completion-checklist.csv) — one row per canonical pattern (77 at this audit), with every field named below.
 
 ---
 
-## Counts that reconcile to 77
+## Counts that reconcile to the catalog
 
 | Group | Meaning | Patterns | Published |
 | --- | --- | ---: | ---: |
@@ -17,7 +18,11 @@
 | **D** | No long form — writing still needed | **35** | 5 |
 | **Total** | | **77** | **11** |
 
-`27 + 13 + 2 + 35 = 77`. The publication column is deliberately separate from content: 11 patterns are published, and **none of them is in group A**. Six published pages render an older Classic; five published pages render only a definition and the "still being developed" empty state.
+`27 + 13 + 2 + 35 = 77` — the catalog size at this audit. The four groups partition the catalog, so their total must equal whatever the catalog currently holds; **77 is the value today, not a constant**. When a record is added to or removed from the catalog, the groups are re-derived against the new total rather than forced back to 77.
+
+The seventeen names in [Earlier planned entries awaiting reconciliation](#earlier-planned-entries-awaiting-reconciliation--17-names-not-in-the-catalog) are **not part of this partition** and are never added to its total.
+
+The publication column is deliberately separate from content: 11 patterns are published, and **none of them is in group A**. Six published pages render an older Classic; five published pages render only a definition and the "still being developed" empty state.
 
 | Status (canonical record) | Count |
 | --- | ---: |
@@ -32,8 +37,10 @@
 A pattern counts as **A** only when all of the following held:
 
 1. a stored manuscript exists and is listed in [`manifest.ts`](../../content-import/pattern-longforms/manifest.ts) for that canonical id;
-2. the app's own parser ([`longform.ts`](../../src/lib/patterns/longform.ts)) turns it into **13/13 reader topics** with **no absent topic and no empty section heading**;
-3. the real production build, opened at `?pattern=<slug>&ptab=understand#/patternDynamics` in Chrome, rendered the topic navigation with **13 topics** for that pattern.
+2. the app's own parser ([`longform.ts`](../../src/lib/patterns/longform.ts)) turns it into the reader topics the **current renderer contract** defines — 13 at this audit — with every source block accounted for in the model: nothing dropped, nothing padded, no empty section heading, and any genuinely absent topic declared as absent rather than invented;
+3. the real production build, opened at `?pattern=<slug>&ptab=understand#/patternDynamics` in Chrome, rendered the topic navigation the current contract defines (13 topics at this audit) for that pattern.
+
+**13/13 is a renderer contract, not a completeness score.** The Understand renderer currently knows how to draw thirteen topics; that number describes the renderer, not the manuscript or its editorial quality. A manuscript may merge two printed sections into one topic, carry extra printed sections that map onto a topic, declare an editorial boundary, or document why a topic is legitimately absent. What matters is that the mapping is explicit and lossless: every source block reaches the model exactly once, and no prose is added or removed to make the topic count come out to thirteen. Nothing here authorises padding a thin manuscript or cutting a rich one to fit a topic count, and a clean 13/13 parse says nothing about whether the writing has been editorially approved.
 
 Proof of the runtime path, not just files on disk: `SharedPatternPage` calls `usePatternLongform`, which calls `loadPatternLongform` (manifest → the `?raw` glob → `parseLongform`) and renders `LongformUnderstand` only when the state is `ready`. Without a manuscript it renders the Classic fallback (`longform.status === 'none'`). The probe visited all 77 patterns: **77/77 headings visible**, **27 patterns with the 13-topic manuscript navigation**, zero console errors, and no pattern showing a manuscript it is not mapped to.
 
@@ -156,6 +163,42 @@ No manuscript, no legacy Classic record, and no mapped older prose. Each page cu
 
 ---
 
+## Earlier planned entries awaiting reconciliation — 17 names not in the catalog
+
+These seventeen names were planned or carried in earlier editorial layers but have **no record in the current canonical catalog** (77 at this audit). They are listed so they are not silently lost, and they stay **outside A/B/C/D and outside every total above**: they have no canonical pattern id, no manuscript row and no Understand page to audit. Some are typed `planned` in the handbook production plan, some are relationship dynamics that by ruling must never become person-pattern canonicals, and some are legacy classic-dictionary ids that map only non-exactly.
+
+Nothing here is to be added, merged or discarded automatically, and none of these names is a catalog gap (D) or a partial long form (C). Some already carry a ruling that places them outside the catalog (a safety construct, attachment education, a merge, a retirement); the rest still await one. In both cases the placement is only reconciled when it is recorded here — reconciliation can mean writing down an existing ruling, never silently creating a canonical. A name leaves this list only when its placement is explicit: as a canonical record (then it enters A–D), as an alias or merge target (then it is recorded on the surviving record), as a named non-canonical surface, or as explicitly retired.
+
+**Planned sensitive-title entries — 8** (no canonical; disposition from the Genre 11 ruling)
+
+- **The Narcissist** — `planned` · move to clinical / psychological reality · blocked on clinical sources; no record, no package.
+- **The Gaslighter** — `planned` · keep as a person pattern · blocked on an approved package; no record.
+- **The Trauma-Bonder** — `planned` · moved to safety · implemented as the separate **Trauma Bonder safety construct**, not a catalog pattern; human safety review still pending.
+- **The Love Addict** — `planned` · moved to attachment education; no own canonical.
+- **The Avoidant Addict** — `planned` · merge into an existing canonical, carried by `the-avoidant-anxious-pendulum`; no separate record by ruling.
+- **The Soul Eater** — `planned` · retired per the Genre 11 ruling; no record.
+- **The Predator** — `planned` · moved to safety, implemented as a safety construct; no catalog pattern.
+- **The Hollow One** — `planned` · move to clinical / psychological reality · blocked on clinical sources; no record.
+
+**Relationship dynamics named in the same plan — 4** (the fifth plan name, Trauma Bonder, is counted once above)
+
+- **The Demand-Withdraw Pattern** — imported relationship dynamic, needs review; never a person-pattern canonical.
+- **The Pursuer-Distancer Pattern** — imported relationship dynamic, needs review; never a person-pattern canonical.
+- **The Persecutor/Victim/Rescuer Triangle** — imported relationship dynamic, needs review; never a person-pattern canonical.
+- **The Enabler/Martyr Combo** — retired as a dynamic (crossover-only); the centers live in person-pattern records, so it has no canonical id of its own.
+
+**Legacy classic-dictionary names that map only non-exactly — 5**
+
+- **Silenced One** (`silenced-one`) — broader umbrella mapped to `the-self-silencer`; the group C ruling decides adoption, split or an empty canonical.
+- **Grief Bearer** (`grief-bearer`) — `distinct`; no canonical and no verified equivalent, never force-mapped.
+- **Entangled One** (`entangled-one`) — `distinct`; relational umbrella with no single canonical equivalent, retained as its own concept.
+- **Anger Shield** (`anger-shield`) — broader umbrella mapped to `the-angry-one`; the group C ruling decides adoption, split or an empty canonical.
+- **Rescuer** (`rescuer`) — related concept mapped to `the-white-knight`; related, not identical, never merged without a human ruling.
+
+**Count check: 8 + 4 + 5 = 17.** Re-derive it rather than trusting the number: every `HANDBOOK_GENRES` ref typed `planned` or `relationship-dynamic`, plus every `LEGACY_ENTRY_MAP` id with no catalog record and a relation other than `exact`, deduplicated by name, gives this list. If a name now resolves to a canonical id or alias, remove it; if the catalog grows, re-run the diff. Seventeen is this audit's count, not a constant.
+
+---
+
 ## Files and connections that need attention
 
 | Item | State | Evidence |
@@ -189,8 +232,9 @@ Every record carries `editorialReviewRequired: true`; 73 are `draft` and 4 are `
 | Check | Result |
 | --- | --- |
 | `npm run verify:pattern-longform` (inventory, mapping, byte-for-byte preservation, editorial boundary, structure, renderer wiring, journal identity) | **1,264 passed, 0 failed** |
-| Playwright probe, all 77 patterns through the real Understand renderer at 1440 × 900 (`?pattern=<slug>&ptab=understand#/patternDynamics`) | **77/77 headings**, **27 manuscripts × 13 topics**, 0 unexpected manuscripts, 0 page errors |
-| Parser census over the 27 stored manuscripts | 13/13 topics each, 0 absent topics, 0 empty sections, 335–476 blocks, 380,083 reader words |
+| Playwright probe, all 77 patterns through the real Understand renderer at 1440 × 900 (`?pattern=<slug>&ptab=understand#/patternDynamics`) | **77/77 headings**, **27 manuscripts × 13 topics** (current renderer contract), 0 unexpected manuscripts, 0 page errors |
+| Parser census over the 27 stored manuscripts | 13/13 topics each (current renderer contract), 0 absent topics, 0 empty sections, 335–476 blocks, 380,083 reader words |
+| Catalog-size reconciliation | A/B/C/D = 77 = `PATTERN_DYNAMICS_CATALOG.patterns.length` at this audit; the earlier-planned section holds 17 names, none with a canonical id, and is excluded from every total |
 | CSV integrity | 77 data rows, 25 columns, every row the same width, every A row has a file and a reachable verdict, every legacy row has a source file |
 
 Run against the production build served from `dist/` at `http://127.0.0.1:3096`. The CSV `app_link` column is origin-relative; prefix it with whatever origin is serving the build, local or deployed.
@@ -201,6 +245,7 @@ Run against the production build served from `dist/` at `http://127.0.0.1:3096`.
 - "Substantive" for older prose means the measured prose fields reach four figures (the minimum in this repo is 2,667 words); it is not a quality judgement.
 - The probe runs in desktop Chrome only. It proves the desktop Understand renderer for all 77 records; phone layout was not re-audited here.
 - Word counts are the parser's own (`counts.words`) for manuscripts and a prose-field extraction for Classics, so the two columns are comparable in order of magnitude, not to the word.
+- The topic count (13 at this audit) is the renderer's contract on the audit date, not a property of good writing. A correct manuscript may map its printed sections differently as long as the documented mapping is lossless; no manuscript was padded or trimmed to reach the number.
 
 ---
 
@@ -211,7 +256,8 @@ This file and its CSV are the durable tracker, kept under version control so the
 When a manuscript is imported, promoted, published or withdrawn:
 
 1. Update that pattern's row in **both** files — group, manuscript file and edition hash, word/topic counts, older-form status, partial/missing note, publication status, content status, review flag.
-2. Re-derive the group from evidence, not from intent: **A** needs a manifest entry, a clean 13/13 parse, *and* the 13-topic navigation rendering in the real Understand page. A file on disk or a passing parse alone is not A.
-3. Recompute the A/B/C/D totals so they still sum to 77, and move the publication column with them.
-4. Never flip `editorialReviewRequired` or call a manuscript editorially approved because it parses, renders, or is long enough. Editorial approval is a separate human decision; this tracker records availability and flags the gap.
-5. Do not mark a pattern complete while its Understand column is a definition plus an empty-state note, and do not count handbooks, definitions, taglines, placeholders or headings without prose as a long form.
+2. Re-derive the group from evidence, not from intent: **A** needs a manifest entry, a clean parse against the renderer's current topic contract (13 topics at this audit), *and* that topic navigation rendering in the real Understand page. A file on disk or a passing parse alone is not A. A documented manuscript structure — merged printed sections, extra sections mapped onto a topic, an editorial boundary, or a topic declared legitimately absent — passes on its own documented mapping, without padding or dropping content to reach thirteen.
+3. Recompute the A/B/C/D totals against the **current canonical catalog count** (`PATTERN_DYNAMICS_CATALOG.patterns.length`), not against a remembered 77, and move the publication column with them. The audit's 77 is a recorded snapshot, not a target.
+4. Keep the [Earlier planned entries](#earlier-planned-entries-awaiting-reconciliation--17-names-not-in-the-catalog) section outside A/B/C/D and out of every total. Re-derive those names by diffing the catalog against the plan's `planned` / `relationship-dynamic` refs and the legacy map's non-exact rows; add, merge or discard nothing without an explicit editorial ruling, and update the stated count when the diff changes.
+5. Never flip `editorialReviewRequired` or call a manuscript editorially approved because it parses, renders, or is long enough. Editorial approval is a separate human decision; this tracker records availability and flags the gap. A clean 13/13 parse is evidence about the renderer contract, not about editorial completeness.
+6. Do not mark a pattern complete while its Understand column is a definition plus an empty-state note, and do not count handbooks, definitions, taglines, placeholders or headings without prose as a long form.
