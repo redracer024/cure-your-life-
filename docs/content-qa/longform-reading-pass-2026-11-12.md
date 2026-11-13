@@ -44,7 +44,7 @@ Contract: `?pattern=<id>&ptab=understand&topic=<topic>`.
 
 ## 4. Reading continuity
 
-New: [`src/lib/patterns/longformPosition.ts`](../src/lib/patterns/longformPosition.ts) — one small record per pattern.
+New: [`src/lib/patterns/longformPosition.ts`](../../src/lib/patterns/longformPosition.ts) — one small record per pattern.
 
 - Stores **topic id, a 0–1 offset inside that topic, the selected tone, the selected context**, and a timestamp. Never manuscript text, journal answers, or anything personal.
 - Owner-scoped key namespace (via `ownerScopedStorage`), so an anonymous reader's place stays in the anonymous namespace and a shared device cannot hand one person's place to another. Limit 120 patterns, oldest pruned first.
@@ -52,20 +52,26 @@ New: [`src/lib/patterns/longformPosition.ts`](../src/lib/patterns/longformPositi
 - Restored only when the reader did **not** arrive through an explicit topic link, and only when the remembered topic still exists in the manuscript being read.
 - Journal ownership and account isolation were not touched.
 
-## 5. Satire notice follows the manuscript
+## 5. A switch during a jump no longer strands the reader
+
+Found while running the suite repeatedly: clicking a tone or context tab **while a topic jump was still animating** left the viewport where the previous copy ended. The jump was targeting an offset measured from the old panel height, and it resumed after the switch. The panel-anchoring effect now cancels that animation at the current offset before measuring, and places the panel under the sticky bar in one step when it is not already in view (above the bar, or starting below the fold). A reader already inside a long profile is left where they are.
+
+Evidence: four repeated runs of the tone/context test failed 4/4 before the change and pass 4/4 after it; the full suite then passes.
+
+## 6. Satire notice follows the manuscript
 
 Book and Continuous are two settings of one manuscript, and the Handbook Library and the pattern's Satire tab are two doors to one reader — but acknowledgment used to be component state, so switching view or door repeated a notice that had already been accepted.
 
-- [`src/satire/satireAcknowledgement.ts`](../src/satire/satireAcknowledgement.ts) keeps a set of acknowledged manuscript ids; [`useSatireAcknowledgement`](../src/hooks/useSatireAcknowledgement.ts) exposes it through `useSyncExternalStore`.
+- [`src/satire/satireAcknowledgement.ts`](../../src/satire/satireAcknowledgement.ts) keeps a set of acknowledged manuscript ids; [`useSatireAcknowledgement`](../../src/hooks/useSatireAcknowledgement.ts) exposes it through `useSyncExternalStore`.
 - Scope is unchanged apart from being shared: **per manuscript, for this page load**. Nothing is persisted, so a reload or a direct link still asks. Acknowledging one handbook does not acknowledge another.
 - Recovery manuscripts never consult it: no satire label, no satire gate.
 - The mode-switch pre-acknowledgement (`initialSectionId`) now goes through the same store instead of a local boolean.
 
-## 6. Video-only chapters
+## 7. Video-only chapters
 
-[`tests/handbook-video-only.tsx`](../tests/handbook-video-only.tsx) exercises the real renderer with an isolated fixture: a chapter with a verified clip and no prose renders the clip, reports missing text accurately, is reachable by chapter navigation in both Book and Continuous, and keeps playback failure distinct from absent media. Fixture content stays out of the pattern registries.
+[`tests/handbook-video-only.tsx`](../../tests/handbook-video-only.tsx) exercises the real renderer with an isolated fixture: a chapter with a verified clip and no prose renders the clip, reports missing text accurately, is reachable by chapter navigation in both Book and Continuous, and keeps playback failure distinct from absent media. Fixture content stays out of the pattern registries.
 
-## 7. Verification
+## 8. Verification
 
 Run against the rebuilt production output (`npx vite build`, served by `NODE_ENV=production npm run dev`).
 
@@ -79,16 +85,17 @@ Run against the rebuilt production output (`npx vite build`, served by `NODE_ENV
 | `npx tsx tests/handbook-chapter-videos.ts` | 53 clips verified |
 | `npx tsx tests/handbook-video-only.tsx` | video-only chapters + shared satire acknowledgment |
 | `npx tsx tests/handbook-import-readiness.ts` | all handbook import-readiness checks passed |
+| `npx playwright test -c playwright.handbook-reader.config.ts` | **8 passed** (library + pattern entry, Book/Continuous switch and chapter retention, Back destinations, phone layout, a verified clip playing in both views, a missing clip named honestly) |
 | Mutation check on the topic-indicator fix | reverting the comparison fails both new assertions |
 
-## 8. Limitations
+## 9. Limitations
 
 - Only Chromium/Chrome is installed in this environment; Firefox, WebKit and real Mobile Safari were **not** exercised. A 390 px Chrome viewport is not evidence about Mobile Safari's dynamic toolbar.
 - No two-account journal isolation evidence was manufactured (no accounts were created and no other user's data touched). Owner scoping is covered by the storage-level tests.
 - Reading continuity is per browser profile and per device by design; there is no sync.
 - Desktop shell chrome on other surfaces is unchanged.
 
-## 9. Visual record and preview
+## 10. Visual record and preview
 
 Second-batch screenshots: [`longform-shots-batch2/`](./longform-shots-batch2/) — see the batch report. Earlier surface shots: [`longform-shots/`](./longform-shots/) with [gallery](./longform-shots/index.html).
 
