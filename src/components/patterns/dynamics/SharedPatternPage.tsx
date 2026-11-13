@@ -15,8 +15,8 @@
 // substantive; a tab renders only when the viewer can fill it; editorial
 // preview may show revised tone copy beside the original, never instead of it.
 
-import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, ChevronDown, Compass, HeartHandshake, Link2, PenLine, Play, Quote, Users } from 'lucide-react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, BookOpen, ChevronDown, Compass, HeartHandshake, Link2, Maximize2, Minimize2, PenLine, Play, Quote, Users } from 'lucide-react';
 import { SplitRevealHeading } from '../../ui/SplitRevealHeading';
 import type { BrutalGuide, PatternDefinition, RecoveryGuide } from '../../../lib/patterns/canonicalPattern';
 import type { SharedPageModel, SharedTabId } from '../../../lib/patterns/sharedPage';
@@ -27,6 +27,7 @@ import { ReadAloudButton } from './ReadAloudButton';
 import { JournalPromptDialog } from './JournalPromptDialog';
 import { LongformError, LongformLoading, LongformUnderstand } from './LongformUnderstand';
 import { usePatternLongform } from '../../../hooks/usePatternLongform';
+import { clearLongformTopicParam, writeLongformTopicParam } from '../../../lib/navigation/longformTopicUrlState';
 
 const PROSE = 'max-w-[68ch]';
 
@@ -48,6 +49,8 @@ export interface SharedPatternPageProps {
   onNavigatePractices: () => void;
   onOpenPattern: (slug: string) => void;
   onOpenGenre?: (genreId: string) => void;
+  /** Topic named by a deliberate `?topic=` link (null when the page opened plainly). */
+  initialTopic?: string | null;
   /** The Classic reset/boundary sequence shown at the top of Recovery. */
   recoveryIntro?: PilotRecoveryIntro | null;
   /** Editorial preview: revised tone copy with the original one switch away. */
@@ -505,6 +508,7 @@ export function SharedPatternPage({
   onNavigatePractices,
   onOpenPattern,
   onOpenGenre,
+  initialTopic = null,
   recoveryIntro = null,
   revisedTones = null,
 }: SharedPatternPageProps) {
@@ -520,6 +524,86 @@ export function SharedPatternPage({
     onTabChange?.(next);
   };
   const sectionsRef = useRef<HTMLDivElement | null>(null);
+  const pageRef = useRef<HTMLDivElement | null>(null);
+
+  // ── Reading focus ─────────────────────────────────────────────────────────
+  // The desktop shell spends ~196px on branding, doors and the account row
+  // above the scroll region. Phones already give that space back while the
+  // manuscript scrolls; a desktop reader has no such trigger, so this is the
+  // explicit version of the same idea: one attribute on <body>, the same shell
+  // bands step aside, and the sticky pattern bar (which stays) carries the only
+  // control needed to come back. It is scoped to this page: the attribute is
+  // removed on unmount, on a tab change, and on Escape.
+  const [readingFocus, setReadingFocus] = useState(false);
+  const focusAnchor = useRef<{ node: Element; top: number } | null>(null);
+  const focusToggleRef = useRef<HTMLButtonElement | null>(null);
+
+  const toggleReadingFocus = useCallback((next: boolean) => {
+    // Anchor the sticky bar so the reflow that reclaims the header does not
+    // move the line the reader is on. At the very top there is nothing above
+    // the bar to keep still, so the clamp to 0 is the honest result.
+    const bar = pageRef.current?.querySelector('[data-reading-bar]');
+    focusAnchor.current = bar ? { node: bar, top: bar.getBoundingClientRect().top } : null;
+    setReadingFocus(next);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (readingFocus) document.body.dataset.readingFocus = 'true';
+    else delete document.body.dataset.readingFocus;
+    const anchor = focusAnchor.current;
+    focusAnchor.current = null;
+    const region = pageRef.current?.closest('main') as HTMLElement | null;
+    if (!anchor || !region) return;
+    const delta = anchor.node.getBoundingClientRect().top - anchor.top;
+    if (!delta) return;
+    region.scrollTop = Math.max(0, region.scrollTop + delta);
+  }, [readingFocus]);
+
+  useEffect(
+    () => () => {
+      delete document.body.dataset.readingFocus;
+    },
+    [],
+  );
+
+  // Focus belongs to the reading surface only: any other tab is a different
+  // reader (or a different page), so the shell comes back — and the topic
+  // parameter leaves with the Understand surface rather than sitting in the
+  // address of a tab that has no topics.
+  useEffect(() => {
+    if (activeTab === 'understand') return;
+    setReadingFocus(false);
+    clearLongformTopicParam();
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (!readingFocus) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      // An open dialog owns Escape; the reader must not lose its focus mode
+      // because somebody closed the journal editor.
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+      setReadingFocus(false);
+      focusToggleRef.current?.focus();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [readingFocus]);
+
+  // A topic jump is a deliberate destination, so it is recorded — with
+  // replaceState, never pushState: thirteen topics are not thirteen Back
+  // steps away from the catalog. Ordinary scrolling writes nothing.
+  const handleTopicChange = useCallback((topicId: string | null) => {
+    if (topicId) writeLongformTopicParam(topicId);
+    else clearLongformTopicParam();
+  }, []);
+
+  // The topic parameter belongs to this reading surface. Switching to another
+  // reading tab clears it above; leaving the page entirely is the host's job
+  // (PatternDynamics owns the pattern query string), so nothing is torn down
+  // here — a per-page unmount cleanup is exactly what a development
+  // double-mount would fire too early.
 
   const [editorPrompt, setEditorPrompt] = useState<{ prompt: string; opener: HTMLElement | null } | null>(null);
   const editorOpenerRef = useRef<HTMLElement | null>(null);
@@ -551,7 +635,7 @@ export function SharedPatternPage({
   // Bottom clearance must exceed the fixed mobile Previous/Next strip at
   // every width below lg: sm:/md: paddings would otherwise reset it.
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-5 p-4 pb-28 sm:p-6 sm:pb-28 md:p-8 md:pb-32 lg:pb-12">
+    <div ref={pageRef} className="mx-auto w-full max-w-7xl space-y-5 p-4 pb-28 sm:p-6 sm:pb-28 md:p-8 md:pb-32 lg:pb-12">
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
       <header className="space-y-3 rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.04] via-transparent to-transparent px-5 pb-4 pt-3 sm:px-7 sm:pb-5 sm:pt-4">
         {/* Split-reveal title, as on the dictionary header: the pattern
@@ -618,6 +702,7 @@ export function SharedPatternPage({
       <div
         className="sticky top-0 z-20 -mx-4 -mt-2 bg-[#05070b]/92 px-4 py-2 backdrop-blur-xl sm:-mx-6 sm:px-6 md:-mx-8 md:px-8"
         data-current-topic={activeTab === 'understand' && activeTopic ? activeTopic.title : ''}
+        data-reading-bar=""
       >
         <div className="mx-auto flex w-full max-w-[46rem] flex-col gap-1.5">
           <div className="flex items-stretch gap-1.5">
@@ -648,6 +733,31 @@ export function SharedPatternPage({
                 {activeTopic.title}
               </p>
             )}
+            {activeTab === 'understand' && longform.status === 'ready' && (
+              // Desktop only: below 1024px the shell already steps aside while
+              // the manuscript scrolls, so a second switch there would be two
+              // mechanisms for one job. This one is always on screen, always
+              // keyboard reachable, and is the way back out of focus.
+              <button
+                ref={focusToggleRef}
+                type="button"
+                data-reading-focus-toggle=""
+                onClick={() => toggleReadingFocus(!readingFocus)}
+                aria-pressed={readingFocus}
+                aria-label={
+                  `${readingFocus ? 'Leave' : 'Enter'} reading focus for ${pattern.title}${readingFocus ? '' : ': hide the site header while you read'}`
+                }
+                title={readingFocus ? 'Reading focus on — Escape also leaves it' : 'Reading focus: reclaim the header space'}
+                className={`hidden min-h-10 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 lg:inline-flex ${
+                  readingFocus
+                    ? 'border-cyan-300/40 bg-cyan-300/10 text-cyan-100'
+                    : 'border-white/10 text-slate-300 hover:bg-white/5'
+                }`}
+              >
+                {readingFocus ? <Minimize2 size={14} aria-hidden="true" /> : <Maximize2 size={14} aria-hidden="true" />}
+                <span className="hidden xl:inline">{readingFocus ? 'Exit focus' : 'Reading focus'}</span>
+              </button>
+            )}
           </div>
           {activeTab === 'understand' && activeTopic && (
             <p aria-live="polite" className="truncate text-[12px] leading-5 text-slate-400 lg:hidden">
@@ -670,6 +780,8 @@ export function SharedPatternPage({
               onWritePrompt={openEditor}
               onOpenPattern={onOpenPattern}
               onActiveTopic={setActiveTopic}
+              initialTopic={initialTopic}
+              onTopicChange={handleTopicChange}
             />
           )}
         </div>

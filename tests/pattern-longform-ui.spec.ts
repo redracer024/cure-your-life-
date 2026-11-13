@@ -7,7 +7,7 @@ import { LONGFORM_MANIFEST, LONGFORM_SOURCE_DIRECTORY } from '../content-import/
 /**
  * Long-form manuscripts in the real app.
  *
- * Runs against the production build. Every one of the sixteen patterns is
+ * Runs against the production build. Every one of the twenty-seven patterns is
  * opened the way a reader opens it — Pattern Dynamics → Browse all → card — and
  * the page is checked for:
  *   - the manuscript's own opening sentence (parsed from the stored source in
@@ -117,9 +117,13 @@ const LONGEST = (() => {
 async function bringAppUp(page: Page) {
   await page.goto('/');
   const dialog = page.getByRole('dialog', { name: 'Medical & Health Disclaimer' });
-  await expect(dialog).toBeVisible();
-  await page.getByRole('button', { name: 'I understand and acknowledge' }).click();
-  await expect(dialog).toBeHidden();
+  // The acknowledgement is stored per browser profile: the first load in a
+  // test sees the gate, a later load in the same test does not. Both are the
+  // app behaving correctly, so the helper accepts either.
+  if (await dialog.isVisible().catch(() => false)) {
+    await page.getByRole('button', { name: 'I understand and acknowledge' }).click();
+    await expect(dialog).toBeHidden();
+  }
 }
 
 /** Opens one pattern through the normal library → card path. */
@@ -167,7 +171,7 @@ const TONE_KEYS = ['serious', 'witty', 'brutal'] as const;
 // 1. Every manuscript opens through the normal app
 // ---------------------------------------------------------------------------
 
-test.describe('all sixteen manuscripts reach their own pattern', () => {
+test.describe('all twenty-seven manuscripts reach their own pattern', () => {
   for (const fixture of FIXTURES) {
     test(`${fixture.fileName} renders on ${fixture.patternTitle}`, async ({ page }) => {
       await bringAppUp(page);
@@ -478,6 +482,10 @@ test('the phone layout is readable, compact, and gives the reading the viewport'
   const roadmap = page.locator('#longform-roadmap');
   await expect(roadmap).toBeFocused();
   await expect(stickyBar(page)).toHaveAttribute('data-current-topic', 'Practical roadmap');
+  // The selector names the topic the reader is in — not the first topic it can
+  // fall back to — and the caption says the same thing in words.
+  await expect(select).toHaveValue('roadmap');
+  await expect(nav.getByText(/now reading Practical roadmap/)).toBeVisible();
   const geometry = await page.evaluate(() => {
     const node = document.querySelector('#longform-roadmap');
     const bar = document.querySelector('[role="tablist"][aria-label="Pattern sections"]');
@@ -627,4 +635,305 @@ test('the integrated page keeps the split-title hero and its tagline', async ({ 
   const lookalikes = page.locator('#longform-lookalikes');
   await lookalikes.scrollIntoViewIfNeeded();
   await page.screenshot({ path: `${SHOT_DIR}/11-lookalikes-desktop.png` });
+});
+
+// ---------------------------------------------------------------------------
+// 9. Desktop reading focus
+// ---------------------------------------------------------------------------
+
+/** The article's position on screen, for "the reading did not move" checks. */
+async function sectionTop(page: Page, selector: string) {
+  return page.evaluate((target) => {
+    const node = document.querySelector(target);
+    return node ? Math.round(node.getBoundingClientRect().top) : null;
+  }, selector);
+}
+
+test('desktop reading focus reclaims the shell and is always reversible', async ({ page }) => {
+  const fixture = byId('chronic-binger');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await bringAppUp(page);
+  await openPattern(page, fixture.patternTitle);
+
+  const primaryNav = page.locator('nav[aria-label="Primary navigation"]');
+  const footer = page.locator('footer');
+  // Located by its own attribute: the label flips to "Leave reading focus…"
+  // (and the accessible description changes) once it is pressed.
+  const toggle = page.locator('[data-reading-focus-toggle]');
+  await expect(toggle).toHaveAttribute(
+    'aria-label',
+    new RegExp(`Enter reading focus for ${fixture.patternTitle}`, 'i'),
+  );
+
+  await jumpTo(page, 'Tone profiles');
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  // Let the jump's smooth scroll actually land before measuring: the focus
+  // switch anchors the content where it is, so a measurement taken mid-flight
+  // would compare two different places. (Stability alone is not enough — a
+  // smooth scroll reads the same twice in the frame before it starts moving.)
+  await expect.poll(() => sectionTop(page, '#longform-tones'), { timeout: 15_000 }).toBeLessThan(400);
+  await expect.poll(async () => {
+    const first = await page.evaluate(() => Math.round(document.querySelector('main')?.scrollTop ?? 0));
+    await page.waitForTimeout(150);
+    const second = await page.evaluate(() => Math.round(document.querySelector('main')?.scrollTop ?? 0));
+    return first === second;
+  }, { timeout: 10_000 }).toBe(true);
+
+  const before = await page.evaluate(() => {
+    const main = document.querySelector('main');
+    return {
+      regionHeight: main instanceof HTMLElement ? main.clientHeight : 0,
+      regionTop: main ? Math.round(main.getBoundingClientRect().top) : 0,
+    };
+  });
+  const tonesBefore = await sectionTop(page, '#longform-tones');
+
+  await toggle.click();
+
+  // The shell bands are gone and the reading region owns the space they had.
+  await expect(primaryNav).toBeHidden();
+  await expect(footer).toBeHidden();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  const after = await page.evaluate(() => {
+    const main = document.querySelector('main');
+    return {
+      regionHeight: main instanceof HTMLElement ? main.clientHeight : 0,
+      regionTop: main ? Math.round(main.getBoundingClientRect().top) : 0,
+    };
+  });
+  expect(after.regionTop).toBeLessThanOrEqual(2);
+  expect(after.regionHeight).toBeGreaterThan(before.regionHeight + 120);
+
+  // Nothing jumps: the reader keeps the paragraph they were on. (A few pixels
+  // of rounding from the reflow are fine; a lost place is not.)
+  const tonesAfter = await sectionTop(page, '#longform-tones');
+  expect(tonesAfter).not.toBeNull();
+  expect(Math.abs((tonesAfter as number) - (tonesBefore as number))).toBeLessThanOrEqual(4);
+
+  // Identity and navigation survive focus: the tabs, the current topic and the
+  // way out are all still on screen.
+  const tablist = page.getByRole('tablist', { name: 'Pattern sections' });
+  await expect(tablist).toBeVisible();
+  await expect(stickyBar(page)).toHaveAttribute('data-current-topic', 'Tone profiles');
+
+  // A jump still lands below the sticky bar while the shell is collapsed.
+  await jumpTo(page, 'Journal prompts');
+  const landing = await page.evaluate(() => {
+    const node = document.querySelector('#longform-journal');
+    const bar = document.querySelector('[role="tablist"][aria-label="Pattern sections"]');
+    return node && bar ? { top: node.getBoundingClientRect().top, barBottom: bar.getBoundingClientRect().bottom } : null;
+  });
+  expect(landing).not.toBeNull();
+  expect((landing as { top: number }).top).toBeGreaterThanOrEqual((landing as { barBottom: number }).barBottom - 2);
+
+  // Escape leaves focus and hands keyboard focus back to the control.
+  await page.keyboard.press('Escape');
+  await expect(primaryNav).toBeVisible();
+  await expect(footer).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(toggle).toBeFocused();
+
+  // Switching to another reading tab leaves focus too: the shell returns, and
+  // the attribute is gone from <body> rather than lingering for other pages.
+  await toggle.click();
+  await expect(primaryNav).toBeHidden();
+  await tablist.getByRole('tab', { name: 'Satire' }).click();
+  await expect(primaryNav).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('body')).not.toHaveAttribute('data-reading-focus', 'true');
+
+  // Back on Understand, the toggle is offered again and still works.
+  await tablist.getByRole('tab', { name: 'Understand' }).click();
+  await expect(toggle).toBeVisible();
+  await toggle.click();
+  await expect(primaryNav).toBeHidden();
+  await toggle.click();
+  await expect(primaryNav).toBeVisible();
+});
+
+// ---------------------------------------------------------------------------
+// 10. Topic links and browser navigation
+// ---------------------------------------------------------------------------
+
+async function openDirect(page: Page, query: string) {
+  // Acknowledge the medical disclosure FIRST. The modal is the app's own first
+  // gate; dismissing it after the manuscript lands correctly moves focus back
+  // out of the page, which would make a focus assertion measure the modal
+  // rather than the deep link. One acknowledgement covers the following load.
+  await bringAppUp(page);
+  await page.goto(`/?${query}#/patternDynamics`);
+}
+
+test('a topic link lands on its section after the manuscript loads, without growing history', async ({ page }) => {
+  const fixture = byId('chronic-binger');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openDirect(page, `pattern=${fixture.patternId}&ptab=understand&topic=roadmap`);
+
+  const roadmap = page.locator('#longform-roadmap');
+  await expect(roadmap).toBeVisible({ timeout: 30_000 });
+  await expect(roadmap).toBeFocused();
+  const geometry = await page.evaluate(() => {
+    const node = document.querySelector('#longform-roadmap');
+    const bar = document.querySelector('[role="tablist"][aria-label="Pattern sections"]');
+    return node && bar ? { top: node.getBoundingClientRect().top, barBottom: bar.getBoundingClientRect().bottom } : null;
+  });
+  expect(geometry).not.toBeNull();
+  expect((geometry as { top: number }).top).toBeGreaterThanOrEqual((geometry as { barBottom: number }).barBottom - 2);
+  expect((geometry as { top: number }).top).toBeLessThan((geometry as { barBottom: number }).barBottom + 40);
+  expect(new URL(page.url()).searchParams.get('topic')).toBe('roadmap');
+
+  // The contents list marks the topic the reader landed in. A landing is a
+  // deliberate navigation: an indicator that still claims topic one (or claims
+  // nothing at all) makes the contents look broken from the first screen.
+  const contents = topicNav(page);
+  await expect(contents.locator('[aria-current="true"]')).toContainText('Practical roadmap');
+  await expect(contents.getByText(/now reading Practical roadmap/)).toBeVisible();
+
+  // A deliberate jump updates the parameter in place: thirteen topics are not
+  // thirteen Back steps away from the catalog.
+  const historyBefore = await page.evaluate(() => window.history.length);
+  await jumpTo(page, 'Lookalikes and adjacent patterns');
+  await expect(page.locator('#longform-lookalikes')).toBeFocused();
+  expect(new URL(page.url()).searchParams.get('topic')).toBe('lookalikes');
+  expect(await page.evaluate(() => window.history.length)).toBe(historyBefore);
+
+  // Pattern → topic → handbook → Back returns to the pattern on the tab it
+  // left from, with the manuscript and its topics intact.
+  await jumpTo(page, 'Tone profiles');
+  const satireTab = page.getByRole('tablist', { name: 'Pattern sections' }).getByRole('tab', { name: 'Satire' });
+  await satireTab.click();
+  await page.getByRole('button', { name: /(Full|Demo) Satire Guide/i }).first().click();
+  await expect.poll(() => new URL(page.url()).searchParams.get('guide'), { timeout: 30_000 }).not.toBeNull();
+  await page.goBack();
+  await expect.poll(() => new URL(page.url()).searchParams.get('ptab'), { timeout: 30_000 }).toBe('satire');
+  await expect(page.getByRole('tablist', { name: 'Pattern sections' }).getByRole('tab', { name: 'Satire' })).toHaveAttribute('aria-selected', 'true');
+  // The topic parameter belonged to the Understand surface; leaving it cleared
+  // the parameter instead of carrying a stale topic into the next view.
+  expect(new URL(page.url()).searchParams.get('topic')).toBeNull();
+  // And the manuscript is still whole behind the tab the reader came back to.
+  await page.getByRole('tablist', { name: 'Pattern sections' }).getByRole('tab', { name: 'Understand' }).click();
+  await expect(topicNav(page)).toBeVisible({ timeout: 30_000 });
+});
+
+test('an unknown topic link opens the manuscript instead of failing', async ({ page }) => {
+  const fixture = byId('cynic');
+  await openDirect(page, `pattern=${fixture.patternId}&ptab=understand&topic=no-such-topic`);
+
+  // The manuscript is still there, from the top, and the bad id is dropped.
+  await expect(page.locator('#longform-definition')).toBeVisible({ timeout: 30_000 });
+  await expect(topicNav(page).locator('li')).toHaveCount(fixture.model.topics.length);
+  await expect.poll(() => new URL(page.url()).searchParams.get('topic')).toBeNull();
+  await expect(page.getByText(/The full manuscript could not be loaded/)).toHaveCount(0);
+});
+
+// ---------------------------------------------------------------------------
+// 11. Switching tone and context keeps the reader at the section
+// ---------------------------------------------------------------------------
+
+test('a tone or context switch never strands the reader below the content', async ({ page }) => {
+  const fixture = byId('cynic');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await bringAppUp(page);
+  await openPattern(page, fixture.patternTitle);
+
+  await jumpTo(page, 'Tone profiles');
+  const tones = page.locator('#longform-tones');
+  const panelTop = async () =>
+    page.evaluate(() => {
+      const panel = document.querySelector('#longform-tones [role="tabpanel"]');
+      const bar = document.querySelector('[role="tablist"][aria-label="Pattern sections"]');
+      if (!panel || !bar) return null;
+      return { top: panel.getBoundingClientRect().top, barBottom: bar.getBoundingClientRect().bottom };
+    });
+
+  // Read a long profile, then switch to a different one: the panel stays at
+  // the top of the reading area rather than being replaced above the viewport.
+  for (const key of ['brutal', 'witty', 'serious'] as const) {
+    await tones.getByRole('tab', { name: key }).click();
+    await expect(tones.getByRole('tab', { name: key })).toHaveAttribute('aria-selected', 'true');
+    await expect.poll(async () => {
+      const geometry = await panelTop();
+      // Visible below the sticky bar and inside the window: the selected
+      // voice is on screen, not stranded above it or below the fold.
+      if (!geometry) return false;
+      return geometry.top >= geometry.barBottom - 3 && geometry.top < 640;
+    }, { timeout: 5_000 }).toBe(true);
+  }
+
+  // Roving tab semantics: the unselected tabs are reachable with arrow keys,
+  // and the selected state is announced.
+  const seriousTab = tones.getByRole('tab', { name: 'serious' });
+  await seriousTab.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(tones.getByRole('tab', { name: 'witty' })).toHaveAttribute('aria-selected', 'true');
+  await expect(tones.getByRole('tab', { name: 'witty' })).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(seriousTab).toHaveAttribute('aria-selected', 'true');
+
+  // Relationships: the four contexts are thousands of words apart in length.
+  await jumpTo(page, 'Relationships');
+  const relationships = page.locator('#longform-relationships');
+  for (const key of ['work', 'partnership', 'family', 'friendships'] as const) {
+    await relationships.getByRole('tab', { name: new RegExp(key, 'i') }).click();
+    await expect.poll(async () => {
+      const geometry = await page.evaluate(() => {
+        const panel = document.querySelector('#longform-relationships [role="tabpanel"]');
+        const bar = document.querySelector('[role="tablist"][aria-label="Pattern sections"]');
+        if (!panel || !bar) return null;
+        return { top: panel.getBoundingClientRect().top, barBottom: bar.getBoundingClientRect().bottom };
+      });
+      if (!geometry) return false;
+      return geometry.top >= geometry.barBottom - 3 && geometry.top < 640;
+    }, { timeout: 5_000 }).toBe(true);
+    await expect(relationships.getByRole('tab', { name: new RegExp(key, 'i') })).toHaveAttribute('aria-selected', 'true');
+  }
+});
+
+// ---------------------------------------------------------------------------
+// 12. Reading continuity
+// ---------------------------------------------------------------------------
+
+test('a plain revisit restores the place; an explicit topic link outranks it', async ({ page }) => {
+  const fixture = byId('chronic-binger');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await bringAppUp(page);
+  await openPattern(page, fixture.patternTitle);
+
+  // Scroll into the manuscript without jumping: no topic parameter is written.
+  await scrollReading(page, 5200);
+  await expect.poll(async () => (await stickyBar(page).getAttribute('data-current-topic')) ?? '').not.toBe('');
+  await page.waitForTimeout(700);
+  const place = await page.evaluate(() => {
+    const main = document.querySelector('main');
+    return main instanceof HTMLElement ? main.scrollTop : 0;
+  });
+  const topicBefore = await stickyBar(page).getAttribute('data-current-topic');
+  expect(place).toBeGreaterThan(1000);
+  expect(new URL(page.url()).searchParams.get('topic')).toBeNull();
+
+  // Reloading the same address (no topic parameter) is a plain revisit.
+  await page.reload();
+  await expect(topicNav(page)).toBeVisible({ timeout: 30_000 });
+  await expect.poll(async () => (await stickyBar(page).getAttribute('data-current-topic')) ?? '', { timeout: 10_000 }).toBe(topicBefore ?? '');
+  await expect.poll(
+    () => page.evaluate(() => {
+      const main = document.querySelector('main');
+      return main instanceof HTMLElement ? Math.abs(main.scrollTop - 5200) : 9999;
+    }),
+    { timeout: 10_000 },
+  ).toBeLessThan(1200);
+
+  // A deliberate topic link is not overridden by the remembered place.
+  const restoredPlace = await page.evaluate(() => {
+    const main = document.querySelector('main');
+    return main instanceof HTMLElement ? main.scrollTop : 0;
+  });
+  await openDirect(page, `pattern=${fixture.patternId}&ptab=understand&topic=definition`);
+  await expect(page.locator('#longform-definition')).toBeFocused({ timeout: 30_000 });
+  const afterLink = await page.evaluate(() => {
+    const main = document.querySelector('main');
+    return main instanceof HTMLElement ? main.scrollTop : 0;
+  });
+  expect(afterLink).toBeLessThan(restoredPlace);
+  expect(new URL(page.url()).searchParams.get('topic')).toBe('definition');
 });

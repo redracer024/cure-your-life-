@@ -43,6 +43,11 @@ import {
   readPatternUrlState,
   writePatternUrlState,
 } from '../../../lib/navigation/patternUrlState';
+import {
+  clearLongformTopicParam,
+  readLongformTopicParam,
+  writeLongformTopicParam,
+} from '../../../lib/navigation/longformTopicUrlState';
 import { FamilyDetailView, BrowseAllView } from './PatternLibraryBrowse';
 import { PatternContentDashboard } from './PatternContentDashboard';
 import {
@@ -54,13 +59,18 @@ import {
   SURVIVAL_STRATEGY_LABELS,
 } from '../../../lib/patterns/taxonomy';
 
+// How many Pattern Dynamics surfaces are alive. Module scope, because the
+// question is "is this component still on screen?" and the answer has to
+// survive a remount of the same instance in development.
+const LIVE_DOORS = { count: 0 };
+
 type DynamicsView =
   | { kind: 'library' }
   | { kind: 'family'; familyId: string }
   | { kind: 'genre'; genreId: string }
   | { kind: 'browse' }
   | { kind: 'dashboard' }
-  | { kind: 'pattern'; slug: string; preview?: boolean; fromFamily?: string; sourceType?: PatternNavSourceType; tab?: PatternDetailTab }
+  | { kind: 'pattern'; slug: string; preview?: boolean; fromFamily?: string; sourceType?: PatternNavSourceType; tab?: PatternDetailTab; topic?: string | null }
   | { kind: 'brutal'; slug: string; preview?: boolean; sectionId?: string | null; resume?: boolean; origin?: { patternSlug: string; tab: 'satire' | 'recovery' }; handbookView?: 'book' | 'continuous' }
   | { kind: 'recovery'; slug: string; preview?: boolean; sectionId?: string | null; resume?: boolean; origin?: { patternSlug: string; tab: 'satire' | 'recovery' }; handbookView?: 'book' | 'continuous' };
 
@@ -145,7 +155,14 @@ export function PatternDynamics({ onNavigate, initialSlug, onConsumeInitialSlug,
     } else if (patternLink.pattern && getPatternBySlug(patternLink.pattern)) {
       // ?pattern=<slug>&ptab=<tab> survives a reload: reopen the same pattern
       // on the same tab. An unknown slug opens the library, never a blank page.
-      setView({ kind: 'pattern', slug: patternLink.pattern, tab: patternLink.tab ?? undefined });
+      // A `?topic=` link names the manuscript topic to land on; an id this
+      // manuscript does not carry is ignored by the reader, not fatal.
+      setView({
+        kind: 'pattern',
+        slug: patternLink.pattern,
+        tab: patternLink.tab ?? undefined,
+        topic: readLongformTopicParam(),
+      });
     }
     const onPopState = () => {
       const state = readGuideViewUrlState();
@@ -159,7 +176,12 @@ export function PatternDynamics({ onNavigate, initialSlug, onConsumeInitialSlug,
           sectionId: state.section,
         });
       } else if (patternState.pattern && getPatternBySlug(patternState.pattern)) {
-        setView({ kind: 'pattern', slug: patternState.pattern, tab: patternState.tab ?? undefined });
+        setView({
+          kind: 'pattern',
+          slug: patternState.pattern,
+          tab: patternState.tab ?? undefined,
+          topic: readLongformTopicParam(),
+        });
       } else {
         setView({ kind: 'library' });
       }
@@ -167,31 +189,61 @@ export function PatternDynamics({ onNavigate, initialSlug, onConsumeInitialSlug,
     return subscribeGuideViewUrlState(onPopState);
   }, []);
 
+  const firstViewSync = useRef(true);
   useEffect(() => {
     if (applyingHistory.current) {
       applyingHistory.current = false;
       return;
     }
+    if (firstViewSync.current) {
+      firstViewSync.current = false;
+      // On the first commit a deep link has only *queued* the destination; the
+      // URL already describes it. Treating the still-default library view as a
+      // real navigation would delete the parameters we are about to use.
+      if (view.kind === 'library') return;
+    }
     if (view.kind === 'brutal' || view.kind === 'recovery') {
       // A handbook is a different destination from the pattern page; only one
-      // of the two deep-link schemes may be in the URL at a time.
-      clearPatternUrlState();
+      // of the two deep-link schemes may be in the URL at a time. The guide
+      // entry is PUSHED first and the pattern parameters are removed from THAT
+      // entry, so the pattern page the reader came from keeps its own address
+      // and browser Back can return to it exactly as it was.
       writeGuideViewUrlState({ guide: view.slug, mode: view.kind, section: view.sectionId ?? null }, 'push');
+      clearPatternUrlState();
+      clearLongformTopicParam();
     } else if (view.kind === 'pattern') {
-      clearGuideViewUrlState();
+      // Mirror of the guide branch: push the pattern entry, then remove the
+      // guide keys from it. The guide entry behind it keeps its own address,
+      // so browser Back still returns to the handbook the reader left.
       writePatternUrlState({ pattern: view.slug, tab: view.tab ?? null }, 'push');
+      clearGuideViewUrlState();
+      // The view owns the landing topic; a jump made inside the reader has
+      // already replaced this same parameter, so only a real view change
+      // (another pattern, a tab, Back from a handbook) resets it here.
+      if (view.topic) writeLongformTopicParam(view.topic);
+      else clearLongformTopicParam();
     } else {
       clearPatternUrlState();
+      clearLongformTopicParam();
     }
   }, [view]);
 
-  useEffect(
-    () => () => {
-      clearGuideViewUrlState();
-      clearPatternUrlState();
-    },
-    [],
-  );
+  // Leaving the door drops its deep-link parameters. A live-mount counter makes
+  // that safe under React's development double-mount (mount → cleanup → mount):
+  // the deferred clear only acts when nothing of this component is alive any
+  // more, so it can never erase the `?pattern=` a reader arrived with.
+  useEffect(() => {
+    LIVE_DOORS.count += 1;
+    return () => {
+      LIVE_DOORS.count -= 1;
+      window.setTimeout(() => {
+        if (LIVE_DOORS.count > 0) return;
+        clearGuideViewUrlState();
+        clearPatternUrlState();
+        clearLongformTopicParam();
+      }, 0);
+    };
+  }, []);
 
   const darkHumor = profileResult?.status === 'ok' && profileResult.profile?.preferences.guideTone === 'dark-humor';
   // Complete-structure visibility: the search wall lists every canonical
@@ -282,6 +334,7 @@ export function PatternDynamics({ onNavigate, initialSlug, onConsumeInitialSlug,
         slug={view.slug}
         preview={view.preview}
         initialTab={view.tab}
+        initialTopic={view.topic ?? null}
         backLabel={view.fromFamily ? PATTERN_FAMILIES[view.fromFamily as keyof typeof PATTERN_FAMILIES]?.label ?? 'Family' : 'Pattern Dynamics'}
         onBack={() => setView(view.fromFamily ? { kind: 'family', familyId: view.fromFamily } : { kind: 'library' })}
         onOpenPattern={(slug) => setView({ kind: 'pattern', slug, fromFamily: view.fromFamily })}

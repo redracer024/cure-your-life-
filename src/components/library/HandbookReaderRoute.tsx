@@ -31,6 +31,7 @@ import {
 import { readPlace, storageScopeForGuide, writePlace } from '../../satire/bookPrefs';
 import { initialHandbookView, writeHandbookViewChoice, type HandbookView } from '../../lib/guideMode/handbookView';
 import { HandbookViewSwitch } from '../patterns/dynamics/HandbookViewSwitch';
+import { useSatireAcknowledgement } from '../../hooks/useSatireAcknowledgement';
 import { SatireGate } from '../patterns/dynamics/SatireGate';
 import { handbookEditionLabelFor } from '../../lib/patterns/handbookEditions';
 import { BrutalGuideReader } from '../patterns/dynamics/BrutalGuideReader';
@@ -136,13 +137,13 @@ export function HandbookReader({ guideId, nav }: { guideId: string; nav: Handboo
     return stored?.chapterKey ?? null;
   });
   const [landed, setLanded] = useState<string | null>(null);
-  // Satire is acknowledged once per book, in BOTH presentations. The paged book
-  // is the same manuscript as the continuous reader, so entering the library
-  // cannot be a shorter path past the notice.
-  const [satireAcknowledged, setSatireAcknowledged] = useState(false);
-  useEffect(() => {
-    setSatireAcknowledged(false);
-  }, [guideId]);
+  // Satire is acknowledged once per book, in BOTH presentations, and from BOTH
+  // doors: the pattern page's Satire tab reads the same manuscript, so entering
+  // through the library cannot be a shorter path past the notice — and having
+  // acknowledged one door's copy does not ask again at the other. The shared
+  // store is keyed by manuscript id, so a different book is still gated.
+  const { acknowledged: satireAcknowledged, acknowledge: acknowledgeSatireNotice } =
+    useSatireAcknowledgement(guideId);
   // The continuous reader reports every section it scrolls through. That is a
   // live position, not a remount key: tracking it in a ref keeps reading
   // uninterrupted, while a view switch can still carry the live chapter.
@@ -257,7 +258,7 @@ export function HandbookReader({ guideId, nav }: { guideId: string; nav: Handboo
       {view === 'book' ? (
         entry.kind === 'satire' && !satireAcknowledged ? (
           <div className="px-4 py-6">
-            <SatireGate onAcknowledge={() => setSatireAcknowledged(true)} />
+            <SatireGate onAcknowledge={acknowledgeSatireNotice} />
           </div>
         ) : (
           <React.Fragment key={`book-${guideId}-${chapterKey ?? 'start'}`}>

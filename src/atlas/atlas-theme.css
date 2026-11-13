@@ -534,11 +534,28 @@ body {
   }
 }
 
+/* From a tablet up there is no scroll trigger to borrow: the reader chooses.
+   The pattern bar's own control sets data-reading-focus on <body> and the
+   header bands step aside, giving the manuscript the ~196px they occupied.
+   The bar itself (tabs, current topic, the focus toggle) stays put, so the way
+   back is always on screen; Escape, a tab change, or leaving the page also
+   restores the shell. Scoped to this one surface: no other page sets the
+   attribute, so no other page collapses. */
+@media (min-width: 1024px) {
+  body[data-reading-focus='true'] .shell-nav,
+  body[data-reading-focus='true'] .shell-subnav,
+  body[data-reading-focus='true'] .shell-auth,
+  body[data-reading-focus='true'] .shell-footer {
+    display: none;
+  }
+}
+
 /* The reading tab bar is clamped by the shell's 16px top padding, so while a
    manuscript is scrolling a 16px band shows above it and the previous line of
    prose peeks through. Once reading starts, fill that band with the bar's own
    ground; at the top of the page nothing is drawn because the attribute is off. */
-body[data-reading-scrolled='true'] div[data-current-topic]::before {
+body[data-reading-scrolled='true'] div[data-current-topic]::before,
+body[data-reading-focus='true'] div[data-current-topic]::before {
   content: '';
   position: absolute;
   inset-inline: 0;

@@ -30,12 +30,21 @@
 // Editorial sections ("Not App Copy") are parsed and kept with their source,
 // and are deliberately absent from this component's props.
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, Link2, PenLine, Quote } from 'lucide-react';
 import type { LongformBlock, LongformContextKey, LongformTopic, PatternLongform } from '../../../lib/patterns/longform';
 import { groupRoadmapSteps } from '../../../lib/patterns/longform';
 import { findAdjacentPatternLinks } from '../../../lib/patterns/longformLinks';
 import { patternPromptId } from '../../../lib/journal/promptIdentity';
+import { useAuth } from '../../../context/AuthContext';
+import { resolveListOwner } from '../../../lib/storage/ownerScopedStorage';
+import {
+  loadLongformPosition,
+  saveLongformPosition,
+  type LongformContextKey as StoredContextKey,
+  type LongformToneKey,
+} from '../../../lib/patterns/longformPosition';
+import { isBrowserRuntime } from '../../../lib/env';
 
 /** The reading measure every topic is set in. SharedPatternPage centers it. */
 const PROSE = 'max-w-[66ch]';
@@ -56,6 +65,116 @@ export interface LongformUnderstandProps {
   onOpenPattern: (patternId: string) => void;
   /** Reports the topic currently in view, so the sticky bar can name it. */
   onActiveTopic?: (topic: { index: number; total: number; title: string } | null) => void;
+  /**
+   * Topic named by a deliberate link (`?topic=roadmap`). When present it owns
+   * the landing position: a saved reading position never overrides an explicit
+   * request to open one topic.
+   */
+  initialTopic?: string | null;
+  /**
+   * Reports a deliberate jump so the host can keep the URL honest. `null`
+   * clears the parameter — used when a link named a topic this manuscript
+   * does not have.
+   */
+  onTopicChange?: (topicId: string | null) => void;
+}
+
+// ---------------------------------------------------------------------------
+// Motion, scrolling and small shared helpers
+// ---------------------------------------------------------------------------
+
+/** Reduced-motion readers get instant jumps; nothing here animates for them. */
+function prefersReducedMotion(): boolean {
+  if (!isBrowserRuntime()) return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** The scroll region the manuscript lives in (the shell's `<main>`). */
+function scrollRegionFor(element: HTMLElement | null): HTMLElement | null {
+  return element ? (element.closest('main') as HTMLElement | null) : null;
+}
+
+/**
+ * How much of the scroll region's top the sticky pattern bar covers. Measured
+ * from the live bar, so the desktop focus switch, the phone shell collapse and
+ * a resize all land on the same number instead of a hard-coded guess.
+ */
+function stickyClearance(region: HTMLElement | null): number {
+  const bar = document.querySelector<HTMLElement>('div[data-current-topic]');
+  if (!bar) return 0;
+  const regionTop = region ? region.getBoundingClientRect().top : 0;
+  return Math.max(0, bar.getBoundingClientRect().bottom - regionTop);
+}
+
+/**
+ * Keeps a panel whose content just changed on screen.
+ *
+ * Switching Serious → Witty, or Family → Work, replaces the text under a
+ * switcher. Two things can leave the reader away from the copy they chose:
+ *
+ *   - the new copy is much shorter, so the browser clamps the scroll offset and
+ *     the panel's top ends up above the sticky bar (or the panel itself ends up
+ *     entirely below the fold);
+ *   - the switch lands while a topic jump is still animating toward an offset
+ *     that was measured from the OLD panel height. That animation resumes and
+ *     finishes by putting the reader where the previous copy ended.
+ *
+ * So: cancel any in-flight smooth scroll at the current offset, then place the
+ * panel under the sticky bar in one step when it is not already in view. A
+ * reader who is inside the panel — its top above the bar but its body on screen
+ * — keeps their place; nothing here scrolls them to the top of a long profile.
+ * The correction is instant rather than animated: it only runs when the reader
+ * would otherwise be somewhere they did not choose, and a second animation on
+ * top of a cancelled one is how the viewport ends up stranded.
+ */
+function useKeepPanelInView(ref: React.RefObject<HTMLElement | null>, key: unknown): void {
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const region = scrollRegionFor(node);
+    // `scrollTo` at the current offset aborts an ongoing smooth scroll.
+    if (region) region.scrollTo({ top: region.scrollTop, behavior: 'auto' });
+    else window.scrollTo({ top: window.scrollY, behavior: 'auto' });
+
+    const regionTop = region ? region.getBoundingClientRect().top : 0;
+    const clear = stickyClearance(region);
+    const viewport = region ? region.clientHeight : window.innerHeight;
+    const rect = node.getBoundingClientRect();
+    const top = rect.top - regionTop;
+    const startsBelowFold = rect.top >= regionTop + viewport;
+    // Visible and already in the reading area: leave the reader alone.
+    if (!startsBelowFold && top >= clear - 1) return;
+    const delta = top - clear - 8;
+    if (region) region.scrollTop = Math.max(0, region.scrollTop + delta);
+    else window.scrollTo({ top: Math.max(0, window.scrollY + delta), behavior: 'auto' });
+  }, [ref, key]);
+}
+
+/**
+ * Arrow/Home/End movement for the roving-tab controls. A `tab` element with
+ * `tabIndex={-1}` is only reachable with arrow keys, so without this the
+ * unselected tones and contexts could not be reached from the keyboard at all.
+ */
+function tabKeyTarget(
+  event: React.KeyboardEvent<HTMLButtonElement>,
+  index: number,
+  count: number,
+): number | null {
+  if (count === 0) return null;
+  switch (event.key) {
+    case 'ArrowRight':
+    case 'ArrowDown':
+      return (index + 1) % count;
+    case 'ArrowLeft':
+    case 'ArrowUp':
+      return (index - 1 + count) % count;
+    case 'Home':
+      return 0;
+    case 'End':
+      return count - 1;
+    default:
+      return null;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -206,9 +325,26 @@ function BlockStream({ blocks }: { blocks: LongformBlock[] }) {
 // Reading position — which topic is in view, and whether reading has begun
 // ---------------------------------------------------------------------------
 
-function useActiveTopic(topicIds: readonly string[], containerRef: React.RefObject<HTMLDivElement | null>): string | null {
+function useActiveTopic(
+  topicIds: readonly string[],
+  containerRef: React.RefObject<HTMLDivElement | null>,
+): { active: string | null; reportJump: (id: string) => void } {
   const key = topicIds.join('|');
   const [active, setActive] = useState<string | null>(null);
+  // A deliberate jump names its destination immediately. Waiting for the
+  // smooth scroll's last frame can leave the indicator naming the section the
+  // reader just left (browsers coalesce the final scroll event), which reads as
+  // "the contents list is wrong" rather than "the scroll is still moving".
+  // The last measurement is kept in a ref so a jump can re-run it once the
+  // smooth scroll has actually stopped: browsers do not reliably emit a final
+  // scroll event at the end of a programmatic scroll, and "the contents list
+  // still names the previous topic" is the visible symptom of trusting the
+  // events alone.
+  const measureRef = useRef<() => void>(() => {});
+  const reportJump = useCallback((id: string) => {
+    setActive(id);
+    window.setTimeout(() => measureRef.current(), 700);
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -217,12 +353,17 @@ function useActiveTopic(topicIds: readonly string[], containerRef: React.RefObje
     let frame = 0;
     const measure = () => {
       frame = 0;
-      // The last section whose heading has passed the top of the scroll region
-      // (plus the sticky tabs) is the one the reader is inside. Measured from
-      // the scroll region, not the viewport, so the shell bands above it do not
-      // change the answer. No section passed yet = the page intro.
+      // The last section whose heading has entered the reading area is the one
+      // the reader is inside. Measured from the scroll region, not the viewport,
+      // so the shell bands above it do not change the answer, and offset by a
+      // fraction of the region rather than a fixed number of pixels: reclaiming
+      // the desktop header (or a shorter window) must not make the indicator
+      // name the section the reader just left. No section entered yet = the
+      // page intro.
       const regionTop = scroller ? scroller.getBoundingClientRect().top : 0;
-      const threshold = regionTop + 150;
+      const regionHeight = scroller ? scroller.clientHeight : window.innerHeight;
+      const readingLine = Math.min(regionHeight * 0.3, 300);
+      const threshold = regionTop + stickyClearance(scroller) + readingLine;
       let current: string | null = null;
       for (const id of ids) {
         const node = document.getElementById(id);
@@ -234,17 +375,22 @@ function useActiveTopic(topicIds: readonly string[], containerRef: React.RefObje
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(measure);
     };
+    measureRef.current = measure;
     measure();
     document.addEventListener('scroll', onScroll, true);
+    // `scrollend` is the honest end of a smooth jump; it exists in current
+    // Chrome/Safari/Firefox and is simply never fired where it does not.
+    document.addEventListener('scrollend' as keyof DocumentEventMap, onScroll, true);
     window.addEventListener('resize', onScroll);
     return () => {
       if (frame) window.cancelAnimationFrame(frame);
       document.removeEventListener('scroll', onScroll, true);
+      document.removeEventListener('scrollend' as keyof DocumentEventMap, onScroll, true);
       window.removeEventListener('resize', onScroll);
     };
   }, [key, containerRef]);
 
-  return active;
+  return { active, reportJump };
 }
 
 /**
@@ -292,22 +438,27 @@ function useReadingChrome(containerRef: React.RefObject<HTMLDivElement | null>):
 
 function TopicNav({
   topics,
-  activeTopic,
+  activeTopicId,
   onJump,
 }: {
   topics: LongformTopic[];
-  activeTopic: string | null;
+  activeTopicId: string | null;
   onJump: (id: string) => void;
 }) {
   // Before the first section passes the sticky tabs nothing is "current" yet;
   // the selector then simply offers the first topic rather than claiming one.
-  const active = topics.find((topic) => topic.id === activeTopic) ?? null;
+  //
+  // The id handed in is the SECTION id (`longform-<topic>`), the same one the
+  // scroll measurement reports and the sticky bar names; comparing it against a
+  // bare topic id silently marked nothing, so the contents list and the phone
+  // selector kept claiming the first topic wherever the reader actually was.
+  const active = topics.find((topic) => `longform-${topic.id}` === activeTopicId) ?? null;
   const selected = active ?? topics[0] ?? null;
   return (
     <nav aria-label="Topics in this manuscript" className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 className="text-[12px] font-mono uppercase tracking-[0.18em] text-slate-300">Contents</h2>
-        <p className="text-[13px] text-slate-400">
+        <p className="text-[13px] text-slate-400" aria-live="polite">
           {topics.length} topics{active ? ` · now reading ${active.title}` : ''}
         </p>
       </div>
@@ -368,22 +519,47 @@ const TONE_LABELS: Record<(typeof TONE_KEYS)[number], string> = {
   brutal: 'Brutal',
 };
 
-function ToneProfiles({ model, color }: { model: PatternLongform; color: string }) {
-  const [tone, setTone] = useState<(typeof TONE_KEYS)[number]>('serious');
+function ToneProfiles({
+  model,
+  color,
+  tone,
+  onToneChange,
+}: {
+  model: PatternLongform;
+  color: string;
+  tone: LongformToneKey;
+  onToneChange: (tone: LongformToneKey) => void;
+}) {
   const active = model.tones[tone];
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  // A shorter tone must not leave the reader below the content they picked.
+  useKeepPanelInView(panelRef, tone);
+  const select = (next: LongformToneKey) => onToneChange(next);
+  const onKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const target = tabKeyTarget(event, index, TONE_KEYS.length);
+    if (target === null) return;
+    event.preventDefault();
+    select(TONE_KEYS[target]);
+    buttonRefs.current[target]?.focus();
+  };
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Tone profiles">
-        {TONE_KEYS.map((key) => {
+        {TONE_KEYS.map((key, index) => {
           const selected = key === tone;
           const available = Boolean(model.tones[key]);
           return (
             <button
               key={key}
+              ref={(node) => {
+                buttonRefs.current[index] = node;
+              }}
               role="tab"
               aria-selected={selected}
               tabIndex={selected ? 0 : -1}
-              onClick={() => setTone(key)}
+              onClick={() => select(key)}
+              onKeyDown={(event) => onKeyDown(event, index)}
               title={available ? `${TONE_LABELS[key]} profile` : `${TONE_LABELS[key]} — not in this manuscript`}
               className={`min-h-11 rounded-full border px-4 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 ${
                 selected
@@ -400,7 +576,7 @@ function ToneProfiles({ model, color }: { model: PatternLongform; color: string 
         })}
       </div>
 
-      <div role="tabpanel" aria-label={`${tone} tone profile`} className="space-y-4">
+      <div ref={panelRef} role="tabpanel" aria-label={`${TONE_LABELS[tone]} tone profile`} className="space-y-4">
         {active ? (
           <>
             <p className="text-[13px] font-mono uppercase tracking-[0.14em]" style={{ color }}>
@@ -431,23 +607,49 @@ const CONTEXT_LABELS: Record<LongformContextKey, string> = {
 
 const CONTEXT_ORDER: LongformContextKey[] = ['partnership', 'friendships', 'family', 'work'];
 
-function RelationshipContexts({ model, color }: { model: PatternLongform; color: string }) {
-  const [context, setContext] = useState<LongformContextKey>('partnership');
+function RelationshipContexts({
+  model,
+  color,
+  context,
+  onContextChange,
+}: {
+  model: PatternLongform;
+  color: string;
+  context: LongformContextKey;
+  onContextChange: (context: LongformContextKey) => void;
+}) {
   const current = model.relationshipContexts.find((group) => group.key === context) ?? null;
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  // Four contexts differ in length by thousands of words; switching must keep
+  // the reader at the section, not beneath it.
+  useKeepPanelInView(panelRef, context);
+  const select = (next: LongformContextKey) => onContextChange(next);
+  const onKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const target = tabKeyTarget(event, index, CONTEXT_ORDER.length);
+    if (target === null) return;
+    event.preventDefault();
+    select(CONTEXT_ORDER[target]);
+    buttonRefs.current[target]?.focus();
+  };
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Relationship contexts">
-        {CONTEXT_ORDER.map((key) => {
+        {CONTEXT_ORDER.map((key, index) => {
           const selected = key === context;
           const available = model.relationshipContexts.some((group) => group.key === key);
           return (
             <button
               key={key}
+              ref={(node) => {
+                buttonRefs.current[index] = node;
+              }}
               role="tab"
               aria-selected={selected}
               tabIndex={selected ? 0 : -1}
-              onClick={() => setContext(key)}
+              onClick={() => select(key)}
+              onKeyDown={(event) => onKeyDown(event, index)}
               title={available ? CONTEXT_LABELS[key] : `${CONTEXT_LABELS[key]} — not in this manuscript`}
               className={`min-h-11 rounded-full border px-4 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 ${
                 selected
@@ -464,7 +666,7 @@ function RelationshipContexts({ model, color }: { model: PatternLongform; color:
         })}
       </div>
 
-      <div role="tabpanel" aria-label={`${CONTEXT_LABELS[context]} relationship context`}>
+      <div ref={panelRef} role="tabpanel" aria-label={`${CONTEXT_LABELS[context]} relationship context`}>
         {current ? (
           <div className="space-y-4">
             <h3 className="text-[19px] text-white sm:text-[21px]">{current.heading}</h3>
@@ -651,6 +853,10 @@ function TopicSection({
   patternId,
   onWritePrompt,
   onOpenPattern,
+  tone,
+  onToneChange,
+  context,
+  onContextChange,
 }: {
   topic: LongformTopic;
   index: number;
@@ -660,6 +866,10 @@ function TopicSection({
   patternId: string;
   onWritePrompt: LongformUnderstandProps['onWritePrompt'];
   onOpenPattern: (slug: string) => void;
+  tone: LongformToneKey;
+  onToneChange: (tone: LongformToneKey) => void;
+  context: LongformContextKey;
+  onContextChange: (context: LongformContextKey) => void;
 }) {
   const blocks = topic.sections.flatMap((section) => section.blocks);
   const id = `longform-${topic.id}`;
@@ -684,8 +894,12 @@ function TopicSection({
         </h2>
       </header>
 
-      {topic.id === 'tones' && <ToneProfiles model={model} color={color} />}
-      {topic.id === 'relationships' && <RelationshipContexts model={model} color={color} />}
+      {topic.id === 'tones' && (
+        <ToneProfiles model={model} color={color} tone={tone} onToneChange={onToneChange} />
+      )}
+      {topic.id === 'relationships' && (
+        <RelationshipContexts model={model} color={color} context={context} onContextChange={onContextChange} />
+      )}
       {topic.id === 'roadmap' && <Roadmap blocks={blocks} color={color} />}
       {topic.id === 'journal' && <JournalPrompts model={model} color={color} onWritePrompt={onWritePrompt} />}
       {topic.id === 'lookalikes' && <AdjacentPatternLinks topic={topic} patternId={patternId} onOpenPattern={onOpenPattern} />}
@@ -716,12 +930,23 @@ export function LongformUnderstand({
   onWritePrompt,
   onOpenPattern,
   onActiveTopic,
+  initialTopic = null,
+  onTopicChange,
 }: LongformUnderstandProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   useReadingChrome(containerRef);
+  const auth = useAuth();
+  const owner = useMemo(
+    () => resolveListOwner(auth.authResolved, auth.authUser),
+    [auth.authResolved, auth.authUser],
+  );
+  // Tone and context are lifted here (not inside their panels) so the reading
+  // position can remember which profile was on screen.
+  const [tone, setTone] = useState<LongformToneKey>('serious');
+  const [context, setContext] = useState<LongformContextKey>('partnership');
 
   const topicIds = useMemo(() => model.topics.map((topic) => `longform-${topic.id}`), [model.topics]);
-  const activeTopicId = useActiveTopic(topicIds, containerRef);
+  const { active: activeTopicId, reportJump } = useActiveTopic(topicIds, containerRef);
   const activeTopic = model.topics.find((topic) => `longform-${topic.id}` === activeTopicId) ?? null;
 
   // The sticky tab bar names the current topic, so a reader deep inside a
@@ -738,24 +963,148 @@ export function LongformUnderstand({
   // moves focus to the section, so keyboard and screen-reader users land where
   // sighted readers scroll. preventScroll keeps the focus from fighting the
   // smooth scroll.
-  const jumpTo = useCallback((id: string) => {
+  const jumpTo = useCallback((id: string, options: { instant?: boolean } = {}) => {
     const selector = `#${CSS.escape(id)}`;
     const node =
       containerRef.current?.querySelector<HTMLElement>(selector) ?? document.querySelector<HTMLElement>(selector);
     if (!node) return;
-    node.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    node.scrollIntoView({ behavior: options.instant || prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
     node.focus({ preventScroll: true });
   }, []);
 
   // The contents list deals in topic ids; the sections themselves live at
   // longform-<id>, so the two never disagree about where a jump lands.
-  const jumpToTopic = useCallback((topicId: string) => jumpTo(`longform-${topicId}`), [jumpTo]);
+  const jumpToTopic = useCallback(
+    (topicId: string) => {
+      reportJump(`longform-${topicId}`);
+      jumpTo(`longform-${topicId}`);
+      onTopicChange?.(topicId);
+    },
+    [jumpTo, onTopicChange, reportJump],
+  );
 
-  const jumpTop = () => jumpTo(`longform-${model.topics[0]?.id ?? 'definition'}`);
+  const jumpTop = () => {
+    const first = model.topics[0]?.id ?? 'definition';
+    reportJump(`longform-${first}`);
+    jumpTo(`longform-${first}`);
+  };
+
+  // ── Reading continuity ────────────────────────────────────────────────────
+  // One mount does exactly one of three things:
+  //   1. an explicit topic link lands on that topic (it outranks everything);
+  //   2. otherwise the remembered place is restored, IF its topic still exists;
+  //   3. otherwise the manuscript opens at the top, as supplied.
+  // Saving is debounced and only ever records a topic id, a 0–1 offset, and the
+  // selected tone/context — never manuscript text or anything personal.
+  const restored = useRef(false);
+  const saveTimer = useRef<number | null>(null);
+
+  const measurePosition = useCallback(() => {
+    const region = scrollRegionFor(containerRef.current);
+    const regionTop = region ? region.getBoundingClientRect().top : 0;
+    const anchor = regionTop + stickyClearance(region) + 8;
+    let currentId: string | null = null;
+    let currentTop = 0;
+    let currentHeight = 0;
+    for (const topic of model.topics) {
+      const node = document.getElementById(`longform-${topic.id}`);
+      if (!node) continue;
+      const rect = node.getBoundingClientRect();
+      if (rect.top <= anchor) {
+        currentId = topic.id;
+        currentTop = rect.top;
+        currentHeight = rect.height;
+      }
+    }
+    if (!currentId) return null;
+    const ratio = currentHeight > 0 ? Math.min(1, Math.max(0, (anchor - currentTop) / currentHeight)) : 0;
+    return { topicId: currentId, ratio };
+  }, [model.topics]);
+
+  useEffect(() => {
+    if (restored.current) return;
+    const known = (candidate: string | null): candidate is string =>
+      Boolean(candidate) && model.topics.some((topic) => topic.id === candidate);
+    const frame = window.requestAnimationFrame(() => {
+      // The guard is set inside the frame, not before it: React's development
+      // double-mount cancels this frame from the first effect run, and the
+      // second run must still be allowed to land.
+      if (restored.current) return;
+      restored.current = true;
+      if (known(initialTopic)) {
+        // Deep link: jump immediately (no smooth travel from the header) and
+        // move focus, because this was a deliberate navigation.
+        reportJump(`longform-${initialTopic}`);
+        jumpTo(`longform-${initialTopic}`, { instant: true });
+        onTopicChange?.(initialTopic);
+        return;
+      }
+      const saved = loadLongformPosition(owner, patternId);
+      if (saved && model.topics.some((topic) => topic.id === saved.topicId)) {
+        if (saved.tone) setTone(saved.tone);
+        if (saved.context) setContext(saved.context);
+        reportJump(`longform-${saved.topicId}`);
+        const node = document.getElementById(`longform-${saved.topicId}`);
+        const region = scrollRegionFor(containerRef.current);
+        if (node && region) {
+          const regionTop = region.getBoundingClientRect().top;
+          const target = node.getBoundingClientRect().top - regionTop + region.scrollTop - stickyClearance(region) - 8;
+          region.scrollTop = Math.max(0, target + saved.offsetRatio * node.offsetHeight);
+        }
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
+    // Deliberately once per mount: a later owner resolution must not re-land a
+    // reader who has already started reading.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!owner) return;
+    const onScroll = () => {
+      if (saveTimer.current) window.clearTimeout(saveTimer.current);
+      saveTimer.current = window.setTimeout(() => {
+        const position = measurePosition();
+        if (!position) return;
+        saveLongformPosition(owner, patternId, {
+          topicId: position.topicId,
+          offsetRatio: position.ratio,
+          tone,
+          context: context as StoredContextKey,
+          updatedAt: new Date().toISOString(),
+        });
+      }, 400);
+    };
+    document.addEventListener('scroll', onScroll, true);
+    return () => {
+      document.removeEventListener('scroll', onScroll, true);
+      if (saveTimer.current) window.clearTimeout(saveTimer.current);
+      // Leaving the reader is a stop, not a gap: record it without waiting.
+      const position = measurePosition();
+      if (position) {
+        saveLongformPosition(owner, patternId, {
+          topicId: position.topicId,
+          offsetRatio: position.ratio,
+          tone,
+          context: context as StoredContextKey,
+          updatedAt: new Date().toISOString(),
+        });
+      }
+    };
+  }, [owner, patternId, measurePosition, tone, context]);
+
+  // A topic link that names nothing in this manuscript is ignored by the page;
+  // the manuscript still opens from the top and the bad parameter is dropped
+  // so a reload does not repeat the mistake.
+  useEffect(() => {
+    if (!initialTopic) return;
+    if (model.topics.some((topic) => topic.id === initialTopic)) return;
+    onTopicChange?.(null);
+  }, [initialTopic, model.topics, onTopicChange]);
 
   return (
     <div ref={containerRef} className="space-y-4">
-      <TopicNav topics={model.topics} activeTopic={activeTopicId} onJump={jumpToTopic} />
+      <TopicNav topics={model.topics} activeTopicId={activeTopicId} onJump={jumpToTopic} />
 
       {/* Reader-facing framing only. Counts, word totals and the source file
           live in the closed disclosure at the end of the reading flow. */}
@@ -773,6 +1122,10 @@ export function LongformUnderstand({
               patternId={patternId}
               onWritePrompt={onWritePrompt}
               onOpenPattern={onOpenPattern}
+              tone={tone}
+              onToneChange={setTone}
+              context={context}
+              onContextChange={setContext}
             />
           </React.Fragment>
         ))}

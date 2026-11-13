@@ -21,6 +21,7 @@ import {
 } from '../../../lib/patterns/catalog';
 import { getDraftBrutalGuideBySlug, getDraftBrutalGuideForPattern, getDraftRecoveryGuideBySlug, getDraftRecoveryGuideForPattern } from '../../../lib/patterns/draftRegistry';
 import { useDraftHandbookRecords } from '../../../hooks/useDraftHandbookRecords';
+import { useSatireAcknowledgement } from '../../../hooks/useSatireAcknowledgement';
 import { buildGuideChapters } from '../../../lib/patterns/guideChapters';
 import { handbookEditionLabelFor } from '../../../lib/patterns/handbookEditions';
 import { getGuidePivot, resolveLinkPatternId } from '../../../lib/guideLinks/registry';
@@ -117,10 +118,6 @@ export function PatternHandbookView({
   // reader (section anchor) alike.
   const [chapterKey, setChapterKey] = useState<string | null>(initialSectionId);
   const [landed, setLanded] = useState<string | null>(null);
-  // The paged book is a reading mode of the satirical manuscript, so it sits
-  // behind the same acknowledgment gate as the continuous reader: satire is
-  // never revealed by switching views.
-  const [satireAcknowledged, setSatireAcknowledged] = useState(false);
   // Remounts the continuous reader when the VIEW asks it to land somewhere
   // (book → continuous, deep link). The reader's own scrolling reports sections
   // back through `chapterKey`; re-keying on that would tear the reader down
@@ -138,7 +135,6 @@ export function PatternHandbookView({
   // names the wrong guide, so it clears until the next view switch.
   useEffect(() => {
     setLanded(null);
-    setSatireAcknowledged(false);
   }, [mode, slug]);
 
   // Drafts load through a shared lazy chunk; `draftLoad.version` is the memo
@@ -155,6 +151,15 @@ export function PatternHandbookView({
     if (!guide) return null;
     return (guide as { id?: unknown }).id as string | undefined ?? null;
   }, [guide]);
+
+  // Satire is acknowledged once per MANUSCRIPT, not once per mounted view: the
+  // paged book and the continuous reader are two settings of the same
+  // manuscript, and the Handbook Library is the same reader through another
+  // door. Switching views (or arriving from the other entry point) after
+  // acknowledging therefore does not ask again; a different satire manuscript
+  // is still gated. Recovery never consults this.
+  const { acknowledged: satireAcknowledged, acknowledge: acknowledgeSatireNotice } =
+    useSatireAcknowledgement(guideId);
 
   // A chapter deep link (Media tab chapter rows, cross-book jumps) opens the
   // book ON that chapter: the paged reader restores from the stored place,
@@ -354,7 +359,7 @@ export function PatternHandbookView({
       )}
       {view === 'book' ? (
         mode === 'brutal' && !satireAcknowledged ? (
-          <SatireGate onAcknowledge={() => setSatireAcknowledged(true)} />
+          <SatireGate onAcknowledge={acknowledgeSatireNotice} />
         ) : bookConfig ? (
           <React.Fragment key={`book-${guideId}-${chapterKey ?? 'start'}`}>
             <SynthesisBookReader config={bookConfig} />

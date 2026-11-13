@@ -89,9 +89,11 @@ interface PatternDynamicsDetailProps {
   initialTab?: PatternDetailTab;
   /** Opens the genre view for one of this pattern's handbook genres. */
   onOpenGenre?: (genreId: string) => void;
+  /** Topic named by a deliberate `?topic=` link; null when the page opened plainly. */
+  initialTopic?: string | null;
 }
 
-export function PatternDynamicsDetail({ slug, onBack, onOpenPattern, onOpenBrutal, onOpenRecovery, onNavigate, preview = false, backLabel, onOpenGenre, initialTab }: PatternDynamicsDetailProps) {
+export function PatternDynamicsDetail({ slug, onBack, onOpenPattern, onOpenBrutal, onOpenRecovery, onNavigate, preview = false, backLabel, onOpenGenre, initialTab, initialTopic = null }: PatternDynamicsDetailProps) {
   const pattern = getPatternBySlug(slug);
   // §37: development shows ALL canonical records; production keeps the
   // published-only rule. preview=true is the explicit editorial preview path
@@ -503,6 +505,7 @@ export function PatternDynamicsDetail({ slug, onBack, onOpenPattern, onOpenBruta
           onOpenGenre={onOpenGenre}
           recoveryIntro={pilotIntro}
           revisedTones={revisedTones}
+          initialTopic={initialTopic}
         />
       )}
 

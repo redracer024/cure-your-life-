@@ -20,6 +20,7 @@ import type { BrutalGuide, ContentBlock, RecoveryGuide } from '../../../lib/patt
 import { chapterBodyPresence, manuscriptChapterNumber, sectionHasBody } from '../../../lib/patterns/guideChapters';
 import { handbookEditionLabelFor } from '../../../lib/patterns/handbookEditions';
 import { HandbookChapterVideo } from '../../media/ChapterVideo';
+import { useSatireAcknowledgement } from '../../../hooks/useSatireAcknowledgement';
 import { GuideTableBlock } from './GuideTableBlock';
 import { ACCOUNTABILITY_LINE, EPISTEMIC_LABEL_LABELS } from '../../../lib/patterns/taxonomy';
 
@@ -73,15 +74,21 @@ export function BrutalGuideReader({ showBack = true, slug, onBack, onOpenRecover
     () => (guide ? guide.patternIds.map((id) => getPatternById(id)).filter((pattern): pattern is NonNullable<typeof pattern> => pattern !== null) : []),
     [guide, draftLoad.version],
   );
-  const [acknowledged, setAcknowledged] = useState(false);
+  // Shared across every reader of this manuscript: the paged book, this
+  // continuous view, and both entry points (pattern Satire tab, Handbook
+  // Library) see the same answer, so switching settings never repeats a notice
+  // already accepted. Still per manuscript and per page load.
+  const { acknowledged, acknowledge } = useSatireAcknowledgement(
+    (guide as { id?: string } | null)?.id ?? null,
+  );
 
   // Arriving through an explicit in-session mode switch (§16): the reader is
   // already framed by the satire notice in the header, so the confirmation
   // gate — which exists for first exposure — is pre-acknowledged and the
   // mapped section can actually be shown and focused.
   useEffect(() => {
-    if (initialSectionId) setAcknowledged(true);
-  }, [initialSectionId]);
+    if (initialSectionId) acknowledge();
+  }, [initialSectionId, acknowledge]);
 
   const sectionIds = useMemo(() => (guide ? guide.sections.map((section) => section.id) : []), [guide]);
   // A chapter lead answers for its whole chapter: imported prose usually sits
@@ -267,7 +274,7 @@ export function BrutalGuideReader({ showBack = true, slug, onBack, onOpenRecover
       {!acknowledged && (
         <div className="space-y-3 rounded-2xl border border-white/10 bg-black/25 p-5">
           <p className="text-sm text-slate-300">The next sections are deliberately exaggerated bad advice. Keep that frame in mind while reading.</p>
-          <button type="button" onClick={() => setAcknowledged(true)} className="min-h-11 rounded-xl bg-amber-700 px-5 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
+          <button type="button" onClick={acknowledge} className="min-h-11 rounded-xl bg-amber-700 px-5 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
             Got it — show the satire
           </button>
         </div>
