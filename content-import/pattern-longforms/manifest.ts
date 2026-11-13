@@ -9,9 +9,11 @@
 // `manuscriptTitle` is the supplied H1 heading, or — for a manuscript that
 // starts at its first numbered section — the title its own editor named in the
 // front matter/notes. Two records in the catalog carry near-identical titles
-// (The Chronic Rescuer vs The Chronic Rescuer of Strays); the mapping below
-// resolves by EXACT normalized title, never by substring, and the studio reads
-// the canonical record's own title from the catalog rather than this file.
+// (The Chronic Rescuer vs The Chronic Rescuer of Strays) and NOW BOTH OWN A
+// MANUSCRIPT: the mapping resolves by EXACT normalized title, never by
+// substring, so the generic record keeps the generic profile and the stray
+// record keeps its own. Tests assert the two never swap. The studio reads the
+// canonical record's own title from the catalog rather than this file.
 //
 // `sha256` is the fingerprint of the stored file at import time. A changed
 // source is an editorial change: update the row deliberately, never silently.
@@ -79,13 +81,49 @@ export const LONGFORM_MANIFEST: readonly LongformManifestEntry[] = [
     matchNote: 'Supplied file starts at "## 1. Short Definition" with no H1; the id is verified from the canonical title and the manuscript\'s own section 15 provenance note.',
   },
   {
+    fileName: 'The_Chronic_Escapist_Editorial_Final.md',
+    manuscriptTitle: 'Chronic Escapist',
+    patternId: 'the-chronic-escapist',
+    patternTitle: 'The Chronic Escapist',
+    patternSlug: 'the-chronic-escapist',
+    sha256: '9581aa853ea03a643bf2783a89b382b19e2a0e5773f7dbd6dd903a8674f6a40b',
+    matchNote: 'Supplied H1 omits the leading "The" the canonical title carries; exact after normalization.',
+  },
+  {
+    fileName: 'The_Chronic_Insomniac_Editorial_Final.md',
+    manuscriptTitle: 'Chronic Insomniac',
+    patternId: 'the-chronic-insomniac',
+    patternTitle: 'The Chronic Insomniac',
+    patternSlug: 'the-chronic-insomniac',
+    sha256: '80c5bad3d228e53b4199cf8beca41e684f81de8345d4789fd0a803f585afe146',
+    matchNote: 'Supplied H1 omits the leading "The" the canonical title carries; exact after normalization.',
+  },
+  {
     fileName: 'The_Chronic_Rescuer_Editorial_Final.md',
     manuscriptTitle: 'The Chronic Rescuer — Master Profile',
     patternId: 'chronic-rescuer',
     patternTitle: 'The Chronic Rescuer',
     patternSlug: 'chronic-rescuer',
     sha256: 'd77dd73b877e9e32605d83d616887c7bd2143875d222705d8780eb1e9e619ada',
-    matchNote: 'Distinct from the catalog\'s separate "The Chronic Rescuer of Strays" record; exact title equality picks the generic record, never the substring match.',
+    matchNote: 'Distinct from the catalog\'s separate "The Chronic Rescuer of Strays" record; exact title equality picks the generic record, never the substring match. Both records now own their own manuscript; neither claims the other\'s.',
+  },
+  {
+    fileName: 'The_Chronic_Rescuer_of_Strays_Editorial_Final.md',
+    manuscriptTitle: 'Chronic Rescuer of Strays',
+    patternId: 'the-chronic-rescuer-of-strays',
+    patternTitle: 'The Chronic Rescuer of Strays',
+    patternSlug: 'the-chronic-rescuer-of-strays',
+    sha256: '6adc558c01a8ae1564cea576c0e83ce71ea7c9023d7e2f70c0b1c5884fac468f',
+    matchNote: 'This is the STRAYS manuscript (its H1 drops the leading "The"), not the generic Chronic Rescuer profile. Exact normalized title equality, never a substring match.',
+  },
+  {
+    fileName: 'The_Chronic_Withholder_Editorial_Final.md',
+    manuscriptTitle: 'Chronic Withholder',
+    patternId: 'the-chronic-withholder',
+    patternTitle: 'The Chronic Withholder',
+    patternSlug: 'the-chronic-withholder',
+    sha256: '7812c10da4182b8261e3da274f03627adf5f98c67b661e763bf91579cf1e0e51',
+    matchNote: 'Supplied H1 omits the leading "The" the canonical title carries; exact after normalization.',
   },
   {
     fileName: 'The_Commitment_Phobe_Editorial_Final.md',
@@ -94,6 +132,15 @@ export const LONGFORM_MANIFEST: readonly LongformManifestEntry[] = [
     patternTitle: 'The Commitment-Phobe',
     patternSlug: 'commitment-phobe',
     sha256: 'b42d08733b1d4131a0e005a2fe13219befb726f1ac28a6615f5d719fe793f7ee',
+  },
+  {
+    fileName: 'The_Compulsive_Caretaker_Editorial_Final.md',
+    manuscriptTitle: 'Compulsive Caretaker',
+    patternId: 'the-compulsive-caretaker',
+    patternTitle: 'The Compulsive Caretaker',
+    patternSlug: 'the-compulsive-caretaker',
+    sha256: '981ea668e76d0ffb3edd474ff2fa2cba9d0891d2bbf233ed98fb4700e1364f17',
+    matchNote: 'No H1: the file starts at "## 1. Short Definition"; starts at its first numbered section. The name is the document\'s own (bold in §1 and in its §15 provenance note), and the canonical title adds only the leading "The".',
   },
   {
     fileName: 'The_Cynic_Editorial_Final.md',
@@ -170,6 +217,58 @@ export const LONGFORM_MANIFEST: readonly LongformManifestEntry[] = [
     patternTitle: 'The Over-Responsible One',
     patternSlug: 'over-responsible-one',
     sha256: '183d9b814280bb61cf4aa3d2b54d9dc265d1df81743ac29534d68890dffcfb08',
+  },
+  {
+    fileName: 'The_Overloaded_One_Editorial_Final.md',
+    manuscriptTitle: 'The Overloaded One — Master Profile',
+    patternId: 'overloaded-one',
+    patternTitle: 'The Overloaded One',
+    patternSlug: 'overloaded-one',
+    sha256: '9289b6edad848a5a5954d6f3df0044660d6747d5a33a442c9ce2c60585c0d94f',
+  },
+  {
+    fileName: 'The_Self_Righteous_One_Editorial_Final.md',
+    manuscriptTitle: 'Self-Righteous One',
+    patternId: 'self-righteous-one',
+    patternTitle: 'The Self-Righteous One',
+    patternSlug: 'self-righteous-one',
+    sha256: '9ffa7b69e0361a888f37892b96b7af91f9e76a909081fc9aa90d982175f72851',
+    matchNote: 'Supplied H1 omits the leading "The" the canonical title carries; exact after normalization.',
+  },
+  {
+    fileName: 'The_Self_Saboteur_Editorial_Final.md',
+    manuscriptTitle: 'Self-Saboteur',
+    patternId: 'self-saboteur',
+    patternTitle: 'The Self-Saboteur',
+    patternSlug: 'self-saboteur',
+    sha256: 'af890b29580e94fecb98416c3dc949aa5ce95477e5e8bcde12c095f32141460f',
+    matchNote: 'Supplied H1 omits the leading "The" the canonical title carries; exact after normalization.',
+  },
+  {
+    fileName: 'The_Serial_Fixer_Editorial_Final.md',
+    manuscriptTitle: 'The Serial Fixer — Final Editorial Master Profile',
+    patternId: 'serial-fixer',
+    patternTitle: 'The Serial Fixer',
+    patternSlug: 'serial-fixer',
+    sha256: '89cf2dd8e12adfbd960549d774bb2915560c3f7b14f539f8cf9c657ce08f975d',
+  },
+  {
+    fileName: 'The_Serial_Monogamist_Editorial_Final.md',
+    manuscriptTitle: 'Serial Monogamist',
+    patternId: 'serial-monogamist',
+    patternTitle: 'The Serial Monogamist',
+    patternSlug: 'serial-monogamist',
+    sha256: '2c3d3be7352e22000127bf59eba6381a595b75399708a3846451604b19002b11',
+    matchNote: 'Supplied H1 omits the leading "The" the canonical title carries; exact after normalization.',
+  },
+  {
+    fileName: 'The_White_Knight_Editorial_Final.md',
+    manuscriptTitle: 'White Knight',
+    patternId: 'the-white-knight',
+    patternTitle: 'The White Knight',
+    patternSlug: 'the-white-knight',
+    sha256: '08cfd16ac8ac260d5812c545c090d19327450f1a2a4a872f75497fcbe625c6d0',
+    matchNote: 'Supplied H1 omits the leading "The" the canonical title carries; exact after normalization.',
   },
 ];
 

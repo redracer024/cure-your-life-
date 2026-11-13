@@ -53,6 +53,15 @@ export interface LongformBlock {
   label?: string;
   /** Source list marker, for `kind: 'numbered'`. */
   marker?: string;
+  /**
+   * Set when a `**Label:** value` line was written as a LIST ITEM.
+   *
+   * The block still renders as a labelled row (that is what the editor wrote),
+   * but the list it came from is not forgotten: a numbered journal prompt such
+   * as `1. **Your own goal:** …` is a prompt, not a standalone field, and the
+   * reader offers it for writing like every other prompt.
+   */
+  listKind?: 'bullet' | 'numbered';
 }
 
 export interface LongformSourceSection {
@@ -307,8 +316,17 @@ export function parseLongform(raw: string, options: ParseLongformOptions): Patte
   const editorial: LongformSourceSection[] = [];
   const extras: LongformSourceSection[] = [];
 
+  // Once a manuscript declares its editorial boundary, everything AFTER it is
+  // inside that boundary too: a closing "Flags and Corrections Needed" section
+  // is the editor talking to the editorial team, not to a reader. Such a
+  // section is kept with the source and never becomes a reader topic (and
+  // never disappears), while anything unfamiliar that appears BEFORE the
+  // boundary still surfaces as its own `extra:` topic rather than being
+  // silently absorbed.
+  let editorialStarted = false;
   for (const section of usable) {
-    if (EDITORIAL_HEADING.test(section.heading)) {
+    if (editorialStarted || EDITORIAL_HEADING.test(section.heading)) {
+      editorialStarted = true;
       editorial.push(section);
       continue;
     }
@@ -378,7 +396,15 @@ function classifyProse(text: string): LongformBlock {
 
 function classifyListItem(block: LongformBlock): LongformBlock {
   const field = FIELD_LINE.exec(block.text);
-  if (field) return { kind: 'field', label: field[2].trim(), text: block.text };
+  if (field) {
+    return {
+      kind: 'field',
+      label: field[2].trim(),
+      text: block.text,
+      listKind: block.kind === 'numbered' ? 'numbered' : 'bullet',
+      ...(block.marker ? { marker: block.marker } : {}),
+    };
+  }
   if (LEAD_LINE.test(block.text)) return { kind: 'lead', text: block.text };
   return block;
 }
@@ -499,7 +525,11 @@ function extractJournal(topic: LongformTopic): {
   const notes: LongformBlock[] = [];
   const items: ({ kind: 'prompt'; text: string } | { kind: 'note'; block: LongformBlock })[] = [];
   for (const block of blocks) {
-    if (block.kind === 'numbered' || block.kind === 'bullet') {
+    // A labelled line that the manuscript printed as a list item is still a
+    // prompt (`1. **Your own goal:** …`). Only a standalone labelled line is a
+    // note, because it is an instruction, not a question.
+    const isListItem = (block.kind === 'numbered' || block.kind === 'bullet') || Boolean(block.listKind);
+    if (isListItem) {
       prompts.push(block.text);
       items.push({ kind: 'prompt', text: block.text });
       continue;
@@ -528,8 +558,11 @@ export interface LongformRoadmapStep {
 export function groupRoadmapSteps(blocks: LongformBlock[]): { preamble: LongformBlock[]; steps: LongformRoadmapStep[] } {
   const preamble: LongformBlock[] = [];
   const steps: LongformRoadmapStep[] = [];
+  // Three shapes are in use across the supplied manuscripts: `### Step 4: …`,
+  // `**Step 4:** …`, and a plainly numbered subheading `### 4. …`. All three
+  // start a step; none of them loses its heading from the rendered roadmap.
   const isStepStart = (block: LongformBlock) =>
-    (block.kind === 'heading' && /^step\s+\d+\b/i.test(block.text)) ||
+    (block.kind === 'heading' && (/^step\s+\d+\b/i.test(block.text) || /^\d+[.)]\s+\S/.test(block.text))) ||
     (block.kind === 'lead' && /^\*\*(step\s+)?\d+[.:]\s+/i.test(block.text));
 
   for (const block of blocks) {

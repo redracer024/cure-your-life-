@@ -1,5 +1,5 @@
 /**
- * Long-form manuscript integration — sixteen supplied manuscripts.
+ * Long-form manuscript integration — twenty-seven supplied manuscripts.
  *
  * This suite is the content-preservation gate, not a heading counter. For every
  * stored manuscript it:
@@ -80,7 +80,7 @@ const sourceFiles = readdirSync(LONGFORM_SOURCE_DIRECTORY)
 // ---------------------------------------------------------------------------
 console.log('0. inventory');
 {
-  assert('0.1 sixteen manuscripts are stored', sourceFiles.length === 16, `${sourceFiles.length} files`);
+  assert('0.1 twenty-seven manuscripts are stored', sourceFiles.length === 27, `${sourceFiles.length} files`);
   assert('0.2 the manifest carries one row per stored file', LONGFORM_MANIFEST.length === sourceFiles.length, `${LONGFORM_MANIFEST.length} rows`);
   const manifestFiles = LONGFORM_MANIFEST.map((entry) => entry.fileName).sort();
   assert(
@@ -123,8 +123,17 @@ const models = new Map<string, PatternLongform>();
     );
   }
 
-  // The two catalog near-duplicates must NOT be claimed by the generic records.
-  assert('1.6 the stray-rescuer record owns no manuscript', findLongformEntry('the-chronic-rescuer-of-strays') === null);
+  // The two catalog near-duplicates now BOTH own a manuscript. What must hold is
+  // that neither claims the other's: the generic profile stays with the generic
+  // record and the strays profile stays with the strays record, and their
+  // sources are different files.
+  {
+    const generic = findLongformEntry('chronic-rescuer');
+    const strays = findLongformEntry('the-chronic-rescuer-of-strays');
+    assert('1.6 the generic rescuer record keeps its own manuscript', generic?.fileName === 'The_Chronic_Rescuer_Editorial_Final.md', generic?.fileName);
+    assert('1.6b the stray-rescuer record owns the strays manuscript', strays?.fileName === 'The_Chronic_Rescuer_of_Strays_Editorial_Final.md', strays?.fileName);
+    assert('1.6c the two rescuer records never share a source', generic?.sha256 !== strays?.sha256);
+  }
   assert('1.7 the angry-one record owns no manuscript', findLongformEntry('the-angry-one') === null);
 
   // Manuscript H1 must support the match wherever the supplied file has one.
@@ -302,6 +311,28 @@ function inventorySections(raw: string): SourceSectionInventory {
   return { preamble, sections };
 }
 
+/**
+ * Counts the list items the SOURCE prints inside its journal section, without
+ * asking the parser. A prompt written as `1. **Label:** question` is still a
+ * list item in the source (the parser keeps the label but must not lose the
+ * item), so this is the independent expectation the reader's prompt cards are
+ * compared against.
+ */
+function journalSourceItemCount(raw: string): number {
+  let inside = false;
+  let count = 0;
+  for (const rawLine of raw.replace(/\r\n?/g, '\n').split('\n')) {
+    const line = rawLine.trim();
+    if (/^##\s+/.test(line)) {
+      inside = /^##\s+14[.)]\s+journal/i.test(line);
+      continue;
+    }
+    if (!inside) continue;
+    if (/^(?:[-*]|\d+\.)\s+\S/.test(line)) count += 1;
+  }
+  return count;
+}
+
 function modelBlocks(model: PatternLongform): LongformBlock[] {
   return [
     ...model.topics.flatMap((topic) => topic.sections.flatMap((section) => section.blocks)),
@@ -452,10 +483,14 @@ console.log('3. editorial boundary');
   const READER_TOPIC_IDS = new Set(LONGFORM_TOPIC_ORDER.map((topic) => topic.id as string));
   for (const entry of LONGFORM_MANIFEST) {
     const model = models.get(entry.patternId)!;
-    assert(`3.1 ${entry.fileName} splits exactly one editorial section`, model.editorial.length === 1, `${model.editorial.length}`);
+    assert(`3.1 ${entry.fileName} has an editorial section`, model.editorial.length >= 1, `${model.editorial.length}`);
+    // The manuscript's own words must declare the boundary. Four supplied files
+    // title it "Research and Editorial Notes" without the words "Not App Copy";
+    // that is still the same declared boundary, and the check names the exact
+    // vocabulary rather than accepting any heading.
     assert(
-      `3.2 ${entry.fileName} names that section "not app copy"`,
-      /not app copy/i.test(model.editorial[0]?.heading ?? ''),
+      `3.2 ${entry.fileName} names its editorial boundary in the documented vocabulary`,
+      /not app copy|research and editorial notes|editorial notes/i.test(model.editorial[0]?.heading ?? ''),
       model.editorial[0]?.heading,
     );
     assert(
@@ -473,7 +508,17 @@ console.log('3. editorial boundary');
     // reader-facing and stays.
     const editorialBlocks = model.editorial.flatMap((section) => section.blocks.map((block) => normalize(block.text)));
     const readerBlocks = model.topics.flatMap((topic) => topic.sections.flatMap((section) => section.blocks.map((block) => normalize(block.text))));
-    const leaked = editorialBlocks.filter((text) => text.length > 55 && readerBlocks.some((reader) => reader.includes(text)));
+    // An editor's checklist may repeat a list the reader also sees (the source
+    // prints it twice). That is duplication IN THE MANUSCRIPT, not a boundary
+    // leak: it only counts as a leak when the sentence is absent from the
+    // source's reader-facing sections and yet appears in a reader topic.
+    const sourceReaderText = inventorySections(readFileSync(`${LONGFORM_SOURCE_DIRECTORY}/${entry.fileName}`, 'utf8'))
+      .sections.filter((section) => !/not app copy|research and editorial|editorial notes/i.test(section.heading))
+      .flatMap((section) => section.blocks)
+      .join(' \n ');
+    const leaked = editorialBlocks.filter(
+      (text) => text.length > 55 && readerBlocks.some((reader) => reader.includes(text)) && !sourceReaderText.includes(text),
+    );
     assert(`3.5 ${entry.fileName} leaks no editorial block into reader copy`, leaked.length === 0, leaked[0]?.slice(0, 90));
     assert(
       `3.6 ${entry.fileName} keeps every editorial block with the source`,
@@ -509,10 +554,19 @@ console.log('3. editorial boundary');
       `3.10 ${entry.fileName} keeps sections 1 and 2 together under one topic`,
       model.topics.filter((topic) => topic.id === 'definition').every((topic) => topic.sections.length === 2),
     );
+    // Section 15 is where the boundary starts, and anything the manuscript puts
+    // after it stays inside the boundary. Nothing editorial may precede it and
+    // no reader section may follow it.
+    const readerNumbersAll = model.topics.flatMap((topic) => topic.sections.map((section) => section.number));
     assert(
-      `3.11 ${entry.fileName} keeps section 15 editorial-only`,
-      model.editorial.length === 1 && model.editorial[0].number === '15',
-      model.editorial.map((section) => section.number ?? '?').join(','),
+      `3.11 ${entry.fileName} starts its editorial-only material at section 15`,
+      model.editorial[0]?.number === '15' && model.editorial.every((section) => section.number === null || Number(section.number) >= 15),
+      model.editorial.map((section) => section.number ?? `"${section.heading}"`).join(','),
+    );
+    assert(
+      `3.11b ${entry.fileName} puts no reader section after the editorial boundary`,
+      readerNumbersAll.every((number) => number === null || Number(number) < 15),
+      readerNumbersAll.join(','),
     );
     assert(
       `3.12 ${entry.fileName} surfaces no section outside the topic map`,
@@ -560,14 +614,11 @@ console.log('4. structure');
       `${relCaptured} grouped vs ${relBlocks.length} blocks`,
     );
 
-    const journalTopic = model.topics.find((topic) => topic.id === 'journal');
-    const journalSourceItems = (journalTopic?.sections.flatMap((section) => section.blocks) ?? []).filter(
-      (block) => block.kind === 'numbered' || block.kind === 'bullet',
-    );
+    const journalSourceItems = journalSourceItemCount(readFileSync(`${LONGFORM_SOURCE_DIRECTORY}/${entry.fileName}`, 'utf8'));
     assert(
       `4.5 ${entry.patternId} carries every journal prompt`,
-      model.journalPrompts.length === journalSourceItems.length && model.journalPrompts.length >= 10,
-      `${model.journalPrompts.length} prompts vs ${journalSourceItems.length} source items`,
+      model.journalPrompts.length === journalSourceItems && model.journalPrompts.length >= 10,
+      `${model.journalPrompts.length} prompts vs ${journalSourceItems} source list items`,
     );
     assert(
       `4.6 ${entry.patternId} journal prompts are unique`,
@@ -598,7 +649,7 @@ console.log('4. structure');
 // ---------------------------------------------------------------------------
 console.log('5. preserved mappings');
 {
-  // Snapshot recorded at integration time: these sixteen stay drafts, their
+  // Snapshot recorded at integration time: these twenty-seven stay drafts, their
   // published guide pointers stay empty, and the chapter-video map is the same
   // size. A deliberate editorial change updates this table; drift fails here.
   const expected = [
@@ -618,6 +669,17 @@ console.log('5. preserved mappings');
     { id: 'im-not-angry-one', published: false, status: 'draft' },
     { id: 'negative-nelly', published: false, status: 'draft' },
     { id: 'over-responsible-one', published: false, status: 'draft' },
+    { id: 'the-chronic-escapist', published: false, status: 'draft' },
+    { id: 'the-chronic-insomniac', published: false, status: 'draft' },
+    { id: 'the-chronic-rescuer-of-strays', published: false, status: 'draft' },
+    { id: 'the-chronic-withholder', published: false, status: 'draft' },
+    { id: 'the-compulsive-caretaker', published: false, status: 'draft' },
+    { id: 'overloaded-one', published: false, status: 'draft' },
+    { id: 'self-righteous-one', published: false, status: 'draft' },
+    { id: 'self-saboteur', published: false, status: 'draft' },
+    { id: 'serial-fixer', published: false, status: 'draft' },
+    { id: 'serial-monogamist', published: false, status: 'draft' },
+    { id: 'the-white-knight', published: false, status: 'draft' },
   ];
   for (const row of expected) {
     const pattern = getPatternById(row.id);

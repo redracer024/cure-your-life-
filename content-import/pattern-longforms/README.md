@@ -1,7 +1,8 @@
 # Long-form pattern manuscripts
 
-Sixteen supplied editorial manuscripts, stored **byte-for-byte** as they arrived
-(`1.zip`, 11 November 2026). These are the authoritative long-form version of
+Twenty-seven supplied editorial manuscripts, stored **byte-for-byte** as they
+arrived in two archives — sixteen on 11 November 2026 and eleven more on
+12 November 2026 (`1.zip`). These are the authoritative long-form version of
 each pattern's reader-facing content. Nothing here is rewritten, summarised, or
 reflowed: the app parses these files at build time and renders them.
 
@@ -31,6 +32,22 @@ of the shared pattern page.
 | `The_Negative_Nelly_Editorial_Final.md` | The Negative Nelly — Master Profile | `negative-nelly` |
 | `The_Over_Responsible_One_Editorial_Final.md` | The Over-Responsible One — Master Profile | `over-responsible-one` |
 
+Second batch (12 November 2026):
+
+| File | Manuscript title | Canonical id |
+| --- | --- | --- |
+| `The_Chronic_Escapist_Editorial_Final.md` | Chronic Escapist | `the-chronic-escapist` |
+| `The_Chronic_Insomniac_Editorial_Final.md` | Chronic Insomniac | `the-chronic-insomniac` |
+| `The_Chronic_Rescuer_of_Strays_Editorial_Final.md` | Chronic Rescuer of Strays | `the-chronic-rescuer-of-strays` |
+| `The_Chronic_Withholder_Editorial_Final.md` | Chronic Withholder | `the-chronic-withholder` |
+| `The_Compulsive_Caretaker_Editorial_Final.md` | Compulsive Caretaker (no H1 in the supplied file) | `the-compulsive-caretaker` |
+| `The_Overloaded_One_Editorial_Final.md` | The Overloaded One — Master Profile | `overloaded-one` |
+| `The_Self_Righteous_One_Editorial_Final.md` | Self-Righteous One | `self-righteous-one` |
+| `The_Self_Saboteur_Editorial_Final.md` | Self-Saboteur | `self-saboteur` |
+| `The_Serial_Fixer_Editorial_Final.md` | The Serial Fixer — Final Editorial Master Profile | `serial-fixer` |
+| `The_Serial_Monogamist_Editorial_Final.md` | Serial Monogamist | `serial-monogamist` |
+| `The_White_Knight_Editorial_Final.md` | White Knight | `the-white-knight` |
+
 The machine-readable version (with a sha256 per file) is
 [`manifest.ts`](./manifest.ts). It is the only place a file is associated with a
 pattern id, and `tests/pattern-longform-integration.ts` fails if the catalog
@@ -43,22 +60,33 @@ after normalisation** (case, smart quotes, hyphenation, a leading “The”). No
 substring matching, no fuzzy scoring. Four rows needed that normalisation:
 `approval-seeker`, `energy-vampire`, `hypochondriac` and `negative-nelly` are
 canonical titles without the leading “The”; `im-not-angry-one` hyphenates what
-its canonical title quotes. Two records in the catalog are *near* matches and
-are deliberately not used:
+its canonical title quotes. The eleven files in the second batch repeat that
+pattern: eight drop the leading “The” (`the-chronic-escapist`,
+`the-chronic-insomniac`, `the-chronic-withholder`, `the-serial-monogamist`,
+`self-righteous-one`, `self-saboteur`, `the-white-knight`, and
+`the-chronic-rescuer-of-strays`), one hyphenates it (`self-righteous-one`), and
+two are matched on their printed H1 (`overloaded-one`, `serial-fixer`) or — for
+`the-compulsive-caretaker`, which has no H1 — on the document’s own bolded name.
+No title was invented, and no catalog name was changed to force a match.
 
-- **The Chronic Rescuer of Strays** — a separate record. The manuscript maps to
-  the generic `chronic-rescuer`, which is an exact title match; substring
-  matching would have been ambiguous.
-- **The Angry One** — a separate record. The manuscript maps to
-  `im-not-angry-one`.
+Two records in the catalog are *near* matches, and the batch deliberately gave
+both their own manuscript rather than letting one absorb the other:
+
+- **The Chronic Rescuer** keeps
+  `The_Chronic_Rescuer_Editorial_Final.md`; **The Chronic Rescuer of Strays**
+  now owns `The_Chronic_Rescuer_of_Strays_Editorial_Final.md`. Exact normalized
+  title equality resolves each, never a substring match, and the test asserts
+  the two never swap sources or share a fingerprint.
+- **The Angry One** — a separate record that still owns no manuscript. The
+  I’m-Not-Angry manuscript maps to `im-not-angry-one`.
 
 Nothing was left unmatched, and no two files claim one pattern.
 
 ### Existing long-form content
 
-None of these sixteen patterns had a long-form Understand column: their pages
-rendered the compact classic fields (or an honest “still being developed”
-state). The previously contributed editorial packages in
+None of these twenty-seven patterns had a long-form Understand column: their
+pages rendered the compact classic fields (or an honest “still being
+developed” state). The previously contributed editorial packages in
 `content-import/pattern-library/editorial-packages/` are provenance for the
 *satire/recovery handbooks* of four of these patterns, not long-form body copy,
 so nothing was overwritten. Where a page previously rendered compact fields,
@@ -67,10 +95,11 @@ replacement, not an edit of the old text.
 
 ## Where each section goes
 
-Every manuscript carries fifteen printed H2 sections. The page draws thirteen
-topics, which is **not** a count of source sections: section 1 (Short
-Definition) and section 2 (Recognition) are the two halves of the single
-“Definition and recognition” topic. Nothing else is merged.
+Every manuscript carries fifteen printed H2 sections, and three of them add a
+sixteenth (“Flags and Corrections Needed”) after the editorial boundary. The
+page draws thirteen topics, which is **not** a count of source sections:
+section 1 (Short Definition) and section 2 (Recognition) are the two halves of
+the single “Definition and recognition” topic. Nothing else is merged.
 
 | Printed section | Topic id on the page |
 | --- | --- |
@@ -88,13 +117,30 @@ Definition) and section 2 (Recognition) are the two halves of the single
 | 12. Body and Inner Experience | `body` |
 | 13. Recovery Roadmap | `roadmap` |
 | 14. Journal Prompts | `journal` |
-| 15. Research and Editorial Notes — Not App Copy | none — `editorial`, never rendered |
+| 15. Research and Editorial Notes | none — `editorial`, never rendered |
 
 A section that matched no rule would be surfaced as its own `extra:` topic
 rather than folded into a neighbour, and `tests/pattern-longform-integration.ts`
 fails if one appears. The same test pins the table above: each printed number
-must map to the topic listed, in printed order, with section 15 the only
-editorial section.
+must map to the topic listed, in printed order, and no reader section may follow
+the editorial boundary.
+
+### Second-batch shapes the parser had to learn
+
+These eleven manuscripts keep the same fourteen reader sections but differ in
+three mechanical details, none of which changes the writing:
+
+- **Roadmap steps** arrive as `### Step 4: …`, `**Step 4:** …`, and a plainly
+  numbered `### 4. …` subheading. All three start a step and keep their heading.
+- **Journal prompts** are sometimes numbered labelled lines
+  (`1. **Your own goal:** …`). Such a line stays a labelled row but is still a
+  prompt, so the reader offers it for writing instead of treating it as an
+  instruction note.
+- **The editorial boundary** is titled “Research and Editorial Notes — Not App
+  Copy” in some files and “Research and Editorial Notes” in others; three files
+  then append “Flags and Corrections Needed”. Everything after the declared
+  boundary stays editorial, and the block is kept with the source rather than
+  dropped.
 
 ### Order is part of the contract
 
@@ -109,23 +155,26 @@ front of the first reader section.
 
 ## Directory contents
 
-Eighteen files: sixteen manuscripts (`*_Editorial_Final.md`), this `README.md`,
-and [`manifest.ts`](./manifest.ts) — the machine-readable mapping and sha256
-fingerprints.
+Twenty-nine files: twenty-seven manuscripts (`*_Editorial_Final.md`), this
+`README.md`, and [`manifest.ts`](./manifest.ts) — the machine-readable mapping
+and sha256 fingerprints. The archive also contained no duplicates and no file
+that overwrote an earlier manuscript; every one of the eleven batch-two files is
+a distinct pattern that previously had no manuscript.
 
 ## Reader-facing boundary
 
 Every manuscript marks its own boundary in section 15:
-`## 15. Research and Editorial Notes — Not App Copy`. `The Chronic Dater` states
-it explicitly as well: *“Sections 1–14 are reader-facing; this section is
-editorial documentation.”*
+`## 15. Research and Editorial Notes — Not App Copy` (in some files simply
+“Research and Editorial Notes”). `The Chronic Dater` states it explicitly as
+well: *“Sections 1–14 are reader-facing; this section is editorial
+documentation.”*
 
 The parser honours that line:
 
 - sections 1–14 become the reader-facing content model;
-- section 15 (and any section whose own heading declares it not-app-copy) is
-  parsed into a separate `editorial` list, kept **with its source**, and never
-  rendered in a reader section;
+- section 15 (and any section whose own heading declares it not-app-copy, plus
+  anything printed after the boundary) is parsed into a separate `editorial`
+  list, kept **with its source**, and never rendered in a reader section;
 - the preservation test proves no editorial block reaches the reader model, and
   that no editorial block was dropped from the stored source either.
 
