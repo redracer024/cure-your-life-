@@ -727,6 +727,18 @@ test('desktop reading focus reclaims the shell and is always reversible', async 
   expect(landing).not.toBeNull();
   expect((landing as { top: number }).top).toBeGreaterThanOrEqual((landing as { barBottom: number }).barBottom - 2);
 
+  // A dialog opened while the shell is collapsed is still usable, and Escape
+  // belongs to it first: closing the editor must not quietly end reading focus
+  // underneath, leaving the reader in a different mode than they chose.
+  const journal = page.locator('#longform-journal');
+  await journal.getByRole('button', { name: /Write about this/ }).first().click();
+  const editor = page.getByRole('dialog');
+  await expect(editor).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(editor).toBeHidden();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(primaryNav).toBeHidden();
+
   // Escape leaves focus and hands keyboard focus back to the control.
   await page.keyboard.press('Escape');
   await expect(primaryNav).toBeVisible();
