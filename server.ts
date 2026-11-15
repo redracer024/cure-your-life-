@@ -24,6 +24,8 @@ import {
 import { InMemoryRateLimiter } from "./src/lib/server/inMemoryRateLimit";
 import { getRateLimitActorKey } from "./src/lib/server/rateLimitKey";
 import { buildContentSecurityPolicy } from "./src/lib/server/securityHeaders";
+import { createDevMediaRouter, createEventsRouter, createStudioRouter } from "./src/lib/server/videoRoutes";
+import { setVideoTokenVerifier } from "./src/lib/server/videoAuth";
 import {
   ANALYSIS_CONTRACT_VERSION,
   BODYSIGNAL_ANALYSIS_SYSTEM_INSTRUCTION,
@@ -189,6 +191,15 @@ let supabaseAdmin = SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY
 export function setSupabaseAdminClient(client: ReturnType<typeof createClient> | null) {
   supabaseAdmin = client;
 }
+
+// The Studio reuses this same verified-token path; it never trusts a client
+// claim about who the caller is, and it never treats "signed in" as "admin".
+setVideoTokenVerifier(async (token: string) => {
+  if (!supabaseAdmin) return null;
+  const { data, error } = await supabaseAdmin.auth.getUser(token);
+  if (error || !data.user) return null;
+  return { userId: data.user.id };
+});
 
 const apiKey = process.env.GEMINI_API_KEY;
 let ai: GoogleGenAI | null = null;
@@ -1398,6 +1409,12 @@ User's self-reported lifestyle habits/context: "${habits || 'Not provided'}"`;
     });
   }
 });
+
+// Video catalog: a public read surface for explicitly published clips, and a
+// Studio surface where every request is authorized server-side.
+app.use(createEventsRouter());
+app.use(createStudioRouter());
+app.use(createDevMediaRouter());
 
 app.use((error: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   if (error?.type === "entity.too.large") {

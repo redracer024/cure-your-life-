@@ -145,6 +145,17 @@ export function MediaCenter({ onOpenBook, onOpenMedia, onOpenPattern: _onOpenPat
           the editors wrote them. Nothing autoplays: press play on purpose.
         </p>
 
+        {/* Event comedy is its own series with its own publication gate, so it
+            is a door rather than a shelf: the media registry stays untouched. */}
+        <button
+          type="button"
+          className="lib-chip"
+          data-testid="media-open-events"
+          onClick={() => window.dispatchEvent(new CustomEvent('bodysignal:navigate', { detail: 'events' }))}
+        >
+          → Event comedy: the Salem witch trials
+        </button>
+
         {items === null && <p className="lib-empty">Shelving the media…</p>}
 
         {items !== null && (

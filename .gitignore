@@ -43,3 +43,6 @@ skills-lock.json
 # Env files
 .env
 .env.local
+
+# Local-only server state (video catalog, scratch databases)
+.local/

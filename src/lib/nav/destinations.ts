@@ -42,6 +42,10 @@ export const NAV_GROUPS: NavGroup[] = [
       { tab: 'daily', label: 'Somatic Reflections', shortLabel: 'Reflections' },
       { tab: 'library', label: 'Handbook Library', shortLabel: 'Library' },
       { tab: 'mediaCenter', label: 'Media Center', shortLabel: 'Media' },
+      // The public event-comedy library. Listed beside the Media Center because
+      // both are things you watch; the sketches themselves are a separate
+      // series with separate publication, never a shelf of the media registry.
+      { tab: 'events', label: 'Event Comedy', shortLabel: 'Events' },
     ],
   },
   {
@@ -109,6 +113,7 @@ export const ALL_DESTINATIONS: NavDestination[] = [
   { tab: 'journal', label: 'Somatic Journal', shortLabel: 'Journal' },
   { tab: 'library', label: 'Handbook Library', shortLabel: 'Library' },
   { tab: 'mediaCenter', label: 'Media Center', shortLabel: 'Media' },
+  { tab: 'events', label: 'Event Comedy', shortLabel: 'Events' },
 ];
 
 /** The group that owns a long label, or null. Used by specs to open a menu. */

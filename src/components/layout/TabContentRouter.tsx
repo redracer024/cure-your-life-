@@ -31,6 +31,7 @@ const FeedbackAndIdeas = lazy(() => import('../feedback/FeedbackAndIdeas').then(
 const PatternDynamics = lazy(() => import('../patterns/dynamics/PatternDynamics').then((module) => ({ default: module.PatternDynamics })));
 const AssessmentHub = lazy(() => import('../assessments/AssessmentHub').then((module) => ({ default: module.AssessmentHub })));
 const LibraryExperience = lazy(() => import('../library/LibraryExperience').then((module) => ({ default: module.LibraryExperience })));
+const EventsLibrary = lazy(() => import('../events/EventsLibrary').then((module) => ({ default: module.EventsLibrary })));
 import type { Ailment } from '../../types';
 import type { AilmentCore } from '../../types/dictionary';
 import { getCoreAilments } from '../../data';
@@ -369,6 +370,10 @@ export const TabContentRouter: React.FC<TabContentRouterProps> = ({
 
   if (activeTab === 'lenses') {
     return <Suspense fallback={<SectionLoadingFallback />}><UnderstandingLenses /></Suspense>;
+  }
+
+  if (activeTab === 'events') {
+    return <Suspense fallback={<SectionLoadingFallback />}><EventsLibrary /></Suspense>;
   }
 
   if (activeTab === 'library' || activeTab === 'mediaCenter') {

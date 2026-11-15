@@ -1,0 +1,289 @@
+// Shared video catalog — the record types.
+//
+// These mirror the SQL in `supabase/migrations/20261115000000_video_catalog.sql`
+// one-for-one (camelCase here, snake_case there). The point of the model is that
+// every step between "a prompt was written" and "a clip is published in the app"
+// is its own fact, because the real archive routinely has one and not the next:
+//
+//   planned submission -> submitted task -> completed result -> downloaded file
+//   -> registered storage object -> reviewed take -> selected take -> publication
+//
+// Nothing here deletes anything. A rejected take, an unselected take and an
+// unpublished sketch all keep their rows and their files.
+
+export type SeriesKind = 'event' | 'handbook';
+
+export interface VideoSeries {
+  id: string;
+  slug: string;
+  kind: SeriesKind;
+  title: string;
+  description: string | null;
+}
+
+export interface VideoCollection {
+  id: string;
+  seriesId: string;
+  slug: string;
+  title: string;
+  subtitle: string | null;
+  description: string | null;
+  eventYear: number | null;
+  /** App publication of the collection itself, independent of its sketches. */
+  state: 'draft' | 'published' | 'unpublished';
+  publishedAt: string | null;
+  publishedBy: string | null;
+}
+
+export type SketchStatus = 'draft' | 'needs-review' | 'approved' | 'archived';
+
+export interface VideoSketch {
+  id: string;
+  collectionId: string;
+  /** The code as written in the source (`SALEM-01`). Never re-derived. */
+  code: string;
+  title: string;
+  premise: string | null;
+  /** One-paragraph public explanation. Empty until a human writes it. */
+  explanation: string | null;
+  orderIndex: number;
+  status: SketchStatus;
+  needsReviewNote: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type PatternMatchState = 'confirmed' | 'unresolved' | 'ambiguous';
+export type PatternMatchedVia = 'prompt-label' | 'manual';
+
+/**
+ * A pattern association. `label` is the literal words from the prompt and is
+ * always kept, matched or not: `ENSEMBLE FINALE` is a real label with no
+ * canonical record, and `SELF-RIGHTEOUS` is a real label whose record is
+ * `self-righteous-one`. Renaming either to fit the catalog would erase evidence.
+ */
+export interface VideoSketchPattern {
+  sketchId: string;
+  /** null when the label has no canonical record (never a guess). */
+  patternId: string | null;
+  label: string;
+  role: 'primary' | 'secondary';
+  matchState: PatternMatchState;
+  matchedVia: PatternMatchedVia;
+  /** For ambiguous labels: every record the label could mean. */
+  candidates: string[];
+}
+
+export type MascotState = 'requested' | 'depicted-unconfirmed' | 'visually-confirmed';
+
+/**
+ * A character as depicted in one clip. Requested (from the prompt) and
+ * visually confirmed (a human watched the render) are separate facts; a
+ * prompt that corrects an older assignment ("Use raven, NOT octopus") is
+ * recorded here, never written back to the pattern taxonomy.
+ */
+export interface VideoSketchCharacter {
+  id: string;
+  sketchId: string;
+  characterId: string | null;
+  label: string;
+  role: 'protagonist' | 'antagonist' | 'bystander';
+  depictedBehavior: string | null;
+  mascotState: MascotState;
+  confirmedBy: string | null;
+  confirmedAt: string | null;
+  note: string | null;
+}
+
+export interface VideoPromptRevision {
+  id: string;
+  sketchId: string | null;
+  body: string;
+  sha256: string;
+  source: 'completed-export' | 'batch-state' | 'manual';
+  createdAt: string;
+}
+
+export interface VideoBatch {
+  id: string;
+  label: string;
+  /** The archive folder's own name, preserved verbatim (it can contain newlines). */
+  sourceName: string;
+  notes: string | null;
+}
+
+export type SubmissionState = 'completed' | 'in_progress' | 'pending' | 'failed' | 'unknown';
+
+export interface VideoSubmission {
+  id: string;
+  batchId: string;
+  /** The archive's own number. Preserved; never derived from a sketch code. */
+  number: number;
+  taskId: string | null;
+  state: SubmissionState;
+  sourceUrl: string | null;
+  promptRevisionId: string | null;
+}
+
+/**
+ * A submission can cover more than one sketch (Salem #54 contains SALEM-25 and
+ * TITANIC-01 with one task id). When that happens the relation is stored but the
+ * assignment stays `unresolved` until a human watches the render and names the
+ * sketch it actually depicts. `not-depicted` is the other half of that decision:
+ * the render was reviewed and belongs to a sibling sketch, so this sketch does
+ * not own it. Neither state is ever inferred from the prompt's text order.
+ */
+export type AssignmentState = 'confirmed' | 'unresolved' | 'not-depicted';
+
+export interface VideoSubmissionSketch {
+  submissionId: string;
+  sketchId: string;
+  relation: 'primary' | 'merged-into-prompt';
+  assignmentState: AssignmentState;
+  note: string | null;
+}
+
+/**
+ * Append-only history of who named a render's sketch, when, and what they said
+ * they saw. The link rows carry the current state; this carries the audit trail
+ * so a later correction does not erase the earlier decision.
+ */
+export interface VideoAssignmentDecision {
+  id: string;
+  submissionId: string;
+  depictsSketchId: string;
+  note: string;
+  actorId: string;
+  decidedAt: string;
+}
+
+export type TakeState = 'generated' | 'verified' | 'unavailable' | 'rejected';
+
+export interface VideoTake {
+  id: string;
+  submissionId: string;
+  taskId: string;
+  provider: string | null;
+  model: string | null;
+  width: number | null;
+  height: number | null;
+  durationSeconds: number | null;
+  orientation: 'landscape' | 'portrait' | 'square' | null;
+  state: TakeState;
+  /** Generator URL: provenance only, never assumed to still host the bytes. */
+  sourceUrl: string | null;
+  createdAt: string;
+}
+
+export type AssetStorage = 'r2' | 'local-fixture';
+
+export interface VideoAsset {
+  id: string;
+  takeId: string;
+  kind: 'original' | 'poster' | 'caption';
+  storage: AssetStorage;
+  /** R2 object key, or the fixture id for a dev-only local file. */
+  key: string;
+  /** The URL a browser plays. Never a signed URL, never a secret. */
+  url: string;
+  sha256: string | null;
+  bytes: number | null;
+  mime: string;
+  width: number | null;
+  height: number | null;
+  durationSeconds: number | null;
+  verifiedAt: string | null;
+  registeredBy: string | null;
+  registeredAt: string;
+}
+
+export type ReviewDecision = 'unreviewed' | 'approved' | 'rejected' | 'needs-changes';
+
+export interface VideoReview {
+  id: string;
+  sketchId: string;
+  takeId: string | null;
+  decision: ReviewDecision;
+  note: string | null;
+  reviewerId: string;
+  createdAt: string;
+}
+
+export interface VideoSelection {
+  id: string;
+  sketchId: string;
+  takeId: string;
+  current: boolean;
+  selectedBy: string;
+  selectedAt: string;
+  reason: string | null;
+}
+
+export interface VideoPublication {
+  id: string;
+  subjectType: 'sketch' | 'collection';
+  subjectId: string;
+  state: 'draft' | 'published' | 'unpublished';
+  actorId: string;
+  at: string;
+}
+
+export type ImportRowState = 'matched' | 'ambiguous' | 'unmatched' | 'conflict' | 'duplicate' | 'skipped';
+
+export interface VideoImportBatch {
+  id: string;
+  sourceKind: 'completed-export' | 'batch-state' | 'combined';
+  sourceName: string;
+  sourceSha256: string;
+  importedAt: string;
+  importedBy: string;
+  rowsTotal: number;
+  rowsMatched: number;
+  rowsUnresolved: number;
+  rowsSkipped: number;
+}
+
+export interface VideoImportRow {
+  id: string;
+  batchId: string;
+  /** `completed_videos.txt:54` or `batch_state.json#54`. */
+  locator: string;
+  rawText: string;
+  state: ImportRowState;
+  reason: string | null;
+  submissionId: string | null;
+  sketchCodes: string[];
+}
+
+export type AppRole = 'admin' | 'editor' | 'viewer';
+
+export interface AppRoleRecord {
+  userId: string;
+  role: AppRole;
+  grantedBy: string | null;
+  grantedAt: string;
+  revokedAt: string | null;
+}
+
+/** Everything the catalog owns, in one serialisable document. */
+export interface VideoCatalogState {
+  schemaVersion: number;
+  series: VideoSeries[];
+  collections: VideoCollection[];
+  sketches: VideoSketch[];
+  sketchPatterns: VideoSketchPattern[];
+  sketchCharacters: VideoSketchCharacter[];
+  prompts: VideoPromptRevision[];
+  batches: VideoBatch[];
+  submissions: VideoSubmission[];
+  submissionSketches: VideoSubmissionSketch[];
+  assignmentDecisions: VideoAssignmentDecision[];
+  takes: VideoTake[];
+  assets: VideoAsset[];
+  reviews: VideoReview[];
+  selections: VideoSelection[];
+  publications: VideoPublication[];
+  importBatches: VideoImportBatch[];
+  importRows: VideoImportRow[];
+  roles: AppRoleRecord[];
+}

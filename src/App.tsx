@@ -29,7 +29,7 @@ import { getLibraryPracticeBySlug } from './lib/practices/library/index';
 
 // Every tab the shell can show. Hash routing validates against this list so an
 // unrecognised fragment can never switch the shell anywhere.
-const HASHABLE_TABS: readonly TabType[] = ['home', 'dictionary', 'decoder', 'daily', 'journal', 'patterns', 'attachment', 'assessments', 'eventReflection', 'lenses', 'relationshipLab', 'myBodySignal', 'messageLab', 'relationshipTimeline', 'guidedPractices', 'regulation', 'safeScripts', 'pause', 'speakToVoid', 'onboarding', 'profile', 'feedback', 'patternDynamics', 'relationshipDynamics', 'safetyConstructs', 'library', 'mediaCenter'];
+const HASHABLE_TABS: readonly TabType[] = ['home', 'dictionary', 'decoder', 'daily', 'journal', 'patterns', 'attachment', 'assessments', 'eventReflection', 'lenses', 'relationshipLab', 'myBodySignal', 'messageLab', 'relationshipTimeline', 'guidedPractices', 'regulation', 'safeScripts', 'pause', 'speakToVoid', 'onboarding', 'profile', 'feedback', 'patternDynamics', 'relationshipDynamics', 'safetyConstructs', 'library', 'mediaCenter', 'events'];
 
 function AppInner() {
   const auth = useAuth();
@@ -139,7 +139,7 @@ function AppInner() {
     // tab the door router (`lib/navigation/doorNavigation.ts`) can dispatch is
     // listed here — 'home' and 'assessments' were missing, which silently
     // swallowed "Back to Home" and assessment doors.
-    const NAVIGABLE_EVENT_TABS: readonly TabType[] = ['home', 'journal', 'assessments', 'attachment', 'eventReflection', 'regulation', 'guidedPractices', 'messageLab', 'relationshipTimeline', 'safeScripts', 'pause', 'speakToVoid', 'onboarding', 'profile', 'feedback', 'patternDynamics', 'library', 'mediaCenter'];
+    const NAVIGABLE_EVENT_TABS: readonly TabType[] = ['home', 'journal', 'assessments', 'attachment', 'eventReflection', 'regulation', 'guidedPractices', 'messageLab', 'relationshipTimeline', 'safeScripts', 'pause', 'speakToVoid', 'onboarding', 'profile', 'feedback', 'patternDynamics', 'library', 'mediaCenter', 'events'];
     const navigate = (event: Event) => {
       const tab = (event as CustomEvent<TabType>).detail;
       if (NAVIGABLE_EVENT_TABS.includes(tab)) dict.setActiveTab(tab);
