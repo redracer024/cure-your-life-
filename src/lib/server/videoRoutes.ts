@@ -36,11 +36,21 @@ import { getVideoStore } from './videoStore';
 
 const NO_STORE = { 'Cache-Control': 'no-store' } as const;
 
+/**
+ * The app has no router: the pattern is a query parameter and the tab is the
+ * hash, in that order (`/?pattern=the-cynic#/patternDynamics`). Pattern state is
+ * read from `location.search`, so putting `pattern` inside the hash opens
+ * nothing — this shape is what the reader's own deep links use.
+ */
+export function patternDeepLink(slug: string): string {
+  return `/?pattern=${encodeURIComponent(slug)}#/patternDynamics`;
+}
+
 /** Published pattern pages only: a draft record must not be advertised as a link. */
 function patternHref(patternId: string): string | null {
   const pattern = getPatternBySlug(patternId);
   if (!pattern || !pattern.published) return null;
-  return `#/dynamics?pattern=${encodeURIComponent(pattern.slug)}`;
+  return patternDeepLink(pattern.slug);
 }
 
 function sendError(res: express.Response, status: number, error: string) {

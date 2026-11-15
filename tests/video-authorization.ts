@@ -19,7 +19,7 @@ import express from 'express';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createEventsRouter, createStudioRouter, createDevMediaRouter } from '../src/lib/server/videoRoutes';
+import { createEventsRouter, createStudioRouter, createDevMediaRouter, patternDeepLink } from '../src/lib/server/videoRoutes';
 import { setVideoTokenVerifier } from '../src/lib/server/videoAuth';
 import { getVideoStore, setVideoStore } from '../src/lib/server/videoStore';
 import { applyImportPlan, buildImportPlan, emptyCatalog } from '../src/lib/video/catalog';
@@ -217,9 +217,21 @@ try {
     'the admin can publish the ready sketch',
   );
   const publicSalem = (await (await call('/api/events/salem-witch-trials')).json()) as {
-    collection: { sketches: { code: string; videoUrl: string }[] };
+    collection: { sketches: { code: string; videoUrl: string; patterns: { name: string; href: string | null }[] }[] };
   };
   assert(publicSalem.collection.sketches.length === 1 && publicSalem.collection.sketches[0].code === 'SALEM-01', 'exactly the published sketch is public');
+
+  // The pattern is named beside the clip, but a draft pattern is not a link.
+  const publicPattern = publicSalem.collection.sketches[0].patterns[0];
+  assert(publicPattern?.name === 'White Knight', 'the pattern is named in public');
+  assert(publicPattern?.href === null, 'an unpublished pattern is a label, not a link');
+
+  // The deep link the reader's own pattern state reads: query parameter first,
+  // tab hash second. A `pattern` inside the hash opens nothing.
+  const deepLink = patternDeepLink('the-cynic');
+  assert(deepLink === '/?pattern=the-cynic#/patternDynamics', `pattern deep link shape (got ${deepLink})`);
+  const parsed = new URL(`http://local${deepLink}`);
+  assert(parsed.searchParams.get('pattern') === 'the-cynic' && parsed.hash === '#/patternDynamics', 'the slug is in the query string, the tab in the hash');
 
   const publicText = JSON.stringify(publicSalem);
   for (const leak of ['task_', 'Prompt ', 'submission', 'sha256', 'unresolved', 'batch', 'reviewNote']) {

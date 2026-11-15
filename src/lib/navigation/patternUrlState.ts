@@ -1,7 +1,7 @@
 // The open pattern, and its selected tab, as URL state.
 //
 // The app has no router: tabs live in React and the tab hash records the door
-// (#/dynamics). A pattern page adds two plain query parameters on top of that:
+// (#/patternDynamics). A pattern page adds two plain query parameters on top of that:
 //
 //   ?pattern=the-controller&ptab=satire
 //

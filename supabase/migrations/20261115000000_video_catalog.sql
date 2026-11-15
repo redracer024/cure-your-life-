@@ -396,6 +396,7 @@ alter table public.video_prompts enable row level security;
 alter table public.video_batches enable row level security;
 alter table public.video_submissions enable row level security;
 alter table public.video_submission_sketches enable row level security;
+alter table public.video_assignment_decisions enable row level security;
 alter table public.video_takes enable row level security;
 alter table public.video_assets enable row level security;
 alter table public.video_reviews enable row level security;
@@ -411,9 +412,9 @@ begin
   foreach t in array array[
     'video_series', 'video_collections', 'video_sketches', 'video_sketch_patterns',
     'video_characters', 'video_sketch_characters', 'video_prompts', 'video_batches',
-    'video_submissions', 'video_submission_sketches', 'video_takes', 'video_assets',
-    'video_reviews', 'video_selections', 'video_publications', 'video_import_batches',
-    'video_import_rows'
+    'video_submissions', 'video_submission_sketches', 'video_assignment_decisions',
+    'video_takes', 'video_assets', 'video_reviews', 'video_selections', 'video_publications',
+    'video_import_batches', 'video_import_rows'
   ]
   loop
     execute format('drop policy if exists %I on public.%I', t || '_admin_read', t);
