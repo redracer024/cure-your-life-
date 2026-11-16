@@ -139,6 +139,7 @@ async function main() {
             key: basename(file),
             url: `/dev-media/${sha.slice(0, 16)}`,
             sha256: sha,
+            hashSource: 'measured',
             bytes: info.size,
             mime: 'video/mp4',
             width: measured.width,
@@ -170,6 +171,8 @@ async function main() {
             key: new URL(target).pathname.replace(/^\//, ''),
             url: target,
             sha256: args.sha256 ?? null,
+            // --sha256 is the operator's claim; the HEAD check never reads bytes.
+            hashSource: args.sha256 ? 'supplied' : null,
             bytes: Number(head.headers.get('content-length') ?? '0') || null,
             mime,
             width: args.width ? Number(args.width) : null,

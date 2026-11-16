@@ -272,6 +272,7 @@ let state = applyMutation(first.state, {
     // Opaque token: the playable URL must never carry the generator task id.
     url: '/dev-media/9f2c41b7d0a35e86',
     sha256: 'a'.repeat(64),
+    hashSource: 'measured',
     bytes: 3944328,
     mime: 'video/mp4',
     width: 1280,
@@ -282,6 +283,34 @@ let state = applyMutation(first.state, {
 });
 view = sketchView(state, state.sketches.find((sketch) => sketch.code === 'SALEM-01')!);
 assert(view.availability === 'not-selected', 'a registered file still needs a selection');
+assert(view.takes[0].asset?.verified === true, 'a digest the server measured is reported as verified');
+
+// A digest the operator pasted after a HEAD check is stored as a claim. It must
+// not merge two takes onto one object, even when the string matches a measured
+// digest exactly.
+const claimed = applyMutation(state, {
+  kind: 'register-asset',
+  takeId: take.id,
+  actorId: 'owner-1',
+  now: NOW,
+  asset: {
+    id: `asset-claimed-${take.id}`,
+    takeId: take.id,
+    kind: 'original',
+    storage: 'r2',
+    key: 'salem-takes/claimed.mp4',
+    url: 'https://media.example/salem-takes/claimed.mp4',
+    sha256: 'a'.repeat(64),
+    hashSource: 'supplied',
+    bytes: 3944328,
+    mime: 'video/mp4',
+    width: 1280,
+    height: 720,
+    durationSeconds: 10.144,
+    verifiedAt: NOW,
+  },
+});
+assert(claimed.assets.length === 2, 'a supplied digest is not evidence that two files are the same bytes');
 
 state = applyMutation(state, { kind: 'select', sketchId: salem01.id, takeId: take.id, reason: 'cleanest take', actorId: 'owner-1', now: NOW });
 view = sketchView(state, state.sketches.find((sketch) => sketch.code === 'SALEM-01')!);
@@ -298,8 +327,18 @@ assert(publicCollection(state, 'salem-witch-trials', () => null) === null, 'noth
 state = applyMutation(state, { kind: 'publish', subjectType: 'collection', subjectId: 'col-salem-witch-trials', state: 'published', actorId: 'owner-1', now: NOW });
 assert(publicCollection(state, 'salem-witch-trials', () => null)?.sketches.length === 0, 'publishing the collection alone publishes no sketch');
 state = applyMutation(state, { kind: 'publish', subjectType: 'sketch', subjectId: salem01.id, state: 'published', actorId: 'owner-1', now: NOW });
-const publicSalem = publicCollection(state, 'salem-witch-trials', (patternId) => (patternId === 'the-white-knight' ? '/patterns/the-white-knight' : null));
+const patternLink = (patternId: string) =>
+  patternId === 'the-white-knight' ? { href: '/?pattern=the-white-knight#/patternDynamics', status: 'draft' } : null;
+assert(
+  publicCollection(state, 'salem-witch-trials', patternLink)?.sketches.length === 0,
+  'a local-only file is not advertised to a public reader outside development',
+);
+const publicSalem = publicCollection(state, 'salem-witch-trials', patternLink, { allowLocalAssets: true });
 assert(publicSalem !== null && publicSalem.sketches.length === 1, 'one explicitly published sketch is public');
+assert(
+  publicSalem!.sketches[0].patterns[0]?.href !== null && publicSalem!.sketches[0].patterns[0]?.status === 'draft',
+  'a readable draft pattern is linked, and its status travels with the link',
+);
 const publicSketch = publicSalem!.sketches[0];
 assert(publicSketch.orientation === 'landscape' && publicSketch.width === 1280 && publicSketch.height === 720, 'the projection keeps the file’s own framing');
 const payload = JSON.stringify(publicSalem);

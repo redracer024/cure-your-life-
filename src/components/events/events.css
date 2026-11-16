@@ -5,11 +5,27 @@
  * than an infinite scroll.
  */
 
+/* The room's own scroll region. The shell's content band is `overflow-hidden`
+   with the footer after it, so this element — not the page — is what scrolls.
+   It is also the container the stage measures itself against: `cqh` is the
+   space the shell actually leaves, whereas `dvh` includes the nav and footer
+   and made the player run under them on short screens. */
+.events-scroll {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  container-type: size;
+}
+
 .events-room {
   width: 100%;
   max-width: 80rem;
   margin: 0 auto;
-  padding: 2rem 1.25rem 4rem;
+  /* Clear the shell footer and its 44px scroll scrim, and leave the phone's
+     home-indicator area alone. */
+  padding: 2rem 1.25rem calc(6rem + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -142,24 +158,48 @@
   gap: 1.25rem;
 }
 
-.event-collection__title {
-  font-size: clamp(1.4rem, 3vw, 2rem);
-  font-weight: 700;
-  color: #f8fafc;
-  letter-spacing: -0.01em;
+/* The screen-room bar: one row with the way back and what is being shown.
+   Replaces the index's editorial header once a collection is open, because on
+   a 720px-tall window that banner was taller than the player it introduced. */
+.events-room-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
 }
 
-.event-collection__meta {
+.events-room-bar__text {
+  min-width: 0;
+}
+
+.events-room-bar__title {
+  font-size: clamp(1.05rem, 2vw, 1.4rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: #f8fafc;
+}
+
+.events-room-bar__meta {
   font-family: var(--font-mono, monospace);
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   color: #94a3b8;
-  margin-top: 0.35rem;
+  margin-top: 0.15rem;
 }
 
 .event-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem;
+  gap: 1.25rem;
+}
+
+/* The rail: caption, patterns and the queue. A column of its own on a wide
+   screen so the stage can use the height the shell leaves. */
+.event-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
 }
 
 @media (min-width: 1024px) {
@@ -177,11 +217,17 @@
 }
 
 /* The stage reserves the file's own aspect ratio before a frame loads, so the
-   page never jumps and a portrait clip is never cropped into a landscape box. */
+   page never jumps and a portrait clip is never cropped into a landscape box.
+   Its width is capped by the space left after the shell's own bands, so on a
+   short screen the stage shrinks rather than running under the footer. */
 .event-stage {
-  width: 100%;
+  /* Height budget, not a width guess: the room's own head is a compact bar, so
+     the subtrahend covers the room's padding, that bar and one gap. */
+  --event-stage-max: max(12rem, calc(100dvh - 22rem));
+  width: min(100%, calc(var(--event-stage-max) * var(--event-ratio, 1.7778)));
   aspect-ratio: var(--event-aspect, 16 / 9);
-  max-height: 72vh;
+  max-height: var(--event-stage-max);
+  margin-inline: auto;
   border-radius: 1rem;
   overflow: hidden;
   background: #05070c;
@@ -191,15 +237,70 @@
   justify-content: center;
 }
 
+@media (min-width: 1024px) {
+  .event-stage {
+    --event-stage-max: max(14rem, calc(100dvh - 20rem));
+  }
+}
+
+/* Phones: the room tightens its own head so a 640px-tall screen still shows
+   the whole clip above the footer. */
+@media (max-width: 639px) {
+  .events-room {
+    padding: 1rem 1rem calc(5rem + env(safe-area-inset-bottom, 0px));
+    gap: 1rem;
+  }
+
+  .events-room-bar {
+    gap: 0.35rem 0.75rem;
+  }
+
+  .event-collection,
+  .event-layout,
+  .event-rail,
+  .event-stage-column {
+    gap: 1rem;
+  }
+
+  .event-stage {
+    /* Short phones: nav, subnav, account row and footer are ~21rem of chrome. */
+    --event-stage-max: max(9rem, calc(100dvh - 21rem));
+  }
+}
+
+/* Where container queries are available, measure the region the shell leaves
+   instead of the whole viewport. The subtrahend is the room's own head plus the
+   caption under the stage, so the player, its controls and the title all fit
+   without scrolling the video under the footer. Older engines keep the dvh
+   fallbacks above. */
+@supports (height: 1cqh) {
+  .event-stage {
+    --event-stage-max: max(9rem, calc(100cqh - 8.5rem));
+  }
+
+  @media (min-width: 1024px) {
+    .event-stage {
+      --event-stage-max: max(12rem, calc(100cqh - 7.5rem));
+    }
+  }
+
+  @media (max-width: 639px) {
+    .event-stage {
+      --event-stage-max: max(8rem, calc(100cqh - 9.5rem));
+    }
+  }
+}
+
 .event-stage > div {
   width: 100%;
+  height: 100%;
 }
 
 .event-stage video {
   display: block;
   width: 100% !important;
   height: 100% !important;
-  max-height: 72vh !important;
+  max-height: 100% !important;
   object-fit: contain;
   background: #05070c;
 }
@@ -255,6 +356,14 @@
   flex-wrap: wrap;
   gap: 0.4rem;
   margin-top: 0.15rem;
+}
+
+.event-pattern__status {
+  margin-left: 0.4rem;
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #94a3b8;
 }
 
 .event-pattern {

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import {
   addCharacter,
+  applyFolder,
   applyImport,
   assignSubmissionRender,
   confirmCharacter,
@@ -23,6 +24,7 @@ import {
   getStudioSession,
   getStudioSketch,
   getDevStudioToken,
+  previewFolder,
   previewImport,
   registerAsset,
   reviewTake,
@@ -32,6 +34,7 @@ import {
   setDevStudioToken,
   setPatternLink,
   setSketchPublication,
+  type FolderScanPreview,
   type ImportPreview,
   type StudioCollection,
   type StudioSession,
@@ -51,7 +54,12 @@ import './studio.css';
 // unresolved queue, one collection, one sketch. Nothing is deleted and nothing
 // publishes itself.
 
-type View = { kind: 'import' } | { kind: 'collections' } | { kind: 'collection'; slug: string } | { kind: 'sketch'; slug: string; sketchId: string };
+type View =
+  | { kind: 'folder' }
+  | { kind: 'import' }
+  | { kind: 'collections' }
+  | { kind: 'collection'; slug: string }
+  | { kind: 'sketch'; slug: string; sketchId: string };
 
 const AVAILABILITY_LABEL: Record<string, string> = {
   playable: 'Playable',
@@ -318,6 +326,242 @@ const ImportPane: React.FC<{ onApplied: () => void }> = ({ onApplied }) => {
 };
 
 // ---------------------------------------------------------------------------
+// Folder scan
+// ---------------------------------------------------------------------------
+
+const MATCH_LABEL: Record<string, string> = {
+  'task-id': 'task id',
+  'filename-proposed': 'filename proposal',
+  unmatched: 'unmatched',
+  unmodelled: 'series not modelled',
+};
+
+const FolderPane: React.FC<{ onApplied: () => void; lastRoot?: string }> = ({ onApplied, lastRoot }) => {
+  const [path, setPath] = useState(lastRoot ?? '');
+  const [depth, setDepth] = useState(3);
+  const [scan, setScan] = useState<FolderScanPreview | null>(null);
+  const [applied, setApplied] = useState<{ created: Record<string, number>; reusedInputs: number; newFiles: number; seenFiles: number } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<'scan' | 'apply' | null>(null);
+  const [fileFilter, setFileFilter] = useState<'all' | 'task-id' | 'filename-proposed' | 'unmatched' | 'unmodelled' | 'duplicates'>('all');
+
+  const runScan = async () => {
+    setBusy('scan');
+    setError(null);
+    setApplied(null);
+    try {
+      setScan((await previewFolder(path.trim(), depth)).scan);
+    } catch (caught) {
+      setScan(null);
+      setError((caught as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const runApply = async () => {
+    setBusy('apply');
+    setError(null);
+    try {
+      const result = await applyFolder(path.trim(), depth);
+      setScan(result.scan);
+      setApplied({ created: result.created, reusedInputs: result.reusedInputs, newFiles: result.newFiles, seenFiles: result.seenFiles });
+      onApplied();
+    } catch (caught) {
+      setError((caught as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const files = (scan?.files ?? []).filter((file) => {
+    if (fileFilter === 'all') return true;
+    if (fileFilter === 'duplicates') return file.duplicateOf !== null;
+    return file.matchState === fileFilter;
+  });
+
+  return (
+    <section className="studio-pane" aria-label="Folder scan">
+      <header className="studio-pane__head">
+        <h2>Scan a folder of downloaded videos</h2>
+        <p>
+          Point the Studio at the folder that holds your batch files. It reads <code>batch_state.json</code> and the
+          results export, inventories every MP4, and matches files by task id or by a filename prompt number that the
+          prompt text itself corroborates. Nothing is moved, renamed or uploaded, and the generation tool's state files
+          are only read.
+        </p>
+        <p className="studio-note">
+          Only folders inside the configured scan roots are accepted (default <code>~/Downloads</code>). Scanning never
+          walks your home directory.
+        </p>
+      </header>
+
+      <div className="studio-inline">
+        <label className="studio-field studio-field--wide">
+          <span>Folder path</span>
+          <input
+            value={path}
+            onChange={(event) => setPath(event.target.value)}
+            placeholder="~/Downloads/your-batch-folder"
+            data-testid="studio-folder-path"
+          />
+        </label>
+        <label className="studio-field">
+          <span>Depth</span>
+          <select value={depth} onChange={(event) => setDepth(Number(event.target.value))} aria-label="Scan depth">
+            {[1, 2, 3, 4, 5].map((value) => (
+              <option key={value} value={value}>
+                {value}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <div className="studio-actions">
+        <button
+          type="button"
+          className="studio-button"
+          onClick={runScan}
+          disabled={busy !== null || !path.trim()}
+          data-testid="studio-folder-scan"
+        >
+          {busy === 'scan' ? <Loader2 size={14} className="studio-spin" /> : <Eye size={14} />} Scan folder
+        </button>
+        <button
+          type="button"
+          className="studio-button studio-button--primary"
+          onClick={runApply}
+          disabled={busy !== null || !scan}
+          data-testid="studio-folder-apply"
+        >
+          {busy === 'apply' ? <Loader2 size={14} className="studio-spin" /> : <Upload size={14} />} Import what was found
+        </button>
+      </div>
+
+      {error && (
+        <p className="studio-alert studio-alert--bad" role="alert" data-testid="studio-folder-error">
+          <AlertTriangle size={14} /> {error}
+        </p>
+      )}
+
+      {applied && (
+        <div className="studio-alert studio-alert--good" role="status" data-testid="studio-folder-applied">
+          <Check size={14} />
+          {`Imported. ${Object.entries(applied.created)
+            .filter(([, count]) => Number(count) > 0)
+            .map(([key, count]) => `${count} ${key}`)
+            .join(', ') || '0 new records'}; ${applied.newFiles} new file(s), ${applied.seenFiles} already inventoried, ${applied.reusedInputs} unchanged input(s).`}
+        </div>
+      )}
+
+      {scan && (
+        <div className="studio-preview" data-testid="studio-folder-summary">
+          <h3>{scan.root}</h3>
+          <p className="studio-note">
+            {scan.dirsVisited} folder(s), depth {scan.depth}. {scan.summary.inputs} input set(s),{' '}
+            {scan.summary.files} video file(s), {scan.summary.filesHashed} hashed.
+            {scan.summary.truncated && ' The walk stopped at its limit, so this is a partial view.'}
+          </p>
+
+          <dl className="studio-stats">
+            <div><dt>New sketches</dt><dd>{scan.summary.newSketches}</dd></div>
+            <div><dt>New submissions</dt><dd>{scan.summary.newSubmissions}</dd></div>
+            <div><dt>Conflicts</dt><dd>{scan.summary.conflicts}</dd></div>
+            <div><dt>Task-id matches</dt><dd>{scan.summary.taskIdMatches}</dd></div>
+            <div><dt>Filename proposals</dt><dd>{scan.summary.filenameProposals}</dd></div>
+            <div><dt>Unmatched files</dt><dd>{scan.summary.unmatchedFiles}</dd></div>
+            <div><dt>Not shown yet</dt><dd>{scan.summary.unmodelledFiles}</dd></div>
+            <div><dt>Duplicate files</dt><dd>{scan.summary.duplicateFiles}</dd></div>
+            <div><dt>Skipped blocks</dt><dd>{scan.summary.skippedBlocks}</dd></div>
+          </dl>
+
+          <h4>Evidence found</h4>
+          <table className="studio-table">
+            <thead>
+              <tr>
+                <th>Folder</th>
+                <th>State</th>
+                <th>Export</th>
+                <th>Sketches</th>
+                <th>New</th>
+                <th>Conflicts</th>
+              </tr>
+            </thead>
+            <tbody>
+              {scan.inputs.map((input) => (
+                <tr key={input.label}>
+                  <td>{input.dir}</td>
+                  <td>{input.stateFile ?? '—'}</td>
+                  <td>{input.exportFile ?? '—'}</td>
+                  <td>
+                    {input.sketches} <em className="studio-note">({input.sketchesToCreate} new)</em>
+                    {input.problems.length > 0 && <div className="studio-alert studio-alert--warn">{input.problems.join(' · ')}</div>}
+                  </td>
+                  <td>{input.submissionsToCreate}</td>
+                  <td>{input.conflicts.length}</td>
+                </tr>
+              ))}
+              {scan.inputs.length === 0 && (
+                <tr>
+                  <td colSpan={6}>No <code>batch_state.json</code> or results export in this folder.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+
+          <h4>Files</h4>
+          <div className="studio-actions">
+            <select value={fileFilter} onChange={(event) => setFileFilter(event.target.value as typeof fileFilter)} aria-label="Filter files" data-testid="studio-folder-file-filter">
+              <option value="all">All files</option>
+              <option value="task-id">Matched by task id</option>
+              <option value="filename-proposed">Filename proposals</option>
+              <option value="unmatched">Unmatched</option>
+              <option value="unmodelled">Series not modelled</option>
+              <option value="duplicates">Duplicate bytes</option>
+            </select>
+          </div>
+          <table className="studio-table" data-testid="studio-folder-files">
+            <thead>
+              <tr>
+                <th>File</th>
+                <th>Match</th>
+                <th>Bytes</th>
+                <th>SHA-256</th>
+                <th>Why</th>
+              </tr>
+            </thead>
+            <tbody>
+              {files.slice(0, 200).map((file) => (
+                <tr key={file.id} data-testid="studio-folder-file">
+                  <td className="studio-mono">{file.relPath}</td>
+                  <td><Badge tone={file.matchState === 'task-id' ? 'good' : file.matchState === 'filename-proposed' ? 'warn' : 'quiet'}>{MATCH_LABEL[file.matchState] ?? file.matchState}</Badge></td>
+                  <td>{file.bytes.toLocaleString()}</td>
+                  <td className="studio-mono">{file.sha256 ? file.sha256.slice(0, 10) : 'not hashed'}</td>
+                  <td className="studio-note">{file.note}</td>
+                </tr>
+              ))}
+              {files.length === 0 && (
+                <tr>
+                  <td colSpan={5}>No file with this state in the scan.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+          {(files.length > 200 || scan.filesTruncated) && (
+            <p className="studio-note">Showing the first {Math.min(files.length, 200)} of {files.length} matching files; the scan itself covers all of them.</p>
+          )}
+          <p className="studio-note">
+            A matching filename is a proposal, not an assignment: a SHA-256 proves two files are the same bytes, not which
+            sketch the bytes depict. Playing and reviewing a file does not upload it.
+          </p>
+        </div>
+      )}
+    </section>
+  );
+};
+
+// ---------------------------------------------------------------------------
 // Sketch detail
 // ---------------------------------------------------------------------------
 
@@ -334,6 +578,8 @@ const SketchPane: React.FC<{ sketchId: string; onBack: () => void; onReload: () 
   const [characterBehavior, setCharacterBehavior] = useState('');
   const [characterState, setCharacterState] = useState('requested');
   const [assetKey, setAssetKey] = useState('');
+  // Dimensions measured by the browser while the operator watched the file.
+  const [measured, setMeasured] = useState<Record<string, { width: number; height: number; duration: number }>>({});
   const [assetWidth, setAssetWidth] = useState('');
   const [assetHeight, setAssetHeight] = useState('');
   const [assetDuration, setAssetDuration] = useState('');
@@ -547,11 +793,13 @@ const SketchPane: React.FC<{ sketchId: string; onBack: () => void; onReload: () 
             <button
               type="button"
               className="studio-button studio-button--primary"
-              disabled={busy !== null || (sketch.publication !== 'published' && !sketch.canPublish)}
+              // Published is a state, not a repeatable action: once the sketch is
+              // live the switch only has one direction left (unpublish).
+              disabled={busy !== null || sketch.publication === 'published' || !sketch.canPublish}
               onClick={() => act('publish', () => setSketchPublication(sketch.id, 'published'))}
               data-testid="studio-publish"
             >
-              <Eye size={14} /> Publish in the app
+              <Eye size={14} /> {sketch.publication === 'published' ? 'Published in the app' : 'Publish in the app'}
             </button>
             <button
               type="button"
@@ -577,10 +825,28 @@ const SketchPane: React.FC<{ sketchId: string; onBack: () => void; onReload: () 
               <div className="studio-take__media">
                 {take.asset ? (
                   <video controls preload="metadata" src={take.asset.url} data-testid="studio-take-video" />
+                ) : take.localFile ? (
+                  <video
+                    controls
+                    preload="metadata"
+                    src={
+                      take.localFile.mediaUrl ??
+                      `/api/studio/local-files/${encodeURIComponent(take.localFile.id)}/media`
+                    }
+                    data-testid="studio-take-video"
+                    onLoadedMetadata={(event) => {
+                      const video = event.currentTarget;
+                      const next = { width: video.videoWidth, height: video.videoHeight, duration: Number.isFinite(video.duration) ? video.duration : 0 };
+                      setMeasured((current) => ({ ...current, [take.id]: next }));
+                      setAssetWidth((current) => current || String(next.width));
+                      setAssetHeight((current) => current || String(next.height));
+                      setAssetDuration((current) => current || next.duration.toFixed(3));
+                    }}
+                  />
                 ) : (
                   <div className="studio-take__placeholder">
                     <Film size={20} />
-                    <span>No file registered</span>
+                    <span>No file on disk or in hosting for this take</span>
                   </div>
                 )}
               </div>
@@ -588,8 +854,22 @@ const SketchPane: React.FC<{ sketchId: string; onBack: () => void; onReload: () 
                 <div className="studio-badges">
                   <Badge tone={take.selected ? 'good' : 'quiet'}>{take.selected ? 'selected' : 'alternative'}</Badge>
                   <Badge tone={take.review === 'approved' ? 'good' : take.review === 'unreviewed' ? 'quiet' : 'warn'}>{take.review}</Badge>
-                  {take.asset && <Badge tone="quiet">{take.asset.storage}</Badge>}
+                  {take.asset && <Badge tone={take.hosted ? 'good' : 'warn'}>{take.hosted ? 'hosted' : 'local only'}</Badge>}
+                  {!take.asset && take.localFile && <Badge tone="warn">local file · not registered</Badge>}
                 </div>
+                {take.localFile && !take.asset && (
+                  <p className="studio-note">
+                    Playing <span className="studio-mono">{take.localFile.name}</span> straight from disk. It stays
+                    outside the app until you register it, and it is never uploaded by registering.
+                  </p>
+                )}
+                {take.asset && (
+                  <p className="studio-note">
+                    {take.hosted
+                      ? 'Hosted object: reachable by public viewers once the sketch is published.'
+                      : 'Local-only file: visible in this development preview, never served to a public production reader.'}
+                  </p>
+                )}
                 <dl className="studio-take__meta">
                   <div>
                     <dt>Dimensions</dt>
@@ -603,6 +883,16 @@ const SketchPane: React.FC<{ sketchId: string; onBack: () => void; onReload: () 
                     <dt>Task</dt>
                     <dd className="studio-mono">{take.taskId.slice(0, 10)}…</dd>
                   </div>
+                  {take.asset && (
+                    <div>
+                      <dt>SHA-256</dt>
+                      <dd className="studio-mono">
+                        {take.asset.sha256
+                          ? `${take.asset.sha256.slice(0, 10)}… ${take.asset.verified ? '· measured on this server' : '· supplied, not verified'}`
+                          : 'not recorded'}
+                      </dd>
+                    </div>
+                  )}
                 </dl>
 
                 <div className="studio-actions">
@@ -637,9 +927,40 @@ const SketchPane: React.FC<{ sketchId: string; onBack: () => void; onReload: () 
 
                 {!take.asset && (
                   <div className="studio-asset-form">
+                    {take.localFile && (
+                      <div className="studio-actions">
+                        <button
+                          type="button"
+                          className="studio-button studio-button--primary"
+                          disabled={busy !== null || !(Number(assetWidth) > 0) || !(Number(assetHeight) > 0)}
+                          onClick={() =>
+                            act('asset', () =>
+                              registerAsset(take.id, {
+                                storage: 'local-fixture',
+                                localFileId: take.localFile!.id,
+                                probe: {
+                                  width: Number(assetWidth) || measured[take.id]?.width || null,
+                                  height: Number(assetHeight) || measured[take.id]?.height || null,
+                                  duration: Number(assetDuration) || measured[take.id]?.duration || null,
+                                },
+                              }).then(() => undefined),
+                            )
+                          }
+                          data-testid="studio-register-scanned-file"
+                        >
+                          <Check size={13} /> Register this scanned file
+                        </button>
+                        <span className="studio-note">
+                          Measured {assetWidth || '—'}×{assetHeight || '—'}
+                          {assetDuration ? ` · ${assetDuration}s` : ''}. The file stays where it is.
+                        </span>
+                      </div>
+                    )}
                     <p className="studio-note">
-                      Register an object the CLI already uploaded. The server verifies that it exists and measures
-                      the bytes itself; dimensions and duration come from the operator’s ffprobe reading.
+                      Or register a hosted object the CLI already uploaded. A HEAD request proves the URL answers
+                      and gives its size and type — it does <strong>not</strong> verify a SHA-256, so any digest is
+                      recorded as supplied, not as checked. Dimensions and duration come from the operator’s ffprobe
+                      reading or the browser’s own measurement.
                     </p>
                     <div className="studio-inline">
                       <input
@@ -824,11 +1145,14 @@ const SketchPane: React.FC<{ sketchId: string; onBack: () => void; onReload: () 
 // Shell
 // ---------------------------------------------------------------------------
 
+/** Mirrors `DEV_TOKENS.owner` in lib/server/videoAuth; the server decides. */
+const DEV_OWNER_TOKEN = 'dev-owner';
+
 export const VideoStudio: React.FC = () => {
   const [session, setSession] = useState<StudioSession | null>(null);
   const [sessionError, setSessionError] = useState<string | null>(null);
   const [devToken, setDevToken] = useState('');
-  const [view, setView] = useState<View>({ kind: 'import' });
+  const [view, setView] = useState<View>({ kind: 'folder' });
   const [collections, setCollections] = useState<Awaited<ReturnType<typeof getStudioCatalog>> | null>(null);
   const [collection, setCollection] = useState<{ collection: StudioCollection; sketches: StudioSketch[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -881,6 +1205,33 @@ export const VideoStudio: React.FC = () => {
   }, [view]);
 
   const knownDevToken = useMemo(() => getDevStudioToken(), []);
+  const [sketchFilter, setSketchFilter] = useState<'all' | 'file' | 'no-file' | 'unresolved' | 'unreviewed' | 'selected' | 'approved'>('all');
+  const [sketchQuery, setSketchQuery] = useState('');
+
+  const filteredSketches = useMemo(() => {
+    const sketches = collection?.sketches ?? [];
+    const hasFile = (sketch: StudioSketch) => sketch.takes.some((take) => take.asset !== null || take.localFile !== null);
+    const query = sketchQuery.trim().toLowerCase();
+    return sketches.filter((sketch) => {
+      if (query && !`${sketch.code} ${sketch.title}`.toLowerCase().includes(query)) return false;
+      switch (sketchFilter) {
+        case 'file':
+          return hasFile(sketch);
+        case 'no-file':
+          return !hasFile(sketch);
+        case 'unresolved':
+          return !sketch.assignmentResolved || sketch.patterns.some((pattern) => pattern.state !== 'confirmed');
+        case 'unreviewed':
+          return sketch.takes.some((take) => take.review === 'unreviewed');
+        case 'selected':
+          return sketch.selectedTakeId !== null;
+        case 'approved':
+          return sketch.takes.some((take) => take.review === 'approved');
+        default:
+          return true;
+      }
+    });
+  }, [collection, sketchFilter, sketchQuery]);
 
   if (loading) {
     return (
@@ -919,6 +1270,23 @@ export const VideoStudio: React.FC = () => {
               >
                 Use this session
               </button>
+              {/* One click for the local reviewer. `import.meta.env.DEV` is
+                  false in every built bundle, so this control — like the
+                  server's acceptance of the token — exists only in `npm run
+                  dev`. */}
+              {import.meta.env.DEV && (
+                <button
+                  type="button"
+                  className="studio-button studio-button--primary"
+                  onClick={() => {
+                    setDevStudioToken(DEV_OWNER_TOKEN);
+                    window.location.reload();
+                  }}
+                  data-testid="studio-dev-owner"
+                >
+                  Enter as the development owner
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -953,12 +1321,20 @@ export const VideoStudio: React.FC = () => {
       )}
 
       <nav className="studio-tabs" aria-label="Studio sections">
-        <button type="button" className={view.kind === 'import' ? 'is-active' : undefined} onClick={() => setView({ kind: 'import' })}>
-          Import
+        <button
+          type="button"
+          className={view.kind === 'folder' ? 'is-active' : undefined}
+          onClick={() => setView({ kind: 'folder' })}
+          data-testid="studio-tab-folder"
+        >
+          Folder scan
+        </button>
+        <button type="button" className={view.kind === 'import' ? 'is-active' : undefined} onClick={() => setView({ kind: 'import' })} data-testid="studio-tab-import">
+          Two files
         </button>
         <button
           type="button"
-          className={view.kind !== 'import' ? 'is-active' : undefined}
+          className={view.kind !== 'import' && view.kind !== 'folder' ? 'is-active' : undefined}
           onClick={() => setView({ kind: 'collections' })}
           data-testid="studio-tab-collections"
         >
@@ -966,11 +1342,13 @@ export const VideoStudio: React.FC = () => {
         </button>
         {collections && (
           <span className="studio-note" data-testid="studio-counts">
-            {collections.counts.sketches} sketches · {collections.counts.takes} takes ·{' '}
+            {collections.counts.sketches} sketches · {collections.counts.takes} takes · {collections.counts.localFiles ?? 0} local files ·{' '}
             {collections.counts.unresolvedAssignments} unresolved assignment(s) · {collections.counts.unresolvedLabels} unresolved label(s)
           </span>
         )}
       </nav>
+
+      {view.kind === 'folder' && <FolderPane onApplied={reloadCatalog} lastRoot={collections?.scans[0]?.root} />}
 
       {view.kind === 'import' && <ImportPane onApplied={reloadCatalog} />}
 
@@ -1043,8 +1421,35 @@ export const VideoStudio: React.FC = () => {
             </div>
           </div>
 
+          <div className="studio-inline">
+            <input
+              value={sketchQuery}
+              onChange={(event) => setSketchQuery(event.target.value)}
+              placeholder="Find a sketch by code or title"
+              aria-label="Find a sketch"
+              data-testid="studio-sketch-search"
+            />
+            <select
+              value={sketchFilter}
+              onChange={(event) => setSketchFilter(event.target.value as typeof sketchFilter)}
+              aria-label="Filter sketches"
+              data-testid="studio-sketch-filter"
+            >
+              <option value="all">All sketches</option>
+              <option value="file">Has a playable file</option>
+              <option value="no-file">No file yet</option>
+              <option value="unresolved">Unresolved mapping</option>
+              <option value="unreviewed">Unreviewed take</option>
+              <option value="selected">Has a selected take</option>
+              <option value="approved">Has an approved take</option>
+            </select>
+            <span className="studio-note" data-testid="studio-sketch-filter-count">
+              {filteredSketches.length} of {collection.sketches.length}
+            </span>
+          </div>
+
           <ul className="studio-sketch-list" data-testid="studio-sketch-list">
-            {collection.sketches.map((sketch) => (
+            {filteredSketches.map((sketch) => (
               <li key={sketch.id}>
                 <button type="button" className="studio-sketch-row" onClick={() => setView({ kind: 'sketch', slug: collection.collection.slug, sketchId: sketch.id })} data-testid="studio-sketch-row">
                   <span className="studio-kicker">{sketch.code}</span>
@@ -1058,6 +1463,9 @@ export const VideoStudio: React.FC = () => {
                 </button>
               </li>
             ))}
+            {filteredSketches.length === 0 && (
+              <li className="studio-empty">No sketch matches this filter. The records are still here — clear the filter to see them.</li>
+            )}
           </ul>
         </section>
       )}

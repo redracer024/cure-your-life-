@@ -531,6 +531,8 @@ The Studio is a separate route tree from the reader. It must not appear in the p
 
 The player reserves the asset's own aspect ratio: `orientation: landscape` renders a 16:9 box, `portrait` a 9:16 box, no crop, no forced vertical feed. Posters use the same ratio so nothing jumps on load.
 
+**Screening-room layout (2026-11-15).** The stage is sized from the region the shell actually leaves (`100cqh` of the room's own scroll area), not from `100dvh`, and it is a grid column: the caption, the pattern chips, the description toggle and the queue sit in a rail *beside* the footage on a wide screen and *under* it on a phone. Opening a collection replaces the index's editorial banner with a one-line room bar, because that banner was taller than the player it introduced — it pushed the stage past the footer at 1280×720. Measured clearance, stage bottom vs footer top: 650/668 at 1280×720, 812/830 at 1440×900, 566/749 at 390×844, 514/543 at 390×640. `tests/video-studio-library.spec.ts` asserts those boxes, so the player cannot quietly grow back under the footer.
+
 ### 7.3 Public navigation
 
 ```
@@ -582,12 +584,12 @@ admin browser ──(1) POST /api/studio/uploads/presign { filename, bytes, sha2
 Express ──(2) checks requireAdmin + size/duration limits ──▶ returns a short-lived presigned PUT
 admin browser ──(3) PUT bytes directly to R2 (S3 API) ─────────────────────────────────────▶ R2
 admin browser ──(4) POST /api/studio/uploads/complete { key, sha256, width, height, duration }──▶ Express
-Express ──(5) HEAD the object, verifies size/sha, inserts video_assets ─────────────────────▶ Postgres
+Express ──(5) HEAD the object (type/size only, NOT its sha), inserts video_assets ──────────▶ Postgres
 ```
 
 - Bytes never traverse Express or the Render request path; the 3.9 MB sample and a 2 GB master follow the same route.
 - Requires **new server-only secrets** (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`) added to Render, never to `VITE_*`, never logged.
-- Alternative for phase 1 if issuing credentials is unwanted: upload from the operator's machine with an existing S3/R2 CLI to an agreed key, then register the object in the Studio by key (server HEADs it). Same table, same verification, no new secret in the app. **Recommendation: start here, add presigning in phase 2.**
+- Alternative for phase 1 if issuing credentials is unwanted: upload from the operator's machine with an existing S3/R2 CLI to an agreed key, then register the object in the Studio by key (server HEADs it). Same table, no new secret in the app — but a HEAD checks reachability, MIME and length, not bytes, so any digest is recorded as supplied until the uploader's digest can be verified. **Recommendation: start here, add presigning in phase 2.**
 
 ### 9.2 Key layout (new objects only; nothing existing is moved)
 
@@ -706,3 +708,90 @@ The audit above was written before the importer existed. Two of its measured cla
 Consequences for the numbers in this document: 50 sketch codes in this archive; 54 label parts split **50 confirmed / 2 ambiguous (`APPROVAL SEEKER`) / 2 unresolved (`ENSEMBLE FINALE`)**; TITANIC-01 is *linked to #54 with an unassigned take*, not "no take yet".
 - **Storage growth.** 1,173 generated task ids across the ten archives today, ~10 s each (~50 MB of masters per 13 clips at the sample's bitrate); originals are kept. Poster/caption/export growth is bounded by one derived file per kind per original.
 - **Not in this pass:** platform APIs, OAuth, scheduling, automatic posting, any change to manuscripts, taxonomy, current publication flags or handbook mappings, any deployment, any upload, rename or deletion of an existing asset.
+
+---
+
+## 15. Working access and folder import (2026-11-15)
+
+This section is the operating manual for the slice that is in the working tree now. The production requirements are listed separately at the end: the Studio runs against a single-process JSON catalog, and no migration has been applied anywhere.
+
+### 15.1 The exact Studio URL
+
+```
+http://localhost:3000/?studio=1
+```
+
+`PORT` is read from the environment (default `3000`). `?studio=1` is the only client trigger; without it the Studio is not mounted. The URL itself grants nothing.
+
+Development session, exactly as the server enforces it:
+
+```bash
+# from the repository root
+VIDEO_CATALOG_FILE=.local/video-catalog/catalog.json \
+VIDEO_STUDIO_MEDIA_DIR="$HOME/Downloads" \
+VIDEO_SCAN_ROOTS="$HOME/Downloads" \
+DEV_VIDEO_STUDIO=true \
+NODE_ENV=development \
+npm run dev
+```
+
+Then open the URL above and press **Enter as the development owner**. That button is compiled out of production bundles (`import.meta.env.DEV`), and the server refuses the `dev-owner` token unless *both* `NODE_ENV=development` and `DEV_VIDEO_STUDIO=true` hold; it also refuses to arm in production serving mode. There is no production bypass to disable — the branch does not exist outside a development build.
+
+`VIDEO_SCAN_ROOTS` is a comma-separated allowlist. A scan path must be absolute and inside one of those roots; with it unset the default is `$HOME/Downloads`. The walk never starts at `$HOME`.
+
+### 15.2 What is actually on this computer
+
+Two different facts were being conflated:
+
+- the **sample fixture** is one file, `~/Downloads/task_i8nnZ03kwywtFXoDzUuHsQns25Gdx3Ap.mp4` (SALEM-01, 1280×720, 10.144 s). It is the only clip the repository itself references.
+- the **working collection** is every MP4 the operator has downloaded from the generator. The earlier inventory found 1,261 such files across ten batch folders; none of them are sample fixtures, and the Studio has no list of them until a folder is scanned.
+
+A scan reports both: files whose task id matches a submission (`task-id`), corroborated filename proposals (still proposals), unmatched files and byte-identical duplicates. The archive fixture this slice imports has 50 sketches from 49 prompts, and a scan of it with one downloaded task-named file plus one copy reports `task-id matches 1`, `duplicate files 1`.
+
+**Measured on this computer, not estimated** — `scripts/video-scan-report.ts` walks a folder and prints the plan without writing anything:
+
+```bash
+npx tsx scripts/video-scan-report.ts --path "$HOME/Downloads/BodySignal_Agnes_101_Batch" --depth 5 --files 3000
+```
+
+```
+Inputs read        15 (1 modelled)
+  already imported 0
+    "THE SINKING OF THE TITANIC - THE SALEM WITCH TRIALS - THE GARDEN OF EDEN - NOAH'S ARK": 49 submission(s)
+    (14 other evidence sets: prompts from series this catalog does not carry)
+New sketches       0      New submissions   0      Conflicts  5      Skipped blocks  1471
+Files found        1045 (1045 hashed)
+  task-id matches  0      filename guesses 0      unmatched 1045      duplicate bytes 0
+```
+
+So: 1,045 MP4s (2.7 GB) in that one archive, 20 `batch_state.json` and 19 `completed_videos.txt` files, and exactly **one** evidence set — the Salem/Titanic/Garden-of-Eden/Noah's-Ark batch, 49 prompts — that this slice models. None of the 1,045 files match by task id or by a corroborated `prompt-N` name, which is the honest answer rather than a guess: the generator's own names there are `controller-b01.mp4`, `stonewaller-b05.mp4`, and folder names cannot assign an event. Those files stay in the inventory as `unmatched` and are attached to nothing.
+
+A scan of `$HOME/Downloads` itself (depth 4) is 500+ files and the same shape: eight evidence sets, none modelled, zero matches. The only file with a task id the sample batch recognises is `~/Downloads/task_i8nnZ03kwywtFXoDzUuHsQns25Gdx3Ap.mp4` — the SALEM-01 sample.
+
+### 15.3 Importing and reviewing, in order
+
+1. **Folder scan** (the Studio's first tab). Paste the absolute path of one batch folder, leave depth at 3, press **Scan folder**. The summary reports folders visited, input sets found, files hashed, new sketches/submissions, conflicts, and every file with its match reason. Nothing is written.
+2. **Read the conflicts.** #54 is one submission whose prompt names both SALEM-25 and TITANIC-01; it stays in the unresolved queue and neither sketch may select it until a human records which sketch the render depicts.
+3. **Import what was found.** Sketches, submissions, takes and the local-file inventory are added; the batch tool's `batch_state.json` and export are read only (byte-identical afterwards). Re-running the same scan imports `0 new records`, `0 new file(s)`, `N already inventoried`.
+4. **Collections → Salem → SALEM-01.** The take plays from disk through `/api/studio/local-files/:id/media` — reviewing never uploads. Press **Register this scanned file** to record the measured dimensions/duration and a SHA-256 this server computes itself.
+5. **Select this take**, **Approve**, write the public explanation, then publish the sketch and the collection separately. Publication is blocked until the checklist is empty.
+6. **Review filters**: has a playable file, no file yet, unresolved mapping, unreviewed take, selected take, approved take; the collection list is the event filter. Local-only and hosted assets carry different badges and different sentences, so a file that public viewers cannot reach is never presented as published media.
+7. **Rescan** whenever generation continues. New files appear as new takes; unchanged files are recognised by content hash and are not duplicated. A file that moved since the scan is refused with "rescan the folder" rather than guessed at.
+
+Nothing in this path modifies active generation state, renames a download, uploads a file, or infers an event from a folder name.
+
+**Limitation this scan exposes.** Import creates sketch records only for series the catalog models (`SALEM`, `TITANIC` in [importSources.ts](../../src/lib/video/importSources.ts)). The other 13 evidence sets in the archive — Last Supper, Moon Landing, North Korea, Flat Earth, Area 51, COVID, megachurch, HOA, court, Mandela effect and the rest — are read and reported as `series is not modelled yet`, and their files stay unmatched. Modelling more series is data, not new machinery: each needs a `SERIES_COLLECTIONS` entry (prefix → collection title/year), after which the same scan imports its prompts and files.
+
+### 15.4 What asset registration checks — and what it does not
+
+- **Hosted (R2) registration**: the server sends one `HEAD`, then records the MIME type and `content-length`. It does **not** read the object. A pasted `--sha256` is stored with `hash_source = 'supplied'` and is never shown as verified; it also cannot dedupe two takes onto one object.
+- **Local fixture registration**: the server hashes the file itself, so `hash_source = 'measured'` and the Studio may say the digest was measured. This is a development-only storage option, gated by the same development flag.
+- A HEAD response proves the URL answers, not that its bytes are the expected bytes. Production asset verification still needs an object read (R2 `HeadObject` ETag is not a SHA-256) or a computed digest written by the uploader with credentials the app trusts.
+
+### 15.5 Remaining production work (none of it applied)
+
+1. **Real owner authorization**: create the owner's Supabase user, insert one `app_roles` row (role `admin`) through the dashboard, and verify `getUser` on a real bearer token. The development token is not a production credential.
+2. **A durable catalog adapter**: `supabase/migrations/20261115000000_video_catalog.sql` has never been executed remotely. The running Studio uses `VIDEO_CATALOG_FILE` (JSON, atomic rename). The Postgres adapter must implement the same narrow `read`/`update` interface, and its migration needs a scratch-database run before it touches the real project. Do not apply it until the adapter exists and has been tested against it.
+3. **Hosted assets**: inspect the existing `bodysignal-media` bucket for a separate `originals/event-comedy/…` prefix rather than creating a new bucket. The key layout is in §9.2; nothing existing is moved.
+4. **Configuration**: server-only R2 credentials (never `VITE_*`), `VIDEO_CATALOG_FILE` replaced by the adapter, and `DEV_VIDEO_STUDIO` absent from the production environment.
+5. **Public event surfaces** currently read the JSON catalog through the same Express server; a serverless deployment needs those routes ported. No deployment is part of this slice.

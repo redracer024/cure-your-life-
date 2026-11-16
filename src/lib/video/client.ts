@@ -11,6 +11,8 @@ export interface EventPatternLink {
   name: string;
   patternId: string | null;
   href: string | null;
+  /** The pattern record's lifecycle status (`draft`, `published`, …). */
+  status: string | null;
 }
 
 export interface EventCharacter {
@@ -131,6 +133,9 @@ export interface StudioTake {
   orientation: string | null;
   sourceUrl: string | null;
   asset: { id: string; url: string; storage: string; bytes: number | null; sha256: string | null; verified: boolean } | null;
+  hosted: boolean;
+  /** `mediaUrl` is a short-lived signed URL, because <video> cannot send a bearer token. */
+  localFile: { id: string; name: string; relPath: string; bytes: number; sha256: string | null; mediaUrl?: string | null } | null;
   review: 'unreviewed' | 'approved' | 'rejected' | 'needs-changes';
   selected: boolean;
 }
@@ -175,6 +180,24 @@ export interface StudioCollection {
   state: string;
 }
 
+export interface StudioLocalFile {
+  id: string;
+  scanId: string;
+  relPath: string;
+  name: string;
+  bytes: number;
+  sha256: string | null;
+  modifiedAt: string;
+  matchState: 'task-id' | 'filename-proposed' | 'unmatched' | 'unmodelled';
+  note: string | null;
+  submissionId: string | null;
+  sketchCodes: string[];
+  duplicateOf: string | null;
+  assetId: string | null;
+  firstSeenAt: string;
+  lastSeenAt: string;
+}
+
 export interface StudioSketchDetail {
   sketch: StudioSketch;
   submissions: {
@@ -190,6 +213,7 @@ export interface StudioSketchDetail {
     assignmentHistory: { depictsCode: string; note: string; decidedAt: string }[];
     linkedSketches: { id: string; code: string; assignmentState: string }[];
   }[];
+  localFiles: StudioLocalFile[];
 }
 
 export interface ImportPreview {
@@ -220,11 +244,84 @@ export async function getStudioSession(): Promise<StudioSession> {
   return readJson<StudioSession>(response);
 }
 
+export interface FolderScanPreview {
+  root: string;
+  rootName: string;
+  depth: number;
+  scannedAt: string;
+  dirsVisited: number;
+  summary: {
+    inputs: number;
+    modelledInputs: number;
+    newSketches: number;
+    newSubmissions: number;
+    conflicts: number;
+    files: number;
+    filesHashed: number;
+    taskIdMatches: number;
+    filenameProposals: number;
+    unmatchedFiles: number;
+    unmodelledFiles: number;
+    duplicateFiles: number;
+    skippedBlocks: number;
+    alreadyImportedInputs: number;
+    truncated: boolean;
+  };
+  inputs: {
+    label: string;
+    dir: string;
+    stateFile: string | null;
+    exportFile: string | null;
+    problems: string[];
+    exportBlocks: number;
+    stateSlots: number;
+    sketches: number;
+    sketchesToCreate: number;
+    submissionsToCreate: number;
+    alreadyImported: boolean;
+    skippedBlocks: number;
+    conflicts: { kind: string; submissionNumber: number; message: string; sketchCodes: string[] }[];
+  }[];
+  files: {
+    id: string;
+    relPath: string;
+    name: string;
+    bytes: number;
+    sha256: string | null;
+    modifiedAt: string;
+    matchState: string;
+    note: string | null;
+    submissionId: string | null;
+    sketchCodes: string[];
+    duplicateOf: string | null;
+  }[];
+  filesTruncated: boolean;
+}
+
+export async function previewFolder(path: string, depth?: number): Promise<{ scan: FolderScanPreview }> {
+  const response = await studioFetch('/api/studio/folder/preview', { method: 'POST', body: JSON.stringify({ path, depth }) });
+  return readJson<{ scan: FolderScanPreview }>(response);
+}
+
+export async function applyFolder(path: string, depth?: number): Promise<{
+  scan: FolderScanPreview;
+  created: Record<string, number>;
+  updated: Record<string, number>;
+  reusedInputs: number;
+  newFiles: number;
+  seenFiles: number;
+  scanId: string;
+}> {
+  const response = await studioFetch('/api/studio/folder/apply', { method: 'POST', body: JSON.stringify({ path, depth }) });
+  return readJson(response);
+}
+
 export async function getStudioCatalog(): Promise<{
   collections: (StudioCollection & { sketchCount: number; publishedCount: number; playableCount: number; unresolvedCount: number })[];
   imports: { id: string; sourceName: string; importedAt: string; rowsTotal: number; rowsUnresolved: number }[];
   rows: { id: string; locator: string; state: string; reason: string | null; sketchCodes: string[] }[];
   counts: Record<string, number>;
+  scans: { id: string; root: string; rootName: string; scannedAt: string; filesTotal: number; filesHashed: number; truncated: boolean }[];
 }> {
   const response = await studioFetch('/api/studio/catalog');
   return readJson(response);
@@ -295,7 +392,14 @@ export async function setCollectionPublication(collectionId: string, state: 'pub
 
 export async function registerAsset(
   takeId: string,
-  payload: { storage: 'r2' | 'local-fixture'; key?: string; url?: string; sha256?: string; probe: { width: number | null; height: number | null; duration: number | null } },
+  payload: {
+    storage: 'r2' | 'local-fixture';
+    key?: string;
+    localFileId?: string;
+    url?: string;
+    sha256?: string;
+    probe: { width: number | null; height: number | null; duration: number | null };
+  },
 ): Promise<{ verified: { bytes: number; sha256?: string; mime?: string; storage: string } }> {
   const response = await studioFetch(`/api/studio/takes/${encodeURIComponent(takeId)}/asset`, {
     method: 'POST',

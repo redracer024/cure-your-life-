@@ -16,12 +16,14 @@
 import express from 'express';
 import { existsSync, createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
-import { createHash } from 'node:crypto';
-import { basename, join } from 'node:path';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { basename, join, resolve, sep } from 'node:path';
 import { getPatternBySlug } from '../patterns/catalog';
 import {
+  applyFolderPlan,
   applyImportPlan,
   applyMutation,
+  buildFolderPlan,
   buildImportPlan,
   CatalogError,
   publicCollection,
@@ -33,8 +35,35 @@ import {
 import type { AppRole, VideoCatalogState } from '../video/types';
 import { AuthorizedError, assertCapability, developmentStudioArmed, resolveVideoActor, type VideoCapability } from './videoAuth';
 import { getVideoStore } from './videoStore';
+import { ScanError, scanFolder } from './videoScan';
 
 const NO_STORE = { 'Cache-Control': 'no-store' } as const;
+
+// Local playback URLs. A <video> element cannot send an Authorization header,
+// and putting the bearer token in a query string would leak it into logs and
+// history. Instead the Studio detail response carries a short-lived signature
+// for that one inventory file, bound to its id and an expiry. The key is
+// per-process: a restart invalidates every issued URL, and none of this is a
+// production credential. Local files are a development-only storage option in
+// the first place.
+const LOCAL_MEDIA_KEY = randomBytes(32);
+const LOCAL_MEDIA_TTL_MS = 2 * 60 * 60 * 1000;
+
+function localMediaSignature(fileId: string, expires: number): string {
+  return createHmac('sha256', LOCAL_MEDIA_KEY).update(`${fileId}:${expires}`).digest('hex');
+}
+
+function localMediaUrl(fileId: string): string {
+  const expires = Date.now() + LOCAL_MEDIA_TTL_MS;
+  return `/api/studio/local-files/${encodeURIComponent(fileId)}/media?expires=${expires}&sig=${localMediaSignature(fileId, expires)}`;
+}
+
+function validLocalMediaSignature(fileId: string, expires: number, signature: string): boolean {
+  if (!Number.isFinite(expires) || expires < Date.now() || signature.length !== 64) return false;
+  const expected = Buffer.from(localMediaSignature(fileId, expires), 'hex');
+  const supplied = Buffer.from(signature, 'hex');
+  return supplied.length === expected.length && timingSafeEqual(supplied, expected);
+}
 
 /**
  * The app has no router: the pattern is a query parameter and the tab is the
@@ -46,11 +75,16 @@ export function patternDeepLink(slug: string): string {
   return `/?pattern=${encodeURIComponent(slug)}#/patternDynamics`;
 }
 
-/** Published pattern pages only: a draft record must not be advertised as a link. */
-function patternHref(patternId: string): string | null {
+/**
+ * The pattern page is readable for every canonical record: drafts render with
+ * the app's own draft banner. The link therefore exists whenever a record does,
+ * and carries the record's real lifecycle status so the label can say what the
+ * reader is about to open. A missing record stays an unlinked label.
+ */
+function patternLink(patternId: string): { href: string; status: string } | null {
   const pattern = getPatternBySlug(patternId);
-  if (!pattern || !pattern.published) return null;
-  return patternDeepLink(pattern.slug);
+  if (!pattern) return null;
+  return { href: patternDeepLink(pattern.slug), status: pattern.status };
 }
 
 function sendError(res: express.Response, status: number, error: string) {
@@ -85,14 +119,18 @@ export function createEventsRouter(): express.Router {
     const store = getVideoStore();
     if (!store) return res.status(200).set(NO_STORE).json({ collections: [] });
     const state = await store.read();
-    res.status(200).set(NO_STORE).json({ collections: publicCollections(state, patternHref) });
+    // Local fixture files are a development preview; a production server only
+    // advertises hosted objects.
+    res.status(200).set(NO_STORE).json({
+      collections: publicCollections(state, patternLink, { allowLocalAssets: developmentStudioArmed() }),
+    });
   });
 
   router.get('/api/events/:slug', async (req, res) => {
     const store = getVideoStore();
     if (!store) return sendError(res, 404, 'not found');
     const state = await store.read();
-    const collection = publicCollection(state, req.params.slug, patternHref);
+    const collection = publicCollection(state, req.params.slug, patternLink, { allowLocalAssets: developmentStudioArmed() });
     if (!collection) return sendError(res, 404, 'not found');
     res.status(200).set(NO_STORE).json({ collection });
   });
@@ -181,7 +219,19 @@ export function createStudioRouter(): express.Router {
         publishedSketches: state.publications.filter((row) => row.subjectType === 'sketch' && row.state === 'published').length,
         unresolvedAssignments: state.submissionSketches.filter((link) => link.assignmentState === 'unresolved').length,
         unresolvedLabels: state.sketchPatterns.filter((pattern) => pattern.matchState !== 'confirmed').length,
+        localFiles: (state.localFiles ?? []).length,
+        localFilesUnmatched: (state.localFiles ?? []).filter((file) => file.matchState === 'unmatched' || file.matchState === 'unmodelled').length,
+        localFilesRegistered: (state.localFiles ?? []).filter((file) => file.assetId !== null).length,
       },
+      scans: (state.scans ?? []).slice(-5).reverse().map((scan) => ({
+        id: scan.id,
+        root: scan.root,
+        rootName: scan.rootName,
+        scannedAt: scan.scannedAt,
+        filesTotal: scan.filesTotal,
+        filesHashed: scan.filesHashed,
+        truncated: scan.truncated,
+      })),
     });
   });
 
@@ -241,7 +291,17 @@ export function createStudioRouter(): express.Router {
           })),
       };
     });
-    res.json({ sketch: view, submissions });
+    const localFiles = (state.localFiles ?? []).filter(
+      (file) =>
+        file.sketchCodes.includes(sketch.code) ||
+        submissions.some((submission) => submission.id !== null && submission.id === file.submissionId),
+    );
+    // The browser can play these without an upload and without a bearer token in
+    // the URL; the signature covers this file id and an expiry.
+    const takes = view.takes.map((take) =>
+      take.localFile ? { ...take, localFile: { ...take.localFile, mediaUrl: localMediaUrl(take.localFile.id) } } : take,
+    );
+    res.json({ sketch: { ...view, takes }, submissions, localFiles });
   });
 
   router.post(
@@ -317,6 +377,155 @@ export function createStudioRouter(): express.Router {
       }
     },
   );
+
+  // Folder scans --------------------------------------------------------------
+  //
+  // The operator names a folder inside an allowed root. The scan reads its
+  // state/export files and inventories the MP4s; it writes nothing until the
+  // operator applies, and applying still copies no bytes.
+  const folderBody = (body: unknown) => {
+    const value = (body ?? {}) as Record<string, unknown>;
+    return {
+      path: asString(value.path, 'path', 1000),
+      depth: asNullableNumber(value.depth) ?? undefined,
+    };
+  };
+
+  const folderResponse = (folder: ReturnType<typeof buildFolderPlan>) => ({
+    root: folder.scan.root,
+    rootName: folder.scan.rootName,
+    depth: folder.scan.depth,
+    scannedAt: folder.scan.scannedAt,
+    dirsVisited: folder.scan.dirsVisited,
+    summary: folder.summary,
+    inputs: folder.inputs.map(({ input, plan }) => ({
+      label: input.label,
+      dir: input.dir.slice(folder.scan.root.length + 1) || '.',
+      stateFile: input.stateFile,
+      exportFile: input.exportFile,
+      problems: input.problems,
+      exportBlocks: plan.summary.exportBlocks,
+      stateSlots: plan.summary.stateSlots,
+      sketches: plan.summary.sketches,
+      sketchesToCreate: plan.summary.sketchesToCreate,
+      submissionsToCreate: plan.summary.submissionsToCreate,
+      alreadyImported: plan.summary.alreadyImportedSource,
+      skippedBlocks: plan.summary.skippedBlocks,
+      conflicts: plan.conflicts.map((conflict) => ({
+        kind: conflict.kind,
+        submissionNumber: conflict.submissionNumber,
+        message: conflict.message,
+        sketchCodes: conflict.sketchCodes,
+      })),
+    })),
+    files: folder.files.slice(0, 400).map((file) => ({
+      id: file.id,
+      relPath: file.relPath,
+      name: file.name,
+      bytes: file.bytes,
+      sha256: file.sha256,
+      modifiedAt: file.modifiedAt,
+      matchState: file.matchState,
+      note: file.note,
+      submissionId: file.submissionId,
+      sketchCodes: file.sketchCodes,
+      duplicateOf: file.duplicateOf,
+    })),
+    filesTruncated: folder.files.length > 400,
+  });
+
+  router.post(
+    '/api/studio/folder/preview',
+    express.json({ limit: '256kb' }),
+    async (req, res) => {
+      const store = getVideoStore();
+      if (!store) return sendError(res, 503, 'the video catalog is not configured on this server');
+      try {
+        const state = await store.read();
+        const resolved = await resolveVideoActor(req, state);
+        if (!resolved.actor) return sendError(res, resolved.status, resolved.reason);
+        assertCapability(resolved.actor, 'import');
+        const body = folderBody(req.body);
+        const scan = await scanFolder({ path: body.path, depth: body.depth });
+        res.json({ scan: folderResponse(buildFolderPlan(scan, state)) });
+      } catch (error) {
+        if (error instanceof AuthorizedError) return sendError(res, error.status, error.message);
+        if (error instanceof ScanError) return sendError(res, error.status, error.message);
+        if (error instanceof CatalogError) return sendError(res, error.status, error.message);
+        console.error('[studio] folder preview failed', error);
+        return sendError(res, 500, 'the folder could not be scanned');
+      }
+    },
+  );
+
+  router.post(
+    '/api/studio/folder/apply',
+    express.json({ limit: '256kb' }),
+    async (req, res) => {
+      const store = getVideoStore();
+      if (!store) return sendError(res, 503, 'the video catalog is not configured on this server');
+      try {
+        const state = await store.read();
+        const resolved = await resolveVideoActor(req, state);
+        if (!resolved.actor) return sendError(res, resolved.status, resolved.reason);
+        assertCapability(resolved.actor, 'import');
+        const body = folderBody(req.body);
+        const scan = await scanFolder({ path: body.path, depth: body.depth });
+        const outcome = await store.update((current) => {
+          // Re-plan against the document being written, inside the serialized
+          // update, so two concurrent scans cannot both create the same rows.
+          const applied = applyFolderPlan(current, buildFolderPlan(scan, current), resolved.actor!.userId);
+          return { state: applied.state, value: applied.result };
+        });
+        res.json({
+          scan: folderResponse(outcome.plan),
+          created: outcome.created,
+          updated: outcome.updated,
+          reusedInputs: outcome.reusedInputs,
+          newFiles: outcome.newFiles,
+          seenFiles: outcome.seenFiles,
+          scanId: outcome.scan.id,
+        });
+      } catch (error) {
+        if (error instanceof AuthorizedError) return sendError(res, error.status, error.message);
+        if (error instanceof ScanError) return sendError(res, error.status, error.message);
+        if (error instanceof CatalogError) return sendError(res, error.status, error.message);
+        console.error('[studio] folder apply failed', error);
+        return sendError(res, 500, 'the folder could not be imported');
+      }
+    },
+  );
+
+  // A scanned file can be played and reviewed exactly where it lives. Nothing
+  // is copied, and the route is Studio-authorized: a public reader never sees
+  // a local path.
+  router.get('/api/studio/local-files/:id/media', async (req, res) => {
+    const store = getVideoStore();
+    if (!store) return sendError(res, 503, 'the video catalog is not configured on this server');
+    const state = await store.read();
+    // Two ways in: a bearer token (curl, tests) or the signed URL the Studio
+    // hands to its <video> element. The signature is scoped to this file id and
+    // expires; either way the caller may only read.
+    const signedRequest = validLocalMediaSignature(
+      req.params.id,
+      Number(req.query.expires ?? 0),
+      String(req.query.sig ?? ''),
+    );
+    if (!signedRequest) {
+      const resolved = await resolveVideoActor(req, state);
+      if (!resolved.actor) return sendError(res, resolved.status, resolved.reason);
+      assertCapability(resolved.actor, 'read');
+    }
+    const file = (state.localFiles ?? []).find((entry) => entry.id === req.params.id);
+    if (!file) return sendError(res, 404, 'no such file');
+    const scan = (state.scans ?? []).find((entry) => entry.id === file.scanId);
+    if (!scan) return sendError(res, 404, 'the scan that found this file is no longer on record');
+    const path = resolve(scan.root, file.relPath);
+    if (!path.startsWith(`${scan.root}${sep}`) || !existsSync(path)) return sendError(res, 404, 'the file is no longer there');
+    res.setHeader('Content-Type', 'video/mp4');
+    res.setHeader('Cache-Control', 'private, max-age=30');
+    res.sendFile(path, { acceptRanges: true, cacheControl: false });
+  });
 
   // Mutations -----------------------------------------------------------------
   const mutationRoute = (
@@ -485,6 +694,10 @@ export function createStudioRouter(): express.Router {
               key: new URL(url).pathname.replace(/^\//, ''),
               url,
               sha256: sha,
+              // HEAD answered, but nothing read the object's bytes: the digest (if
+              // one was pasted in) stays a claim, and `verifiedAt` records the URL
+              // check only.
+              hashSource: sha ? 'supplied' : null,
               bytes,
               mime,
               width,
@@ -495,16 +708,38 @@ export function createStudioRouter(): express.Router {
           }),
           value: null,
         }));
-        return res.json({ ok: true, verified: { mime, bytes, storage } });
+        return res.json({
+          ok: true,
+          verified: { mime, bytes, storage, sha256Checked: false, hashSource: sha ? 'supplied' : null },
+        });
       }
 
       if (!developmentStudioArmed()) throw new CatalogError('local fixtures are a development-only storage option', 400);
-      const mediaDir = process.env.VIDEO_STUDIO_MEDIA_DIR || '';
-      if (!mediaDir) throw new CatalogError('VIDEO_STUDIO_MEDIA_DIR is not set on this server', 503);
-      const fileName = asString(req.body?.key, 'key', 240);
-      if (basename(fileName) !== fileName) throw new CatalogError('key must be a bare file name', 400);
-      const path = join(mediaDir, fileName);
-      if (!existsSync(path)) throw new CatalogError(`no file named ${fileName} in the media directory`, 400);
+
+      // Preferred: a file the folder scan already inventoried. The bytes stay
+      // exactly where they are; only a pointer and the measured facts are stored.
+      const inventoryId = optionalString(req.body?.localFileId);
+      let key: string;
+      let path: string;
+      if (inventoryId) {
+        const file = (state.localFiles ?? []).find((entry) => entry.id === inventoryId);
+        if (!file) throw new CatalogError('no such scanned file', 404);
+        const scan = (state.scans ?? []).find((entry) => entry.id === file.scanId);
+        if (!scan) throw new CatalogError('the scan that found this file is no longer on record', 409);
+        path = resolve(scan.root, file.relPath);
+        if (!path.startsWith(`${scan.root}${sep}`) || !existsSync(path)) {
+          throw new CatalogError('the file has moved since the scan; rescan the folder', 409);
+        }
+        key = `scan:${scan.id}:${file.relPath}`;
+      } else {
+        const mediaDir = process.env.VIDEO_STUDIO_MEDIA_DIR || '';
+        if (!mediaDir) throw new CatalogError('VIDEO_STUDIO_MEDIA_DIR is not set on this server', 503);
+        const fileName = asString(req.body?.key, 'key', 240);
+        if (basename(fileName) !== fileName) throw new CatalogError('key must be a bare file name', 400);
+        path = join(mediaDir, fileName);
+        if (!existsSync(path)) throw new CatalogError(`no file named ${fileName} in the media directory`, 400);
+        key = fileName;
+      }
       const info = await stat(path);
       const sha = await hashFile(path);
       const token = sha.slice(0, 16);
@@ -519,9 +754,11 @@ export function createStudioRouter(): express.Router {
             takeId: takeIdValue,
             kind: 'original',
             storage: 'local-fixture',
-            key: fileName,
+            key,
             url: `/dev-media/${token}`,
             sha256: sha,
+            // Computed here, from the file this server is about to serve.
+            hashSource: 'measured',
             bytes: info.size,
             mime: 'video/mp4',
             width,
@@ -532,7 +769,7 @@ export function createStudioRouter(): express.Router {
         }),
         value: null,
       }));
-      return res.json({ ok: true, verified: { bytes: info.size, sha256: sha, storage } });
+      return res.json({ ok: true, verified: { bytes: info.size, sha256: sha, storage, sha256Checked: true, hashSource: 'measured' } });
     } catch (error) {
       if (error instanceof AuthorizedError) return sendError(res, error.status, error.message);
       if (error instanceof CatalogError) return sendError(res, error.status, error.message);
@@ -576,8 +813,21 @@ export function createDevMediaRouter(): express.Router {
       (entry) => entry.storage === 'local-fixture' && entry.sha256 && entry.sha256.startsWith(token),
     );
     if (!asset) return res.status(404).end();
-    const mediaDir = process.env.VIDEO_STUDIO_MEDIA_DIR || '';
-    const path = join(mediaDir, asset.key);
+
+    let path: string;
+    if (asset.key.startsWith('scan:')) {
+      // A registered folder-scan file: the bytes stayed put, so resolve through
+      // the scan's own root and refuse anything that escapes it.
+      const [, scanId, ...rest] = asset.key.split(':');
+      const scan = (state.scans ?? []).find((entry) => entry.id === scanId);
+      const relative = rest.join(':');
+      if (!scan || relative.length === 0) return res.status(404).end();
+      path = resolve(scan.root, relative);
+      if (!path.startsWith(`${scan.root}${sep}`)) return res.status(404).end();
+    } else {
+      const mediaDir = process.env.VIDEO_STUDIO_MEDIA_DIR || '';
+      path = join(mediaDir, asset.key);
+    }
     if (!existsSync(path)) return res.status(404).end();
     res.setHeader('Content-Type', asset.mime || 'video/mp4');
     res.setHeader('Cache-Control', 'private, max-age=60');

@@ -33,9 +33,12 @@ import type {
   VideoCatalogState,
   VideoImportBatch,
   VideoImportRow,
+  VideoLocalFile,
+  VideoScan,
   VideoSketch,
   VideoSketchCharacter,
   VideoSketchPattern,
+  VideoSubmission,
   VideoTake,
 } from './types';
 
@@ -74,6 +77,8 @@ export function emptyCatalog(): VideoCatalogState {
     publications: [],
     importBatches: [],
     importRows: [],
+    scans: [],
+    localFiles: [],
     roles: [],
   };
 }
@@ -109,6 +114,31 @@ export function titleFromLabel(label: string): string {
 // ---------------------------------------------------------------------------
 // Import plan
 // ---------------------------------------------------------------------------
+
+/**
+ * Finds the submission a planned row already describes, if any.
+ *
+ * An import batch is named after the folder it came from, so scanning the same
+ * archive through a differently named folder must not mint a second copy of all
+ * 49 submissions. Identity is evidence first — the exact generator task id, or
+ * the immutable prompt text hash — and only then the same batch + number.
+ */
+export function matchExistingSubmission(
+  state: VideoCatalogState,
+  criteria: { batchId: string; number: number; taskId?: string | null; promptSha256?: string | null },
+): VideoSubmission | undefined {
+  if (criteria.taskId) {
+    const byTask = state.submissions.find((entry) => entry.taskId === criteria.taskId);
+    if (byTask) return byTask;
+  }
+  if (criteria.promptSha256) {
+    const byPrompt = state.submissions.find((entry) =>
+      state.prompts.some((prompt) => prompt.id === entry.promptRevisionId && prompt.sha256 === criteria.promptSha256),
+    );
+    if (byPrompt) return byPrompt;
+  }
+  return state.submissions.find((entry) => entry.batchId === criteria.batchId && entry.number === criteria.number);
+}
 
 export interface ImportPlanInput {
   /** Batch label, e.g. `salem-titanic`. Stable for a given archive folder. */
@@ -435,7 +465,13 @@ export function buildImportPlan(input: ImportPlanInput, current: VideoCatalogSta
       labelParts,
       labelPartsConfirmed,
       submissionsToCreate: submissions.filter(
-        (submission) => !current.submissions.some((row) => row.number === submission.number && row.batchId === batchId),
+        (submission) =>
+          !matchExistingSubmission(current, {
+            batchId,
+            number: submission.number,
+            taskId: submission.taskId,
+            promptSha256: submission.promptSha256,
+          }),
       ).length,
       alreadyImportedSource,
       skippedBlocks: rows.filter((row) => row.state === 'skipped').length,
@@ -564,8 +600,14 @@ export function applyImportPlan(
 
   // Submissions, prompt revisions, takes and their sketch links.
   for (const planned of plan.submissions) {
-    const subId = submissionId(plan.batchId, planned.number);
-    let submission = next.submissions.find((entry) => entry.id === subId);
+    const matched = matchExistingSubmission(next, {
+      batchId: plan.batchId,
+      number: planned.number,
+      taskId: planned.taskId,
+      promptSha256: planned.promptSha256,
+    });
+    const subId = matched?.id ?? submissionId(plan.batchId, planned.number);
+    let submission = matched ?? null;
     if (!submission) {
       submission = {
         id: subId,
@@ -713,6 +755,335 @@ function finalize(
 }
 
 // ---------------------------------------------------------------------------
+// Folder scans: downloaded files as their own evidence
+// ---------------------------------------------------------------------------
+
+/** What a filesystem walk found. Paths are relative to the chosen root. */
+export interface FolderScanFile {
+  relPath: string;
+  name: string;
+  bytes: number;
+  sha256: string | null;
+  modifiedAt: string;
+  /** Ten-second generator task id embedded in the filename, when present. */
+  taskId: string | null;
+  /** `batch4__prompt-125__…` → 125; `prompt-9__…` → 9. */
+  promptNumber: number | null;
+  batchNumber: number | null;
+  /** The slug token in the name, without its `-bNN-vNN` suffix. */
+  slugToken: string | null;
+}
+
+export interface FolderScanInput {
+  dir: string;
+  label: string;
+  sourceName: string;
+  stateFile: string | null;
+  exportFile: string | null;
+  stateRaw: unknown | null;
+  exportText: string;
+  /** Unreadable inputs, kept visible instead of silently treated as empty. */
+  problems: string[];
+}
+
+export interface FolderScan {
+  root: string;
+  rootName: string;
+  depth: number;
+  scannedAt: string;
+  dirsVisited: number;
+  truncated: boolean;
+  inputs: FolderScanInput[];
+  files: FolderScanFile[];
+}
+
+export interface PlannedLocalFile extends FolderScanFile {
+  id: string;
+  matchState: VideoLocalFile['matchState'];
+  note: string | null;
+  submissionId: string | null;
+  sketchCodes: string[];
+  duplicateOf: string | null;
+}
+
+export interface FolderPlan {
+  scan: FolderScan;
+  inputs: { input: FolderScanInput; plan: ImportPlan }[];
+  files: PlannedLocalFile[];
+  summary: {
+    inputs: number;
+    modelledInputs: number;
+    newSketches: number;
+    newSubmissions: number;
+    conflicts: number;
+    files: number;
+    filesHashed: number;
+    taskIdMatches: number;
+    filenameProposals: number;
+    unmatchedFiles: number;
+    unmodelledFiles: number;
+    duplicateFiles: number;
+    skippedBlocks: number;
+    alreadyImportedInputs: number;
+    truncated: boolean;
+  };
+}
+
+/** Stable per-file id: same bytes at the same relative path is the same row. */
+export function localFileId(file: { relPath: string; sha256: string | null; bytes: number }): string {
+  return `lf-${sha256(`${file.relPath}:${file.sha256 ?? `size-${file.bytes}`}`).slice(0, 16)}`;
+}
+
+/** A batch label that keeps two same-named folders apart. */
+export function scanInputLabel(dir: string, root: string): string {
+  const relative = dir === root ? 'root' : relativePath(dir, root);
+  const slug = relative
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48) || 'root';
+  return `${slug}-${sha256(`${root}:${dir}`).slice(0, 8)}`;
+}
+
+function relativePath(dir: string, root: string): string {
+  if (dir === root) return '';
+  return dir.startsWith(`${root}/`) ? dir.slice(root.length + 1) : dir;
+}
+
+function promptForSlot(input: FolderScanInput, number: number): string | null {
+  const slots = parseBatchState(input.stateRaw ?? {});
+  return slots.find((slot) => slot.submissionNumber === number)?.prompt ?? null;
+}
+
+function normalizeToken(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, '');
+}
+
+/**
+ * Pure: pairs a scan with the catalog and the import plans it would produce.
+ * Filenames never create a sketch and a hash never assigns one — a file is
+ * matched only by an exact task id, or by a prompt number corroborated by the
+ * prompt text naming the same slug, and even then the match stays a proposal.
+ */
+export function buildFolderPlan(scan: FolderScan, current: VideoCatalogState): FolderPlan {
+  const inputs = scan.inputs.map((input) => ({
+    input,
+    plan: buildImportPlan(
+      {
+        label: input.label,
+        sourceName: input.sourceName,
+        exportText: input.exportText,
+        stateRaw: input.stateRaw ?? {},
+        now: scan.scannedAt,
+      },
+      current,
+    ),
+  }));
+
+  const byTask = new Map<string, { plan: ImportPlan; number: number; codes: string[] }>();
+  for (const { plan } of inputs) {
+    for (const submission of plan.submissions) {
+      if (submission.taskId) byTask.set(submission.taskId, { plan, number: submission.number, codes: submission.sketches.map((link) => link.code) });
+    }
+  }
+
+  const files: PlannedLocalFile[] = [];
+
+  for (const file of scan.files) {
+    const id = localFileId(file);
+    let matchState: VideoLocalFile['matchState'] = 'unmatched';
+    let note: string | null = null;
+    let submissionIdValue: string | null = null;
+    let sketchCodes: string[] = [];
+
+    if (file.taskId && byTask.has(file.taskId)) {
+      const hit = byTask.get(file.taskId)!;
+      matchState = 'task-id';
+      submissionIdValue =
+        matchExistingSubmission(current, { batchId: hit.plan.batchId, number: hit.number, taskId: file.taskId })?.id ??
+        submissionId(hit.plan.batchId, hit.number);
+      sketchCodes = hit.codes;
+      note = `filename carries task ${file.taskId}, which is submission #${hit.number} in this catalog`;
+    } else if (file.promptNumber !== null) {
+      // The nearest scanned input whose folder contains the file. A generator's
+      // `batch4__prompt-N` number is namespaced by the folder it sits under, so
+      // the same number in another folder is a different prompt.
+      const enclosing = inputs
+        .filter(({ input }) => input.dir === scan.root || file.relPath.startsWith(`${relativePath(input.dir, scan.root)}/`))
+        .sort((a, b) => b.input.dir.length - a.input.dir.length)
+        .find(({ plan }) => plan.submissions.some((submission) => submission.number === file.promptNumber));
+      if (!enclosing) {
+        note = `prompt #${file.promptNumber} in the filename does not match any submission in an enclosing batch`;
+      } else {
+        const submission = enclosing.plan.submissions.find((entry) => entry.number === file.promptNumber)!;
+        const prompt = promptForSlot(enclosing.input, file.promptNumber);
+        const corroborated =
+          file.slugToken !== null && prompt !== null && normalizeToken(prompt).includes(normalizeToken(file.slugToken));
+        if (submission.sketches.length === 0) {
+          matchState = 'unmodelled';
+          note = `prompt #${submission.number} belongs to a series this catalog does not model yet; the file is kept, not attached`;
+        } else if (corroborated) {
+          matchState = 'filename-proposed';
+          submissionIdValue =
+            matchExistingSubmission(current, {
+              batchId: enclosing.plan.batchId,
+              number: submission.number,
+              promptSha256: prompt === null ? null : sha256(prompt),
+            })?.id ?? submissionId(enclosing.plan.batchId, submission.number);
+          sketchCodes = submission.sketches.map((link) => link.code);
+          note = `filename names prompt #${submission.number} and that prompt's text names ${file.slugToken}; confirm by watching it`;
+        } else {
+          note = `filename names prompt #${submission.number}, but its text does not name ${file.slugToken ?? 'this sketch'}`;
+        }
+      }
+    } else if (file.taskId) {
+      note = `task ${file.taskId} is not one of the tasks in this folder's evidence`;
+    } else {
+      note = 'no task id or structured prompt number in the filename';
+    }
+
+    files.push({ ...file, id, matchState, note, submissionId: submissionIdValue, sketchCodes, duplicateOf: null });
+  }
+
+  // Identical bytes are one object with several paths. The representative is
+  // the most meaningful copy — a task-id match beats a filename proposal, which
+  // beats an ad-hoc name — so the duplicate note always points at the best
+  // evidence rather than at whichever file the walk happened to see first.
+  const rank = (file: PlannedLocalFile) =>
+    file.matchState === 'task-id' ? 0 : file.matchState === 'filename-proposed' ? 1 : 2;
+  const groups = new Map<string, PlannedLocalFile[]>();
+  for (const file of files) {
+    if (!file.sha256) continue;
+    const group = groups.get(file.sha256) ?? [];
+    group.push(file);
+    groups.set(file.sha256, group);
+  }
+  for (const group of groups.values()) {
+    if (group.length < 2) continue;
+    const [original, ...copies] = [...group].sort((a, b) => rank(a) - rank(b) || a.relPath.localeCompare(b.relPath));
+    for (const copy of copies) {
+      copy.duplicateOf = original.id;
+      copy.note = `identical bytes to ${original.relPath}; one registration is enough`;
+    }
+  }
+
+  return {
+    scan,
+    inputs,
+    files,
+    summary: {
+      inputs: inputs.length,
+      modelledInputs: inputs.filter(({ plan }) => plan.submissions.length > 0).length,
+      newSketches: inputs.reduce((total, { plan }) => total + plan.summary.sketchesToCreate, 0),
+      newSubmissions: inputs.reduce((total, { plan }) => total + plan.summary.submissionsToCreate, 0),
+      conflicts: inputs.reduce((total, { plan }) => total + plan.conflicts.length, 0),
+      files: files.length,
+      filesHashed: scan.files.filter((file) => file.sha256 !== null).length,
+      taskIdMatches: files.filter((file) => file.matchState === 'task-id').length,
+      filenameProposals: files.filter((file) => file.matchState === 'filename-proposed').length,
+      unmatchedFiles: files.filter((file) => file.matchState === 'unmatched').length,
+      unmodelledFiles: files.filter((file) => file.matchState === 'unmodelled').length,
+      duplicateFiles: files.filter((file) => file.duplicateOf !== null).length,
+      skippedBlocks: inputs.reduce((total, { plan }) => total + plan.summary.skippedBlocks, 0),
+      alreadyImportedInputs: inputs.filter(({ plan }) => plan.summary.alreadyImportedSource).length,
+      truncated: scan.truncated,
+    },
+  };
+}
+
+export interface FolderApplyResult {
+  plan: FolderPlan;
+  scan: VideoScan;
+  created: Record<string, number>;
+  updated: Record<string, number>;
+  reusedInputs: number;
+  newFiles: number;
+  seenFiles: number;
+}
+
+/** Applies the import plans, then records the file inventory. Never moves bytes. */
+export function applyFolderPlan(
+  current: VideoCatalogState,
+  folderPlan: FolderPlan,
+  actorId: string,
+): { state: VideoCatalogState; result: FolderApplyResult } {
+  let next = cloneCatalog(current);
+  const created = emptyCounts();
+  const updated = emptyCounts();
+  let reusedInputs = 0;
+
+  for (const { plan } of folderPlan.inputs) {
+    const applied = applyImportPlan(next, plan, actorId);
+    next = applied.state;
+    if (applied.result.reused) reusedInputs += 1;
+    for (const key of Object.keys(created) as (keyof typeof created)[]) {
+      created[key] += applied.result.created[key] ?? 0;
+      updated[key] += applied.result.updated[key] ?? 0;
+    }
+  }
+
+  const scanId = `scan-${sha256(`${folderPlan.scan.root}:${folderPlan.scan.scannedAt}`).slice(0, 16)}`;
+  const scan: VideoScan = {
+    id: scanId,
+    root: folderPlan.scan.root,
+    rootName: folderPlan.scan.rootName,
+    depth: folderPlan.scan.depth,
+    scannedAt: folderPlan.scan.scannedAt,
+    scannedBy: actorId,
+    dirsVisited: folderPlan.scan.dirsVisited,
+    filesTotal: folderPlan.files.length,
+    filesHashed: folderPlan.summary.filesHashed,
+    truncated: folderPlan.scan.truncated,
+    inputs: folderPlan.scan.inputs.map((input) => ({ dir: relativePath(input.dir, folderPlan.scan.root), stateFile: input.stateFile, exportFile: input.exportFile })),
+  };
+
+  next.scans ??= [];
+  next.localFiles ??= [];
+  next.scans.push(scan);
+  if (next.scans.length > 40) next.scans = next.scans.slice(-40);
+
+  let newFiles = 0;
+  let seenFiles = 0;
+  for (const file of folderPlan.files) {
+    const existing = next.localFiles.find((entry) => entry.id === file.id);
+    if (existing) {
+      seenFiles += 1;
+      existing.lastSeenAt = folderPlan.scan.scannedAt;
+      existing.scanId = scanId;
+      existing.matchState = file.matchState;
+      existing.note = file.note;
+      existing.submissionId = file.submissionId;
+      existing.sketchCodes = file.sketchCodes;
+      existing.duplicateOf = file.duplicateOf;
+    } else {
+      newFiles += 1;
+      next.localFiles.push({
+        id: file.id,
+        scanId,
+        relPath: file.relPath,
+        name: file.name,
+        bytes: file.bytes,
+        sha256: file.sha256,
+        modifiedAt: file.modifiedAt,
+        matchState: file.matchState,
+        note: file.note,
+        submissionId: file.submissionId,
+        sketchCodes: file.sketchCodes,
+        duplicateOf: file.duplicateOf,
+        assetId: null,
+        firstSeenAt: folderPlan.scan.scannedAt,
+        lastSeenAt: folderPlan.scan.scannedAt,
+      });
+    }
+  }
+
+  return {
+    state: next,
+    result: { plan: folderPlan, scan, created, updated, reusedInputs, newFiles, seenFiles },
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Reads: the availability ladder
 // ---------------------------------------------------------------------------
 
@@ -741,6 +1112,10 @@ export interface TakeView {
     sha256: string | null;
     verified: boolean;
   } | null;
+  /** True only for a hosted object (`r2`); a dev fixture is local-only. */
+  hosted: boolean;
+  /** A file found by a folder scan for this take's submission, not yet registered. */
+  localFile: { id: string; name: string; relPath: string; bytes: number; sha256: string | null } | null;
   review: ReviewDecision;
   selected: boolean;
 }
@@ -816,6 +1191,9 @@ export function sketchView(state: VideoCatalogState, sketch: VideoSketch): Sketc
 
   const takeViews: TakeView[] = takes.map((take) => {
     const asset = state.assets.find((entry) => entry.takeId === take.id && entry.kind === 'original') ?? null;
+    const local = (state.localFiles ?? []).find(
+      (file) => file.submissionId === take.submissionId && !file.duplicateOf,
+    );
     return {
       id: take.id,
       taskId: take.taskId,
@@ -832,8 +1210,14 @@ export function sketchView(state: VideoCatalogState, sketch: VideoSketch): Sketc
             storage: asset.storage,
             bytes: asset.bytes,
             sha256: asset.sha256,
-            verified: asset.verifiedAt !== null,
+            // A digest is only "verified" when this server measured it. A HEAD
+            // request never reads the bytes it is vouching for.
+            verified: asset.hashSource === 'measured',
           }
+        : null,
+      hosted: asset?.storage === 'r2',
+      localFile: local
+        ? { id: local.id, name: local.name, relPath: local.relPath, bytes: local.bytes, sha256: local.sha256 }
         : null,
       review: latestReview(state, sketch.id, take.id),
       selected: selection?.takeId === take.id,
@@ -843,7 +1227,7 @@ export function sketchView(state: VideoCatalogState, sketch: VideoSketch): Sketc
   const selectedTake = takeViews.find((take) => take.selected) ?? null;
   let availability: Availability;
   if (takeViews.length === 0) availability = 'no-take';
-  else if (!selectedTake) availability = takeViews.some((take) => take.asset) ? 'not-selected' : 'take-without-file';
+  else if (!selectedTake) availability = takeViews.some((take) => take.asset || take.localFile) ? 'not-selected' : 'take-without-file';
   else if (!selectedTake.asset) availability = 'selected-missing-asset';
   else if (selectedTake.review !== 'approved') availability = 'unreviewed';
   else availability = 'playable';
@@ -948,6 +1332,8 @@ export interface VideoAssetRecord {
   key: string;
   url: string;
   sha256: string | null;
+  /** `measured` = this server hashed the file; `supplied` = operator's claim. */
+  hashSource: 'measured' | 'supplied' | null;
   bytes: number | null;
   mime: string;
   width: number | null;
@@ -1137,7 +1523,16 @@ export function applyMutation(state: VideoCatalogState, mutation: CatalogMutatio
     case 'register-asset': {
       const take = next.takes.find((entry) => entry.id === mutation.takeId);
       if (!take) throw new CatalogError('unknown take', 404);
-      const duplicate = next.assets.find((asset) => asset.sha256 && asset.sha256 === mutation.asset.sha256 && asset.kind === 'original');
+      // Only a digest this server computed is evidence that two files are the
+      // same bytes. Matching an operator-supplied digest would let a typo merge
+      // two unrelated takes onto one object.
+      const duplicate =
+        mutation.asset.hashSource === 'measured'
+          ? next.assets.find(
+              (asset) =>
+                asset.hashSource === 'measured' && asset.sha256 && asset.sha256 === mutation.asset.sha256 && asset.kind === 'original',
+            )
+          : undefined;
       if (duplicate) {
         // Same bytes are the same object. Point the take at it instead of
         // registering a second copy.
@@ -1176,7 +1571,7 @@ export interface PublicSketch {
   height: number;
   orientation: 'landscape' | 'portrait' | 'square';
   videoUrl: string;
-  patterns: { name: string; patternId: string | null; href: string | null }[];
+  patterns: { name: string; patternId: string | null; href: string | null; status: string | null }[];
   characters: { label: string; behavior: string | null; confirmed: boolean }[];
 }
 
@@ -1197,7 +1592,9 @@ export interface PublicCollection {
 export function publicCollection(
   state: VideoCatalogState,
   collectionSlug: string,
-  linkForPattern: (patternId: string) => string | null,
+  linkForPattern: (patternId: string) => { href: string; status: string } | null,
+  /** Local files are a development convenience; production serves hosted only. */
+  options: { allowLocalAssets?: boolean } = {},
 ): PublicCollection | null {
   const collection = state.collections.find((entry) => entry.slug === collectionSlug);
   if (!collection) return null;
@@ -1212,6 +1609,9 @@ export function publicCollection(
       if (view.availability !== 'playable') return null;
       const take = view.takes.find((entry) => entry.selected)!;
       const asset = take.asset!;
+      // A local-only file is not reachable by a public reader, so it is never
+      // advertised as public outside a development session.
+      if (!options.allowLocalAssets && !take.hosted) return null;
       // The file's own dimensions decide the frame; a record without measured
       // dimensions is not shown because the player could not reserve a shape.
       const width = take.width ?? 0;
@@ -1229,11 +1629,15 @@ export function publicCollection(
         videoUrl: asset.url,
         patterns: view.patterns
           .filter((pattern) => pattern.state === 'confirmed' && pattern.patternId)
-          .map((pattern) => ({
-            name: titleFromLabel(pattern.label),
-            patternId: pattern.patternId,
-            href: linkForPattern(pattern.patternId!),
-          })),
+          .map((pattern) => {
+            const link = linkForPattern(pattern.patternId!);
+            return {
+              name: titleFromLabel(pattern.label),
+              patternId: pattern.patternId,
+              href: link?.href ?? null,
+              status: link?.status ?? null,
+            };
+          }),
         characters: view.characters
           .filter((character) => character.mascotState === 'visually-confirmed')
           .map((character): PublicSketch['characters'][number] => ({
@@ -1258,11 +1662,12 @@ export function publicCollection(
 /** Collections with at least one published, playable sketch. */
 export function publicCollections(
   state: VideoCatalogState,
-  linkForPattern: (patternId: string) => string | null,
+  linkForPattern: (patternId: string) => { href: string; status: string } | null,
+  options: { allowLocalAssets?: boolean } = {},
 ): { slug: string; title: string; subtitle: string | null; eventYear: number | null; count: number; posterUrl: string | null }[] {
   return state.collections
     .map((collection) => {
-      const projected = publicCollection(state, collection.slug, linkForPattern);
+      const projected = publicCollection(state, collection.slug, linkForPattern, options);
       if (!projected || projected.sketches.length === 0) return null;
       return {
         slug: projected.slug,

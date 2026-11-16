@@ -187,11 +187,19 @@ export interface VideoAsset {
   /** The URL a browser plays. Never a signed URL, never a secret. */
   url: string;
   sha256: string | null;
+  /**
+   * Where the digest came from. `measured` means this server hashed the bytes
+   * it is serving (a local fixture). `supplied` means the operator typed it and
+   * only the object's URL, size and MIME type were checked — a HEAD response
+   * cannot prove a SHA-256, so the two must never be conflated.
+   */
+  hashSource: 'measured' | 'supplied' | null;
   bytes: number | null;
   mime: string;
   width: number | null;
   height: number | null;
   durationSeconds: number | null;
+  /** When the URL was last checked (answered, with a size and a video type). */
   verifiedAt: string | null;
   registeredBy: string | null;
   registeredAt: string;
@@ -229,6 +237,50 @@ export interface VideoPublication {
 }
 
 export type ImportRowState = 'matched' | 'ambiguous' | 'unmatched' | 'conflict' | 'duplicate' | 'skipped';
+
+/**
+ * A file found on disk by a folder scan. It is evidence, not an asset: nothing
+ * is uploaded, copied, renamed or moved. `sha256` proves two files are the same
+ * bytes; it never proves which sketch those bytes depict.
+ */
+export interface VideoLocalFile {
+  /** Derived from the bytes and the relative path, so a rescan finds this row. */
+  id: string;
+  scanId: string;
+  /** Path relative to the scanned root, preserved verbatim. */
+  relPath: string;
+  name: string;
+  bytes: number;
+  /** `null` when hashing was skipped (larger than the scan budget). */
+  sha256: string | null;
+  modifiedAt: string;
+  matchState: 'task-id' | 'filename-proposed' | 'unmatched' | 'unmodelled';
+  note: string | null;
+  submissionId: string | null;
+  sketchCodes: string[];
+  /** The other row holding identical bytes, when this is a duplicate copy. */
+  duplicateOf: string | null;
+  /** Set when the operator registers this file; the bytes are never moved. */
+  assetId: string | null;
+  firstSeenAt: string;
+  lastSeenAt: string;
+}
+
+/** One scan of one explicitly chosen folder. */
+export interface VideoScan {
+  id: string;
+  /** Absolute path the operator selected. */
+  root: string;
+  rootName: string;
+  depth: number;
+  scannedAt: string;
+  scannedBy: string;
+  dirsVisited: number;
+  filesTotal: number;
+  filesHashed: number;
+  truncated: boolean;
+  inputs: { dir: string; stateFile: string | null; exportFile: string | null }[];
+}
 
 export interface VideoImportBatch {
   id: string;
@@ -285,5 +337,8 @@ export interface VideoCatalogState {
   publications: VideoPublication[];
   importBatches: VideoImportBatch[];
   importRows: VideoImportRow[];
+  /** Folder scans and the files they found. Older files may lack these. */
+  scans: VideoScan[];
+  localFiles: VideoLocalFile[];
   roles: AppRoleRecord[];
 }

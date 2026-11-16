@@ -242,6 +242,9 @@ create table if not exists public.video_assets (
   key text not null,
   url text not null,
   sha256 text,
+  -- `measured` means this server hashed the bytes it serves; `supplied` means
+  -- the operator pasted a digest after a HEAD check that never read the object.
+  hash_source text check (hash_source in ('measured', 'supplied')),
   bytes bigint,
   mime text not null default 'video/mp4',
   width integer,
@@ -255,9 +258,11 @@ create table if not exists public.video_assets (
 );
 
 -- The same bytes are the same object: re-registering a file cannot create a
--- second original.
+-- second original. Only measured digests can say that — a supplied digest is a
+-- claim about an object nobody read.
 create unique index if not exists video_assets_original_sha_idx
-  on public.video_assets(sha256) where kind = 'original' and sha256 is not null;
+  on public.video_assets(sha256)
+  where kind = 'original' and sha256 is not null and hash_source = 'measured';
 
 -- ---------------------------------------------------------------------------
 -- Decisions

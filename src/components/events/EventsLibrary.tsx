@@ -135,20 +135,46 @@ export const EventsLibrary: React.FC = () => {
   }
 
   return (
-    <div className="events-room">
-      <header className="events-header">
-        <p className="events-eyebrow">Event comedy</p>
-        <h1 className="events-title">Ten seconds, one historical disaster</h1>
-        <p className="events-lede">
-          Short animated sketches staged at the events everyone remembers. The pattern and the character are named
-          beside the clip, never drawn over it.
-        </p>
-      </header>
+    // Own scroll region. The shell clips its content area (overflow-hidden) and
+    // puts the footer after it, so a room that grew past the band used to run
+    // underneath the footer with no way to scroll back to its controls. This
+    // element is the viewport the stage sizes itself against (`cqh`), too.
+    <main className="events-scroll" data-testid="events-scroll">
+      <div className="events-room">
+      {/* The index gets the editorial banner. Once a collection is open the
+          room is a screening room: a single compact bar with the way back and
+          the collection it is showing, so the footage gets the height the
+          banner used to take. */}
+      {!slug && (
+        <header className="events-header">
+          <p className="events-eyebrow">Event comedy</p>
+          <h1 className="events-title">Ten seconds, one historical disaster</h1>
+          <p className="events-lede">
+            Short animated sketches staged at the events everyone remembers. The pattern and the character are named
+            beside the clip, never drawn over it.
+          </p>
+        </header>
+      )}
 
       {slug && (
-        <button type="button" className="events-back" onClick={() => setSlug(null)} data-testid="events-back">
-          <ArrowLeft size={13} aria-hidden="true" /> All events
-        </button>
+        <div className="events-room-bar">
+          <button type="button" className="events-back" onClick={() => setSlug(null)} data-testid="events-back">
+            <ArrowLeft size={13} aria-hidden="true" /> All events
+          </button>
+          {collection && (
+            <div className="events-room-bar__text">
+              <h1 className="events-room-bar__title">{collection.title}</h1>
+              <p className="events-room-bar__meta">
+                {collection.eventYear ?? ''}
+                {collection.subtitle ? ` · ${collection.subtitle}` : ''}
+                {/* The subtitle describes the series; this states what can be
+                    watched right now, so a partly reviewed collection does not
+                    read as a complete one. */}
+                {` · ${collection.sketches.length} available now`}
+              </p>
+            </div>
+          )}
+        </div>
       )}
 
       {!slug && <EventIndex collections={index} onOpen={setSlug} />}
@@ -178,18 +204,6 @@ export const EventsLibrary: React.FC = () => {
 
       {collection && collection.sketches.length > 0 && (
         <section className="event-collection" aria-label={collection.title}>
-          <div className="event-collection__head">
-            <h2 className="event-collection__title">{collection.title}</h2>
-            <p className="event-collection__meta">
-              {collection.eventYear ?? ''}
-              {collection.subtitle ? ` · ${collection.subtitle}` : ''}
-              {/* The subtitle describes the series; this states what can be
-                  watched right now, so a partly reviewed collection does not
-                  read as a complete one. */}
-              {` · ${collection.sketches.length} available now`}
-            </p>
-          </div>
-
           <div className="event-layout">
             <div className="event-stage-column">
               {active && (
@@ -201,7 +215,14 @@ export const EventsLibrary: React.FC = () => {
                   // Media errors do not bubble, so the stage listens in the
                   // capture phase and offers its own retry.
                   onErrorCapture={() => setMediaError(true)}
-                  style={{ ['--event-aspect' as string]: `${active.width} / ${active.height}` }}
+                  // Both the ratio and its numeric form are handed to CSS: the
+                  // ratio reserves the clip's shape, the number caps the width
+                  // so a short viewport shrinks the stage instead of pushing the
+                  // player under the shell footer.
+                  style={{
+                    ['--event-aspect' as string]: `${active.width} / ${active.height}`,
+                    ['--event-ratio' as string]: String(active.width / active.height),
+                  }}
                 >
                   {mediaError ? (
                     <div className="event-stage__error" role="alert" data-testid="event-playback-error">
@@ -236,7 +257,13 @@ export const EventsLibrary: React.FC = () => {
                   )}
                 </div>
               )}
+            </div>
 
+            {/* Everything about the clip lives beside the footage on a wide
+                screen and under it on a phone — never over it. The rail is the
+                grid's second column, so the stage can take the full height the
+                shell leaves without pushing the title or the patterns away. */}
+            <div className="event-rail">
               {active && (
                 <div className="event-caption">
                   <p className="event-caption__code">{active.code}</p>
@@ -255,11 +282,24 @@ export const EventsLibrary: React.FC = () => {
                     <div className="event-patterns" data-testid="event-pattern-labels">
                       {active.patterns.map((pattern) =>
                         pattern.href ? (
-                          <a key={pattern.name} className="event-pattern" href={pattern.href} data-testid="event-pattern-link">
+                          <a
+                            key={pattern.name}
+                            className="event-pattern"
+                            href={pattern.href}
+                            data-testid="event-pattern-link"
+                            title={
+                              pattern.status && pattern.status !== 'published'
+                                ? `${pattern.name} is a draft page in this build`
+                                : `Open ${pattern.name}`
+                            }
+                          >
                             {pattern.name}
+                            {pattern.status && pattern.status !== 'published' && (
+                              <span className="event-pattern__status">{pattern.status.replace('-', ' ')}</span>
+                            )}
                           </a>
                         ) : (
-                          <span key={pattern.name} className="event-pattern event-pattern--plain" title="This pattern has no published page yet">
+                          <span key={pattern.name} className="event-pattern event-pattern--plain" title="No pattern page for this label">
                             {pattern.name}
                           </span>
                         ),
@@ -276,7 +316,7 @@ export const EventsLibrary: React.FC = () => {
                         onClick={() => setExplanationOpen((open) => !open)}
                         data-testid="event-explanation-toggle"
                       >
-                        {explanationOpen ? 'Hide the explanation' : 'Why this is funny'}
+                        {explanationOpen ? 'Show less' : 'Show more — why this is funny'}
                       </button>
                       {explanationOpen && (
                         <p className="event-explanation__body" data-testid="event-explanation">
@@ -287,9 +327,8 @@ export const EventsLibrary: React.FC = () => {
                   )}
                 </div>
               )}
-            </div>
 
-            <nav className="event-queue" aria-label={`Sketches in ${collection.title}`}>
+              <nav className="event-queue" aria-label={`Sketches in ${collection.title}`}>
               {collection.sketches.map((sketch) => (
                 <button
                   key={sketch.code}
@@ -309,10 +348,12 @@ export const EventsLibrary: React.FC = () => {
                   {sketch.patterns[0] && <span className="event-queue__pattern">{sketch.patterns[0].name}</span>}
                 </button>
               ))}
-            </nav>
+              </nav>
+            </div>
           </div>
         </section>
       )}
-    </div>
+      </div>
+    </main>
   );
 };

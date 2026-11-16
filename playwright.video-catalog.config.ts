@@ -33,6 +33,9 @@ export default defineConfig({
       `rm -f ${catalogFile} &&`,
       `NODE_ENV=development PORT=${port}`,
       `VIDEO_CATALOG_FILE=${catalogFile}`,
+      // The folder scan is only allowed inside explicit roots; the spec builds
+      // its archive here rather than pointing the walk at the home directory.
+      'VIDEO_SCAN_ROOTS=".local/video-scan-root"',
       'VIDEO_STUDIO_MEDIA_DIR="$HOME/Downloads"',
       'DEV_VIDEO_STUDIO=true',
       'npm run dev',

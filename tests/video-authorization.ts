@@ -16,7 +16,7 @@
  *     DEV_VIDEO_STUDIO is the exact literal "true".
  */
 import express from 'express';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createEventsRouter, createStudioRouter, createDevMediaRouter, patternDeepLink } from '../src/lib/server/videoRoutes';
@@ -189,9 +189,10 @@ try {
     'an approved take with no registered file still cannot be published',
   );
 
-  // Register the file the CLI uploaded. The local-fixture branch is the same
-  // verification path as R2 (existence + measured bytes + sha computed by the
-  // server), and exists because there is no bucket credential in this checkout.
+  // Register the file the CLI uploaded. The local-fixture branch exists because
+  // there is no bucket credential in this checkout, and it is the only branch
+  // that can honestly say SHA-256 was checked: the server hashes these bytes
+  // itself. The hosted branch only HEADs a URL.
   process.env.NODE_ENV = 'development';
   process.env.DEV_VIDEO_STUDIO = 'true';
   process.env.VIDEO_STUDIO_MEDIA_DIR = dir;
@@ -203,10 +204,14 @@ try {
     body: JSON.stringify({ storage: 'local-fixture', key: 'salem-01.mp4', probe: { width: 1280, height: 720, duration: 10.144 } }),
   });
   assert(registered.status === 200, 'the server registers and verifies a local fixture');
-  const registration = (await registered.json()) as { verified: { bytes: number; sha256: string } };
+  const registration = (await registered.json()) as { verified: { bytes: number; sha256: string; sha256Checked: boolean; hashSource: string } };
   assert(
     registration.verified.bytes === Buffer.byteLength(fixtureBytes) && registration.verified.sha256.length === 64,
     `the server measured the bytes and computed the sha itself (got ${registration.verified.bytes} bytes)`,
+  );
+  assert(
+    registration.verified.sha256Checked === true && registration.verified.hashSource === 'measured',
+    'a local fixture reports its digest as measured, not supplied',
   );
   delete process.env.VIDEO_STUDIO_MEDIA_DIR;
   delete process.env.NODE_ENV;
@@ -216,15 +221,27 @@ try {
     (await call('/api/studio/sketches/sk-salem-witch-trials-salem-01/publication', { method: 'POST', token: 'admin-token', body: JSON.stringify({ state: 'published' }) })).status === 200,
     'the admin can publish the ready sketch',
   );
+  // Production serves hosted objects only: a local-only file is published in the
+  // catalog but must not be advertised to a public reader.
+  const productionRead = (await (await call('/api/events/salem-witch-trials')).json()) as { collection: { sketches: unknown[] } };
+  assert(productionRead.collection.sketches.length === 0, 'a local-only asset is not public outside the development preview');
+
+  process.env.NODE_ENV = 'development';
+  process.env.DEV_VIDEO_STUDIO = 'true';
   const publicSalem = (await (await call('/api/events/salem-witch-trials')).json()) as {
-    collection: { sketches: { code: string; videoUrl: string; patterns: { name: string; href: string | null }[] }[] };
+    collection: { sketches: { code: string; videoUrl: string; patterns: { name: string; href: string | null; status: string | null }[] }[] };
   };
   assert(publicSalem.collection.sketches.length === 1 && publicSalem.collection.sketches[0].code === 'SALEM-01', 'exactly the published sketch is public');
 
-  // The pattern is named beside the clip, but a draft pattern is not a link.
+  // The pattern page is readable while its record is a draft, so the label links
+  // to it and carries its real status; the publication flag is unchanged.
   const publicPattern = publicSalem.collection.sketches[0].patterns[0];
   assert(publicPattern?.name === 'White Knight', 'the pattern is named in public');
-  assert(publicPattern?.href === null, 'an unpublished pattern is a label, not a link');
+  assert(
+    typeof publicPattern?.href === 'string' && publicPattern.href.includes('pattern=the-white-knight'),
+    'a draft-but-readable pattern is linked, not suppressed',
+  );
+  assert(publicPattern?.status === 'draft', 'the link carries the record’s status rather than pretending it is published');
 
   // The deep link the reader's own pattern state reads: query parameter first,
   // tab hash second. A `pattern` inside the hash opens nothing.
@@ -241,6 +258,9 @@ try {
   const index = (await (await call('/api/events')).json()) as { collections: { slug: string; count: number }[] };
   assert(index.collections.length === 1 && index.collections[0].count === 1, 'the events index lists one collection with one public sketch');
 
+  delete process.env.DEV_VIDEO_STUDIO;
+  delete process.env.NODE_ENV;
+
   // Unublish removes it, without deleting the take.
   assert(
     (await call('/api/studio/sketches/sk-salem-witch-trials-salem-01/publication', { method: 'POST', token: 'admin-token', body: JSON.stringify({ state: 'unpublished' }) })).status === 200,
@@ -250,6 +270,63 @@ try {
   assert(afterUnpublish.collection.sketches.length === 0, 'unpublishing removes the clip from the public page');
   const catalogAfter = (await (await call('/api/studio/catalog', { token: 'admin-token' })).json()) as { counts: { takes: number } };
   assert(catalogAfter.counts.takes === 49, 'the takes are still there after unpublishing');
+
+  // 4b — folder scanning is a Studio action, and a preview writes nothing -----
+  const scanRoot = join(dir, 'scan-root');
+  mkdirSync(join(scanRoot, 'batch'), { recursive: true });
+  writeFileSync(join(scanRoot, 'batch', 'batch_state.json'), JSON.stringify(stateRaw));
+  writeFileSync(join(scanRoot, 'batch', 'completed_videos.txt'), exportText);
+  process.env.VIDEO_SCAN_ROOTS = scanRoot;
+
+  assert(
+    (await call('/api/studio/folder/preview', { method: 'POST', body: JSON.stringify({ path: join(scanRoot, 'batch') }) })).status === 401,
+    'an anonymous caller may not scan a folder',
+  );
+  assert(
+    (await call('/api/studio/folder/preview', { method: 'POST', token: 'viewer-token', body: JSON.stringify({ path: join(scanRoot, 'batch') }) })).status === 403,
+    'a viewer may not scan a folder',
+  );
+  const scanPreview = await call('/api/studio/folder/preview', {
+    method: 'POST',
+    token: 'admin-token',
+    body: JSON.stringify({ path: join(scanRoot, 'batch') }),
+  });
+  assert(scanPreview.status === 200, 'the admin can preview a folder scan');
+  const scanBody = (await scanPreview.json()) as { scan: { summary: { inputs: number; newSubmissions: number } } };
+  assert(scanBody.scan.summary.inputs === 1, 'the scan found the input pair');
+  const afterPreview = (await (await call('/api/studio/catalog', { token: 'admin-token' })).json()) as { counts: { localFiles: number } };
+  assert(afterPreview.counts.localFiles === 0, 'a preview writes no file inventory');
+
+  // Reviewing a downloaded file must not require uploading it — and a <video>
+  // element cannot send a bearer token, so playback uses a signed URL.
+  writeFileSync(join(scanRoot, 'batch', 'task_i8nnZ03kwywtFXoDzUuHsQns25Gdx3Ap.mp4'), 'local-media-bytes');
+  const applied = await call('/api/studio/folder/apply', {
+    method: 'POST',
+    token: 'admin-token',
+    body: JSON.stringify({ path: join(scanRoot, 'batch') }),
+  });
+  assert(applied.status === 200, 'the admin can import the scanned folder');
+  const sketchDetail = (await (await call('/api/studio/sketches/sk-salem-witch-trials-salem-01', { token: 'admin-token' })).json()) as {
+    sketch: { takes: { localFile: { mediaUrl?: string | null } | null }[] };
+  };
+  console.log('DEBUG files', JSON.stringify((sketchDetail as unknown as { localFiles: unknown }).localFiles));
+  const mediaUrl = sketchDetail.sketch.takes[0]?.localFile?.mediaUrl ?? null;
+  assert(typeof mediaUrl === 'string' && mediaUrl.includes('sig='), 'the detail response signs a playback URL for the local file');
+  const playable = await fetch(`${base}${mediaUrl}`);
+  assert(playable.status === 200 && playable.headers.get('content-type') === 'video/mp4', 'the signed URL plays without a bearer token');
+  await playable.arrayBuffer();
+
+  const forged = await fetch(`${base}${mediaUrl!.replace(/sig=[0-9a-f]+/, `sig=${'0'.repeat(64)}`)}`);
+  assert(forged.status === 401, 'a forged signature does not play');
+  const otherFile = await fetch(`${base}${mediaUrl!.replace(/local-files\/[^/]+/, 'local-files/some-other-file')}`);
+  assert(otherFile.status === 401, 'a signature scoped to one file does not play another');
+  const expired = await fetch(`${base}${mediaUrl!.replace(/expires=\d+/, 'expires=1')}`);
+  assert(expired.status === 401, 'an expired signature does not play');
+  assert(
+    (await call('/api/studio/folder/preview', { method: 'POST', token: 'admin-token', body: JSON.stringify({ path: '/etc' }) })).status === 400,
+    'a folder outside the configured roots is refused',
+  );
+  delete process.env.VIDEO_SCAN_ROOTS;
 
   // 5 — development session is not armed by default --------------------------
   assert((await call('/api/studio/catalog', { token: 'dev-owner' })).status === 401, 'the development owner token does nothing unless armed');
