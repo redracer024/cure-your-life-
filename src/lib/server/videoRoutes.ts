@@ -26,6 +26,8 @@ import {
   buildFolderPlan,
   buildImportPlan,
   CatalogError,
+  EVENTS_SERIES_ID,
+  HANDBOOK_SERIES_ID,
   publicCollection,
   publicCollections,
   sketchView,
@@ -177,6 +179,9 @@ function collectionSummary(state: VideoCatalogState) {
       title: collection.title,
       subtitle: collection.subtitle,
       eventYear: collection.eventYear,
+      kind: collection.kind ?? 'event',
+      confirmedAt: collection.confirmedAt ?? null,
+      sourceLabel: collection.sourceLabel ?? null,
       state: collection.state,
       publishedAt: collection.publishedAt,
       sketchCount: sketches.length,
@@ -220,7 +225,10 @@ export function createStudioRouter(): express.Router {
         unresolvedAssignments: state.submissionSketches.filter((link) => link.assignmentState === 'unresolved').length,
         unresolvedLabels: state.sketchPatterns.filter((pattern) => pattern.matchState !== 'confirmed').length,
         localFiles: (state.localFiles ?? []).length,
-        localFilesUnmatched: (state.localFiles ?? []).filter((file) => file.matchState === 'unmatched' || file.matchState === 'unmodelled').length,
+        localFilesUnmatched: (state.localFiles ?? []).filter(
+          (file) => file.matchState === 'unmatched' || file.matchState === 'unmodelled' || file.matchState === 'ambiguous',
+        ).length,
+        localFilesManual: (state.localFiles ?? []).filter((file) => file.matchState === 'manual').length,
         localFilesRegistered: (state.localFiles ?? []).filter((file) => file.assetId !== null).length,
       },
       scans: (state.scans ?? []).slice(-5).reverse().map((scan) => ({
@@ -249,6 +257,9 @@ export function createStudioRouter(): express.Router {
         title: collection.title,
         subtitle: collection.subtitle,
         eventYear: collection.eventYear,
+        kind: collection.kind ?? 'event',
+        confirmedAt: collection.confirmedAt ?? null,
+        sourceLabel: collection.sourceLabel ?? null,
         state: collection.state,
       },
       sketches,
@@ -397,13 +408,21 @@ export function createStudioRouter(): express.Router {
     depth: folder.scan.depth,
     scannedAt: folder.scan.scannedAt,
     dirsVisited: folder.scan.dirsVisited,
+    skippedDirs: folder.scan.skippedDirs,
     summary: folder.summary,
+    collections: folder.collections,
     inputs: folder.inputs.map(({ input, plan }) => ({
       label: input.label,
       dir: input.dir.slice(folder.scan.root.length + 1) || '.',
       stateFile: input.stateFile,
       exportFile: input.exportFile,
+      promptsFile: input.promptsFile,
+      stateFrom: input.stateFrom,
+      exportFrom: input.exportFrom,
       problems: input.problems,
+      eventBlocks: plan.summary.eventBlocks,
+      handbookBlocks: plan.summary.handbookBlocks,
+      chapterBlocks: plan.summary.chapterBlocks,
       exportBlocks: plan.summary.exportBlocks,
       stateSlots: plan.summary.stateSlots,
       sketches: plan.summary.sketches,
@@ -429,6 +448,13 @@ export function createStudioRouter(): express.Router {
       note: file.note,
       submissionId: file.submissionId,
       sketchCodes: file.sketchCodes,
+      tag: file.tag,
+      kind: file.tagKind,
+      chapterKey: file.chapterKey,
+      candidates: file.candidates,
+      // A <video> element cannot send the bearer token, so the preview gets the
+      // same short-lived signature the sketch detail uses. Nothing is copied.
+      mediaUrl: localMediaUrl(file.id),
       duplicateOf: file.duplicateOf,
     })),
     filesTruncated: folder.files.length > 400,
@@ -495,6 +521,85 @@ export function createStudioRouter(): express.Router {
       }
     },
   );
+
+  // Confirming a discovered collection ---------------------------------------
+  //
+  // An import proposes a collection: its title is the parser's best reading of
+  // the archive's own words, its kind is inferred from the code shape, and it
+  // is a private draft. This records the human's decision — the title, the
+  // event/handbook split — without ever publishing it.
+  router.post('/api/studio/collections/:id/confirm', express.json({ limit: '16kb' }), async (req, res) => {
+    const store = getVideoStore();
+    if (!store) return sendError(res, 503, 'the video catalog is not configured on this server');
+    try {
+      const state = await store.read();
+      const resolved = await resolveVideoActor(req, state);
+      if (!resolved.actor) return sendError(res, resolved.status, resolved.reason);
+      assertCapability(resolved.actor, 'review');
+      const title = typeof req.body?.title === 'string' ? req.body.title.trim().slice(0, 160) : undefined;
+      const kind = req.body?.kind === 'handbook' || req.body?.kind === 'event' ? req.body.kind : undefined;
+      if (title !== undefined && title.length === 0) throw new CatalogError('a collection needs a title', 400);
+      await store.update((current) => {
+        const next = JSON.parse(JSON.stringify(current)) as VideoCatalogState;
+        const collection = next.collections.find((entry) => entry.id === req.params.id || entry.slug === req.params.id);
+        if (!collection) throw new CatalogError('unknown collection', 404);
+        if (title) collection.title = title;
+        if (kind) {
+          collection.kind = kind;
+          collection.seriesId = kind === 'handbook' ? HANDBOOK_SERIES_ID : EVENTS_SERIES_ID;
+        }
+        collection.confirmedAt = new Date().toISOString();
+        collection.confirmedBy = resolved.actor!.userId;
+        return { state: next, value: null };
+      });
+      res.json({ ok: true });
+    } catch (error) {
+      if (error instanceof AuthorizedError) return sendError(res, error.status, error.message);
+      if (error instanceof CatalogError) return sendError(res, error.status, error.message);
+      console.error('[studio] collection confirm failed', error);
+      return sendError(res, 500, 'the collection could not be confirmed');
+    }
+  });
+
+  // Attaching an unresolved file ---------------------------------------------
+  //
+  // The fallback when the evidence is silent. It records a human decision (and
+  // a rescan will not overwrite it), links the file to one submission, and
+  // copies nothing: playback still comes from where the file already sits.
+  router.post('/api/studio/local-files/:id/attach', express.json({ limit: '16kb' }), async (req, res) => {
+    const store = getVideoStore();
+    if (!store) return sendError(res, 503, 'the video catalog is not configured on this server');
+    try {
+      const state = await store.read();
+      const resolved = await resolveVideoActor(req, state);
+      if (!resolved.actor) return sendError(res, resolved.status, resolved.reason);
+      assertCapability(resolved.actor, 'review');
+      const targetSubmissionId = asString(req.body?.submissionId, 'submissionId', 200);
+      await store.update((current) => {
+        const next = JSON.parse(JSON.stringify(current)) as VideoCatalogState;
+        const file = (next.localFiles ?? []).find((entry) => entry.id === req.params.id);
+        if (!file) throw new CatalogError('no such file', 404);
+        const submission = next.submissions.find((entry) => entry.id === targetSubmissionId);
+        if (!submission) throw new CatalogError('unknown submission', 404);
+        const links = next.submissionSketches.filter((link) => link.submissionId === submission.id);
+        if (links.length === 0) throw new CatalogError('that prompt is not linked to a sketch', 400);
+        file.submissionId = submission.id;
+        file.sketchCodes = links
+          .map((link) => next.sketches.find((sketch) => sketch.id === link.sketchId)?.code)
+          .filter((code): code is string => Boolean(code));
+        file.matchState = 'manual';
+        file.note = `attached by hand to prompt #${submission.number}`;
+        file.candidates = [];
+        return { state: next, value: null };
+      });
+      res.json({ ok: true });
+    } catch (error) {
+      if (error instanceof AuthorizedError) return sendError(res, error.status, error.message);
+      if (error instanceof CatalogError) return sendError(res, error.status, error.message);
+      console.error('[studio] local file attach failed', error);
+      return sendError(res, 500, 'the file could not be attached');
+    }
+  });
 
   // A scanned file can be played and reviewed exactly where it lives. Nothing
   // is copied, and the route is Studio-authorized: a public reader never sees

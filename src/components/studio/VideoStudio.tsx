@@ -16,6 +16,8 @@ import {
 import {
   addCharacter,
   applyFolder,
+  attachLocalFile,
+  confirmCollection,
   applyImport,
   assignSubmissionRender,
   confirmCharacter,
@@ -76,6 +78,15 @@ const STATE_LABEL: Record<string, string> = {
   pending: 'pending',
   failed: 'failed',
   unknown: 'unknown',
+};
+
+// What the prompt's own text did with this sketch. `repeat` is a second prompt
+// for the same chapter inside one batch — the archive regenerated plenty — so
+// it reads as a re-render rather than as a second original.
+const RELATION_LABEL: Record<string, string> = {
+  primary: 'prompted it',
+  repeat: 're-prompted it',
+  'merged-into-prompt': 'shared one prompt',
 };
 
 function Badge({ tone, children }: { tone: 'good' | 'warn' | 'bad' | 'quiet'; children: React.ReactNode }) {
@@ -331,19 +342,23 @@ const ImportPane: React.FC<{ onApplied: () => void }> = ({ onApplied }) => {
 
 const MATCH_LABEL: Record<string, string> = {
   'task-id': 'task id',
-  'filename-proposed': 'filename proposal',
-  unmatched: 'unmatched',
-  unmodelled: 'series not modelled',
+  'filename-proposed': 'proposal',
+  manual: 'attached by hand',
+  ambiguous: 'ambiguous',
+  unmatched: 'unresolved',
+  unmodelled: 'no sketch yet',
 };
 
 const FolderPane: React.FC<{ onApplied: () => void; lastRoot?: string }> = ({ onApplied, lastRoot }) => {
   const [path, setPath] = useState(lastRoot ?? '');
-  const [depth, setDepth] = useState(3);
+  const [depth, setDepth] = useState(6);
   const [scan, setScan] = useState<FolderScanPreview | null>(null);
   const [applied, setApplied] = useState<{ created: Record<string, number>; reusedInputs: number; newFiles: number; seenFiles: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<'scan' | 'apply' | null>(null);
-  const [fileFilter, setFileFilter] = useState<'all' | 'task-id' | 'filename-proposed' | 'unmatched' | 'unmodelled' | 'duplicates'>('all');
+  const [fileFilter, setFileFilter] = useState<'all' | 'task-id' | 'filename-proposed' | 'manual' | 'unmatched' | 'ambiguous' | 'duplicates'>('all');
+  const [openFile, setOpenFile] = useState<string | null>(null);
+  const [drafts, setDrafts] = useState<Record<string, { title: string; kind: 'event' | 'handbook' }>>({});
 
   const runScan = async () => {
     setBusy('scan');
@@ -374,6 +389,36 @@ const FolderPane: React.FC<{ onApplied: () => void; lastRoot?: string }> = ({ on
     }
   };
 
+  const confirm = async (id: string, fallbackTitle: string, fallbackKind: 'event' | 'handbook') => {
+    const draft = drafts[id] ?? { title: fallbackTitle, kind: fallbackKind };
+    setBusy('scan');
+    setError(null);
+    try {
+      await confirmCollection(id, draft);
+      onApplied();
+      if (path.trim()) setScan((await previewFolder(path.trim(), depth)).scan);
+    } catch (caught) {
+      setError((caught as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const attach = async (fileId: string, submissionId: string) => {
+    setBusy('scan');
+    setError(null);
+    try {
+      await attachLocalFile(fileId, submissionId);
+      onApplied();
+      if (path.trim()) setScan((await previewFolder(path.trim(), depth)).scan);
+      setOpenFile(null);
+    } catch (caught) {
+      setError((caught as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const files = (scan?.files ?? []).filter((file) => {
     if (fileFilter === 'all') return true;
     if (fileFilter === 'duplicates') return file.duplicateOf !== null;
@@ -385,14 +430,15 @@ const FolderPane: React.FC<{ onApplied: () => void; lastRoot?: string }> = ({ on
       <header className="studio-pane__head">
         <h2>Scan a folder of downloaded videos</h2>
         <p>
-          Point the Studio at the folder that holds your batch files. It reads <code>batch_state.json</code> and the
-          results export, inventories every MP4, and matches files by task id or by a filename prompt number that the
-          prompt text itself corroborates. Nothing is moved, renamed or uploaded, and the generation tool's state files
-          are only read.
+          Point the Studio at the folder that holds your batch files. It reads <code>batch_state.json</code>, the
+          results export and <code>prompts.txt</code>, discovers the event series and handbook chapters those prompts
+          name, inventories every MP4, and matches files by task id, by their own tag, or by the chapter code the
+          downloader wrote. Nothing is moved, renamed or uploaded.
         </p>
         <p className="studio-note">
-          Only folders inside the configured scan roots are accepted (default <code>~/Downloads</code>). Scanning never
-          walks your home directory.
+          Only folders inside the configured scan roots are accepted (default <code>~/Downloads</code>). The walk is
+          bounded by depth; when the limit stops it, the folders it did not enter are listed rather than silently
+          dropped.
         </p>
       </header>
 
@@ -409,7 +455,7 @@ const FolderPane: React.FC<{ onApplied: () => void; lastRoot?: string }> = ({ on
         <label className="studio-field">
           <span>Depth</span>
           <select value={depth} onChange={(event) => setDepth(Number(event.target.value))} aria-label="Scan depth">
-            {[1, 2, 3, 4, 5].map((value) => (
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((value) => (
               <option key={value} value={value}>
                 {value}
               </option>
@@ -459,22 +505,104 @@ const FolderPane: React.FC<{ onApplied: () => void; lastRoot?: string }> = ({ on
         <div className="studio-preview" data-testid="studio-folder-summary">
           <h3>{scan.root}</h3>
           <p className="studio-note">
-            {scan.dirsVisited} folder(s), depth {scan.depth}. {scan.summary.inputs} input set(s),{' '}
+            {scan.dirsVisited} folder(s), depth {scan.depth}. {scan.summary.inputs} evidence set(s),{' '}
             {scan.summary.files} video file(s), {scan.summary.filesHashed} hashed.
             {scan.summary.truncated && ' The walk stopped at its limit, so this is a partial view.'}
           </p>
+          {scan.skippedDirs.length > 0 && (
+            <p className="studio-note">
+              Folders the depth limit kept out: <span className="studio-mono">{scan.skippedDirs.slice(0, 8).join(' · ')}</span>
+              {scan.skippedDirs.length > 8 ? ` · … ${scan.skippedDirs.length - 8} more` : ''}
+            </p>
+          )}
 
           <dl className="studio-stats">
+            <div><dt>Proposed matches</dt><dd>{scan.summary.filenameProposals}</dd></div>
+            <div><dt>Task-id matches</dt><dd>{scan.summary.taskIdMatches}</dd></div>
+            <div><dt>Attached by hand</dt><dd>{scan.summary.manualMatches}</dd></div>
+            <div><dt>Unresolved files</dt><dd>{scan.summary.unmatchedFiles}</dd></div>
+            <div><dt>Ambiguous files</dt><dd>{scan.summary.ambiguousFiles}</dd></div>
+            <div><dt>Duplicate files</dt><dd>{scan.summary.duplicateFiles}</dd></div>
+            <div><dt>Handbook-tagged files</dt><dd>{scan.summary.handbookFiles}</dd></div>
+            <div><dt>Event-tagged files</dt><dd>{scan.summary.eventFiles}</dd></div>
+            <div><dt>Blocks without a reference</dt><dd>{scan.summary.skippedBlocks}</dd></div>
             <div><dt>New sketches</dt><dd>{scan.summary.newSketches}</dd></div>
             <div><dt>New submissions</dt><dd>{scan.summary.newSubmissions}</dd></div>
-            <div><dt>Conflicts</dt><dd>{scan.summary.conflicts}</dd></div>
-            <div><dt>Task-id matches</dt><dd>{scan.summary.taskIdMatches}</dd></div>
-            <div><dt>Filename proposals</dt><dd>{scan.summary.filenameProposals}</dd></div>
-            <div><dt>Unmatched files</dt><dd>{scan.summary.unmatchedFiles}</dd></div>
-            <div><dt>Not shown yet</dt><dd>{scan.summary.unmodelledFiles}</dd></div>
-            <div><dt>Duplicate files</dt><dd>{scan.summary.duplicateFiles}</dd></div>
-            <div><dt>Skipped blocks</dt><dd>{scan.summary.skippedBlocks}</dd></div>
+            <div><dt>Collections</dt><dd>{scan.summary.collections}</dd></div>
           </dl>
+
+          <h4>Collections discovered ({scan.collections.length})</h4>
+          <p className="studio-note">
+            A discovered collection is a proposal: it is imported as a private draft, and its title stays as the parser
+            read it until you confirm it here. Confirming changes the title and the event/handbook split only — it never
+            publishes anything.
+          </p>
+          <table className="studio-table" data-testid="studio-folder-collections">
+            <thead>
+              <tr>
+                <th>Kind</th>
+                <th>Title</th>
+                <th>Files</th>
+                <th>Matched</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {scan.collections.map((collection) => {
+                const draft = drafts[collection.slug] ?? { title: collection.title, kind: collection.kind };
+                return (
+                  <tr key={collection.slug} data-testid="studio-folder-collection">
+                    <td>
+                      <select
+                        aria-label={`Kind of ${collection.title}`}
+                        value={draft.kind}
+                        onChange={(event) =>
+                          setDrafts((current) => ({
+                            ...current,
+                            [collection.slug]: { ...draft, kind: event.target.value as 'event' | 'handbook' },
+                          }))
+                        }
+                      >
+                        <option value="event">event</option>
+                        <option value="handbook">handbook</option>
+                      </select>
+                    </td>
+                    <td>
+                      <input
+                        aria-label={`Title of ${collection.title}`}
+                        value={draft.title}
+                        onChange={(event) =>
+                          setDrafts((current) => ({ ...current, [collection.slug]: { ...draft, title: event.target.value } }))
+                        }
+                      />
+                    </td>
+                    <td>{collection.files}</td>
+                    <td>{collection.matchedFiles}</td>
+                    <td>
+                      {collection.confirmed ? (
+                        <Badge tone="good">confirmed</Badge>
+                      ) : (
+                        <button
+                          type="button"
+                          className="studio-button"
+                          disabled={busy !== null}
+                          data-testid="studio-confirm-collection"
+                          onClick={() => confirm(collection.slug, collection.title, collection.kind)}
+                        >
+                          <Check size={13} /> Confirm
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+              {scan.collections.length === 0 && (
+                <tr>
+                  <td colSpan={5}>No collection was discovered in this scan.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
 
           <h4>Evidence found</h4>
           <table className="studio-table">
@@ -483,28 +611,29 @@ const FolderPane: React.FC<{ onApplied: () => void; lastRoot?: string }> = ({ on
                 <th>Folder</th>
                 <th>State</th>
                 <th>Export</th>
-                <th>Sketches</th>
-                <th>New</th>
-                <th>Conflicts</th>
+                <th>Prompts</th>
+                <th>Blocks</th>
+                <th>Unreferenced</th>
               </tr>
             </thead>
             <tbody>
               {scan.inputs.map((input) => (
                 <tr key={input.label}>
                   <td>{input.dir}</td>
-                  <td>{input.stateFile ?? '—'}</td>
-                  <td>{input.exportFile ?? '—'}</td>
+                  <td>{input.stateFile ?? '—'}{input.stateFrom ? <em className="studio-note"> (from {input.stateFrom})</em> : null}</td>
+                  <td>{input.exportFile ?? '—'}{input.exportFrom ? <em className="studio-note"> (from {input.exportFrom})</em> : null}</td>
+                  <td>{input.promptsFile ?? '—'}</td>
                   <td>
-                    {input.sketches} <em className="studio-note">({input.sketchesToCreate} new)</em>
+                    {input.exportBlocks} export · {input.eventBlocks} event · {input.handbookBlocks} handbook ·{' '}
+                    {input.chapterBlocks} chapter
                     {input.problems.length > 0 && <div className="studio-alert studio-alert--warn">{input.problems.join(' · ')}</div>}
                   </td>
-                  <td>{input.submissionsToCreate}</td>
-                  <td>{input.conflicts.length}</td>
+                  <td>{input.skippedBlocks}</td>
                 </tr>
               ))}
               {scan.inputs.length === 0 && (
                 <tr>
-                  <td colSpan={6}>No <code>batch_state.json</code> or results export in this folder.</td>
+                  <td colSpan={6}>No batch_state.json, results export or prompts.txt in this folder.</td>
                 </tr>
               )}
             </tbody>
@@ -514,10 +643,11 @@ const FolderPane: React.FC<{ onApplied: () => void; lastRoot?: string }> = ({ on
           <div className="studio-actions">
             <select value={fileFilter} onChange={(event) => setFileFilter(event.target.value as typeof fileFilter)} aria-label="Filter files" data-testid="studio-folder-file-filter">
               <option value="all">All files</option>
+              <option value="filename-proposed">Proposed matches</option>
+              <option value="manual">Attached by hand</option>
+              <option value="unmatched">Unresolved</option>
+              <option value="ambiguous">Ambiguous</option>
               <option value="task-id">Matched by task id</option>
-              <option value="filename-proposed">Filename proposals</option>
-              <option value="unmatched">Unmatched</option>
-              <option value="unmodelled">Series not modelled</option>
               <option value="duplicates">Duplicate bytes</option>
             </select>
           </div>
@@ -527,23 +657,91 @@ const FolderPane: React.FC<{ onApplied: () => void; lastRoot?: string }> = ({ on
                 <th>File</th>
                 <th>Match</th>
                 <th>Bytes</th>
-                <th>SHA-256</th>
                 <th>Why</th>
               </tr>
             </thead>
             <tbody>
               {files.slice(0, 200).map((file) => (
-                <tr key={file.id} data-testid="studio-folder-file">
-                  <td className="studio-mono">{file.relPath}</td>
-                  <td><Badge tone={file.matchState === 'task-id' ? 'good' : file.matchState === 'filename-proposed' ? 'warn' : 'quiet'}>{MATCH_LABEL[file.matchState] ?? file.matchState}</Badge></td>
-                  <td>{file.bytes.toLocaleString()}</td>
-                  <td className="studio-mono">{file.sha256 ? file.sha256.slice(0, 10) : 'not hashed'}</td>
-                  <td className="studio-note">{file.note}</td>
-                </tr>
+                <React.Fragment key={file.id}>
+                  <tr data-testid="studio-folder-file">
+                    <td className="studio-mono">
+                      {file.relPath}
+                      {(file.matchState === 'unmatched' || file.matchState === 'ambiguous') && (
+                        <button
+                          type="button"
+                          className="studio-button"
+                          style={{ marginLeft: 8 }}
+                          onClick={() => setOpenFile(openFile === file.id ? null : file.id)}
+                          disabled={!file.mediaUrl}
+                          data-testid="studio-review-file"
+                        >
+                          {openFile === file.id ? 'Hide' : 'Review'}
+                        </button>
+                      )}
+                    </td>
+                    <td>
+                      <Badge tone={file.matchState === 'filename-proposed' || file.matchState === 'task-id' ? 'warn' : file.matchState === 'manual' ? 'good' : 'quiet'}>
+                        {MATCH_LABEL[file.matchState] ?? file.matchState}
+                      </Badge>
+                      {file.sketchCodes.length > 0 && <div className="studio-mono studio-note">{file.sketchCodes.join(', ')}</div>}
+                    </td>
+                    <td>{file.bytes.toLocaleString()}</td>
+                    <td className="studio-note">{file.note}</td>
+                  </tr>
+                  {openFile === file.id && (
+                    <tr data-testid="studio-unresolved-review">
+                      <td colSpan={4}>
+                        <div className="studio-inline" style={{ alignItems: 'flex-start' }}>
+                          {file.mediaUrl ? (
+                            <video
+                              controls
+                              preload="metadata"
+                              src={file.mediaUrl}
+                              style={{ width: 'min(420px, 100%)', aspectRatio: '16 / 9', background: '#000' }}
+                              data-testid="studio-unresolved-video"
+                            />
+                          ) : (
+                            <p className="studio-note">This file is not inside a recorded scan root, so it cannot be played.</p>
+                          )}
+                          <div style={{ flex: 1, minWidth: 260 }}>
+                            <p className="studio-note">
+                              Watch the clip, then attach it to the prompt it depicts. Candidates are not matches: they are
+                              the prompts whose code or text is closest to the filename.
+                            </p>
+                            {file.candidates.length === 0 && (
+                              <p className="studio-note">
+                                No prompt in this folder resembles the filename, so there is nothing honest to attach it
+                                to yet.
+                              </p>
+                            )}
+                            {file.candidates.map((candidate) => (
+                              <div key={candidate.submissionId} className="studio-candidate" data-testid="studio-candidate">
+                                <div>
+                                  <strong>#{candidate.number}</strong> <span className="studio-mono">{candidate.code}</span>
+                                </div>
+                                <p className="studio-note">{candidate.promptExcerpt}</p>
+                                <p className="studio-note">{candidate.reason}</p>
+                                <button
+                                  type="button"
+                                  className="studio-button studio-button--primary"
+                                  disabled={busy !== null}
+                                  onClick={() => attach(file.id, candidate.submissionId)}
+                                  data-testid="studio-attach-file"
+                                >
+                                  <Check size={13} /> Attach to #{candidate.number}
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </React.Fragment>
               ))}
               {files.length === 0 && (
                 <tr>
-                  <td colSpan={5}>No file with this state in the scan.</td>
+                  <td colSpan={4}>No file with this state in the scan.</td>
                 </tr>
               )}
             </tbody>
@@ -560,9 +758,6 @@ const FolderPane: React.FC<{ onApplied: () => void; lastRoot?: string }> = ({ on
     </section>
   );
 };
-
-// ---------------------------------------------------------------------------
-// Sketch detail
 // ---------------------------------------------------------------------------
 
 const SketchPane: React.FC<{ sketchId: string; onBack: () => void; onReload: () => void }> = ({ sketchId, onBack, onReload }) => {
@@ -689,7 +884,7 @@ const SketchPane: React.FC<{ sketchId: string; onBack: () => void; onReload: () 
                 <tr key={`${submission.number}-${submission.relation}`}>
                   <td>#{submission.number ?? '—'}</td>
                   <td>{STATE_LABEL[submission.state] ?? submission.state}</td>
-                  <td>{submission.relation}</td>
+                  <td>{RELATION_LABEL[submission.relation] ?? submission.relation}</td>
                   <td>
                     {submission.assignmentState === 'confirmed' ? (
                       <Badge tone="good">confirmed</Badge>

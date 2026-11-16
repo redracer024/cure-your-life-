@@ -15,11 +15,22 @@
 
 import { createHash } from 'node:crypto';
 import {
-  isModelledSeries,
+  chapterTitle,
+  eventCollection,
+  handbookCollection,
+  handbookPatternLabel,
+  kebab,
+  parseChapterHeader,
+  parseLeadingReference,
+  type CollectionKind,
+  type DiscoveredSeries,
+  type Reference,
+} from './series';
+import {
+  handbookTagOf,
   parseBatchState,
   parseCompletedExport,
-  parseLeadingSketchReference,
-  SERIES_COLLECTIONS,
+  parsePromptsFile,
   type ExportBlock,
   type ExportSketchReference,
   type StateSlot,
@@ -27,8 +38,10 @@ import {
 import { buildPatternIndex, resolvePatternLabel, splitPatternLabels, type PatternIndex } from './patternLabel';
 import type {
   ImportRowState,
+  LocalFileCandidate,
   ReviewDecision,
   SketchStatus,
+  SubmissionRelation,
   SubmissionState,
   VideoCatalogState,
   VideoImportBatch,
@@ -42,8 +55,9 @@ import type {
   VideoTake,
 } from './types';
 
-export const CATALOG_SCHEMA_VERSION = 1;
+export const CATALOG_SCHEMA_VERSION = 2;
 export const EVENTS_SERIES_ID = 'series-events';
+export const HANDBOOK_SERIES_ID = 'series-handbook';
 
 const EVENT_SERIES = {
   id: EVENTS_SERIES_ID,
@@ -51,6 +65,14 @@ const EVENT_SERIES = {
   kind: 'event' as const,
   title: 'Event comedy',
   description: 'Ten-second sketches staged at historical events.',
+};
+
+const HANDBOOK_SERIES = {
+  id: HANDBOOK_SERIES_ID,
+  slug: 'handbook',
+  kind: 'handbook' as const,
+  title: 'Handbook chapters',
+  description: 'Ten-second scenes staged from the pattern handbooks. Kept apart from event comedy.',
 };
 
 export function sha256(value: string | Buffer): string {
@@ -102,11 +124,11 @@ export const batchIdFor = (label: string) => `batch-${label}`;
 // Labels and titles
 // ---------------------------------------------------------------------------
 
-/** `WHITE KNIGHT` → `White Knight`; `SELF-RIGHTEOUS` → `Self-Righteous`. */
+/** `WHITE KNIGHT` → `White Knight`; `SELF-RIGHTEOUS` and `CHRONIC_PROCRASTINATOR` split too. */
 export function titleFromLabel(label: string): string {
   return label
     .toLowerCase()
-    .split(/(\s+|-)/)
+    .split(/(\s+|-|_)/)
     .map((part) => (/^[a-z]/.test(part) ? part.charAt(0).toUpperCase() + part.slice(1) : part))
     .join('');
 }
@@ -147,6 +169,8 @@ export interface ImportPlanInput {
   sourceName: string;
   exportText: string;
   stateRaw: unknown;
+  /** `prompts.txt`, used only when no state file survives. */
+  promptsText?: string;
   now?: string;
 }
 
@@ -164,6 +188,25 @@ export interface PlannedSketch {
     candidates: string[];
     reason: string | null;
   }[];
+}
+
+/**
+ * A collection discovered from the evidence. A seeded event (SALEM, TITANIC)
+ * is final; anything else is a proposal until a human confirms it in the
+ * Studio, because the archive's folder names are not always safely parseable
+ * into a public title.
+ */
+export interface PlannedCollection {
+  key: string;
+  kind: CollectionKind;
+  slug: string;
+  title: string;
+  subtitle: string | null;
+  eventYear: number | null;
+  seeded: boolean;
+  sourceLabel: string;
+  sketches: number;
+  submissions: number;
 }
 
 export interface PlannedConflict {
@@ -189,8 +232,14 @@ export interface ImportPlan {
   summary: {
     exportBlocks: number;
     unlabelledBlocks: number;
+    eventBlocks: number;
+    handbookBlocks: number;
+    chapterBlocks: number;
     stateSlots: number;
     modelledSubmissions: number;
+    eventSubmissions: number;
+    handbookSubmissions: number;
+    chapterSubmissions: number;
     sketches: number;
     sketchesToCreate: number;
     labelParts: number;
@@ -198,7 +247,10 @@ export interface ImportPlan {
     submissionsToCreate: number;
     alreadyImportedSource: boolean;
     skippedBlocks: number;
+    collections: number;
+    unconfirmedCollections: number;
   };
+  collections: PlannedCollection[];
   sketches: PlannedSketch[];
   submissions: {
     number: number;
@@ -208,8 +260,12 @@ export interface ImportPlan {
     /** Verbatim prompt text for this slot; the only place the full body is kept. */
     promptBody: string;
     promptSha256: string;
-    /** `primary` leads the block; `merged-into-prompt` was glued onto it. */
-    sketches: { code: string; relation: 'primary' | 'merged-into-prompt' }[];
+    /** The reference this prompt carried, verbatim (`hypervigilant-one-b01-v01`). */
+    tag: string | null;
+    kind: CollectionKind;
+    /** `primary` leads the block; `repeat` is a second prompt for the same
+     * code in this batch; `merged-into-prompt` was glued onto it. */
+    sketches: { code: string; relation: SubmissionRelation }[];
     conflict: boolean;
     conflictNote: string | null;
   }[];
@@ -241,18 +297,49 @@ function stateFromSlot(slot: StateSlot | undefined): SubmissionState {
   }
 }
 
-function collectionForSeries(series: string) {
-  return isModelledSeries(series) ? SERIES_COLLECTIONS[series] : null;
+function chapterNumber(code: string): string {
+  const matches = [...code.matchAll(/(\d{1,3})/g)].map((match) => match[1]);
+  return matches.length > 0 ? matches[matches.length - 1] : '1';
 }
 
+function sketchTitle(reference: Reference, body: string): string {
+  if (reference.kind === 'handbook') return chapterTitle(body) ?? `Chapter ${chapterNumber(reference.code)}`;
+  if (reference.kind === 'chapter') return chapterTitle(body) ?? `Chapter ${reference.chapter}`;
+  const label = reference.label.trim();
+  if (label) return titleFromLabel(label);
+  return chapterTitle(body) ?? `${titleFromLabel(reference.prefix)} ${chapterNumber(reference.code)}`;
+}
+
+function referenceFromSlot(slot: StateSlot | undefined): Reference | null {
+  if (!slot || !slot.prompt) return null;
+  return parseLeadingReference(slot.prompt) ?? handbookTagOf(slot.prompt) ?? parseChapterHeader(slot.prompt);
+}
+
+/**
+ * Plans an import from the evidence in one folder.
+ *
+ * The rule that changed in this version: a prompt with a reference is planned,
+ * full stop. The archive's event series are discovered from their codes and the
+ * handbook chapters from their tags, so a new event does not need a code change
+ * here. A collection the parser has not seen before is created as an
+ * unconfirmed draft — private, unpublished, with its own title pending a human's
+ * confirmation — instead of the whole block being skipped.
+ *
+ * A block with no reference at all stays a skipped row with its raw text, and
+ * an unrecognised series label is preserved verbatim rather than mapped to a
+ * look-alike canonical pattern.
+ */
 export function buildImportPlan(input: ImportPlanInput, current: VideoCatalogState): ImportPlan {
   const now = input.now ?? new Date().toISOString();
   const exportSha256 = sha256(input.exportText);
-  const stateSha256 = sha256(JSON.stringify(input.stateRaw ?? {}));
+  const stateSha256 = sha256(`${JSON.stringify(input.stateRaw ?? {})}:${input.promptsText ?? ''}`);
   const batchId = batchIdFor(input.label);
 
   const parsed = parseCompletedExport(input.exportText);
-  const slots = parseBatchState(input.stateRaw ?? {});
+  const stateSlots = parseBatchState(input.stateRaw ?? {});
+  // A prompt list is a prompt list: with no state file it still proves each
+  // prompt exists (and carries its own reference), so its slots are used.
+  const slots = stateSlots.length > 0 ? stateSlots : parsePromptsFile(input.promptsText ?? '');
   const slotByNumber = new Map(slots.map((slot) => [slot.submissionNumber, slot]));
   const patterns = buildPatternIndex();
 
@@ -262,16 +349,64 @@ export function buildImportPlan(input: ImportPlanInput, current: VideoCatalogSta
 
   const sketchByCode = new Map(current.sketches.map((sketch) => [sketch.code, sketch]));
   const plannedSketches = new Map<string, PlannedSketch>();
+  const collections = new Map<string, PlannedCollection>();
   const conflicts: PlannedConflict[] = [];
   const rows: ImportPlan['rows'] = [];
   const submissions: ImportPlan['submissions'] = [];
 
+  // The archive regenerated a lot of chapters: more than one prompt can carry
+  // the same code, in one batch or across several. Exactly one of them is the
+  // sketch's original; every later one is a repeat render. The claim starts
+  // from what other batches already wrote, so a chapter prompted in two folders
+  // does not end up with two primaries. Links from this batch are ignored here
+  // — the batch is about to be planned below.
+  const batchOf = new Map(current.submissions.map((submission) => [submission.id, submission.batchId]));
+  const primaryClaims = new Set(
+    current.submissionSketches
+      .filter((link) => link.relation === 'primary' && batchOf.get(link.submissionId) !== batchId)
+      .map((link) => link.sketchId),
+  );
+  const claimRelation = (code: string): SubmissionRelation => {
+    const planned = plannedSketches.get(code);
+    const key = planned ? sketchId(planned.collectionSlug, code) : code.toUpperCase();
+    if (primaryClaims.has(key)) return 'repeat';
+    primaryClaims.add(key);
+    return 'primary';
+  };
+
   let labelParts = 0;
   let labelPartsConfirmed = 0;
 
-  const planSketch = (reference: ExportSketchReference, collectionSlug: string) => {
-    const existing = plannedSketches.get(reference.code);
-    const parts = splitPatternLabels(reference.label);
+  const planCollection = (series: DiscoveredSeries): PlannedCollection => {
+    const existing = collections.get(series.slug);
+    if (existing) return existing;
+    const planned: PlannedCollection = {
+      key: series.key,
+      kind: series.kind,
+      slug: series.slug,
+      title: series.title,
+      subtitle: series.subtitle,
+      eventYear: series.eventYear,
+      seeded: series.seeded,
+      sourceLabel: input.sourceName,
+      sketches: 0,
+      submissions: 0,
+    };
+    collections.set(series.slug, planned);
+    return planned;
+  };
+
+  const planSketch = (
+    series: DiscoveredSeries,
+    code: string,
+    title: string,
+    label: string,
+    patternLabels: string[],
+    body: string,
+  ): void => {
+    planCollection(series);
+    const existing = plannedSketches.get(code);
+    const parts = patternLabels.flatMap((entry) => splitPatternLabels(entry)).filter((entry) => entry.length > 0);
     const resolved = parts.map((part, index) => {
       labelParts += 1;
       const result = resolvePatternLabel(part, patterns);
@@ -291,12 +426,12 @@ export function buildImportPlan(input: ImportPlanInput, current: VideoCatalogSta
         if (!existing.patterns.some((pattern) => pattern.label === entry.label)) existing.patterns.push(entry);
       }
     } else {
-      plannedSketches.set(reference.code, {
-        code: reference.code,
-        collectionSlug,
-        title: titleFromLabel(parts[0] ?? reference.label),
-        label: reference.label,
-        action: sketchByCode.has(reference.code) ? 'exists' : 'create',
+      plannedSketches.set(code, {
+        code,
+        collectionSlug: series.slug,
+        title: title || titleFromLabel(series.title),
+        label: label || title,
+        action: sketchByCode.has(code) ? 'exists' : 'create',
         patterns: resolved,
       });
     }
@@ -307,49 +442,129 @@ export function buildImportPlan(input: ImportPlanInput, current: VideoCatalogSta
           kind: 'ambiguous-pattern-label',
           submissionNumber: 0,
           message: `"${entry.label}" matches more than one canonical record: ${entry.candidates.join(', ')}`,
-          sketchCodes: [reference.code],
+          sketchCodes: [code],
         });
       } else if (entry.state === 'unresolved') {
         conflicts.push({
           kind: 'unresolved-pattern-label',
           submissionNumber: 0,
-          message: `"${entry.label}" has no canonical pattern record`,
-          sketchCodes: [reference.code],
+          message: `"${entry.label}" has no canonical pattern record; kept as a label, not a link`,
+          sketchCodes: [code],
         });
       }
     }
+
+    const plannedCollection = collections.get(series.slug)!;
+    if (!existing) plannedCollection.sketches += 1;
   };
 
   for (const block of parsed.blocks) {
-    const modelled = block.sketches.filter((reference) => collectionForSeries(reference.series) !== null);
     const slot = slotByNumber.get(block.submissionNumber);
     const promptBody = block.body;
     const bodySha = sha256(promptBody);
     const locator = `completed_videos.txt:${block.submissionNumber}`;
+    const fromSlot = referenceFromSlot(slot);
+    const reference: Reference | null = block.handbook ?? block.events[0] ?? block.chapter ?? fromSlot;
 
-    if (modelled.length === 0) {
+    if (!reference) {
       rows.push({
         locator,
         rawText: block.rawFirstLine.slice(0, 500),
         state: 'skipped',
-        reason: block.sketches.length === 0 ? 'no sketch reference in this block' : 'series is not modelled yet',
+        reason: block.rawFirstLine
+          ? 'the first line carries no event code or handbook tag, and the matching state slot carries none either'
+          : 'empty block',
         submissionNumber: block.submissionNumber,
-        sketchCodes: block.sketches.map((reference) => reference.code),
+        sketchCodes: [],
       });
       continue;
     }
 
-    const merged = modelled.length > 1;
-    for (const reference of modelled) {
-      planSketch(reference, collectionForSeries(reference.series)!.slug);
+    if (reference.kind === 'handbook') {
+      const patternLabel = handbookPatternLabel(promptBody) || handbookPatternLabel(slot?.prompt ?? '');
+      const series = handbookCollection(reference.slug, patternLabel);
+      planSketch(
+        series,
+        reference.code,
+        chapterTitle(promptBody) ?? `Chapter ${chapterNumber(reference.code)}`,
+        patternLabel ?? titleFromLabel(reference.slug),
+        patternLabel ? [patternLabel] : [],
+        promptBody,
+      );
+      collections.get(series.slug)!.submissions += 1;
+      submissions.push({
+        number: block.submissionNumber,
+        taskId: block.taskId ?? slot?.taskId ?? null,
+        url: block.url,
+        state: stateFromSlot(slot),
+        promptBody,
+        promptSha256: bodySha,
+        tag: reference.tag,
+        kind: 'handbook',
+        sketches: [{ code: reference.code, relation: claimRelation(reference.code) }],
+        conflict: false,
+        conflictNote: null,
+      });
+      rows.push({
+        locator,
+        rawText: block.rawFirstLine.slice(0, 500),
+        state: 'matched',
+        reason: null,
+        submissionNumber: block.submissionNumber,
+        sketchCodes: [reference.code],
+      });
+      continue;
     }
 
+    if (reference.kind === 'chapter') {
+      const series = handbookCollection(kebab(reference.pattern), reference.pattern);
+      planSketch(
+        series,
+        reference.code,
+        chapterTitle(promptBody) ?? `Chapter ${reference.chapter}`,
+        reference.pattern,
+        [reference.pattern],
+        promptBody,
+      );
+      collections.get(series.slug)!.submissions += 1;
+      submissions.push({
+        number: block.submissionNumber,
+        taskId: block.taskId ?? slot?.taskId ?? null,
+        url: block.url,
+        state: stateFromSlot(slot),
+        promptBody,
+        promptSha256: bodySha,
+        tag: null,
+        kind: 'handbook',
+        sketches: [{ code: reference.code, relation: claimRelation(reference.code) }],
+        conflict: false,
+        conflictNote: null,
+      });
+      rows.push({
+        locator,
+        rawText: block.rawFirstLine.slice(0, 500),
+        state: 'matched',
+        reason: null,
+        submissionNumber: block.submissionNumber,
+        sketchCodes: [reference.code],
+      });
+      continue;
+    }
+
+    const events = block.events.length > 0 ? block.events : reference.kind === 'event' ? [reference] : [];
+    for (const event of events) {
+      const series = eventCollection(input.sourceName, event.prefix, /^[BR]/.test(event.number));
+      planSketch(series, event.code, sketchTitle(event, promptBody), event.label, event.label ? [event.label] : [], promptBody);
+      collections.get(series.slug)!.submissions += 1;
+    }
+
+    const merged = events.length > 1;
     if (merged) {
       conflicts.push({
         kind: 'merged-prompt',
         submissionNumber: block.submissionNumber,
-        message: `One prompt and one task carry ${modelled.map((reference) => reference.code).join(' + ')}. Which sketch the render depicts stays unresolved until a human watches it.`,
-        sketchCodes: modelled.map((reference) => reference.code),
+        message: `One prompt and one task carry ${events.map((event) => event.code).join(' + ')}. Which sketch the render depicts stays unresolved until a human watches it.`,
+        sketchCodes: events.map((event) => event.code),
       });
     }
 
@@ -360,7 +575,7 @@ export function buildImportPlan(input: ImportPlanInput, current: VideoCatalogSta
         kind: 'export-state-task-mismatch',
         submissionNumber: block.submissionNumber,
         message: `Export says ${exportTask}; the state file says ${stateTask}.`,
-        sketchCodes: modelled.map((reference) => reference.code),
+        sketchCodes: events.map((event) => event.code),
       });
     }
 
@@ -370,12 +585,12 @@ export function buildImportPlan(input: ImportPlanInput, current: VideoCatalogSta
         kind: 'state-status-not-completed',
         submissionNumber: block.submissionNumber,
         message: `State file marks this slot "${slot.status}"; a ${slot.status} task is not a playable clip.`,
-        sketchCodes: modelled.map((reference) => reference.code),
+        sketchCodes: events.map((event) => event.code),
       });
     }
 
     const conflictNote = merged
-      ? `prompt covers ${modelled.map((reference) => reference.code).join(' + ')}; assignment unresolved`
+      ? `prompt covers ${events.map((event) => event.code).join(' + ')}; assignment unresolved`
       : exportTask !== null && stateTask !== null && exportTask !== stateTask
         ? 'export and state file disagree about the task id'
         : null;
@@ -387,9 +602,11 @@ export function buildImportPlan(input: ImportPlanInput, current: VideoCatalogSta
       state,
       promptBody,
       promptSha256: bodySha,
-      sketches: modelled.map((reference) => ({
-        code: reference.code,
-        relation: (reference.leading ? 'primary' : 'merged-into-prompt') as 'primary' | 'merged-into-prompt',
+      tag: reference.kind === 'event' ? reference.code : null,
+      kind: 'event',
+      sketches: events.map((event, index) => ({
+        code: event.code,
+        relation: index === 0 ? claimRelation(event.code) : 'merged-into-prompt',
       })),
       conflict: conflictNote !== null,
       conflictNote,
@@ -401,21 +618,60 @@ export function buildImportPlan(input: ImportPlanInput, current: VideoCatalogSta
       state: merged ? 'conflict' : 'matched',
       reason: merged ? 'one prompt covers two sketches; assignment unresolved' : null,
       submissionNumber: block.submissionNumber,
-      sketchCodes: modelled.map((reference) => reference.code),
+      sketchCodes: events.map((event) => event.code),
     });
   }
 
-  // State slots inside the modelled series that the export never mentions. A
-  // slot is evidence of a prompt and a status, not of a result, so it becomes a
-  // submission with no take. If its own text leads with a sketch reference the
-  // sketch is created too — never inferred from prose that has no code.
+  // State slots the export never mentions. A slot is evidence of a prompt and a
+  // status, not of a result, so it becomes a submission with no take. Its own
+  // text supplies the reference; nothing is inferred from prose that has none.
   const exportNumbers = new Set(parsed.blocks.map((block) => block.submissionNumber));
   for (const slot of slots) {
     if (exportNumbers.has(slot.submissionNumber)) continue;
-    const reference = parseLeadingSketchReference(slot.prompt);
-    if (!reference || !collectionForSeries(reference.series)) continue;
+    const reference = referenceFromSlot(slot);
+    if (!reference) {
+      if (slot.prompt.trim().length > 0) {
+        rows.push({
+          locator: `batch_state.json#${slot.submissionNumber}`,
+          rawText: slot.prompt.slice(0, 500),
+          state: 'skipped',
+          reason: 'state slot has no event code or handbook tag in its prompt',
+          submissionNumber: slot.submissionNumber,
+          sketchCodes: [],
+        });
+      }
+      continue;
+    }
 
-    planSketch(reference, collectionForSeries(reference.series)!.slug);
+    if (reference.kind === 'handbook') {
+      const patternLabel = handbookPatternLabel(slot.prompt);
+      const series = handbookCollection(reference.slug, patternLabel);
+      planSketch(
+        series,
+        reference.code,
+        chapterTitle(slot.prompt) ?? `Chapter ${chapterNumber(reference.code)}`,
+        patternLabel ?? titleFromLabel(reference.slug),
+        patternLabel ? [patternLabel] : [],
+        slot.prompt,
+      );
+      collections.get(series.slug)!.submissions += 1;
+    } else if (reference.kind === 'chapter') {
+      const series = handbookCollection(kebab(reference.pattern), reference.pattern);
+      planSketch(
+        series,
+        reference.code,
+        chapterTitle(slot.prompt) ?? `Chapter ${reference.chapter}`,
+        reference.pattern,
+        [reference.pattern],
+        slot.prompt,
+      );
+      collections.get(series.slug)!.submissions += 1;
+    } else {
+      const series = eventCollection(input.sourceName, reference.prefix, /^[BR]/.test(reference.number));
+      planSketch(series, reference.code, sketchTitle(reference, slot.prompt), reference.label, reference.label ? [reference.label] : [], slot.prompt);
+      collections.get(series.slug)!.submissions += 1;
+    }
+
     conflicts.push({
       kind: 'state-only-slot',
       submissionNumber: slot.submissionNumber,
@@ -426,7 +682,7 @@ export function buildImportPlan(input: ImportPlanInput, current: VideoCatalogSta
       locator: `batch_state.json#${slot.submissionNumber}`,
       rawText: slot.prompt.slice(0, 500),
       state: 'unmatched',
-      reason: `state file slot (${slot.status ?? 'no status'}) with no export block`,
+      reason: `state file slot (${slot.status ?? 'no status'}) with no export block; no file can be played for it yet`,
       submissionNumber: slot.submissionNumber,
       sketchCodes: [reference.code],
     });
@@ -438,6 +694,8 @@ export function buildImportPlan(input: ImportPlanInput, current: VideoCatalogSta
       state: stateFromSlot(slot),
       promptBody: slot.prompt,
       promptSha256: sha256(slot.prompt),
+      tag: reference.kind === 'event' ? reference.code : reference.kind === 'handbook' ? reference.tag : null,
+      kind: reference.kind === 'event' ? 'event' : 'handbook',
       sketches: [{ code: reference.code, relation: 'primary' }],
       conflict: false,
       conflictNote: null,
@@ -447,6 +705,7 @@ export function buildImportPlan(input: ImportPlanInput, current: VideoCatalogSta
   const planned = [...plannedSketches.values()].sort(
     (a, b) => a.collectionSlug.localeCompare(b.collectionSlug) || a.code.localeCompare(b.code, undefined, { numeric: true }),
   );
+  const plannedCollections = [...collections.values()].sort((a, b) => a.kind.localeCompare(b.kind) || a.title.localeCompare(b.title));
 
   return {
     label: input.label,
@@ -458,8 +717,14 @@ export function buildImportPlan(input: ImportPlanInput, current: VideoCatalogSta
     summary: {
       exportBlocks: parsed.blocks.length,
       unlabelledBlocks: parsed.unlabelledBlocks,
+      eventBlocks: parsed.eventBlocks,
+      handbookBlocks: parsed.handbookBlocks,
+      chapterBlocks: parsed.chapterBlocks,
       stateSlots: slots.length,
       modelledSubmissions: submissions.length,
+      eventSubmissions: submissions.filter((submission) => submission.kind === 'event').length,
+      handbookSubmissions: submissions.filter((submission) => submission.kind === 'handbook').length,
+      chapterSubmissions: submissions.filter((submission) => submission.sketches.some((link) => /-[A-Z]\d{2}$/.test(link.code))).length,
       sketches: planned.length,
       sketchesToCreate: planned.filter((sketch) => sketch.action === 'create').length,
       labelParts,
@@ -475,7 +740,10 @@ export function buildImportPlan(input: ImportPlanInput, current: VideoCatalogSta
       ).length,
       alreadyImportedSource,
       skippedBlocks: rows.filter((row) => row.state === 'skipped').length,
+      collections: plannedCollections.length,
+      unconfirmedCollections: plannedCollections.filter((collection) => !collection.seeded).length,
     },
+    collections: plannedCollections,
     sketches: planned,
     submissions,
     conflicts,
@@ -491,7 +759,16 @@ export interface ImportApplyResult {
   updated: Record<string, number>;
 }
 
-const emptyCounts = () => ({ sketches: 0, submissions: 0, takes: 0, prompts: 0, patterns: 0, rows: 0 });
+const emptyCounts = () => ({
+  sketches: 0,
+  collections: 0,
+  submissions: 0,
+  takes: 0,
+  prompts: 0,
+  patterns: 0,
+  rows: 0,
+  links: 0,
+});
 
 /**
  * Applies a plan to a copy of the catalog. The input state is never mutated.
@@ -515,6 +792,7 @@ export function applyImportPlan(
 
   const ensureSeries = () => {
     if (!next.series.some((series) => series.id === EVENT_SERIES.id)) next.series.push({ ...EVENT_SERIES });
+    if (!next.series.some((series) => series.id === HANDBOOK_SERIES.id)) next.series.push({ ...HANDBOOK_SERIES });
   };
   ensureSeries();
 
@@ -527,23 +805,39 @@ export function applyImportPlan(
     });
   }
 
-  // Collections exist for every planned sketch's series, always as drafts.
-  const collectionSlugs = new Set(plan.sketches.map((sketch) => sketch.collectionSlug));
-  for (const slug of collectionSlugs) {
-    if (next.collections.some((collection) => collection.slug === slug)) continue;
-    const meta = Object.values(SERIES_COLLECTIONS).find((entry) => entry.slug === slug);
+  // Collections exist for every planned series, always as drafts. A discovered
+  // series is written unconfirmed: its title is the parser's best reading of
+  // the archive's own words, and the Studio asks a human to confirm or rename it
+  // before it can ever be published.
+  for (const planned of plan.collections) {
+    const existing = next.collections.find((collection) => collection.slug === planned.slug);
+    if (existing) {
+      if (!existing.kind) existing.kind = planned.kind;
+      if (!existing.sourceLabel) existing.sourceLabel = planned.sourceLabel;
+      continue;
+    }
     next.collections.push({
-      id: collectionId(slug),
-      seriesId: EVENT_SERIES.id,
-      slug,
-      title: meta?.title ?? titleFromLabel(slug.replace(/-/g, ' ')),
-      subtitle: meta?.subtitle ?? null,
+      id: collectionId(planned.slug),
+      seriesId: planned.kind === 'handbook' ? HANDBOOK_SERIES.id : EVENT_SERIES.id,
+      slug: planned.slug,
+      title: planned.title,
+      subtitle: planned.subtitle,
       description: null,
-      eventYear: meta?.eventYear ?? null,
+      eventYear: planned.eventYear,
+      kind: planned.kind,
+      confirmedAt: planned.seeded ? plan.now : null,
+      confirmedBy: planned.seeded ? 'import:seed' : null,
+      sourceLabel: planned.sourceLabel,
       state: 'draft',
       publishedAt: null,
       publishedBy: null,
     });
+    created.collections = (created.collections ?? 0) + 1;
+  }
+  // Older collections created before `kind` existed stay events.
+  for (const collection of next.collections) {
+    if (!collection.kind) collection.kind = 'event';
+    if (collection.confirmedAt === undefined) collection.confirmedAt = null;
   }
 
   // Sketches, their pattern labels and their prompt revisions.
@@ -561,7 +855,7 @@ export function applyImportPlan(
         title: planned.title,
         premise: null,
         explanation: null,
-        orderIndex: Number(planned.code.split('-')[1] ?? 0),
+        orderIndex: Number(chapterNumber(planned.code)),
         status: 'needs-review',
         needsReviewNote: null,
         createdAt: plan.now,
@@ -654,21 +948,37 @@ export function applyImportPlan(
         });
         created.prompts += 1;
       }
-      if (link.relation === 'primary' && !submission.promptRevisionId) submission.promptRevisionId = promptRowId;
+      // The revision this submission was rendered from — a repeat render has
+      // its own prompt too, so it is not restricted to the primary link.
+      if (!submission.promptRevisionId) submission.promptRevisionId = promptRowId;
 
       const existingLink = next.submissionSketches.find(
         (entry) => entry.submissionId === subId && entry.sketchId === sketchRowId,
       );
       const assignmentState = planned.conflict ? 'unresolved' : 'confirmed';
+      // A folder plan is built from one snapshot of the catalogue, so two
+      // batches in the same scan can each believe they are the chapter's
+      // original. The second one to be applied defers here: one primary per
+      // sketch, decided by the order the batches are written.
+      const rivalPrimary = next.submissionSketches.some(
+        (entry) => entry.sketchId === sketchRowId && entry.relation === 'primary' && entry.submissionId !== subId,
+      );
+      const relation: SubmissionRelation = link.relation === 'primary' && rivalPrimary ? 'repeat' : link.relation;
       if (!existingLink) {
         next.submissionSketches.push({
           submissionId: subId,
           sketchId: sketchRowId,
-          relation: link.relation,
+          relation,
           assignmentState,
           note: planned.conflictNote,
         });
-      } else if (planned.conflict) {
+        created.links += 1;
+      } else if (existingLink.relation !== relation) {
+        // A re-import may correct a link the older planner called primary.
+        existingLink.relation = relation;
+        updated.links += 1;
+      }
+      if (existingLink && planned.conflict) {
         // An import never re-confirms an assignment a human has not resolved,
         // and never silently confirms one the evidence does not settle.
         existingLink.assignmentState = 'unresolved';
@@ -772,6 +1082,13 @@ export interface FolderScanFile {
   batchNumber: number | null;
   /** The slug token in the name, without its `-bNN-vNN` suffix. */
   slugToken: string | null;
+  /** The filename's tag verbatim (`hypervigilant-one-b05-v03`). */
+  tag: string | null;
+  tagKind: CollectionKind | null;
+  /** The sketch code the name implies, before evidence is consulted. */
+  sketchCode: string | null;
+  /** `B01` for a bare `<slug>-b01` chapter file. */
+  chapterKey: string | null;
 }
 
 export interface FolderScanInput {
@@ -780,8 +1097,13 @@ export interface FolderScanInput {
   sourceName: string;
   stateFile: string | null;
   exportFile: string | null;
+  promptsFile: string | null;
   stateRaw: unknown | null;
   exportText: string;
+  promptsText: string;
+  /** Where a borrowed state/export half came from, relative to `dir`. */
+  stateFrom: string | null;
+  exportFrom: string | null;
   /** Unreadable inputs, kept visible instead of silently treated as empty. */
   problems: string[];
 }
@@ -793,6 +1115,8 @@ export interface FolderScan {
   scannedAt: string;
   dirsVisited: number;
   truncated: boolean;
+  /** Folders the depth limit kept out of the walk, named so the gap is visible. */
+  skippedDirs: string[];
   inputs: FolderScanInput[];
   files: FolderScanFile[];
 }
@@ -803,6 +1127,8 @@ export interface PlannedLocalFile extends FolderScanFile {
   note: string | null;
   submissionId: string | null;
   sketchCodes: string[];
+  /** Shortlist for hands-on review; empty once a file is matched. */
+  candidates: LocalFileCandidate[];
   duplicateOf: string | null;
 }
 
@@ -810,6 +1136,7 @@ export interface FolderPlan {
   scan: FolderScan;
   inputs: { input: FolderScanInput; plan: ImportPlan }[];
   files: PlannedLocalFile[];
+  collections: FolderPlanCollection[];
   summary: {
     inputs: number;
     modelledInputs: number;
@@ -820,13 +1147,39 @@ export interface FolderPlan {
     filesHashed: number;
     taskIdMatches: number;
     filenameProposals: number;
+    manualMatches: number;
     unmatchedFiles: number;
     unmodelledFiles: number;
+    ambiguousFiles: number;
     duplicateFiles: number;
+    malformedFiles: number;
     skippedBlocks: number;
     alreadyImportedInputs: number;
     truncated: boolean;
+    eventFiles: number;
+    handbookFiles: number;
+    untaggedFiles: number;
+    eventSubmissions: number;
+    handbookSubmissions: number;
+    untaggedBlocks: number;
+    collections: number;
+    confirmedCollections: number;
   };
+}
+
+/** Per-collection totals for the preview, so a scan reads by batch, not by folder. */
+export interface FolderPlanCollection {
+  slug: string;
+  kind: CollectionKind;
+  title: string;
+  confirmed: boolean;
+  sketches: number;
+  submissions: number;
+  files: number;
+  matchedFiles: number;
+  unmatchedFiles: number;
+  /** The archive folders whose evidence produced this collection. */
+  sources: string[];
 }
 
 /** Stable per-file id: same bytes at the same relative path is the same row. */
@@ -852,19 +1205,21 @@ function relativePath(dir: string, root: string): string {
 
 function promptForSlot(input: FolderScanInput, number: number): string | null {
   const slots = parseBatchState(input.stateRaw ?? {});
-  return slots.find((slot) => slot.submissionNumber === number)?.prompt ?? null;
+  const slot = slots.find((entry) => entry.submissionNumber === number);
+  if (slot) return slot.prompt;
+  const prompts = parsePromptsFile(input.promptsText ?? '');
+  return prompts.find((entry) => entry.submissionNumber === number)?.prompt ?? null;
 }
 
 function normalizeToken(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, '');
 }
 
-/**
- * Pure: pairs a scan with the catalog and the import plans it would produce.
- * Filenames never create a sketch and a hash never assigns one — a file is
- * matched only by an exact task id, or by a prompt number corroborated by the
- * prompt text naming the same slug, and even then the match stays a proposal.
- */
+function excerpt(text: string, length = 150): string {
+  const flat = text.replace(/\s+/g, ' ').trim();
+  return flat.length <= length ? flat : `${flat.slice(0, length - 1)}…`;
+}
+
 export function buildFolderPlan(scan: FolderScan, current: VideoCatalogState): FolderPlan {
   const inputs = scan.inputs.map((input) => ({
     input,
@@ -874,89 +1229,289 @@ export function buildFolderPlan(scan: FolderScan, current: VideoCatalogState): F
         sourceName: input.sourceName,
         exportText: input.exportText,
         stateRaw: input.stateRaw ?? {},
+        promptsText: input.promptsText,
         now: scan.scannedAt,
       },
       current,
     ),
   }));
 
-  const byTask = new Map<string, { plan: ImportPlan; number: number; codes: string[] }>();
+  type Entry = { input: FolderScanInput; plan: ImportPlan; submission: ImportPlan['submissions'][number] };
+  const entries: Entry[] = inputs.flatMap(({ input, plan }) =>
+    plan.submissions.map((submission) => ({ input, plan, submission })),
+  );
+
+  const push = <K, V>(map: Map<K, V[]>, key: K, value: V) => {
+    const list = map.get(key) ?? [];
+    list.push(value);
+    map.set(key, list);
+  };
+
+  const byTask = new Map<string, Entry>();
+  const byTag = new Map<string, Entry[]>();
+  const byCode = new Map<string, Entry[]>();
+  const codeToSlug = new Map<string, string>();
   for (const { plan } of inputs) {
-    for (const submission of plan.submissions) {
-      if (submission.taskId) byTask.set(submission.taskId, { plan, number: submission.number, codes: submission.sketches.map((link) => link.code) });
+    for (const sketch of plan.sketches) codeToSlug.set(sketch.code.toUpperCase(), sketch.collectionSlug);
+  }
+  for (const entry of entries) {
+    if (entry.submission.taskId) byTask.set(entry.submission.taskId, entry);
+    if (entry.submission.tag) push(byTag, entry.submission.tag.toLowerCase(), entry);
+    for (const link of entry.submission.sketches) push(byCode, link.code.toUpperCase(), entry);
+  }
+
+  // Chapter batches: the export's header names the pattern and chapter, not a
+  // code. These plans carry the pattern as the sketch label and a
+  // `PATTERN-S01` code; the list keeps submission order for positional matching.
+  // Chapter batches: `controller-b01.mp4` is the base guide's chapter 1 and
+  // `controller-r03.mp4` the recovery guide's chapter 3. The downloader wrote
+  // the guide letter and the chapter number, so the mapping is by that pair —
+  // not by file position, which put chapter 2 on prompt 74 while chapter 1 sat
+  // on prompt 72.
+  const chapterMaps = new Map<string, { baseGuide: string; byGuideChapter: Map<string, { number: number; code: string }> }>();
+  for (const { input, plan } of inputs) {
+    for (const block of parseCompletedExport(input.exportText).blocks) {
+      const chapter = block.chapter ?? parseChapterHeader(block.rawFirstLine);
+      if (!chapter) continue;
+      const submission = plan.submissions.find((entry) => entry.number === block.submissionNumber);
+      const code = submission?.sketches[0]?.code;
+      if (!code) continue;
+      const sketch = plan.sketches.find((entry) => entry.code === code);
+      if (!sketch) continue;
+      const key = `${plan.label}|${sketch.collectionSlug}`;
+      const entry = chapterMaps.get(key) ?? { baseGuide: chapter.guide.charAt(0).toUpperCase(), byGuideChapter: new Map() };
+      entry.byGuideChapter.set(`${chapter.guide.charAt(0).toUpperCase()}${chapter.chapter}`, {
+        number: submission!.number,
+        code,
+      });
+      chapterMaps.set(key, entry);
     }
   }
+
+  // A file is enclosed by an evidence folder only if it sits below it. The
+  // scanned root encloses only the files directly in it — treating the root as
+  // an ancestor of everything made every unmatched file in a nested folder list
+  // the root batch's prompts as its candidates.
+  const enclosingFor = (relPath: string) =>
+    inputs
+      .filter(({ input }) => {
+        const prefix = relativePath(input.dir, scan.root);
+        return prefix === '' ? !relPath.includes('/') : relPath.startsWith(`${prefix}/`);
+      })
+      .sort((a, b) => b.input.dir.length - a.input.dir.length);
+
+  const submissionIdOf = (entry: Entry) =>
+    matchExistingSubmission(current, {
+      batchId: entry.plan.batchId,
+      number: entry.submission.number,
+      taskId: entry.submission.taskId,
+      promptSha256: entry.submission.promptSha256,
+    })?.id ?? submissionId(entry.plan.batchId, entry.submission.number);
+
+  const pick = (candidates: Entry[] | undefined, enclosing: ReturnType<typeof enclosingFor>): Entry | null => {
+    if (!candidates || candidates.length === 0) return null;
+    if (candidates.length === 1) return candidates[0];
+    const local = candidates.filter((entry) => enclosing.some(({ input }) => input.dir === entry.input.dir));
+    return local.length === 1 ? local[0] : null;
+  };
+
+  /**
+   * Prompts worth comparing an unresolved file against. A candidate is never a
+   * match: it is the shortlist a human reviews before attaching anything.
+   */
+  const candidatesFor = (file: FolderScanFile, enclosing: ReturnType<typeof enclosingFor>) => {
+    const token = normalizeToken(file.slugToken ?? '');
+    const scored: { entry: Entry; score: number; reason: string }[] = [];
+    for (const entry of entries) {
+      let score = 0;
+      const reasons: string[] = [];
+      if (token.length >= 5) {
+        if (entry.submission.sketches.some((link) => normalizeToken(link.code).includes(token))) {
+          score += 4;
+          reasons.push(`its sketch code names ${file.slugToken}`);
+        } else if (normalizeToken(entry.submission.promptBody).includes(token)) {
+          score += 3;
+          reasons.push(`its prompt text names ${file.slugToken}`);
+        }
+      }
+      // A chapter number is deliberately not scored: chapter 1 exists in every
+      // pattern, so matching on it alone is how "emu-b01" collected five
+      // unrelated chapter-1 prompts as candidates.
+      if (enclosing.some(({ input }) => input.dir === entry.input.dir)) {
+        score += 1;
+        reasons.push('it sits in the same batch folder');
+      }
+      if (score === 0) continue;
+      scored.push({ entry, score, reason: reasons.join('; ') });
+    }
+    scored.sort((a, b) => b.score - a.score || a.entry.submission.number - b.entry.submission.number);
+    const best = scored.slice(0, 5).map(({ entry, reason }) => ({
+      submissionId: submissionIdOf(entry),
+      number: entry.submission.number,
+      code: entry.submission.sketches[0]?.code ?? '',
+      promptExcerpt: excerpt(entry.submission.promptBody),
+      reason,
+    }));
+    if (best.length > 0) return best;
+
+    // Nothing scored: offer the enclosing batch's own first prompts so the file
+    // still has something to be compared against.
+    const nearest = enclosing[0]?.plan;
+    if (!nearest) return [];
+    return nearest.submissions.slice(0, 3).map((submission) => ({
+      submissionId:
+        matchExistingSubmission(current, {
+          batchId: nearest.batchId,
+          number: submission.number,
+          taskId: submission.taskId,
+          promptSha256: submission.promptSha256,
+        })?.id ?? submissionId(nearest.batchId, submission.number),
+      number: submission.number,
+      code: submission.sketches[0]?.code ?? '',
+      promptExcerpt: excerpt(submission.promptBody),
+      reason: 'one of the first prompts in the enclosing batch; no stronger link was found',
+    }));
+  };
 
   const files: PlannedLocalFile[] = [];
 
   for (const file of scan.files) {
     const id = localFileId(file);
-    let matchState: VideoLocalFile['matchState'] = 'unmatched';
+    const enclosing = enclosingFor(file.relPath);
+    const previous = (current.localFiles ?? []).find((entry) => entry.id === id);
+
+    // A human's attach is a decision, not a hypothesis: a rescan never replaces
+    // it with a proposal.
+    if (previous?.matchState === 'manual' && previous.submissionId) {
+      files.push({
+        ...file,
+        id,
+        matchState: 'manual',
+        note: previous.note ?? 'attached by hand in the Studio',
+        submissionId: previous.submissionId,
+        sketchCodes: previous.sketchCodes,
+        candidates: [],
+        duplicateOf: null,
+      });
+      continue;
+    }
+
+    let matchState: PlannedLocalFile['matchState'] = 'unmatched';
     let note: string | null = null;
     let submissionIdValue: string | null = null;
     let sketchCodes: string[] = [];
 
-    if (file.taskId && byTask.has(file.taskId)) {
-      const hit = byTask.get(file.taskId)!;
+    const tagHit = file.tag ? byTag.get(file.tag.toLowerCase()) : undefined;
+    const codeHit = file.sketchCode ? byCode.get(file.sketchCode.toUpperCase()) : undefined;
+    const taskHit = file.taskId ? byTask.get(file.taskId) : undefined;
+
+    if (taskHit) {
       matchState = 'task-id';
-      submissionIdValue =
-        matchExistingSubmission(current, { batchId: hit.plan.batchId, number: hit.number, taskId: file.taskId })?.id ??
-        submissionId(hit.plan.batchId, hit.number);
-      sketchCodes = hit.codes;
-      note = `filename carries task ${file.taskId}, which is submission #${hit.number} in this catalog`;
-    } else if (file.promptNumber !== null) {
-      // The nearest scanned input whose folder contains the file. A generator's
-      // `batch4__prompt-N` number is namespaced by the folder it sits under, so
-      // the same number in another folder is a different prompt.
-      const enclosing = inputs
-        .filter(({ input }) => input.dir === scan.root || file.relPath.startsWith(`${relativePath(input.dir, scan.root)}/`))
-        .sort((a, b) => b.input.dir.length - a.input.dir.length)
-        .find(({ plan }) => plan.submissions.some((submission) => submission.number === file.promptNumber));
-      if (!enclosing) {
-        note = `prompt #${file.promptNumber} in the filename does not match any submission in an enclosing batch`;
+      submissionIdValue = submissionIdOf(taskHit);
+      sketchCodes = taskHit.submission.sketches.map((link) => link.code);
+      note = `filename carries task ${file.taskId}, which is prompt #${taskHit.submission.number} in "${taskHit.plan.sourceName}"`;
+    } else if ((tagHit || codeHit) && pick(tagHit ?? codeHit, enclosing)) {
+      const hit = pick(tagHit ?? codeHit, enclosing)!;
+      matchState = 'filename-proposed';
+      submissionIdValue = submissionIdOf(hit);
+      sketchCodes = hit.submission.sketches.map((link) => link.code);
+      note = file.tag
+        ? `filename tag "${file.tag}" is exactly the tag of prompt #${hit.submission.number}; watch it before approving`
+        : `filename code ${file.sketchCode} is prompt #${hit.submission.number}'s code in "${hit.plan.sourceName}"`;
+    } else if (file.chapterKey) {
+      const slug = `handbook-${kebab(file.slugToken ?? '')}`;
+      // Scoped to the batch that encloses the file: several batches carry
+      // `CONTROLLER-S01`, and pooling them made candidates ambiguous.
+      const scope = enclosing
+        .map(({ input }) => ({ input, map: chapterMaps.get(`${input.label}|${slug}`) }))
+        .find((entry) => entry.map !== undefined);
+      const tokens = /^([A-Z]+)(\d{1,3})$/.exec(file.chapterKey);
+      // `b` is the batch's base guide (Satire in this archive); `r` is the
+      // recovery guide. Anything else is matched literally.
+      const guide = tokens?.[1] === 'B' ? scope?.map?.baseGuide ?? 'B' : tokens?.[1];
+      const hit = tokens && guide ? scope?.map?.byGuideChapter.get(`${guide}${String(Number(tokens[2])).padStart(2, '0')}`) : undefined;
+      if (hit) {
+        const target = (byCode.get(hit.code.toUpperCase()) ?? []).find((entry) => entry.plan.label === scope?.input.label);
+        if (target) {
+          matchState = 'filename-proposed';
+          submissionIdValue = submissionIdOf(target);
+          sketchCodes = target.submission.sketches.map((link) => link.code);
+          note = `filename ${file.name} names ${guide === scope?.map?.baseGuide ? 'the base guide' : guide} chapter ${Number(tokens![2])}, which is prompt #${target.submission.number}; watch it before approving`;
+        } else {
+          note = `filename ${file.name} names chapter ${file.chapterKey}, but the export's prompt for it has no sketch row`;
+        }
+      } else if (tagHit || codeHit) {
+        const pool = tagHit ?? codeHit ?? [];
+        matchState = 'ambiguous';
+        note = `${file.tag ?? file.sketchCode} appears in ${pool.length} batches (${[...new Set(pool.map((entry) => entry.plan.sourceName))].join(' · ')}); none encloses this file, and the archive has no chapter list for ${file.slugToken}`;
       } else {
-        const submission = enclosing.plan.submissions.find((entry) => entry.number === file.promptNumber)!;
-        const prompt = promptForSlot(enclosing.input, file.promptNumber);
+        note = `filename is chapter ${file.chapterKey} of ${file.slugToken}, and no export names that pattern`;
+      }
+    } else if (tagHit || codeHit) {
+      const pool = tagHit ?? codeHit ?? [];
+      matchState = 'ambiguous';
+      note = `${file.tag ?? file.sketchCode} appears in ${pool.length} batches (${[...new Set(pool.map((entry) => entry.plan.sourceName))].join(' · ')}); none encloses this file`;
+    } else if (file.promptNumber !== null) {
+      const enclosingPlan = enclosing.find(({ plan }) =>
+        plan.submissions.some((submission) => submission.number === file.promptNumber),
+      );
+      if (!enclosingPlan) {
+        note = `prompt #${file.promptNumber} in the filename does not match any prompt in an enclosing batch`;
+      } else {
+        const submission = enclosingPlan.plan.submissions.find((entry) => entry.number === file.promptNumber)!;
+        const prompt = promptForSlot(enclosingPlan.input, file.promptNumber);
         const corroborated =
           file.slugToken !== null && prompt !== null && normalizeToken(prompt).includes(normalizeToken(file.slugToken));
-        if (submission.sketches.length === 0) {
-          matchState = 'unmodelled';
-          note = `prompt #${submission.number} belongs to a series this catalog does not model yet; the file is kept, not attached`;
-        } else if (corroborated) {
+        if (corroborated) {
           matchState = 'filename-proposed';
           submissionIdValue =
             matchExistingSubmission(current, {
-              batchId: enclosing.plan.batchId,
+              batchId: enclosingPlan.plan.batchId,
               number: submission.number,
               promptSha256: prompt === null ? null : sha256(prompt),
-            })?.id ?? submissionId(enclosing.plan.batchId, submission.number);
+            })?.id ?? submissionId(enclosingPlan.plan.batchId, submission.number);
           sketchCodes = submission.sketches.map((link) => link.code);
           note = `filename names prompt #${submission.number} and that prompt's text names ${file.slugToken}; confirm by watching it`;
         } else {
           note = `filename names prompt #${submission.number}, but its text does not name ${file.slugToken ?? 'this sketch'}`;
         }
       }
+    } else if (file.sketchCode) {
+      note = `code ${file.sketchCode} from the filename appears in no batch that was read`;
     } else if (file.taskId) {
       note = `task ${file.taskId} is not one of the tasks in this folder's evidence`;
     } else {
-      note = 'no task id or structured prompt number in the filename';
+      note = 'no task id, tag, chapter or prompt number in the filename';
     }
 
-    files.push({ ...file, id, matchState, note, submissionId: submissionIdValue, sketchCodes, duplicateOf: null });
+    files.push({
+      ...file,
+      id,
+      matchState,
+      note,
+      submissionId: submissionIdValue,
+      sketchCodes,
+      candidates: matchState === 'unmatched' || matchState === 'ambiguous' ? candidatesFor(file, enclosing) : [],
+      duplicateOf: null,
+    });
   }
 
   // Identical bytes are one object with several paths. The representative is
-  // the most meaningful copy — a task-id match beats a filename proposal, which
-  // beats an ad-hoc name — so the duplicate note always points at the best
+  // the most meaningful copy — confirmed evidence beats a proposal, which beats
+  // an unresolved file — so the duplicate note always points at the best
   // evidence rather than at whichever file the walk happened to see first.
   const rank = (file: PlannedLocalFile) =>
-    file.matchState === 'task-id' ? 0 : file.matchState === 'filename-proposed' ? 1 : 2;
+    file.matchState === 'task-id' || file.matchState === 'manual'
+      ? 0
+      : file.matchState === 'filename-proposed'
+        ? 1
+        : file.matchState === 'ambiguous'
+          ? 2
+          : 3;
   const groups = new Map<string, PlannedLocalFile[]>();
   for (const file of files) {
     if (!file.sha256) continue;
-    const group = groups.get(file.sha256) ?? [];
-    group.push(file);
-    groups.set(file.sha256, group);
+    push(groups, file.sha256, file);
   }
   for (const group of groups.values()) {
     if (group.length < 2) continue;
@@ -967,10 +1522,50 @@ export function buildFolderPlan(scan: FolderScan, current: VideoCatalogState): F
     }
   }
 
+  // Per-collection totals, including how many of the scanned files landed in
+  // each — the number that answers "did this batch actually import?".
+  const collections = new Map<string, FolderPlanCollection>();
+  for (const { plan } of inputs) {
+    for (const planned of plan.collections) {
+      const existing =
+        collections.get(planned.slug) ??
+        {
+          slug: planned.slug,
+          kind: planned.kind,
+          title: planned.title,
+          confirmed: planned.seeded,
+          sketches: 0,
+          submissions: 0,
+          files: 0,
+          matchedFiles: 0,
+          unmatchedFiles: 0,
+          sources: [],
+        };
+      existing.sketches += planned.sketches;
+      existing.submissions += planned.submissions;
+      if (!existing.sources.includes(plan.sourceName)) existing.sources.push(plan.sourceName);
+      collections.set(planned.slug, existing);
+    }
+  }
+  for (const file of files) {
+    const slugs = new Set(file.sketchCodes.map((code) => codeToSlug.get(code.toUpperCase())).filter(Boolean) as string[]);
+    for (const slug of slugs) {
+      const collection = collections.get(slug);
+      if (!collection) continue;
+      collection.files += 1;
+      if (file.matchState === 'filename-proposed' || file.matchState === 'task-id' || file.matchState === 'manual') {
+        collection.matchedFiles += 1;
+      } else {
+        collection.unmatchedFiles += 1;
+      }
+    }
+  }
+
   return {
     scan,
     inputs,
     files,
+    collections: [...collections.values()].sort((a, b) => a.kind.localeCompare(b.kind) || a.title.localeCompare(b.title)),
     summary: {
       inputs: inputs.length,
       modelledInputs: inputs.filter(({ plan }) => plan.submissions.length > 0).length,
@@ -981,12 +1576,30 @@ export function buildFolderPlan(scan: FolderScan, current: VideoCatalogState): F
       filesHashed: scan.files.filter((file) => file.sha256 !== null).length,
       taskIdMatches: files.filter((file) => file.matchState === 'task-id').length,
       filenameProposals: files.filter((file) => file.matchState === 'filename-proposed').length,
+      manualMatches: files.filter((file) => file.matchState === 'manual').length,
       unmatchedFiles: files.filter((file) => file.matchState === 'unmatched').length,
       unmodelledFiles: files.filter((file) => file.matchState === 'unmodelled').length,
+      ambiguousFiles: files.filter((file) => file.matchState === 'ambiguous').length,
       duplicateFiles: files.filter((file) => file.duplicateOf !== null).length,
+      malformedFiles: files.filter((file) => file.bytes === 0).length,
       skippedBlocks: inputs.reduce((total, { plan }) => total + plan.summary.skippedBlocks, 0),
       alreadyImportedInputs: inputs.filter(({ plan }) => plan.summary.alreadyImportedSource).length,
       truncated: scan.truncated,
+      eventFiles: files.filter((file) => file.tagKind === 'event').length,
+      handbookFiles: files.filter((file) => file.tagKind === 'handbook').length,
+      untaggedFiles: files.filter((file) => file.tagKind === null && file.chapterKey === null).length,
+      eventSubmissions: inputs.reduce((total, { plan }) => total + plan.summary.eventSubmissions, 0),
+      handbookSubmissions: inputs.reduce((total, { plan }) => total + plan.summary.handbookSubmissions, 0),
+      untaggedBlocks: inputs.reduce((total, { plan }) => total + plan.summary.unlabelledBlocks, 0),
+      collections: (() => {
+        const all = new Set(inputs.flatMap(({ plan }) => plan.collections.map((entry) => entry.slug)));
+        return all.size;
+      })(),
+      confirmedCollections: (() => {
+        const all = new Map<string, boolean>();
+        for (const { plan } of inputs) for (const entry of plan.collections) all.set(entry.slug, entry.seeded);
+        return [...all.values()].filter(Boolean).length;
+      })(),
     },
   };
 }
@@ -1034,7 +1647,13 @@ export function applyFolderPlan(
     filesTotal: folderPlan.files.length,
     filesHashed: folderPlan.summary.filesHashed,
     truncated: folderPlan.scan.truncated,
-    inputs: folderPlan.scan.inputs.map((input) => ({ dir: relativePath(input.dir, folderPlan.scan.root), stateFile: input.stateFile, exportFile: input.exportFile })),
+    skippedDirs: folderPlan.scan.skippedDirs,
+    inputs: folderPlan.inputs.map(({ input }) => ({
+      dir: relativePath(input.dir, folderPlan.scan.root),
+      stateFile: input.stateFile,
+      exportFile: input.exportFile,
+      promptsFile: input.promptsFile,
+    })),
   };
 
   next.scans ??= [];
@@ -1054,6 +1673,9 @@ export function applyFolderPlan(
       existing.note = file.note;
       existing.submissionId = file.submissionId;
       existing.sketchCodes = file.sketchCodes;
+      existing.tag = file.tag;
+      existing.kind = file.tagKind;
+      existing.candidates = file.candidates;
       existing.duplicateOf = file.duplicateOf;
     } else {
       newFiles += 1;
@@ -1069,6 +1691,9 @@ export function applyFolderPlan(
         note: file.note,
         submissionId: file.submissionId,
         sketchCodes: file.sketchCodes,
+        tag: file.tag,
+        kind: file.tagKind,
+        candidates: file.candidates,
         duplicateOf: file.duplicateOf,
         assetId: null,
         firstSeenAt: folderPlan.scan.scannedAt,
@@ -1083,7 +1708,6 @@ export function applyFolderPlan(
   };
 }
 
-// ---------------------------------------------------------------------------
 // Reads: the availability ladder
 // ---------------------------------------------------------------------------
 

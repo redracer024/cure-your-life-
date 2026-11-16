@@ -254,7 +254,7 @@ video_submissions     id, batch_id, submission_number, prompt_revision_id,
                       -- UNIQUE (batch_id, submission_number)
 
 video_submission_sketches
-                      submission_id, sketch_id, relation ('primary' | 'merged-into-prompt'),
+                      submission_id, sketch_id, relation ('primary' | 'repeat' | 'merged-into-prompt'),
                       PRIMARY KEY (submission_id, sketch_id)
                       -- the #54 row: one submission, two sketches, one take. Only 'primary'
                       -- submissions may satisfy a selection.
@@ -751,22 +751,25 @@ A scan reports both: files whose task id matches a submission (`task-id`), corro
 **Measured on this computer, not estimated** — `scripts/video-scan-report.ts` walks a folder and prints the plan without writing anything:
 
 ```bash
-npx tsx scripts/video-scan-report.ts --path "$HOME/Downloads/BodySignal_Agnes_101_Batch" --depth 5 --files 3000
+npx tsx scripts/video-scan-report.ts --path "$HOME/Downloads/BodySignal_Agnes_101_Batch" --depth 6
 ```
 
 ```
-Inputs read        15 (1 modelled)
-  already imported 0
-    "THE SINKING OF THE TITANIC - THE SALEM WITCH TRIALS - THE GARDEN OF EDEN - NOAH'S ARK": 49 submission(s)
-    (14 other evidence sets: prompts from series this catalog does not carry)
-New sketches       0      New submissions   0      Conflicts  5      Skipped blocks  1471
-Files found        1045 (1045 hashed)
-  task-id matches  0      filename guesses 0      unmatched 1045      duplicate bytes 0
+Walked 68 folders to depth 6 — 1045 MP4(s), 1045 hashed.
+Prompts planned   2649 (event 732 · handbook 1917)
+Blocks without a usable reference  703 (kept as rows with their reason)
+Files by outcome
+  confirmed by task id   0
+  proposed, exact tag     945
+  ambiguous               0
+  unresolved              100
+  duplicate bytes         0
+  handbook-tagged         757
 ```
 
-So: 1,045 MP4s (2.7 GB) in that one archive, 20 `batch_state.json` and 19 `completed_videos.txt` files, and exactly **one** evidence set — the Salem/Titanic/Garden-of-Eden/Noah's-Ark batch, 49 prompts — that this slice models. None of the 1,045 files match by task id or by a corroborated `prompt-N` name, which is the honest answer rather than a guess: the generator's own names there are `controller-b01.mp4`, `stonewaller-b05.mp4`, and folder names cannot assign an event. Those files stay in the inventory as `unmatched` and are attached to nothing.
+So: 1,045 MP4s (2.7 GB) in that one archive, 20 `batch_state.json`, 19 `completed_videos.txt` and 12 `prompts.txt`. 945 of the 1,045 files are proposed against the exact prompt that produced them, and exactly **100** remain unresolved — the entire `New Folder/batch2_videos` tree (`emu`, `env`, `hyp`, `int`, `usr`), whose folder has no state file, no export and no prompt list anywhere in the archive. Those stay in the inventory as `unmatched`, with their reason, and are attached to nothing.
 
-A scan of `$HOME/Downloads` itself (depth 4) is 500+ files and the same shape: eight evidence sets, none modelled, zero matches. The only file with a task id the sample batch recognises is `~/Downloads/task_i8nnZ03kwywtFXoDzUuHsQns25Gdx3Ap.mp4` — the SALEM-01 sample.
+The earlier report in this document said "1,045 files, zero matches". That number was a measurement bug, not a property of the archive, and §16 records why it happened and what replaced it.
 
 ### 15.3 Importing and reviewing, in order
 
@@ -780,7 +783,7 @@ A scan of `$HOME/Downloads` itself (depth 4) is 500+ files and the same shape: e
 
 Nothing in this path modifies active generation state, renames a download, uploads a file, or infers an event from a folder name.
 
-**Limitation this scan exposes.** Import creates sketch records only for series the catalog models (`SALEM`, `TITANIC` in [importSources.ts](../../src/lib/video/importSources.ts)). The other 13 evidence sets in the archive — Last Supper, Moon Landing, North Korea, Flat Earth, Area 51, COVID, megachurch, HOA, court, Mandela effect and the rest — are read and reported as `series is not modelled yet`, and their files stay unmatched. Modelling more series is data, not new machinery: each needs a `SERIES_COLLECTIONS` entry (prefix → collection title/year), after which the same scan imports its prompts and files.
+**Series coverage.** There is no series table to extend. An import reads the reference each prompt carries — an event code (`SALEM-01`, `TIME-01-CHRONIC_PROCRASTINATOR`, `[HOA_01_…]`, `APP-B01A`), a handbook tag (`[hypervigilant-one-b01-v01]`), or a chapter header (`Controller / Satire chapter 01`) — and creates the collection it names. A prefix nobody has seen before becomes an unconfirmed private collection with a title taken from the archive's own folder words; the Studio asks a human to confirm or rename it, and it can never be published while it is a draft. See §16.
 
 ### 15.4 What asset registration checks — and what it does not
 
@@ -795,3 +798,64 @@ Nothing in this path modifies active generation state, renames a download, uploa
 3. **Hosted assets**: inspect the existing `bodysignal-media` bucket for a separate `originals/event-comedy/…` prefix rather than creating a new bucket. The key layout is in §9.2; nothing existing is moved.
 4. **Configuration**: server-only R2 credentials (never `VITE_*`), `VIDEO_CATALOG_FILE` replaced by the adapter, and `DEV_VIDEO_STUDIO` absent from the production environment.
 5. **Public event surfaces** currently read the JSON catalog through the same Express server; a serverless deployment needs those routes ported. No deployment is part of this slice.
+
+---
+
+## 16. The evidence importer, corrected (2026-11-16)
+
+### 16.1 Why the first report read "1,045 files, zero matches"
+
+Three separate faults produced one wrong sentence:
+
+1. **The walk was too shallow.** The default depth was 3. The archive's real shape is `batch/downloaded_videos/pattern/file.mp4`, and from `~/Downloads` the batch folder itself is level 1 — so most files sat below the limit. The walk now defaults to 6 (cap 8) and names the folders a limit kept out (`scan.skippedDirs`) instead of ending silently.
+2. **Evidence was read one folder at a time.** `batch_state.json` sits in the batch folder and `completed_videos.txt` in `downloaded_videos/`. Each folder was planned alone, so neither half had both a slot and a result, and no prompt number could match. Inputs are now paired across the parent/child boundary before planning (`mergeEvidence`), the borrowed half is labelled (`stateFrom` / `exportFrom`), and the pair is de-duplicated so one batch never plans twice.
+3. **The series table dropped the evidence it had parsed.** The file parser *did* read `batch4__prompt-125__hypervigilant-one-b05-v03.mp4`, but a filename proposal was only counted when it agreed with a submission — and submissions existed only for `SALEM` and `TITANIC`. Every other prompt was skipped, so its file had nothing to corroborate and the summary counted it as "no structured name". The two-entry `SERIES_COLLECTIONS` table is gone; the counter now reports the parsed tag and the reason it did not resolve.
+
+### 16.2 What a reference is now
+
+One parser (`src/lib/video/series.ts`) reads the reference each prompt already carries:
+
+| Shape | Example | Becomes |
+| --- | --- | --- |
+| event code + label | `SALEM-01 WHITE KNIGHT \|` | `SALEM-01`, event collection |
+| event code with subject slug | `TIME-01-CHRONIC_PROCRASTINATOR \|` | `TIME-01`, event collection |
+| chapter event code | `APP-B01A \|`, `MAR-B01` | `APP-B01A`, chapter collection |
+| bracket event label | `[HOA_01_CONTROLLER_…]` | `HOA-01`, event collection |
+| handbook tag | `[hypervigilant-one-b01-p01-v03]` | `HYPERVIGILANT-ONE-B01`, handbook chapter |
+| chapter header | `Controller / Satire chapter 01 —` | `CONTROLLER-S01`, handbook chapter |
+
+The kind is inferred, never asserted: a numeric instance code is event comedy, a `B`/`R` chapter code is handbook material, and either can be flipped by the operator when confirming the collection. Event comedy and handbook chapters live under separate series rows (`series-events`, `series-handbook`) and can never share a collection.
+
+A label is linked to a canonical pattern only when `patternLabel.ts` resolves it to exactly one record. An unknown label keeps its literal words with `match_state = 'unresolved'`; a prompt with no pattern line at all gets no pattern row. Nothing is renamed to fit the catalog.
+
+### 16.3 Matching order and what counts as evidence
+
+For each MP4, in order:
+
+1. a generator task id in the filename → `task-id` (confirmed provenance);
+2. the filename's own tag equal to a prompt tag, or its code equal to a prompt code → `filename-proposed`;
+3. a bare `pattern-b01` chapter file, mapped by **guide letter and chapter number** against the completed export's chapter headers → `filename-proposed`;
+4. a `prompt-N` prefix whose prompt text corroborates the slug → `filename-proposed`;
+5. nothing → `unmatched` (or `ambiguous` when several batches claim the code and none encloses the file).
+
+A prompt is evidence of a prompt, not of an original. Two prompts in one batch can name the same code; the first is `primary`, the rest are `repeat`, and all of them stay linked to the one sketch. The sketch's take list is what separates the renders, not the relation.
+
+A filename is evidence, not an assignment: every proposal still asks a human to watch the clip. A hash proves two files are the same bytes, never which sketch they depict. The Studio shows unresolved clips beside their candidate prompts, plays them from disk, and records an attach as `matchState = 'manual'`; a rescan never overwrites that decision.
+
+### 16.4 What the real archive now imports
+
+Measured, whole archive, depth 6:
+
+- **2,649 prompts** planned — 732 event, 1,917 handbook.
+- **1,660 planned sketch rows**, which resolve to **1,506 distinct sketches** across **64 collections** — 14 event, 50 handbook. Two of them (Salem, Titanic) are seeded and confirmed; the other 62 are proposals awaiting confirmation. The gap is the same chapter code appearing in more than one batch folder.
+- **769 sketches carry more than one prompt.** The first prompt for a code inside a batch is its `primary` link and every later one is a `repeat` — the archive regenerated chapters, and calling both primary made half the catalogue look like it had two originals.
+- **945 files proposed**, **100 unresolved**, 0 ambiguous, 0 duplicates, 0 zero-byte files.
+- **703 blocks without a usable reference**, each retained as an import row with its own reason. They are real: continuation halves, ensemble notes, and prompts whose first line lost its code when the batch was assembled.
+
+The 100 unresolved files are the whole `New Folder/batch2_videos` tree. No state file, export or prompt list anywhere in the archive names `emu`, `env`, `hyp`, `int` or `usr`, so they stay unresolved with that reason rather than being guessed into a collection.
+
+### 16.5 Still not done
+
+- No migration has been applied: `supabase/migrations/20261116000000_video_import_inventory.sql` records the scan/inventory tables and the confirmation columns for a later scratch-database run.
+- The 62 proposed collections need a human pass (title and kind). Nothing is published, and the public Events page stays empty until an operator publishes a collection explicitly.
+- Registration is per file, by hand. There is no bulk "register every scanned file", by design: each selection is a review decision.

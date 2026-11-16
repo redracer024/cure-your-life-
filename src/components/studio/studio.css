@@ -694,3 +694,20 @@
     animation: none;
   }
 }
+
+/* One prompt a reviewer can compare against an unresolved clip. Kept quiet:
+   the video is the evidence, the text is the shortlist. */
+.studio-candidate {
+  border: 1px solid rgba(201, 162, 39, 0.22);
+  border-radius: 6px;
+  padding: 0.55rem 0.7rem;
+  margin-top: 0.55rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-width: 46rem;
+}
+
+.studio-candidate p {
+  margin: 0;
+}

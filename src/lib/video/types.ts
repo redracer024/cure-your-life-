@@ -29,6 +29,17 @@ export interface VideoCollection {
   subtitle: string | null;
   description: string | null;
   eventYear: number | null;
+  /** Event comedy and handbook clips never share a collection. */
+  kind: SeriesKind;
+  /**
+   * When a human confirmed the discovered series' title and kind. A collection
+   * found by an import is a proposal: it is written privately as a draft and
+   * its title is only taken as final once someone confirms it.
+   */
+  confirmedAt: string | null;
+  confirmedBy: string | null;
+  /** The operator's own words the collection was discovered from. */
+  sourceLabel: string | null;
   /** App publication of the collection itself, independent of its sketches. */
   state: 'draft' | 'published' | 'unpublished';
   publishedAt: string | null;
@@ -135,10 +146,22 @@ export interface VideoSubmission {
  */
 export type AssignmentState = 'confirmed' | 'unresolved' | 'not-depicted';
 
+/**
+ * How a prompt came to name a sketch.
+ *
+ * `primary` is the first prompt that names it inside one batch; `repeat` is a
+ * later prompt for the same code in that batch (the archive regenerated many
+ * chapters, and calling both of them primary made half the catalogue look like
+ * it had two originals); `merged-into-prompt` is the sibling sketch a single
+ * prompt covered at the same time. Only one primary link can exist per sketch
+ * per batch.
+ */
+export type SubmissionRelation = 'primary' | 'repeat' | 'merged-into-prompt';
+
 export interface VideoSubmissionSketch {
   submissionId: string;
   sketchId: string;
-  relation: 'primary' | 'merged-into-prompt';
+  relation: SubmissionRelation;
   assignmentState: AssignmentState;
   note: string | null;
 }
@@ -238,6 +261,17 @@ export interface VideoPublication {
 
 export type ImportRowState = 'matched' | 'ambiguous' | 'unmatched' | 'conflict' | 'duplicate' | 'skipped';
 
+/** A prompt a human can compare an unmatched file against. */
+export interface LocalFileCandidate {
+  submissionId: string;
+  number: number;
+  code: string;
+  /** The prompt's own first words, enough to recognise the scene. */
+  promptExcerpt: string;
+  /** Why this prompt is a candidate at all (tag, chapter number, folder). */
+  reason: string;
+}
+
 /**
  * A file found on disk by a folder scan. It is evidence, not an asset: nothing
  * is uploaded, copied, renamed or moved. `sha256` proves two files are the same
@@ -254,10 +288,16 @@ export interface VideoLocalFile {
   /** `null` when hashing was skipped (larger than the scan budget). */
   sha256: string | null;
   modifiedAt: string;
-  matchState: 'task-id' | 'filename-proposed' | 'unmatched' | 'unmodelled';
+  matchState: 'task-id' | 'filename-proposed' | 'manual' | 'unmatched' | 'unmodelled' | 'ambiguous';
   note: string | null;
   submissionId: string | null;
   sketchCodes: string[];
+  /** The filename's own tag, verbatim, when it carried one. */
+  tag: string | null;
+  /** Which catalogue the tag belongs to; null when it had no series token. */
+  kind: SeriesKind | null;
+  /** Prompts that plausibly own this file, for hands-on review. Never a match. */
+  candidates: LocalFileCandidate[];
   /** The other row holding identical bytes, when this is a duplicate copy. */
   duplicateOf: string | null;
   /** Set when the operator registers this file; the bytes are never moved. */
@@ -279,7 +319,9 @@ export interface VideoScan {
   filesTotal: number;
   filesHashed: number;
   truncated: boolean;
-  inputs: { dir: string; stateFile: string | null; exportFile: string | null }[];
+  /** Folders the depth limit kept out of the walk, so the gap is never silent. */
+  skippedDirs: string[];
+  inputs: { dir: string; stateFile: string | null; exportFile: string | null; promptsFile?: string | null }[];
 }
 
 export interface VideoImportBatch {

@@ -250,6 +250,7 @@ export interface FolderScanPreview {
   depth: number;
   scannedAt: string;
   dirsVisited: number;
+  skippedDirs: string[];
   summary: {
     inputs: number;
     modelledInputs: number;
@@ -260,19 +261,48 @@ export interface FolderScanPreview {
     filesHashed: number;
     taskIdMatches: number;
     filenameProposals: number;
+    manualMatches: number;
     unmatchedFiles: number;
     unmodelledFiles: number;
+    ambiguousFiles: number;
     duplicateFiles: number;
+    malformedFiles: number;
     skippedBlocks: number;
     alreadyImportedInputs: number;
     truncated: boolean;
+    eventFiles: number;
+    handbookFiles: number;
+    untaggedFiles: number;
+    eventSubmissions: number;
+    handbookSubmissions: number;
+    untaggedBlocks: number;
+    collections: number;
+    confirmedCollections: number;
   };
+  collections: {
+    slug: string;
+    kind: 'event' | 'handbook';
+    title: string;
+    confirmed: boolean;
+    sketches: number;
+    submissions: number;
+    files: number;
+    matchedFiles: number;
+    unmatchedFiles: number;
+    sources: string[];
+  }[];
   inputs: {
     label: string;
     dir: string;
     stateFile: string | null;
     exportFile: string | null;
     problems: string[];
+    promptsFile: string | null;
+    stateFrom: string | null;
+    exportFrom: string | null;
+    eventBlocks: number;
+    handbookBlocks: number;
+    chapterBlocks: number;
     exportBlocks: number;
     stateSlots: number;
     sketches: number;
@@ -293,9 +323,32 @@ export interface FolderScanPreview {
     note: string | null;
     submissionId: string | null;
     sketchCodes: string[];
+    tag: string | null;
+    kind: 'event' | 'handbook' | null;
+    chapterKey: string | null;
+    candidates: { submissionId: string; number: number; code: string; promptExcerpt: string; reason: string }[];
     duplicateOf: string | null;
   }[];
   filesTruncated: boolean;
+}
+
+export async function confirmCollection(
+  id: string,
+  input: { title?: string; kind?: 'event' | 'handbook' },
+): Promise<{ ok: boolean }> {
+  const response = await studioFetch(`/api/studio/collections/${encodeURIComponent(id)}/confirm`, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+  return readJson(response);
+}
+
+export async function attachLocalFile(id: string, submissionId: string): Promise<{ ok: boolean }> {
+  const response = await studioFetch(`/api/studio/local-files/${encodeURIComponent(id)}/attach`, {
+    method: 'POST',
+    body: JSON.stringify({ submissionId }),
+  });
+  return readJson(response);
 }
 
 export async function previewFolder(path: string, depth?: number): Promise<{ scan: FolderScanPreview }> {

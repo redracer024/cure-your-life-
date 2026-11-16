@@ -5,21 +5,21 @@
  * The Studio's import screen runs the same planner and then asks before
  * applying. This script is the terminal equivalent of the preview step: it
  * walks one folder, reads the batch evidence it finds, matches files to
- * submissions, and prints the summary. It never writes to the catalog, never
- * moves or renames a file, and never uploads anything.
+ * prompts, and prints the summary by evidence set, by collection and by
+ * outcome. It never writes to the catalog, never moves or renames a file, and
+ * never uploads anything.
  *
- *   npx tsx scripts/video-scan-report.ts --path "$HOME/Downloads"
- *   npx tsx scripts/video-scan-report.ts --path "$HOME/Downloads" --depth 1 --files 40
+ *   npx tsx scripts/video-scan-report.ts --path "$HOME/Downloads/MyBatch"
+ *   npx tsx scripts/video-scan-report.ts --path "$HOME/Downloads/MyBatch" --depth 6 --files 40
  *
  * `--catalog` defaults to the same file the dev server reads, so "already
  * imported" counts reflect the catalog the Studio would actually see. Exits 2
  * when the folder cannot be scanned (bad path, outside the allowed roots).
  */
-import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { buildFolderPlan } from '../src/lib/video/catalog';
+import { emptyCatalog, buildFolderPlan } from '../src/lib/video/catalog';
 import { scanFolder, scanRoots } from '../src/lib/server/videoScan';
 import { getVideoStore } from '../src/lib/server/videoStore';
+import { resolve } from 'node:path';
 
 type Args = Record<string, string>;
 
@@ -47,6 +47,7 @@ if (args.catalog) process.env.VIDEO_CATALOG_FILE = resolve(args.catalog);
 const store = getVideoStore();
 
 const human = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+const pad = (value: string | number, width: number) => String(value).padStart(width);
 
 async function main() {
   console.log(`Scanning ${path}`);
@@ -58,59 +59,103 @@ async function main() {
   );
 
   const scan = await scanFolder({ path, depth, maxFiles });
-  const current = store ? await store.read() : (await import('../src/lib/video/catalog')).emptyCatalog();
+  const current = store ? await store.read() : emptyCatalog();
   const plan = buildFolderPlan(scan, current);
   const { summary } = plan;
 
   console.log('');
-  console.log(`Inputs read        ${summary.inputs} (${summary.modelledInputs} modelled)`);
-  console.log(`  already imported ${summary.alreadyImportedInputs}`);
-  for (const { input, plan: inputPlan } of plan.inputs) {
-    const where = input.dir === scan.root ? '.' : input.dir.slice(scan.root.length + 1);
-    const state = inputPlan.submissions.length > 0
-      ? `${inputPlan.submissions.length} submission(s)`
-      : 'no modelled submissions — prompts from a series this catalog does not carry';
-    console.log(`    ${where || '.'}: ${state}`);
-  }
-  console.log(`New sketches       ${summary.newSketches}`);
-  console.log(`New submissions    ${summary.newSubmissions}`);
-  console.log(`Conflicts          ${summary.conflicts}`);
-  console.log(`Skipped blocks     ${summary.skippedBlocks}`);
-  console.log('');
-  console.log(`Files found        ${summary.files} (${summary.filesHashed} hashed)`);
-  console.log(`  task-id matches  ${summary.taskIdMatches}`);
-  console.log(`  filename guesses ${summary.filenameProposals}`);
-  console.log(`  unmodelled       ${summary.unmodelledFiles}`);
-  console.log(`  unmatched        ${summary.unmatchedFiles}`);
-  console.log(`  duplicate bytes  ${summary.duplicateFiles}`);
+  console.log(
+    `Walked ${scan.dirsVisited} folders to depth ${scan.depth} — ${summary.files} MP4(s), ${summary.filesHashed} hashed.`,
+  );
   if (summary.truncated) {
-    console.log('NOTE: the walk stopped early — folders remained at the depth limit, or the file cap was hit.');
-    console.log('      Raise --depth and/or --files to see the rest.');
+    console.log('NOTE: the walk stopped early. Folders not entered:');
+    for (const dir of scan.skippedDirs.slice(0, 25)) console.log(`  ${dir}`);
+    if (scan.skippedDirs.length > 25) console.log(`  … ${scan.skippedDirs.length - 25} more`);
   }
 
-  const unmatched = plan.files.filter((file) => file.matchState === 'unmatched');
-  if (unmatched.length > 0) {
-    console.log('');
-    console.log('Unmatched files (kept in the inventory, attached to nothing):');
-    for (const file of unmatched.slice(0, 25)) {
-      console.log(`  ${human(file.bytes).padStart(9)}  ${file.relPath}${file.duplicateOf ? '  [duplicate]' : ''}`);
-    }
-    if (unmatched.length > 25) console.log(`  … ${unmatched.length - 25} more`);
+  console.log('');
+  console.log('Evidence sets');
+  console.log('  folder                                        state export prompts blocks  event hand  chap  unsupported');
+  for (const { input, plan: inputPlan } of plan.inputs) {
+    const where = input.dir.slice(scan.root.length + 1) || '.';
+    console.log(
+      `  ${where.slice(0, 44).padEnd(44)}${pad(inputPlan.summary.stateSlots, 6)}${pad(inputPlan.summary.exportBlocks, 7)}${pad(
+        input.promptsFile ? 'yes' : '—',
+        8,
+      )}${pad(inputPlan.summary.exportBlocks, 7)}${pad(inputPlan.summary.eventBlocks, 7)}${pad(
+        inputPlan.summary.handbookBlocks,
+        5,
+      )}${pad(inputPlan.summary.chapterBlocks, 6)}${pad(inputPlan.summary.skippedBlocks, 12)}`,
+    );
+    if (input.problems.length > 0) console.log(`    malformed input: ${input.problems.join(' · ')}`);
+    if (input.stateFrom) console.log(`    state borrowed from ${input.stateFrom}`);
+    if (input.exportFrom) console.log(`    export borrowed from ${input.exportFrom}`);
   }
 
-  const matched = plan.files.filter((file) => file.matchState !== 'unmatched' && file.matchState !== 'unmodelled');
-  if (matched.length > 0) {
+  console.log('');
+  console.log(
+    `Prompts planned   ${summary.eventSubmissions + summary.handbookSubmissions} (event ${summary.eventSubmissions} · handbook ${summary.handbookSubmissions})`,
+  );
+  console.log(`New sketches      ${summary.newSketches}`);
+  console.log(`New submissions   ${summary.newSubmissions}`);
+  console.log(`Already imported  ${summary.alreadyImportedInputs} evidence set(s)`);
+  console.log(`Blocks without a usable reference  ${summary.skippedBlocks} (kept as rows with their reason)`);
+
+  console.log('');
+  console.log('Collections discovered');
+  console.log('  kind      confirmed  files  matched  unmatched  title');
+  for (const collection of plan.collections) {
+    console.log(
+      `  ${collection.kind.padEnd(9)}${pad(collection.confirmed ? 'yes' : 'proposed', 10)}${pad(collection.files, 7)}${pad(
+        collection.matchedFiles,
+        9,
+      )}${pad(collection.unmatchedFiles, 11)}  ${collection.title}`,
+    );
+  }
+
+  console.log('');
+  console.log('Files by outcome');
+  console.log(`  confirmed by task id   ${summary.taskIdMatches}`);
+  console.log(`  proposed, exact tag     ${summary.filenameProposals}`);
+  console.log(`  attached by hand        ${summary.manualMatches}`);
+  console.log(`  ambiguous (several batches share the code)  ${summary.ambiguousFiles}`);
+  console.log(`  unresolved              ${summary.unmatchedFiles}`);
+  console.log(`  duplicate bytes         ${summary.duplicateFiles}`);
+  console.log(`  zero-byte / malformed   ${summary.malformedFiles}`);
+  console.log(`  handbook-tagged         ${summary.handbookFiles}`);
+  console.log(`  event-tagged            ${summary.eventFiles}`);
+
+  const matches = plan.files.filter((file) => file.matchState === 'filename-proposed');
+  if (matches.length > 0) {
     console.log('');
-    console.log('Matched files:');
-    for (const file of matched) {
-      console.log(`  ${file.matchState.padEnd(18)} ${file.relPath} → ${file.sketchCodes.join(', ') || 'no sketch'}`);
-      if (file.note) console.log(`  ${' '.repeat(19)}${file.note}`);
+    console.log('Proposed matches (a filename is evidence, not an assignment — watch each one):');
+    for (const file of matches.slice(0, 15)) {
+      console.log(`  ${file.relPath} → ${file.sketchCodes.join(', ')}`);
+      console.log(`      ${file.note}`);
     }
+    if (matches.length > 15) console.log(`  … ${matches.length - 15} more`);
+  }
+
+  const unresolved = plan.files.filter((file) => file.matchState === 'unmatched' || file.matchState === 'ambiguous');
+  if (unresolved.length > 0) {
+    console.log('');
+    console.log('Unresolved files (kept in the inventory; every reason kept):');
+    for (const file of unresolved.slice(0, 20)) {
+      console.log(`  ${human(file.bytes).padStart(9)}  ${file.relPath}`);
+      console.log(`      ${file.note}`);
+      if (file.candidates.length > 0) {
+        console.log('      candidates:');
+        for (const candidate of file.candidates.slice(0, 3)) {
+          console.log(`        #${candidate.number} ${candidate.code} — ${candidate.promptExcerpt.slice(0, 90)}`);
+          console.log(`            ${candidate.reason}`);
+        }
+      }
+    }
+    if (unresolved.length > 20) console.log(`  … ${unresolved.length - 20} more`);
   }
 
   console.log('');
   console.log('Nothing was written. Use the Studio to preview and apply the same plan.');
-  if (existsSync(resolve(path))) return;
 }
 
 main().catch((error: Error) => {
