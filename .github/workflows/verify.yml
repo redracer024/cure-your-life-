@@ -1,0 +1,76 @@
+name: Verify
+
+# The product checks that gate this milestone: the type checker, the handbook and
+# video verification suites, and the real production build (whose prebuild runs
+# the copy/sync guards). The assessment Playwright workflow stays separate, and
+# the security pipeline keeps its own file.
+on:
+  push:
+    branches: [main, master, 'feature/**']
+  pull_request:
+    branches: [main, master, 'feature/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typecheck:
+    name: Type-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: tsc --noEmit
+        run: npm run lint
+
+  verify:
+    name: Handbook and video verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # Each suite is a plain tsx script that exits non-zero on failure. They
+      # read committed artifacts only: no bucket, no credentials, no browser.
+      - name: Guide registry and edition resolution
+        run: npm run verify:handbook-guide-registry
+
+      - name: Handbook reader integrity
+        run: npm run verify:handbook-reader-integrity
+
+      - name: Chapter video identity and coverage
+        run: npm run verify:handbook-videos
+
+      - name: Video inventory, manifest import and catalog
+        run: |
+          npm run verify:handbook-video-inventory
+          npm run verify:video-manifest
+          npm run verify:video
+
+  build:
+    name: Production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build

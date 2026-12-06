@@ -23,6 +23,21 @@
     "verify:question-leak": "tsx scripts/verify-reflection-question-leak.ts",
     "verify:guide-links": "tsx tests/guide-section-links.ts",
     "promote:pattern-handbook": "tsx scripts/promote-pattern-handbook.ts",
+    "verify:video": "tsx tests/video-import.ts && tsx tests/video-folder-scan.ts && tsx tests/video-evidence-import.ts && tsx tests/video-collection-review.ts && tsx tests/video-authorization.ts && tsx tests/video-migration-scratch.ts",
+    "report:video-review": "tsx scripts/video-review-report.ts",
+    "sync:handbook-videos": "tsx scripts/sync-handbook-videos.ts",
+    "curate:handbook-videos": "tsx scripts/handbook-video-curate.ts",
+    "import:video-manifest": "tsx scripts/video-manifest-import.ts",
+    "verify:video-manifest": "tsx tests/video-manifest-import.ts && tsx tests/studio-manifest-adapter.ts",
+    "export:handbook-registry": "tsx scripts/export-handbook-registry.ts",
+    "report:handbook-video-coverage": "tsx scripts/handbook-video-coverage.ts",
+    "verify:handbook-video-coverage": "tsx tests/handbook-video-coverage.ts",
+    "verify:handbook-guide-registry": "tsx tests/handbook-guide-registry.ts",
+    "verify:handbook-videos": "tsx tests/handbook-guide-registry.ts && tsx tests/handbook-video-sync.ts && tsx tests/handbook-chapter-videos.ts && tsx tests/handbook-video-only.tsx && tsx tests/handbook-video-coverage.ts && tsx tests/video-manifest-import.ts",
+    "verify:handbook-video-inventory": "tsx scripts/verify-handbook-video-inventory.ts",
+    "audit:reader-integrity": "tsx scripts/audit-handbook-reader-integrity.ts",
+    "verify:handbook-reader-integrity": "tsx tests/handbook-reader-integrity.ts",
+    "test:video-review": "playwright test --config playwright.video-review.config.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -32,6 +47,7 @@
     "@vitejs/plugin-react": "^5.0.4",
     "dotenv": "^17.2.3",
     "express": "^4.21.2",
+    "fb-dotslash": "^0.5.8",
     "fragment-canvas": "^1.0.9",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",
@@ -43,6 +59,7 @@
     "vite": "^6.2.3"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.5.16",
     "@playwright/test": "^1.62.1",
     "@types/express": "^4.17.21",
     "@types/node": "^22.14.0",

@@ -40,9 +40,33 @@ test-results/
 .agents/
 skills-lock.json
 
+# Local agent workspaces and their private settings
+.aider-desk/
+.claude/
+.codex/
+.continue/
+.cursor/
+.dsh/
+.gemini/
+.kiro/
+.kode/
+.mux/
+.qoder/
+.qwen/
+.reasonix/
+.roo/
+.windsurf/
+.zencoder/
+
+# One-off investigation scripts (never part of the product)
+tmp/
+tmp-*
+*.pid
+
 # Env files
 .env
 .env.local
+.andromity/
 
 # Local-only server state (video catalog, scratch databases)
 .local/
