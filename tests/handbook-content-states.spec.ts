@@ -95,11 +95,14 @@ test('a clip that fails to load reports a load error, never a missing upload', a
   await expect(chapter.getByText(/could not be loaded/)).toBeVisible({ timeout: 20_000 });
   await expect(chapter).toHaveAttribute('data-chapter-video-state', 'failed');
   // The failed clip is not reported as an upload that never happened, and the
-  // written chapter is still there beside it.
+  // written chapter is still there: the plate sits ON the chapter opening, so
+  // the title and the failed player share the leaf the reader already has.
   await expect(page.getByText(/No chapter video has been recorded for this chapter yet/)).toHaveCount(0);
   await expect(
     page.getByRole('heading', { name: /The Foundation — Composure With No Forwarding Address/ }).first(),
   ).toBeVisible();
+  await page.getByRole('navigation', { name: 'Pages' }).getByRole('button', { name: /Next page/i }).click();
+  await expect(page.locator('[data-sheet][data-active="true"]')).not.toContainText(/No chapter video has been recorded/);
 });
 
 test('going offline reports the connection state, not a missing upload', async ({ page, context }) => {
@@ -125,7 +128,7 @@ test('going offline reports the connection state, not a missing upload', async (
   await expect(page.locator('[data-chapter-media="present"]')).toHaveCount(1, { timeout: 15_000 });
 });
 
-test('library book view asks for satire acknowledgment before the manuscript, in Book and Continuous views', async ({ page }) => {
+test('a library book asks for satire acknowledgment once, before the manuscript, and the answer covers both views', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openShelf(page);
   await page.getByRole('searchbox', { name: 'Search handbooks' }).fill('complete moron');
@@ -143,10 +146,10 @@ test('library book view asks for satire acknowledgment before the manuscript, in
   // The served edition is named on the book (the editorial ledger's source).
   await expect(page.getByText(/second edition/i).first()).toBeVisible();
 
-  // The continuous presentation of the same manuscript asks separately.
+  // The acknowledgment belongs to the MANUSCRIPT, not to one presentation: the
+  // continuous view of the same book reads on without asking a second time.
   await viewSwitch.getByRole('radio', { name: /Continuous view/ }).click();
-  await expect(page.getByRole('note', { name: 'Satire notice' })).toBeVisible();
-  await expect(page.getByText(/The first rule of martyrdom is simple/)).toHaveCount(0);
-  await page.getByRole('button', { name: 'Got it — show the satire' }).click();
+  await expect(page.locator('[data-handbook-landing]')).toContainText(/Continuous view/);
+  await expect(page.getByRole('button', { name: 'Got it — show the satire' })).toHaveCount(0);
   await expect(page.getByText(/The first rule of martyrdom is simple/)).toBeVisible();
 });

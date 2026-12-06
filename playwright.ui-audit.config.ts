@@ -10,7 +10,7 @@ import { defineConfig, devices } from '@playwright/test';
 const port = 3071;
 export default defineConfig({
   testDir: './tests',
-  testMatch: /(pattern-dynamics-ui|guide-reading-position-ui|journal-prompt-ui|handbook-library-reader|handbook-content-states)\.spec\.ts/,
+  testMatch: /(pattern-dynamics-ui|guide-reading-position-ui|journal-prompt-ui|handbook-library-reader|handbook-content-states|handbook-video-coverage)\.spec\.ts/,
   fullyParallel: false,
   workers: 1,
   reporter: [['list']],

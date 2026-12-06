@@ -153,10 +153,11 @@ export interface BookPlace {
    */
   part?: number;
   /**
-   * A place that is not inside a passage: the chapter's title page or its
-   * end. Absent means the place is the manuscript unit above.
+   * A place that is not inside a passage: the chapter's motion plate, its
+   * title page, or its end. Absent means the place is the manuscript unit
+   * above.
    */
-  at?: 'opening' | 'end';
+  at?: 'plate' | 'opening' | 'end';
 }
 
 export function readPlace(scope?: BookStorageScope): BookPlace | null {
@@ -174,7 +175,9 @@ export function readPlace(scope?: BookStorageScope): BookPlace | null {
     // only accepted with that block: a bare -1 cannot resolve to a leaf.
     if (typeof candidate.unit !== 'number' || candidate.unit < -1) return null;
     const at =
-      candidate.at === 'opening' || candidate.at === 'end' ? (candidate.at as 'opening' | 'end') : undefined;
+      candidate.at === 'plate' || candidate.at === 'opening' || candidate.at === 'end'
+        ? (candidate.at as 'plate' | 'opening' | 'end')
+        : undefined;
     const part =
       typeof candidate.part === 'number' && candidate.part >= 0 ? Math.floor(candidate.part) : undefined;
     const block = typeof candidate.block === 'string' ? candidate.block : undefined;

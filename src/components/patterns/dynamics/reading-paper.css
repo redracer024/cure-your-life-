@@ -1,0 +1,407 @@
+/* ============================================================================
+   Continuous view on the edition's own paper.
+
+   Book view is a cream leaf on a dark desk; Continuous view is the same
+   manuscript, same chapter, same words, in a vertical flow. It used to be a
+   column of night-ground cards — a second, unrelated skin for the same book,
+   which read as a different product depending on which switch was pressed.
+
+   This sheet is the book's paper laid on the same desk: the edition's cream,
+   ink, brass rules and rust accents, Spectral for the prose and Cormorant for
+   the headings, with the voice chips kept as the editorial marks they are
+   (satire stays rust, observation slate, function violet, reflection sage).
+
+   Scoped to `main[data-reader-skin='paper']` — element + attribute, so it
+   outranks the single-class utilities the shared readers already carry without
+   any `!important` and without editing 1,200 lines of markup.
+   ========================================================================== */
+
+main[data-reader-skin='paper'] {
+  --rp-paper: #f2e9d6;
+  --rp-paper-2: #e9dec6;
+  --rp-ink: #211a13;
+  --rp-ink-soft: #5a4d3e;
+  --rp-rule: rgba(33, 26, 19, 0.18);
+  --rp-rule-strong: rgba(33, 26, 19, 0.3);
+  --rp-brass: #9c7f3e;
+  --rp-accent: #8f2b20;
+  --rp-display: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
+  --rp-text: 'Spectral', Georgia, 'Times New Roman', serif;
+  --rp-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* The same measure the leaves set (~70 characters of Spectral), on one long
+     sheet instead of two facing ones. */
+  max-width: 860px;
+  margin-inline: auto;
+  padding: clamp(22px, 3vw, 44px) clamp(18px, 3vw, 44px) 72px;
+  background:
+    linear-gradient(to right, rgba(33, 26, 19, 0.05), transparent 5%),
+    linear-gradient(to left, rgba(33, 26, 19, 0.05), transparent 5%),
+    var(--rp-paper);
+  color: var(--rp-ink);
+  font-family: var(--rp-text);
+  border: 1px solid rgba(33, 26, 19, 0.24);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+}
+
+/* One hairline frame inside the sheet, as a page has. */
+main[data-reader-skin='paper']::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(33, 26, 19, 0.1);
+  pointer-events: none;
+}
+
+main[data-reader-skin='paper'] {
+  position: relative;
+}
+
+main[data-reader-skin='paper'] > * {
+  position: relative;
+}
+
+/* --- headings and the guide's own header --------------------------------- */
+
+main[data-reader-skin='paper'] h1,
+main[data-reader-skin='paper'] h2,
+main[data-reader-skin='paper'] h3 {
+  font-family: var(--rp-display);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  color: var(--rp-ink);
+}
+
+main[data-reader-skin='paper'] header h1 {
+  font-size: clamp(32px, 4vw, 44px);
+  line-height: 1.03;
+  text-wrap: balance;
+  margin-bottom: 2px;
+}
+
+main[data-reader-skin='paper'] header h1::after {
+  content: '';
+  display: block;
+  width: 96px;
+  margin-top: 14px;
+  border-top: 1px solid var(--rp-accent);
+  opacity: 0.6;
+}
+
+main[data-reader-skin='paper'] header > p,
+main[data-reader-skin='paper'] header > p > * {
+  color: var(--rp-ink-soft);
+}
+
+/* The guide's kicker ("Brutal guide · satirical recognition") and its voice
+   line are running heads, not prose. */
+main[data-reader-skin='paper'] header > p:first-of-type,
+main[data-reader-skin='paper'] header > p:last-of-type {
+  font-family: var(--rp-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  color: var(--rp-brass);
+}
+
+main[data-reader-skin='paper'] header p[data-handbook-status],
+main[data-reader-skin='paper'] header p[data-handbook-status] span {
+  color: var(--rp-accent);
+  border-color: rgba(143, 43, 32, 0.35);
+}
+
+main[data-reader-skin='paper'] header p[data-handbook-edition] {
+  font-family: var(--rp-mono);
+  font-size: 10px;
+  color: var(--rp-brass);
+}
+
+/* --- the chapter cards --------------------------------------------------- */
+
+main[data-reader-skin='paper'] section[data-section-id],
+main[data-reader-skin='paper'] > section,
+main[data-reader-skin='paper'] > div > section {
+  padding: 20px 2px 22px;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--rp-rule);
+  border-radius: 0;
+}
+
+main[data-reader-skin='paper'] section[data-section-id]:first-of-type {
+  border-top: 0;
+}
+
+main[data-reader-skin='paper'] section[data-section-id] h2 {
+  font-size: clamp(22px, 2.2vw, 27px);
+  line-height: 1.15;
+}
+
+main[data-reader-skin='paper'] section[data-section-id] h3 {
+  font-size: 19px;
+  line-height: 1.25;
+}
+
+/* The prose: the edition's text face at the edition's reading size. */
+main[data-reader-skin='paper'] section p,
+main[data-reader-skin='paper'] section li {
+  font-family: var(--rp-text);
+  font-size: calc(17px * var(--read-scale, 1));
+  line-height: 1.62;
+  color: #2c241b;
+}
+
+main[data-reader-skin='paper'] section ul,
+main[data-reader-skin='paper'] aside,
+main[data-reader-skin='paper'] figure figcaption,
+main[data-reader-skin='paper'] blockquote {
+  color: var(--rp-ink-soft);
+}
+
+main[data-reader-skin='paper'] section li::marker {
+  color: var(--rp-accent);
+}
+
+/* A chapter's first paragraph opens with the book's own drop cap. */
+main[data-reader-skin='paper'] section[data-section-id] > p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--rp-display);
+  font-size: 3.05em;
+  line-height: 0.84;
+  padding: 0.04em 0.1em 0 0;
+  color: var(--rp-accent);
+}
+
+/* --- voice chips --------------------------------------------------------- */
+
+main[data-reader-skin='paper'] [data-voice] {
+  border-radius: 0;
+  border-color: rgba(33, 26, 19, 0.24);
+  background: rgba(33, 26, 19, 0.045);
+  color: var(--rp-ink-soft);
+  font-family: var(--rp-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+}
+
+main[data-reader-skin='paper'] [data-voice='satirical-interpretation'] {
+  border-color: rgba(143, 43, 32, 0.4);
+  background: rgba(143, 43, 32, 0.07);
+  color: var(--rp-accent);
+}
+
+main[data-reader-skin='paper'] [data-voice='observed-behavior'] {
+  border-color: rgba(47, 76, 96, 0.4);
+  background: rgba(47, 76, 96, 0.07);
+  color: #2f4c60;
+}
+
+main[data-reader-skin='paper'] [data-voice='possible-function'] {
+  border-color: rgba(84, 62, 112, 0.4);
+  background: rgba(84, 62, 112, 0.07);
+  color: #543e70;
+}
+
+main[data-reader-skin='paper'] [data-voice='bodysignal-reflection-lens'] {
+  border-color: rgba(74, 100, 62, 0.4);
+  background: rgba(74, 100, 62, 0.07);
+  color: #4a643e;
+}
+
+/* --- notices (satire notice, demo fixture, missing clip, missing text) --- */
+
+main[data-reader-skin='paper'] p[role='note'] {
+  padding: 14px 16px;
+  border: 1px solid rgba(143, 43, 32, 0.35);
+  border-left-width: 3px;
+  border-radius: 0;
+  background: rgba(143, 43, 32, 0.05);
+  font-family: var(--rp-text);
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #4a3324;
+}
+
+main[data-reader-skin='paper'] header p[role='note'] {
+  border-style: solid;
+  border-color: rgba(143, 43, 32, 0.45);
+  background: rgba(143, 43, 32, 0.06);
+  color: #3f2d20;
+}
+
+/* --- chapter jump -------------------------------------------------------- */
+
+main[data-reader-skin='paper'] nav[aria-label='Chapters'] {
+  padding: 10px 0 12px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--rp-rule);
+  border-radius: 0;
+}
+
+main[data-reader-skin='paper'] nav[aria-label='Chapters'] label {
+  font-family: var(--rp-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--rp-brass);
+}
+
+main[data-reader-skin='paper'] nav[aria-label='Chapters'] select {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--rp-rule-strong);
+  border-radius: 0;
+  background: var(--rp-paper-2);
+  color: var(--rp-ink);
+  font-family: var(--rp-text);
+  font-size: 14px;
+}
+
+/* --- tables -------------------------------------------------------------- */
+
+main[data-reader-skin='paper'] figure {
+  border-color: var(--rp-rule);
+}
+
+main[data-reader-skin='paper'] figure > figcaption {
+  font-family: var(--rp-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--rp-brass);
+}
+
+main[data-reader-skin='paper'] table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--rp-text);
+}
+
+main[data-reader-skin='paper'] th,
+main[data-reader-skin='paper'] td {
+  padding: 8px 10px 8px 0;
+  border-bottom: 1px solid var(--rp-rule);
+  color: var(--rp-ink);
+  font-size: 13.5px;
+  text-align: left;
+  vertical-align: top;
+}
+
+main[data-reader-skin='paper'] th {
+  font-family: var(--rp-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rp-brass);
+}
+
+/* --- the flip panel and the pattern links -------------------------------- */
+
+main[data-reader-skin='paper'] section[aria-labelledby='flip-heading'] {
+  border-top: 1px solid var(--rp-accent);
+  background: rgba(74, 100, 62, 0.05);
+  padding-inline: 16px;
+}
+
+main[data-reader-skin='paper'] section[aria-labelledby='flip-heading'] h2 {
+  font-size: 24px;
+}
+
+main[data-reader-skin='paper'] section[aria-labelledby='brutal-patterns-heading'] button,
+main[data-reader-skin='paper'] section[aria-labelledby='recovery-patterns-heading'] button {
+  border-color: var(--rp-rule-strong);
+  border-radius: 0;
+  color: var(--rp-ink);
+  font-family: var(--rp-text);
+  font-size: 13.5px;
+}
+
+main[data-reader-skin='paper'] section[aria-labelledby='brutal-patterns-heading'] button:hover,
+main[data-reader-skin='paper'] section[aria-labelledby='recovery-patterns-heading'] button:hover {
+  background: rgba(33, 26, 19, 0.06);
+}
+
+/* The recovery guide's tools and status lines. */
+main[data-reader-skin='paper'] p[role='status'] {
+  border-color: var(--rp-rule-strong);
+  border-radius: 0;
+  color: var(--rp-ink-soft);
+  font-family: var(--rp-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+}
+
+/* --- the player on paper ------------------------------------------------- */
+
+/* A clip needs a dark ground in either view: the frame keeps its night ground
+   and only its border is set in the edition's ink. */
+main[data-reader-skin='paper'] [data-chapter-media] figure > div {
+  width: min(100%, 660px);
+  margin-inline: auto;
+  border-radius: 0;
+  border-color: rgba(33, 26, 19, 0.35);
+  /* An un-played clip is an unlit plate: a night ground with a vignette, not a
+     black rectangle dropped into the page. */
+  background:
+    radial-gradient(120% 90% at 50% 38%, rgba(58, 46, 33, 0.9), rgba(10, 8, 6, 1) 68%),
+    #0b0806;
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.55);
+}
+
+/* The frame is held open at the clip's shape before the first frame is
+   fetched, so the sheet does not jump when metadata arrives — and so an
+   un-played clip is a plate, not a 300×150 default box on black. */
+main[data-reader-skin='paper'] [data-chapter-media] figure > div > video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  max-height: 62vh;
+  object-fit: contain;
+  background:
+    radial-gradient(120% 90% at 50% 38%, rgba(58, 46, 33, 0.85), rgba(10, 8, 6, 1) 70%),
+    #0b0806;
+}
+
+main[data-reader-skin='paper'] [data-chapter-media] figure[data-video-orientation='portrait'] > div > video {
+  width: auto;
+  height: min(56vh, 460px);
+  aspect-ratio: 9 / 16;
+  margin-inline: auto;
+}
+
+main[data-reader-skin='paper'] [data-chapter-media] figure figcaption {
+  font-family: var(--rp-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--rp-brass);
+}
+
+/* The shared media block's own notice (clip failed, source not connected) is
+   set in the edition's ink rather than the night chrome's. */
+main[data-reader-skin='paper'] [data-chapter-media] p[role='note'],
+main[data-reader-skin='paper'] [data-chapter-media] > p[role='note'] {
+  border: 1px dashed var(--rp-rule-strong);
+  border-left-width: 1px;
+  background: transparent;
+  font-size: 13px;
+  color: var(--rp-ink-soft);
+}
+
+/* --- phones -------------------------------------------------------------- */
+
+@media (max-width: 700px) {
+  main[data-reader-skin='paper'] {
+    max-width: none;
+    padding: 18px 16px 56px;
+    border-inline: 0;
+  }
+
+  main[data-reader-skin='paper']::before {
+    display: none;
+  }
+
+  main[data-reader-skin='paper'] section p,
+  main[data-reader-skin='paper'] section li {
+    font-size: calc(16.5px * var(--read-scale, 1));
+  }
+}

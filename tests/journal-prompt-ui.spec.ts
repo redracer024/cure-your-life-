@@ -38,6 +38,18 @@ async function openPattern(page: Page) {
   await expect(page.getByRole('heading', { name: PATTERN }).first()).toBeVisible({ timeout: 20_000 });
 }
 
+/**
+ * The manuscript reader is an accordion, and the prompts live in its Journal
+ * topic. Opening that topic is the reader's own action, so the test takes it
+ * too — nothing is expanded on the test's behalf.
+ */
+async function openJournalTopic(page: Page) {
+  const toggle = page.locator('#longform-journal [data-topic-toggle]');
+  if (!(await toggle.isVisible().catch(() => false))) return;
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+}
+
 const firstPrompt = (page: Page) => page.getByRole('button', { name: /^Write about this:/ }).first();
 const editor = (page: Page) => page.getByRole('dialog', { name: 'Journal entry' });
 
@@ -59,6 +71,7 @@ async function storageKeys(page: Page) {
 test.beforeEach(async ({ page }) => {
   await bringAppUp(page);
   await openPattern(page);
+  await openJournalTopic(page);
 });
 
 test('a prompt opens the editor with its own text, and the draft survives close and reopen', async ({ page }) => {
@@ -81,6 +94,7 @@ test('a prompt opens the editor with its own text, and the draft survives close 
   await page.keyboard.press('Escape');
   await page.reload();
   await expect(page.getByRole('heading', { name: PATTERN }).first()).toBeVisible({ timeout: 20_000 });
+  await openJournalTopic(page);
   await firstPrompt(page).click();
   await expect(editor(page).getByRole('textbox')).toHaveValue(DRAFT);
 });

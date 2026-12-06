@@ -23,6 +23,9 @@ import {
 } from '../../../lib/patterns/catalog';
 import type { BrutalGuide, ContentSections } from '../../../lib/patterns/canonicalPattern';
 import { GuideTableBlock } from './GuideTableBlock';
+// The same sheet the satire reader uses: Continuous view is the edition's paper
+// with the manuscript flowing down it.
+import './reading-paper.css';
 import {
   buildGuideChapters,
   chapterBodyPresence,
@@ -528,7 +531,7 @@ export function RecoveryGuideReader({ showBack = true, slug, onBack, onOpenBruta
 
   if (!guide) {
     return (
-      <main className="mx-auto w-full max-w-3xl space-y-4 p-4 sm:p-6 md:p-10">
+      <main data-reader-skin="paper" className="mx-auto w-full max-w-3xl space-y-4 p-4 sm:p-6 md:p-10">
         <AppBackButton onBack={onBack} ariaLabel="Back to previous view" />
         <p role="status" className="rounded-xl border border-white/10 p-4 text-sm text-slate-400">This guide is not available yet.</p>
       </main>
@@ -563,7 +566,7 @@ export function RecoveryGuideReader({ showBack = true, slug, onBack, onOpenBruta
     .join(' · ');
 
   return (
-    <main className="mx-auto w-full max-w-3xl space-y-6 overflow-y-auto p-4 sm:p-6 md:p-10">
+    <main data-reader-skin="paper" className="mx-auto w-full max-w-3xl space-y-6 overflow-y-auto p-4 sm:p-6 md:p-10">
       {showBack && <AppBackButton onBack={onBack} label={backLabel ?? 'All patterns'} ariaLabel="Back to previous view" />}
 
       <header className="space-y-3">

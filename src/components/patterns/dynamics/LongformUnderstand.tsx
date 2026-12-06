@@ -14,11 +14,19 @@
 //   - secondary labels are 12–13px, and the controls a reader uses to navigate
 //     (topics, tones, contexts) are sentence-case at 13–14px rather than tiny
 //     uppercase mono;
+//   - topics are INDEPENDENTLY EXPANDABLE accordion sections: the intro topic
+//     opens on first entry, several can be open at once, Expand all/Collapse
+//     all are offered, and a topic jump expands its destination before it
+//     scrolls and moves focus to the destination's own heading control;
+//     collapsed content is unmounted, so nothing hidden is keyboard-reachable;
 //   - the topic navigation is readable on a desktop and a labelled selector on
 //     a phone, it tracks the section in view, and every section keeps its
 //     stable id so deep links still land;
 //   - every section carries scroll-mt so a jump clears the sticky tab bar, and
-//     a jump moves keyboard/AT focus to the section itself (tabIndex -1);
+//     a jump moves keyboard/AT focus to the section's heading button;
+//   - an isolated `**Label:** …` note is set apart (reading serif, quiet plate)
+//     while runs of labelled lines stay plain rows, so the page cannot become a
+//     stack of boxes and no paragraph gets a border of its own;
 //   - provenance (section counts, word counts, source file) lives in the
 //     closed "About this manuscript" disclosure, never in the reading flow;
 //   - while the reader is inside the manuscript the phone shell hides its
@@ -31,7 +39,7 @@
 // and are deliberately absent from this component's props.
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, Link2, PenLine, Quote } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Link2, PenLine, Quote } from 'lucide-react';
 import type { LongformBlock, LongformContextKey, LongformTopic, PatternLongform } from '../../../lib/patterns/longform';
 import { groupRoadmapSteps } from '../../../lib/patterns/longform';
 import { findAdjacentPatternLinks } from '../../../lib/patterns/longformLinks';
@@ -102,8 +110,17 @@ function scrollRegionFor(element: HTMLElement | null): HTMLElement | null {
 function stickyClearance(region: HTMLElement | null): number {
   const bar = document.querySelector<HTMLElement>('div[data-current-topic]');
   if (!bar) return 0;
+  const rect = bar.getBoundingClientRect();
   const regionTop = region ? region.getBoundingClientRect().top : 0;
-  return Math.max(0, bar.getBoundingClientRect().bottom - regionTop);
+  // Before the reader has scrolled, the sticky bar is still in flow far down
+  // the page: its POSITION then says nothing about how much it covers, and
+  // using it as clearance aimed a jump a whole screen short. Once it is stuck,
+  // what it covers is everything from the region's top down to its own bottom —
+  // on a phone that includes the gap the scroll container's own padding leaves
+  // above it, which is why the bar's height alone was 16px short and a
+  // destination could land under the bar's last row.
+  if (rect.top - regionTop > rect.height) return rect.height;
+  return Math.max(0, rect.bottom - regionTop);
 }
 
 /**
@@ -224,12 +241,38 @@ function fieldValue(block: LongformBlock): string {
 // One ordered block stream
 // ---------------------------------------------------------------------------
 
-function BlockStream({ blocks }: { blocks: LongformBlock[] }) {
+type FieldStyle = 'rows' | 'step';
+
+/**
+ * An isolated `**Label:** …` line is the editor stepping out of the prose — a
+ * scope note, a boundary, an incident-vs-pattern distinction. A RUN of labelled
+ * lines (Common Forms' defining feature/example/distinction, the loop's stages)
+ * is a structure, not an aside: boxing every row would turn a section into a
+ * deck of cards. So the callout treatment is decided by the block's neighbours,
+ * not by the label's wording, and the manuscript text is untouched either way.
+ */
+function isStandaloneNote(blocks: LongformBlock[], index: number): boolean {
+  if (blocks[index]?.kind !== 'field') return false;
+  return blocks[index - 1]?.kind !== 'field' && blocks[index + 1]?.kind !== 'field';
+}
+
+function BlockStream({
+  blocks,
+  fields = 'rows',
+  headingBase = 3,
+}: {
+  blocks: LongformBlock[];
+  /** `step` keeps a roadmap step's labelled fields as plain rows. */
+  fields?: FieldStyle;
+  /** What the stream's own `###`/`####` become (3 = the page's own depth). */
+  headingBase?: number;
+}) {
   const nodes: React.ReactNode[] = [];
   let index = 0;
   let key = 0;
 
   while (index < blocks.length) {
+    const at = index;
     const block = blocks[index];
 
     if (block.kind === 'bullet' || block.kind === 'numbered') {
@@ -260,26 +303,30 @@ function BlockStream({ blocks }: { blocks: LongformBlock[] }) {
     index += 1;
 
     if (block.kind === 'heading') {
-      const level = block.level ?? 3;
-      if (level <= 3) {
+      // The page owns h2 (the topic heading), so a source `###` starts at
+      // headingBase and everything below it nests under that. Nothing is
+      // renamed or reordered — only the tag it is drawn with.
+      const depth = Math.min(6, headingBase + Math.max(0, (block.level ?? 3) - 3));
+      const Tag = `h${depth}` as 'h3' | 'h4' | 'h5' | 'h6';
+      if (depth === 3) {
         nodes.push(
-          <h3 key={`h-${key++}`} id={block.id} className="mt-10 text-[21px] text-white first:mt-0 sm:text-[23px]">
+          <Tag key={`h-${key++}`} id={block.id} className="mt-10 text-[21px] text-white first:mt-0 sm:text-[23px]">
             <Inline text={block.text} />
-          </h3>,
+          </Tag>,
         );
-      } else if (level === 4) {
+      } else if (depth === 4) {
         nodes.push(
-          <h4 key={`h-${key++}`} id={block.id} className="mt-8 text-[19px] text-white sm:text-[20px]">
+          <Tag key={`h-${key++}`} id={block.id} className="mt-8 text-[19px] text-white sm:text-[20px]">
             <Inline text={block.text} />
-          </h4>,
+          </Tag>,
         );
       } else {
         // Comparison subheads ("How it differs from …") are full sentences, not
         // gutter labels: sentence case at reading size, never tiny uppercase.
         nodes.push(
-          <h5 key={`h-${key++}`} id={block.id} className="mt-8 text-[16px] font-semibold text-slate-100 sm:text-[17px]">
+          <Tag key={`h-${key++}`} id={block.id} className="mt-8 text-[16px] font-semibold text-slate-100 sm:text-[17px]">
             <Inline text={block.text} />
-          </h5>,
+          </Tag>,
         );
       }
       continue;
@@ -295,11 +342,24 @@ function BlockStream({ blocks }: { blocks: LongformBlock[] }) {
     }
 
     if (block.kind === 'field') {
+      // An isolated note is set apart; a labelled run stays a row. Neither is
+      // invented: the label and the value are the manuscript's own words.
+      if (fields === 'rows' && isStandaloneNote(blocks, at)) {
+        nodes.push(
+          <aside key={`note-${key++}`} className="lf-note">
+            <p className="lf-note__label">{block.label}</p>
+            <p className="lf-note__text">
+              <Inline text={fieldValue(block)} />
+            </p>
+          </aside>,
+        );
+        continue;
+      }
       // A labelled value is a definition row, not a form cell: label above the
       // text on phones, a quiet label gutter on wider screens, and no border of
       // its own — spacing carries the structure.
       nodes.push(
-        <div key={`field-${key++}`} className="grid gap-1 sm:grid-cols-[9rem_1fr] sm:gap-x-5">
+        <div key={`field-${key++}`} className="grid gap-1 sm:grid-cols-[8.5rem_1fr] sm:gap-x-5">
           <p className="pt-0.5 text-[12px] font-mono uppercase tracking-[0.1em] text-slate-400 sm:pt-1.5">
             {block.label}
           </p>
@@ -439,11 +499,17 @@ function useReadingChrome(containerRef: React.RefObject<HTMLDivElement | null>):
 function TopicNav({
   topics,
   activeTopicId,
+  openCount,
   onJump,
+  onExpandAll,
+  onCollapseAll,
 }: {
   topics: LongformTopic[];
   activeTopicId: string | null;
+  openCount: number;
   onJump: (id: string) => void;
+  onExpandAll: () => void;
+  onCollapseAll: () => void;
 }) {
   // Before the first section passes the sticky tabs nothing is "current" yet;
   // the selector then simply offers the first topic rather than claiming one.
@@ -456,10 +522,33 @@ function TopicNav({
   const selected = active ?? topics[0] ?? null;
   return (
     <nav aria-label="Topics in this manuscript" className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="text-[12px] font-mono uppercase tracking-[0.18em] text-slate-300">Contents</h2>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h2 className="text-[12px] font-mono uppercase tracking-[0.18em] text-slate-300">Contents</h2>
+          {/* Reading controls, not a topic: they never move the reader and
+              never steal focus unless the focused panel is being closed. */}
+          <span className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onExpandAll}
+              className="min-h-9 rounded px-1 text-[12px] text-slate-300 underline decoration-white/20 underline-offset-4 transition-colors hover:text-white hover:decoration-white/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+            >
+              Expand all
+            </button>
+            <span aria-hidden="true" className="text-slate-600">
+              ·
+            </span>
+            <button
+              type="button"
+              onClick={onCollapseAll}
+              className="min-h-9 rounded px-1 text-[12px] text-slate-300 underline decoration-white/20 underline-offset-4 transition-colors hover:text-white hover:decoration-white/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+            >
+              Collapse all
+            </button>
+          </span>
+        </div>
         <p className="text-[13px] text-slate-400" aria-live="polite">
-          {topics.length} topics{active ? ` · now reading ${active.title}` : ''}
+          {topics.length} topics · {openCount} open{active ? ` · now reading ${active.title}` : ''}
         </p>
       </div>
 
@@ -545,35 +634,42 @@ function ToneProfiles({
   };
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Tone profiles">
-        {TONE_KEYS.map((key, index) => {
-          const selected = key === tone;
-          const available = Boolean(model.tones[key]);
-          return (
-            <button
-              key={key}
-              ref={(node) => {
-                buttonRefs.current[index] = node;
-              }}
-              role="tab"
-              aria-selected={selected}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => select(key)}
-              onKeyDown={(event) => onKeyDown(event, index)}
-              title={available ? `${TONE_LABELS[key]} profile` : `${TONE_LABELS[key]} — not in this manuscript`}
-              className={`min-h-11 rounded-full border px-4 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 ${
-                selected
-                  ? 'text-white'
-                  : available
-                    ? 'border-white/15 text-slate-300 hover:border-white/25 hover:text-white'
-                    : 'border-dashed border-white/10 text-slate-500 hover:text-slate-400'
-              }`}
-              style={selected ? { background: `${color}1f`, borderColor: `${color}66` } : undefined}
-            >
-              {TONE_LABELS[key]}
-            </button>
-          );
-        })}
+      {/* A voice switcher, labelled in words and drawn as an underlined rail:
+          it must not read as another accordion header or another card. The
+          tabs are the manuscript's three profiles, never a filter. */}
+      <div className="space-y-2">
+        <p className={META}>Voice</p>
+        <div className="flex flex-wrap gap-x-5 gap-y-1 border-b border-white/10" role="tablist" aria-label="Tone profiles">
+          {TONE_KEYS.map((key, index) => {
+            const selected = key === tone;
+            const available = Boolean(model.tones[key]);
+            return (
+              <button
+                key={key}
+                ref={(node) => {
+                  buttonRefs.current[index] = node;
+                }}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => select(key)}
+                onKeyDown={(event) => onKeyDown(event, index)}
+                title={available ? `${TONE_LABELS[key]} profile` : `${TONE_LABELS[key]} — not in this manuscript`}
+                className={`-mb-px min-h-11 border-b-2 px-0.5 text-[13px] font-mono uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 ${
+                  selected
+                    ? 'text-white'
+                    : available
+                      ? 'border-transparent text-slate-400 hover:text-slate-100'
+                      : 'border-dotted border-white/10 text-slate-600 hover:text-slate-500'
+                }`}
+                style={selected ? { color, borderBottomColor: color } : undefined}
+              >
+                {TONE_LABELS[key]}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div ref={panelRef} role="tabpanel" aria-label={`${TONE_LABELS[tone]} tone profile`} className="space-y-4">
@@ -635,35 +731,40 @@ function RelationshipContexts({
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Relationship contexts">
-        {CONTEXT_ORDER.map((key, index) => {
-          const selected = key === context;
-          const available = model.relationshipContexts.some((group) => group.key === key);
-          return (
-            <button
-              key={key}
-              ref={(node) => {
-                buttonRefs.current[index] = node;
-              }}
-              role="tab"
-              aria-selected={selected}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => select(key)}
-              onKeyDown={(event) => onKeyDown(event, index)}
-              title={available ? CONTEXT_LABELS[key] : `${CONTEXT_LABELS[key]} — not in this manuscript`}
-              className={`min-h-11 rounded-full border px-4 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 ${
-                selected
-                  ? 'text-white'
-                  : available
-                    ? 'border-white/15 text-slate-300 hover:border-white/25 hover:text-white'
-                    : 'border-dashed border-white/10 text-slate-500 hover:text-slate-400'
-              }`}
-              style={selected ? { background: `${color}1f`, borderColor: `${color}66` } : undefined}
-            >
-              {CONTEXT_LABELS[key]}
-            </button>
-          );
-        })}
+      {/* The four contexts are a labelled control, not four more topics. */}
+      <div className="space-y-2">
+        <p className={META}>Relationship context</p>
+        <div className="flex flex-wrap gap-x-5 gap-y-1 border-b border-white/10" role="tablist" aria-label="Relationship contexts">
+          {CONTEXT_ORDER.map((key, index) => {
+            const selected = key === context;
+            const available = model.relationshipContexts.some((group) => group.key === key);
+            return (
+              <button
+                key={key}
+                ref={(node) => {
+                  buttonRefs.current[index] = node;
+                }}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => select(key)}
+                onKeyDown={(event) => onKeyDown(event, index)}
+                title={available ? CONTEXT_LABELS[key] : `${CONTEXT_LABELS[key]} — not in this manuscript`}
+                className={`-mb-px min-h-11 border-b-2 px-0.5 text-[13px] font-mono uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 ${
+                  selected
+                    ? 'text-white'
+                    : available
+                      ? 'border-transparent text-slate-400 hover:text-slate-100'
+                      : 'border-dotted border-white/10 text-slate-600 hover:text-slate-500'
+                }`}
+                style={selected ? { color, borderBottomColor: color } : undefined}
+              >
+                {CONTEXT_LABELS[key]}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div ref={panelRef} role="tabpanel" aria-label={`${CONTEXT_LABELS[context]} relationship context`}>
@@ -705,20 +806,39 @@ function Roadmap({ blocks, color }: { blocks: LongformBlock[]; color: string }) 
   return (
     <div className="space-y-8">
       {preamble.length > 0 && <BlockStream blocks={preamble} />}
-      {steps.map((step, index) => (
-        <article
-          key={`${step.title}-${index}`}
-          // A step is one unit of practice: a rule in the margin, a real
-          // heading, and air between the labelled parts — not a bordered form.
-          className="border-l-2 pl-4 sm:pl-6"
-          style={{ borderLeftColor: `${color}55` }}
-        >
-          <h3 className="text-[19px] leading-[1.25] text-white sm:text-[21px]">{step.title}</h3>
-          <div className="mt-4">
-            <BlockStream blocks={step.blocks} />
-          </div>
-        </article>
-      ))}
+      {steps.map((step, index) => {
+        // The manuscript numbers its own steps ("Step 4: …", "4. …"), so the
+        // heading carries the number. A marker is added only for a step the
+        // source left unnumbered — never a second, possibly disagreeing figure.
+        const printed = /^(?:step\s+)?(\d+)[.:]/i.exec(step.title)?.[1] ?? null;
+        return (
+          <article
+            key={`${step.title}-${index}`}
+            data-roadmap-step={index + 1}
+            // A step is one unit of practice: a numbered marker, a rule in the
+            // margin, a real heading, and air between the labelled parts — not
+            // a bordered form.
+            className="border-l-2 pl-4 sm:pl-6"
+            style={{ borderLeftColor: `${color}55` }}
+          >
+            <div className="flex items-baseline gap-2.5">
+              {printed === null && (
+                <span
+                  aria-hidden="true"
+                  className="font-mono text-[11px] tabular-nums tracking-[0.12em]"
+                  style={{ color }}
+                >
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+              )}
+              <h3 className="text-[19px] leading-[1.25] text-white sm:text-[21px]">{step.title}</h3>
+            </div>
+            <div className="mt-4">
+              <BlockStream blocks={step.blocks} fields="step" />
+            </div>
+          </article>
+        );
+      })}
     </div>
   );
 }
@@ -848,6 +968,8 @@ function TopicSection({
   topic,
   index,
   total,
+  open,
+  onToggle,
   model,
   color,
   patternId,
@@ -861,6 +983,9 @@ function TopicSection({
   topic: LongformTopic;
   index: number;
   total: number;
+  /** Whether this topic's panel is expanded. Several topics may be open. */
+  open: boolean;
+  onToggle: (topicId: string) => void;
   model: PatternLongform;
   color: string;
   patternId: string;
@@ -873,48 +998,105 @@ function TopicSection({
 }) {
   const blocks = topic.sections.flatMap((section) => section.blocks);
   const id = `longform-${topic.id}`;
+  const headingId = `${id}-heading`;
+  const panelId = `${id}-panel`;
   const showSourceHeadings = !SPECIAL_TOPICS.has(topic.id) && topic.sections.length >= 1;
   // Journal prompts are read and chosen side by side, so that one section is a
   // wider worksheet than the prose column. Every other topic keeps the measure.
   const width = topic.id === 'journal' ? 'lg:-mx-24 lg:w-[calc(100%+12rem)]' : '';
+  // One plate for the section being read; the closed rows are a contents spine,
+  // not thirteen more boxes. Thirteen equally bordered cards read as a deck of
+  // the same card — the sameness this pass is meant to remove — so only the OPEN
+  // section carries a border and a surface, and a closed one is just its number,
+  // its title and its chevron.
+  const shell = open ? 'rounded-2xl border border-white/15 bg-black/30' : 'border-b border-white/[0.07]';
 
   return (
-    <section
+    // A plain container, not a landmark: thirteen named <section>s would fill a
+    // screen reader's landmark list with rows the reader is not in yet. The
+    // topic heading stays an <h2> for heading navigation, and the OPEN panel is
+    // the one thing that becomes a region — labelled by that heading.
+    <div
       id={id}
-      tabIndex={-1}
-      aria-labelledby={`${id}-heading`}
-      className={`${SECTION_SCROLL} ${width} space-y-6 rounded-2xl border border-white/10 bg-black/25 px-4 py-5 focus:outline-none sm:px-7 sm:py-7`}
+      data-topic-section={topic.id}
+      className={`${SECTION_SCROLL} ${width} transition-colors ${shell}`}
     >
-      <header className="space-y-2">
-        <p className={META}>
-          {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-        </p>
-        <h2 id={`${id}-heading`} className="text-[26px] leading-[1.1] text-white sm:text-[30px]">
-          {topic.title}
-        </h2>
-      </header>
+      {/* The heading IS the control: a real button with aria-expanded, its own
+          panel named by aria-controls, and a whole-row hit area. Collapsed is
+          not "dimmed": the title stays at full reading size, so a closed
+          section is still descriptive rather than a teaser. */}
+      <h2 id={headingId} className="m-0">
+        <button
+          type="button"
+          data-topic-toggle={topic.id}
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => onToggle(topic.id)}
+          className={`flex w-full items-start gap-3 px-4 py-4 text-left transition-colors hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-300 sm:px-6 sm:py-5 ${
+            open ? 'rounded-t-2xl' : 'rounded-lg'
+          }`}
+        >
+          <span aria-hidden="true" className="mt-2 w-9 shrink-0 font-mono text-[11px] tabular-nums text-slate-500">
+            {String(index + 1).padStart(2, '0')}
+          </span>
+          <span className="min-w-0 flex-1 text-[22px] leading-[1.15] text-white sm:text-[26px]">{topic.title}</span>
+          {/* Position, for assistive tech only: "Overview — topic 3 of 13". The
+              visible row stays the manuscript's own title, nothing else. */}
+          <span className="sr-only">{` — topic ${index + 1} of ${total}`}</span>
+          <ChevronDown
+            size={20}
+            aria-hidden="true"
+            className={`mt-1 shrink-0 text-slate-400 transition-transform motion-reduce:transition-none ${
+              open ? 'rotate-180' : ''
+            }`}
+          />
+        </button>
+      </h2>
 
-      {topic.id === 'tones' && (
-        <ToneProfiles model={model} color={color} tone={tone} onToneChange={onToneChange} />
-      )}
-      {topic.id === 'relationships' && (
-        <RelationshipContexts model={model} color={color} context={context} onContextChange={onContextChange} />
-      )}
-      {topic.id === 'roadmap' && <Roadmap blocks={blocks} color={color} />}
-      {topic.id === 'journal' && <JournalPrompts model={model} color={color} onWritePrompt={onWritePrompt} />}
-      {topic.id === 'lookalikes' && <AdjacentPatternLinks topic={topic} patternId={patternId} onOpenPattern={onOpenPattern} />}
-      {!SPECIAL_TOPICS.has(topic.id) &&
-        (showSourceHeadings && topic.sections.length > 1 ? (
-          topic.sections.map((section) => (
-            <div key={section.heading} className="space-y-4">
-              <p className={META}>{section.title}</p>
-              <BlockStream blocks={section.blocks} />
-            </div>
-          ))
-        ) : (
-          <BlockStream blocks={blocks} />
-        ))}
-    </section>
+      {/* Unmounted while collapsed: nothing hidden stays in the tab order or in
+          the accessibility tree, and there is no display:block utility that
+          could resurrect a `hidden` panel. */}
+      <div
+        id={panelId}
+        role="region"
+        aria-labelledby={headingId}
+        data-topic-panel={topic.id}
+        className={open ? 'rounded-b-2xl border-t border-white/10 px-4 pb-5 pt-5 sm:px-6 sm:pb-6 sm:pt-6' : 'hidden'}
+      >
+        {open && (
+          <div className="space-y-6">
+            {topic.id === 'tones' && (
+              <ToneProfiles model={model} color={color} tone={tone} onToneChange={onToneChange} />
+            )}
+            {topic.id === 'relationships' && (
+              <RelationshipContexts model={model} color={color} context={context} onContextChange={onContextChange} />
+            )}
+            {topic.id === 'roadmap' && <Roadmap blocks={blocks} color={color} />}
+            {topic.id === 'journal' && <JournalPrompts model={model} color={color} onWritePrompt={onWritePrompt} />}
+            {topic.id === 'lookalikes' && (
+              <AdjacentPatternLinks topic={topic} patternId={patternId} onOpenPattern={onOpenPattern} />
+            )}
+            {!SPECIAL_TOPICS.has(topic.id) &&
+              (showSourceHeadings && topic.sections.length > 1 ? (
+                topic.sections.map((section) => (
+                  <section key={section.heading} className="space-y-4">
+                    <h3
+                      className="flex items-center gap-2.5 text-[12px] font-mono uppercase tracking-[0.18em] text-slate-400"
+                      style={{ color: `${color}cc` }}
+                    >
+                      <span aria-hidden="true" className="h-px w-5 shrink-0" style={{ background: `${color}66` }} />
+                      <span>{section.title}</span>
+                    </h3>
+                    <BlockStream blocks={section.blocks} headingBase={4} />
+                  </section>
+                ))
+              ) : (
+                <BlockStream blocks={blocks} />
+              ))}
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -941,9 +1123,60 @@ export function LongformUnderstand({
     [auth.authResolved, auth.authUser],
   );
   // Tone and context are lifted here (not inside their panels) so the reading
-  // position can remember which profile was on screen.
+  // position can remember which profile was on screen — and so collapsing a
+  // topic cannot lose the reader's chosen voice or context.
   const [tone, setTone] = useState<LongformToneKey>('serious');
   const [context, setContext] = useState<LongformContextKey>('partnership');
+
+  // ── Which topics are open ─────────────────────────────────────────────────
+  // A SET, not an index: several sections may be open at once, and only the
+  // reader's own action closes one. The first topic opens on entry, because a
+  // page of thirteen closed rows would hide the manuscript it exists to show.
+  const firstTopicId = model.topics[0]?.id ?? null;
+  const [openTopics, setOpenTopics] = useState<string[]>(() => (firstTopicId ? [firstTopicId] : []));
+  // The save path reads the open set without re-subscribing to it.
+  const openTopicsRef = useRef(openTopics);
+  openTopicsRef.current = openTopics;
+  const openTopicIds = useMemo(() => new Set(openTopics), [openTopics]);
+
+  const openTopic = useCallback((topicId: string) => {
+    setOpenTopics((previous) => (previous.includes(topicId) ? previous : [...previous, topicId]));
+  }, []);
+
+  const toggleTopic = useCallback((topicId: string) => {
+    setOpenTopics((previous) =>
+      previous.includes(topicId) ? previous.filter((id) => id !== topicId) : [...previous, topicId],
+    );
+  }, []);
+
+  /** The heading control is the focus target for a topic: the row a reader sees. */
+  const focusTopicToggle = useCallback((topicId: string) => {
+    const section = document.getElementById(`longform-${topicId}`);
+    section?.querySelector<HTMLElement>('[data-topic-toggle]')?.focus({ preventScroll: true });
+  }, []);
+
+  const expandAllTopics = useCallback(() => {
+    setOpenTopics(model.topics.map((topic) => topic.id));
+  }, [model.topics]);
+
+  // Collapsing everything can unmount the panel the reader's focus is inside.
+  // Focus moves to that topic's own heading control in the same frame, so it is
+  // never left on a node that no longer exists (or on <body>).
+  const collapseAllTopics = useCallback(() => {
+    const active = document.activeElement as HTMLElement | null;
+    const focusedTopic = active?.closest<HTMLElement>('[data-topic-panel]')?.getAttribute('data-topic-panel') ?? null;
+    setOpenTopics([]);
+    if (focusedTopic) window.requestAnimationFrame(() => focusTopicToggle(focusedTopic));
+  }, [focusTopicToggle]);
+
+  // A different manuscript starts with its own first topic open.
+  const manuscriptKey = model.sourceFile;
+  useEffect(() => {
+    setOpenTopics(model.topics[0] ? [model.topics[0].id] : []);
+    // Only a new manuscript resets the accordion; an unrelated re-render of the
+    // same model must not close what the reader just opened.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [manuscriptKey]);
 
   const topicIds = useMemo(() => model.topics.map((topic) => `longform-${topic.id}`), [model.topics]);
   const { active: activeTopicId, reportJump } = useActiveTopic(topicIds, containerRef);
@@ -959,18 +1192,122 @@ export function LongformUnderstand({
     );
   }, [activeTopic, model.topics, onActiveTopic]);
 
-  // Jumping clears the sticky tab bar (each section carries scroll-mt) and
-  // moves focus to the section, so keyboard and screen-reader users land where
-  // sighted readers scroll. preventScroll keeps the focus from fighting the
-  // smooth scroll.
-  const jumpTo = useCallback((id: string, options: { instant?: boolean } = {}) => {
-    const selector = `#${CSS.escape(id)}`;
+  // ── Placement after a layout change ──────────────────────────────────────
+  // Opening a topic changes the page height, and a scroll measured before that
+  // change lands in the wrong place (the panels above may collapse at the same
+  // time). So a jump records WHERE it wants to land, and the placement runs in
+  // a layout effect after the new open-set is in the DOM — measured against the
+  // layout the reader will actually see. No double-frame guessing, no second
+  // scroll fighting the smooth one.
+  const pendingPlacement = useRef<
+    | { kind: 'jump'; id: string; topicId: string; instant: boolean }
+    | { kind: 'place'; topicId: string; ratio: number }
+    | null
+  >(null);
+
+  /**
+   * Puts a destination's top where the sticky bar's live bottom says it should
+   * be. Runs once a jump has stopped moving: an instant jump corrects at once,
+   * a smooth one on `scrollend` (with a timeout for engines that never fire it),
+   * so the correction is one step and never an animation of its own.
+   */
+  const settleDestination = useCallback((node: HTMLElement, instant: boolean) => {
+    const correct = () => {
+      const region = scrollRegionFor(containerRef.current);
+      const clearance = stickyClearance(region) + 8;
+      const regionTop = region ? region.getBoundingClientRect().top : 0;
+      const delta = node.getBoundingClientRect().top - regionTop - clearance;
+      if (Math.abs(delta) < 3) return;
+      if (region) region.scrollTop = Math.max(0, region.scrollTop + delta);
+      else window.scrollTo({ top: Math.max(0, window.scrollY + delta), behavior: 'auto' });
+    };
+    if (instant || prefersReducedMotion()) {
+      correct();
+      return;
+    }
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      document.removeEventListener('scrollend', finish, true);
+      correct();
+    };
+    document.addEventListener('scrollend', finish, true);
+    window.setTimeout(finish, 900);
+  }, []);
+
+  /** Puts the scroll region at a remembered fraction of one topic. */
+  const placeAt = useCallback((topicId: string, offsetRatio: number) => {
+    const node = document.getElementById(`longform-${topicId}`);
+    const region = scrollRegionFor(containerRef.current);
+    if (!node || !region) return;
+    const regionTop = region.getBoundingClientRect().top;
+    const target = node.getBoundingClientRect().top - regionTop + region.scrollTop - stickyClearance(region) - 8;
+    region.scrollTop = Math.max(0, target + offsetRatio * node.offsetHeight);
+  }, []);
+
+  const applyPlacement = useCallback(() => {
+    const pending = pendingPlacement.current;
+    if (!pending) return;
+    pendingPlacement.current = null;
+    if (pending.kind === 'place') {
+      placeAt(pending.topicId, pending.ratio);
+      return;
+    }
+    const selector = `#${CSS.escape(pending.id)}`;
     const node =
       containerRef.current?.querySelector<HTMLElement>(selector) ?? document.querySelector<HTMLElement>(selector);
     if (!node) return;
-    node.scrollIntoView({ behavior: options.instant || prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
-    node.focus({ preventScroll: true });
-  }, []);
+    // Measured against the live sticky bar rather than delegated to
+    // `scrollIntoView`: scroll-margin is not honoured consistently by every
+    // scroll container, and a landing under the bar is the exact failure this
+    // has to prevent. The same number the window measurement uses.
+    const region = scrollRegionFor(containerRef.current);
+    const clearance = stickyClearance(region) + 8;
+    const nodeTop = node.getBoundingClientRect().top;
+    if (region) {
+      const target = nodeTop - region.getBoundingClientRect().top + region.scrollTop - clearance;
+      region.scrollTo({ top: Math.max(0, target), behavior: pending.instant ? 'auto' : 'smooth' });
+    } else {
+      window.scrollTo({ top: Math.max(0, window.scrollY + nodeTop - clearance), behavior: 'auto' });
+    }
+    // A jump is measured against the bar BEFORE the reader has committed to the
+    // scroll, and the bar is not the same shape then: on a phone it grows a
+    // current-topic row and the shell bands step aside, both of which change how
+    // much it covers. So measure the real thing once the travel has stopped and
+    // nudge by whatever is left, rather than trusting the pre-scroll guess.
+    settleDestination(node, Boolean(pending.instant));
+    // Focus the heading control, not the panel: it is the row the reader sees
+    // and the thing they can act on (collapse it, or move on). preventScroll
+    // keeps the focus from competing with the scroll above.
+    node.querySelector<HTMLElement>('[data-topic-toggle]')?.focus({ preventScroll: true });
+  }, [placeAt, settleDestination]);
+
+  useLayoutEffect(() => {
+    if (!pendingPlacement.current) return;
+    applyPlacement();
+  }, [openTopics, applyPlacement]);
+
+  /** Expands a destination, then scrolls to it and focuses its heading. */
+  const jumpTo = useCallback(
+    (id: string, options: { instant?: boolean } = {}) => {
+      const topicId = id.startsWith('longform-') ? id.slice('longform-'.length) : id;
+      pendingPlacement.current = {
+        kind: 'jump',
+        id,
+        topicId,
+        instant: Boolean(options.instant) || prefersReducedMotion(),
+      };
+      if (openTopicsRef.current.includes(topicId)) {
+        // Already open: no open-set change will fire the layout effect, and the
+        // layout is stable right now, so place it directly.
+        applyPlacement();
+        return;
+      }
+      openTopic(topicId);
+    },
+    [applyPlacement, openTopic],
+  );
 
   // The contents list deals in topic ids; the sections themselves live at
   // longform-<id>, so the two never disagree about where a jump lands.
@@ -1003,6 +1340,12 @@ export function LongformUnderstand({
     const region = scrollRegionFor(containerRef.current);
     const regionTop = region ? region.getBoundingClientRect().top : 0;
     const anchor = regionTop + stickyClearance(region) + 8;
+    // A section counts as entered once its heading row reaches the reading
+    // line. Sub-pixel scroll rounding can leave a destination a fraction of a
+    // pixel BELOW that line right after a jump lands on it, which used to
+    // record the section above the one the reader was looking at (and its
+    // "100% through" fraction), so a two-pixel tolerance is applied.
+    const entered = anchor + 2;
     let currentId: string | null = null;
     let currentTop = 0;
     let currentHeight = 0;
@@ -1010,7 +1353,7 @@ export function LongformUnderstand({
       const node = document.getElementById(`longform-${topic.id}`);
       if (!node) continue;
       const rect = node.getBoundingClientRect();
-      if (rect.top <= anchor) {
+      if (rect.top <= entered) {
         currentId = topic.id;
         currentTop = rect.top;
         currentHeight = rect.height;
@@ -1021,8 +1364,22 @@ export function LongformUnderstand({
     return { topicId: currentId, ratio };
   }, [model.topics]);
 
+  // Where the reading region stood when this reader mounted. Restoration waits
+  // for the storage owner (auth resolves after the first paint on a reload), and
+  // a reader who has already scrolled by then has begun reading: landing them
+  // somewhere else at that point is a jump they never asked for.
+  const mountOffset = useRef<number | null>(null);
+  useEffect(() => {
+    const region = scrollRegionFor(containerRef.current);
+    mountOffset.current = region ? region.scrollTop : window.scrollY;
+  }, []);
+
   useEffect(() => {
     if (restored.current) return;
+    // `owner` is null until auth resolves. Reading storage before then would
+    // find nothing and quietly lose the reader's place on every reload, so the
+    // restore simply waits — one frame later in practice.
+    if (!owner) return;
     const known = (candidate: string | null): candidate is string =>
       Boolean(candidate) && model.topics.some((topic) => topic.id === candidate);
     const frame = window.requestAnimationFrame(() => {
@@ -1030,68 +1387,108 @@ export function LongformUnderstand({
       // double-mount cancels this frame from the first effect run, and the
       // second run must still be allowed to land.
       if (restored.current) return;
+      const explicit = known(initialTopic);
+      if (!explicit && mountOffset.current !== null) {
+        const region = scrollRegionFor(containerRef.current);
+        const offset = region ? region.scrollTop : window.scrollY;
+        // 24px of tolerance: a stray wheel tick is not "reading elsewhere".
+        if (Math.abs(offset - mountOffset.current) > 24) {
+          restored.current = true;
+          return;
+        }
+      }
       restored.current = true;
+      const saved = loadLongformPosition(owner, patternId);
+      if (saved) {
+        if (saved.tone) setTone(saved.tone);
+        if (saved.context) setContext(saved.context);
+      }
       if (known(initialTopic)) {
-        // Deep link: jump immediately (no smooth travel from the header) and
-        // move focus, because this was a deliberate navigation.
+        // Deep link: open the destination (it may be collapsed), jump without
+        // smooth travel from the header, and move focus, because this was a
+        // deliberate navigation. The sections the reader already had open come
+        // back with it — arriving at one topic should not close the rest of
+        // their reading — and the destination is added to that set, so it is
+        // always expanded and therefore always visible.
+        const open = Array.from(new Set([initialTopic, ...(saved?.openTopicIds ?? [])].filter(known)));
         reportJump(`longform-${initialTopic}`);
-        jumpTo(`longform-${initialTopic}`, { instant: true });
+        pendingPlacement.current = {
+          kind: 'jump',
+          id: `longform-${initialTopic}`,
+          topicId: initialTopic,
+          instant: true,
+        };
+        const unchanged =
+          open.length === openTopicsRef.current.length && open.every((id) => openTopicsRef.current.includes(id));
+        if (unchanged) applyPlacement();
+        else setOpenTopics(open);
         onTopicChange?.(initialTopic);
         return;
       }
-      const saved = loadLongformPosition(owner, patternId);
       if (saved && model.topics.some((topic) => topic.id === saved.topicId)) {
-        if (saved.tone) setTone(saved.tone);
-        if (saved.context) setContext(saved.context);
+        // The sections that were open come back open, and the place itself is
+        // always one of them — a remembered position inside a closed panel
+        // would restore a scroll offset to nothing.
+        const open = Array.from(new Set([saved.topicId, ...(saved.openTopicIds ?? [])].filter(known)));
         reportJump(`longform-${saved.topicId}`);
-        const node = document.getElementById(`longform-${saved.topicId}`);
-        const region = scrollRegionFor(containerRef.current);
-        if (node && region) {
-          const regionTop = region.getBoundingClientRect().top;
-          const target = node.getBoundingClientRect().top - regionTop + region.scrollTop - stickyClearance(region) - 8;
-          region.scrollTop = Math.max(0, target + saved.offsetRatio * node.offsetHeight);
-        }
+        // The panels mount with this state change, so the restore is placed by
+        // the same layout effect a jump uses — measured in the layout the
+        // reader will actually see, not the collapsed one.
+        pendingPlacement.current = { kind: 'place', topicId: saved.topicId, ratio: saved.offsetRatio };
+        const unchanged =
+          open.length === openTopicsRef.current.length && open.every((id) => openTopicsRef.current.includes(id));
+        if (unchanged) applyPlacement();
+        else setOpenTopics(open);
       }
     });
     return () => window.cancelAnimationFrame(frame);
-    // Deliberately once per mount: a later owner resolution must not re-land a
-    // reader who has already started reading.
+    // Deliberately keyed on the owner only: the first run that has a storage
+    // owner is the one that lands, and nothing after it re-lands the reader.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [owner]);
+
+  /**
+   * Writes the current place: topic, fraction into it, voice, context, and the
+   * sections that are open. Nothing else — no text, nothing personal.
+   */
+  const persistPosition = useCallback(() => {
+    if (!owner) return;
+    const position = measurePosition();
+    if (!position) return;
+    saveLongformPosition(owner, patternId, {
+      topicId: position.topicId,
+      offsetRatio: position.ratio,
+      tone,
+      context: context as StoredContextKey,
+      openTopicIds: openTopicsRef.current,
+      updatedAt: new Date().toISOString(),
+    });
+  }, [owner, patternId, measurePosition, tone, context]);
 
   useEffect(() => {
     if (!owner) return;
     const onScroll = () => {
       if (saveTimer.current) window.clearTimeout(saveTimer.current);
-      saveTimer.current = window.setTimeout(() => {
-        const position = measurePosition();
-        if (!position) return;
-        saveLongformPosition(owner, patternId, {
-          topicId: position.topicId,
-          offsetRatio: position.ratio,
-          tone,
-          context: context as StoredContextKey,
-          updatedAt: new Date().toISOString(),
-        });
-      }, 400);
+      saveTimer.current = window.setTimeout(persistPosition, 400);
     };
     document.addEventListener('scroll', onScroll, true);
     return () => {
       document.removeEventListener('scroll', onScroll, true);
       if (saveTimer.current) window.clearTimeout(saveTimer.current);
       // Leaving the reader is a stop, not a gap: record it without waiting.
-      const position = measurePosition();
-      if (position) {
-        saveLongformPosition(owner, patternId, {
-          topicId: position.topicId,
-          offsetRatio: position.ratio,
-          tone,
-          context: context as StoredContextKey,
-          updatedAt: new Date().toISOString(),
-        });
-      }
+      persistPosition();
     };
-  }, [owner, patternId, measurePosition, tone, context]);
+  }, [owner, persistPosition]);
+
+  // Opening a section, switching voice or switching context changes what the
+  // reader is looking at without necessarily scrolling, so each one is saved
+  // too — otherwise a reload would restore the old shape of the page. Settled
+  // on a short delay so a burst of toggles writes once.
+  useEffect(() => {
+    if (!restored.current) return;
+    const timer = window.setTimeout(persistPosition, 250);
+    return () => window.clearTimeout(timer);
+  }, [openTopics, tone, context, persistPosition]);
 
   // A topic link that names nothing in this manuscript is ignored by the page;
   // the manuscript still opens from the top and the bad parameter is dropped
@@ -1104,7 +1501,14 @@ export function LongformUnderstand({
 
   return (
     <div ref={containerRef} className="space-y-4">
-      <TopicNav topics={model.topics} activeTopicId={activeTopicId} onJump={jumpToTopic} />
+      <TopicNav
+        topics={model.topics}
+        activeTopicId={activeTopicId}
+        openCount={openTopics.length}
+        onJump={jumpToTopic}
+        onExpandAll={expandAllTopics}
+        onCollapseAll={collapseAllTopics}
+      />
 
       {/* Reader-facing framing only. Counts, word totals and the source file
           live in the closed disclosure at the end of the reading flow. */}
@@ -1117,6 +1521,8 @@ export function LongformUnderstand({
               topic={topic}
               index={index}
               total={model.topics.length}
+              open={openTopicIds.has(topic.id)}
+              onToggle={toggleTopic}
               model={model}
               color={color}
               patternId={patternId}

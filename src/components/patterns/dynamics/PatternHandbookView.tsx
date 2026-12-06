@@ -347,19 +347,22 @@ export function PatternHandbookView({
     // page supplies its own scroller. Without this one, a long handbook in
     // Continuous view was painted past the fold and could not be read at all.
     <div className="flex-1 min-h-0 w-full overflow-y-auto">
-      <div className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-6 md:p-10">
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Same single bar as the Handbook Library reader: Back, the view switch
+          and the landing note on one line, so the book gets the height. */}
+      <div className="handbook-reader-head">
         <AppBackButton onBack={onBack} label={originPattern?.title ?? 'Pattern'} ariaLabel={backLabel} />
+        <HandbookViewSwitch view={view} onChange={switchView} />
+        {landed && (
+          <p role="status" data-handbook-landing className="handbook-reader-landed">
+            {landed}
+          </p>
+        )}
       </div>
-      <HandbookViewSwitch view={view} onChange={switchView} />
-      {landed && (
-        <p role="status" data-handbook-landing className="rounded-xl border border-white/10 p-3 text-xs text-slate-300">
-          {landed}
-        </p>
-      )}
       {view === 'book' ? (
         mode === 'brutal' && !satireAcknowledged ? (
-          <SatireGate onAcknowledge={acknowledgeSatireNotice} />
+          <div className="px-4 py-4 sm:px-6">
+            <SatireGate onAcknowledge={acknowledgeSatireNotice} />
+          </div>
         ) : bookConfig ? (
           <React.Fragment key={`book-${guideId}-${chapterKey ?? 'start'}`}>
             <SynthesisBookReader config={bookConfig} />
@@ -412,7 +415,6 @@ export function PatternHandbookView({
         />
         </React.Fragment>
       )}
-      </div>
     </div>
   );
 }

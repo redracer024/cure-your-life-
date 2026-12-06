@@ -23,6 +23,7 @@ import {
 import { HandbookReader } from './HandbookReaderRoute';
 import { MediaCenter } from './MediaCenter';
 import { MediaDetail } from './MediaDetail';
+import { HandbookVideoCoverage } from './HandbookVideoCoverage';
 import type { LibrarySection } from './LibraryBar';
 import { clearLibraryUrlState, readLibraryUrlState, writeLibraryUrlState } from '../../lib/navigation/libraryUrlState';
 import './library.css';
@@ -55,6 +56,10 @@ export function LibraryExperience({
   // A book opened from a media detail returns there; a book opened from the
   // shelf returns to the shelf.
   const [mediaReturnId, setMediaReturnId] = useState<string | null>(null);
+  // The coverage dashboard, when open. `guideId` focuses one handbook; null
+  // shows every handbook. Closed is null for the whole object, so "all" and
+  // "closed" stay distinct states.
+  const [coverage, setCoverage] = useState<{ guideId: string | null } | null>(null);
 
   useEffect(() => {
     if (initialBookId) {
@@ -90,6 +95,7 @@ export function LibraryExperience({
         setOpenBookId(null);
         setOpenMediaId(null);
         setMediaReturnId(null);
+        setCoverage(null);
       }
     }
   }, [section, initialBookId, initialMediaId]);
@@ -97,6 +103,15 @@ export function LibraryExperience({
   const navigateBar = (next: LibrarySection) => {
     // Development-only showcase for the approved second edition: the branch
     // folds away in production so the unpublished guide id never ships.
+    if (next === 'coverage') {
+      // Read-only room, opened for every handbook from the library bar.
+      setOpenBookId(null);
+      setOpenMediaId(null);
+      setMediaReturnId(null);
+      setCoverage({ guideId: null });
+      if (section !== 'library') onSelectSection('library');
+      return;
+    }
     if (next === 'martyr') {
       if (import.meta.env.DEV) {
         setOpenMediaId(null);
@@ -111,6 +126,7 @@ export function LibraryExperience({
     setOpenBookId(null);
     setOpenMediaId(null);
     setMediaReturnId(null);
+    setCoverage(null);
     onSelectSection(next === 'media' ? 'mediaCenter' : 'library');
   };
 
@@ -122,6 +138,7 @@ export function LibraryExperience({
   const openBookFromShelf = (guideId: string) => {
     setMediaReturnId(null);
     setOpenMediaId(null);
+    setCoverage(null);
     setOpenBookId(guideId);
   };
 
@@ -187,12 +204,25 @@ export function LibraryExperience({
   if (openBookId) {
     return <HandbookReader guideId={openBookId} nav={bookNav} />;
   }
+  // The coverage room is an editorial surface: it exists only where the room
+  // link exists (development builds), and it is read-only everywhere.
+  if (coverage && import.meta.env.DEV) {
+    return (
+      <HandbookVideoCoverage
+        guideId={coverage.guideId}
+        onNavigateBar={navigateBar}
+        onOpenBook={openBookFromShelf}
+        onShowAll={() => setCoverage({ guideId: null })}
+      />
+    );
+  }
   return (
     <HandbookLibrary
       onOpenBook={openBookFromShelf}
       onNavigateBar={navigateBar}
       filters={shelfFilters}
       onFiltersChange={setShelfFilters}
+      onOpenCoverage={import.meta.env.DEV ? (guideId) => setCoverage({ guideId }) : undefined}
     />
   );
 }

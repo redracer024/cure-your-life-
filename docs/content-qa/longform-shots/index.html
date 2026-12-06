@@ -7,149 +7,286 @@
     <style>
       :root { color-scheme: dark; }
       body { margin: 0; background: #05070b; color: #e2e8f0; font: 15px/1.6 ui-sans-serif, system-ui, sans-serif; }
-      header { padding: 32px 24px 8px; max-width: 1200px; margin: 0 auto; }
+      header { padding: 32px 24px 8px; max-width: 1280px; margin: 0 auto; }
       h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: -0.01em; }
-      h2 { font-size: 14px; text-transform: none; letter-spacing: 0.02em; color: #cbd5e1; margin: 28px 0 0; }
-      p { color: #a3b0c2; margin: 0 0 8px; max-width: 78ch; }
+      h2 { font-size: 14px; text-transform: none; letter-spacing: 0.02em; color: #cbd5e1; margin: 32px 0 0; }
+      p { color: #a3b0c2; margin: 0 0 8px; max-width: 82ch; }
       code { color: #cbd5e1; }
-      main { max-width: 1200px; margin: 0 auto; padding: 16px 24px 64px; display: grid; gap: 28px; }
+      main { max-width: 1280px; margin: 0 auto; padding: 16px 24px 64px; display: grid; gap: 28px; }
       figure { margin: 0; border: 1px solid #1e293b; border-radius: 16px; overflow: hidden; background: #0b1017; }
       figcaption { padding: 12px 16px; font-size: 13px; color: #a3b0c2; border-bottom: 1px solid #1e293b; }
       figcaption strong { color: #e2e8f0; display: block; font-size: 14px; margin-bottom: 3px; }
       figcaption .size { color: #7f8ea3; font-variant-numeric: tabular-nums; }
       img { display: block; width: 100%; height: auto; }
-      .phone { max-width: 420px; }
+      .pair { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+      .pair figure { margin: 0; }
+      .tag { display: inline-block; font: 600 10px/1 ui-monospace, monospace; letter-spacing: 0.16em; text-transform: uppercase;
+             padding: 4px 6px; border-radius: 4px; margin-bottom: 6px; }
+      .tag.before { color: #f0b7a8; background: rgba(240, 120, 90, 0.14); }
+      .tag.after { color: #a8e6c1; background: rgba(74, 222, 128, 0.12); }
       .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; align-items: start; }
+      .phone { max-width: 420px; }
+      ul { color: #a3b0c2; max-width: 82ch; margin: 0 0 8px; padding-left: 20px; }
+      li { margin: 0 0 4px; }
     </style>
   </head>
   <body>
     <header>
-      <h1>Sixteen long-form manuscripts, as rendered</h1>
+      <h1>Long-form manuscripts, as rendered — accordion reading pass</h1>
       <p>
         Captured from the production build in real Chrome by
-        <code>tests/pattern-longform-ui.spec.ts</code> — the same run that checks the layout. The images below are
-        scaled to the page; <strong>open any file directly for its native size</strong> (each file is exactly
-        <span class="size">1440 × 900</span>, <span class="size">390 × 844</span> or
-        <span class="size">375 × 667</span>, no retina scaling).
+        <code>tests/pattern-longform-ui.spec.ts</code> — the same run that checks the reading behaviour. Each image is
+        at its native size (<span class="size">1440 × 900</span>, <span class="size">390 × 844</span>,
+        <span class="size">375 × 667</span>), no retina scaling; open any file directly to see it full size.
       </p>
       <p>
-        What the layout pass fixed, in order: the reading column is centered inside the page instead of pinned to the
-        left of a wide panel; prose is 17.5px/1.75 on desktop and 16px/1.75 on a phone; the topic navigation is a
-        readable two-column contents list on desktop and one labelled selector on a phone; the phone shell bands
-        (branding, doors, account row, legal footer) step aside once reading starts; roadmap and lookalike structure
-        comes from spacing and hierarchy rather than a border around every fragment; and provenance (section counts,
-        word counts, source file) lives only inside the closed “About this manuscript” disclosure.
+        Every figure below is a pair: <span class="tag before">before</span> is the committed state (one long scrolling
+        column, every topic always open), <span class="tag after">after</span> is this pass. The manuscript text,
+        source order, topic order, tone/context mappings, journal prompts and publication status are unchanged — the
+        content/order suite (<code>npm run verify:pattern-longform</code>, 1264 checks) proves it.
       </p>
+      <h2>What the accordion pass changed</h2>
+      <ul>
+        <li>Each of the thirteen topics is its own accordion section; several can be open at once, and Expand all /
+            Collapse all sit in the contents list.</li>
+        <li>The first topic (Definition and recognition) opens on first entry; a collapsed row is still the full topic
+            title at 22–26px with a chevron — never a truncated teaser.</li>
+        <li>One arrow in the contents list or one choice in the phone selector expands the destination, scrolls it clear
+            of the sticky bar, and moves focus to its heading button.</li>
+        <li>Open sections, the reading offset, the chosen tone and the chosen context are remembered per reader and
+            restored on reload; an explicit <code>?topic=</code> link always lands, and comes back with the sections
+            that were already open.</li>
+        <li>Inside a topic the shape stays: source subheadings in sentence case, spaced label-and-value rows, an
+            isolated editor's note set on a quiet plate, ordinary prose with no border at all.</li>
+        <li>Tone (Serious / Witty / Brutal), relationship context (Partnership / Friendships / Family / Work), roadmap
+            steps (numbered blocks with Purpose / Action / Example / Obstacle / Smaller version) and journal prompt cards
+            keep their own forms, so no tab, heading and button are the same pill.</li>
+      </ul>
     </header>
     <main>
       <h2>Desktop · 1440 × 900</h2>
+
       <figure>
         <figcaption>
-          <strong>01 · Hero and full-manuscript header — The Chronic Binger</strong>
-          Split-title hero, tagline, then the reading column: topic heading, the contents list and the prose all share
-          one centered measure. <span class="size">1440 × 900</span>
+          <strong>01 · Hero and the manuscript header — The Chronic Binger</strong>
+          Split-title hero and tagline, then the contents list: thirteen named topics, Expand all / Collapse all, and a
+          count of what is open. The first topic is already expanded underneath.
         </figcaption>
-        <img src="01-hero-desktop.png" alt="Pattern hero above a centered reading column" />
+        <div class="pair">
+          <figure>
+            <figcaption><span class="tag before">Before</span>Every topic open at once; the contents list was a plain
+              jump list.</figcaption>
+            <img src="before/01-hero-desktop.png" alt="Hero above a fully expanded manuscript column" />
+          </figure>
+          <figure>
+            <figcaption><span class="tag after">After</span>The contents list is the map: one topic open, twelve closed
+              rows, each still a readable title.</figcaption>
+            <img src="01-hero-desktop.png" alt="Hero above accordion topics with the first one expanded" />
+          </figure>
+        </div>
       </figure>
+
       <figure>
         <figcaption>
-          <strong>02 · Definition and recognition</strong>
-          Two manuscript sections inside one topic, each under its own source heading — 17.5px body, 1.75 leading, no
-          clamp or excerpt limit. <span class="size">1440 × 900</span>
+          <strong>02 · Definition and recognition, expanded</strong>
+          Two manuscript sections inside one open topic, each under its own source subheading — 17.5px body, 1.75
+          leading, no clamp, no excerpt limit.
         </figcaption>
-        <img src="02-definition-desktop.png" alt="Definition and recognition topic" />
+        <div class="pair">
+          <figure>
+            <figcaption><span class="tag before">Before</span>The topic ran straight on from the one above it.</figcaption>
+            <img src="before/02-definition-desktop.png" alt="Definition topic in a continuous column" />
+          </figure>
+          <figure>
+            <figcaption><span class="tag after">After</span>The same copy inside an open panel with a clear
+              heading control above it.</figcaption>
+            <img src="02-definition-desktop.png" alt="Definition topic inside an expanded accordion panel" />
+          </figure>
+        </div>
       </figure>
+
       <figure>
         <figcaption>
           <strong>03 · Tone profiles — The Cynic, serious</strong>
-          Serious, witty and brutal stay separate; the switcher is sentence case at 14px, not a row of tiny uppercase
-          labels. <span class="size">1440 × 900</span>
+          The voice switcher is a labelled, underlined rail inside the open Tone Profiles topic: three named voices,
+          sentence case, arrow-key reachable — not three more accordion headers.
         </figcaption>
-        <img src="03-tones-desktop.png" alt="Tone profile tabs above serious prose" />
+        <div class="pair">
+          <figure>
+            <figcaption><span class="tag before">Before</span>Switcher in the continuous column.</figcaption>
+            <img src="before/03-tones-desktop.png" alt="Tone tabs above serious prose" />
+          </figure>
+          <figure>
+            <figcaption><span class="tag after">After</span>The same control inside its own topic panel.</figcaption>
+            <img src="03-tones-desktop.png" alt="Tone tabs inside the expanded Tone Profiles topic" />
+          </figure>
+        </div>
       </figure>
+
       <figure>
         <figcaption>
-          <strong>04 · Relationships — Family, separated from the other three contexts</strong>
-          Partnership, Friendships, Family and Work each hold their own text; the four-context switcher sits in the same
-          reading area as the prose it changes. <span class="size">1440 × 900</span>
+          <strong>04 · Relationships — Family</strong>
+          Partnership, Friendships, Family and Work each hold their own text; the four-context control sits with the
+          prose it changes, and the cross-context notes stay below.
         </figcaption>
-        <img src="04-relationships-family-desktop.png" alt="Family relationship panel" />
+        <div class="pair">
+          <figure>
+            <figcaption><span class="tag before">Before</span>Context switcher in the continuous column.</figcaption>
+            <img src="before/04-relationships-family-desktop.png" alt="Family relationship panel" />
+          </figure>
+          <figure>
+            <figcaption><span class="tag after">After</span>Same panel, now one expandable Relationships topic.</figcaption>
+            <img src="04-relationships-family-desktop.png" alt="Family context inside the expanded Relationships topic" />
+          </figure>
+        </div>
       </figure>
+
       <figure>
         <figcaption>
           <strong>05 · Practical roadmap — The Approval Seeker</strong>
-          Steps read as steps: a clear step heading, then Purpose / Action / Example / Obstacle / Smaller version as
-          spaced label-and-value rows rather than bordered form cells. <span class="size">1440 × 900</span>
+          Steps read as steps: a numbered heading, then Purpose / Action / Example / Obstacle / Smaller version as spaced
+          label-and-value rows rather than bordered form cells.
         </figcaption>
-        <img src="05-roadmap-desktop.png" alt="Roadmap steps" />
+        <div class="pair">
+          <figure>
+            <figcaption><span class="tag before">Before</span>Roadmap steps in the continuous column.</figcaption>
+            <img src="before/05-roadmap-desktop.png" alt="Roadmap steps" />
+          </figure>
+          <figure>
+            <figcaption><span class="tag after">After</span>The same steps inside the expanded Practical roadmap
+              topic.</figcaption>
+            <img src="05-roadmap-desktop.png" alt="Roadmap steps inside an expanded topic" />
+          </figure>
+        </div>
       </figure>
+
       <figure>
         <figcaption>
           <strong>06 · The longest topic</strong>
-          88 blocks, scrolled to its final row — nothing is clipped or hidden. <span class="size">1440 × 900</span>
+          88 blocks, scrolled to its final row — expanded means the whole section, never a summary.
         </figcaption>
-        <img src="06-longest-topic-desktop.png" alt="End of the longest topic" />
+        <div class="pair">
+          <figure>
+            <figcaption><span class="tag before">Before</span>End of the longest topic.</figcaption>
+            <img src="before/06-longest-topic-desktop.png" alt="End of the longest topic" />
+          </figure>
+          <figure>
+            <figcaption><span class="tag after">After</span>Same last row, inside the open panel.</figcaption>
+            <img src="06-longest-topic-desktop.png" alt="Last row of the longest topic inside an expanded panel" />
+          </figure>
+        </div>
       </figure>
+
       <figure>
         <figcaption>
           <strong>07 · Journal prompts — Negative Nelly</strong>
-          Each prompt opens the existing editor; a save lands under this pattern’s id.
-          <span class="size">1440 × 900</span>
+          Prompt cards stay cards: the manuscript's own question, and a “Write about this” button that opens the
+          existing editor and saves under this pattern's id.
         </figcaption>
-        <img src="07-journal-prompts-desktop.png" alt="Journal prompt cards with Write about this" />
+        <div class="pair">
+          <figure>
+            <figcaption><span class="tag before">Before</span>Prompts in the continuous column.</figcaption>
+            <img src="before/07-journal-prompts-desktop.png" alt="Journal prompt cards" />
+          </figure>
+          <figure>
+            <figcaption><span class="tag after">After</span>The same cards inside the expanded Journal prompts
+              topic.</figcaption>
+            <img src="07-journal-prompts-desktop.png" alt="Journal prompt cards inside an expanded topic" />
+          </figure>
+        </div>
       </figure>
+
       <figure>
         <figcaption>
           <strong>11 · Lookalikes and adjacent patterns</strong>
-          Comparison subheads are full sentences at reading size; only catalog-verified names are linked, and every
-          distinction stays as text. <span class="size">1440 × 900</span>
+          Comparison subheads are full sentences at reading size; only catalog-verified names are links, and every
+          distinction stays as text.
         </figcaption>
-        <img src="11-lookalikes-desktop.png" alt="Lookalikes section with verified pattern links" />
+        <div class="pair">
+          <figure>
+            <figcaption><span class="tag before">Before</span>Lookalikes in the continuous column.</figcaption>
+            <img src="before/11-lookalikes-desktop.png" alt="Lookalikes with verified pattern links" />
+          </figure>
+          <figure>
+            <figcaption><span class="tag after">After</span>Same section inside its own topic panel.</figcaption>
+            <img src="11-lookalikes-desktop.png" alt="Lookalikes inside an expanded topic" />
+          </figure>
+        </div>
       </figure>
+
       <figure>
         <figcaption>
           <strong>13 · The reading column, measured</strong>
-          The same page after a topic jump: the tab bar names the current topic, the panel is centered in the viewport,
-          and the prose measure stays inside a comfortable 66ch. <span class="size">1440 × 900</span>
+          The same page after a topic jump: the sticky bar names the topic, the section it landed on clears the bar's
+          live bottom, and the prose stays inside a comfortable 66ch.
         </figcaption>
-        <img src="13-desktop-reading-column.png" alt="Centered desktop reading column with the current topic named in the tab bar" />
+        <div class="pair">
+          <figure>
+            <figcaption><span class="tag before">Before</span>Jump landed with the topic bar in place.</figcaption>
+            <img src="before/13-desktop-reading-column.png" alt="Centered desktop reading column with the current topic named" />
+          </figure>
+          <figure>
+            <figcaption><span class="tag after">After</span>Same landing, with the destination's own heading focused
+              and fully clear of the bar.</figcaption>
+            <img src="13-desktop-reading-column.png" alt="Centered reading column after an accordion jump" />
+          </figure>
+        </div>
       </figure>
 
       <h2>Phone · 390 × 844 and short phone · 375 × 667</h2>
       <div class="row">
         <figure class="phone">
           <figcaption>
+            <span class="tag after">After</span>
             <strong>08 · Phone, top of page</strong>
-            Branding, doors and the account row are present before reading starts; the manuscript opens on one labelled
-            topic selector. <span class="size">390 × 844</span>
+            Branding, doors and the account row are present before reading starts; one labelled topic selector replaces
+            the twelve-row list, and the open topic follows it.
+            <span class="size">390 × 844</span>
           </figcaption>
           <img src="08-phone-top.png" alt="Phone layout at the top of a manuscript" />
         </figure>
         <figure class="phone">
           <figcaption>
+            <span class="tag after">After</span>
             <strong>09 · Phone, reading the roadmap</strong>
-            Scrolled in: the shell bands are gone, the four tabs stay 40px tall and keep their labels, and each roadmap
-            field stacks its label above the text. <span class="size">390 × 844</span>
+            Scrolled in: the shell bands are gone, the tabs stay 40px tall with their labels, and each roadmap field
+            stacks its label above its text. <span class="size">390 × 844</span>
           </figcaption>
           <img src="09-phone-roadmap.png" alt="Phone layout of the roadmap while reading" />
         </figure>
         <figure class="phone">
           <figcaption>
+            <span class="tag after">After</span>
             <strong>10 · Phone, relationships (Work)</strong>
-            The context switcher stays in the reading flow and the panel switches in place, with no sideways scroll.
+            The context control stays in the reading flow, the panel switches in place, and nothing scrolls sideways.
             <span class="size">390 × 844</span>
           </figcaption>
           <img src="10-phone-relationships.png" alt="Phone layout of the Work relationship context" />
         </figure>
         <figure class="phone">
           <figcaption>
+            <span class="tag after">After</span>
             <strong>12 · Short phone, tone profiles</strong>
-            375 × 667: the reading region still fills the viewport height once the shell bands step out of the way.
-            <span class="size">375 × 667</span>
+            375 × 667: the reading region still fills the viewport height once the shell bands step out of the way, and a
+            jump clears the sticky stack at this height too. <span class="size">375 × 667</span>
           </figcaption>
           <img src="12-short-phone-tones.png" alt="Tone profiles on a short phone" />
         </figure>
       </div>
+
+      <h2>What the suite checks</h2>
+      <ul>
+        <li>Independent expansion of several topics, and Expand all / Collapse all over every one.</li>
+        <li>Deep links (<code>?topic=</code>) opening a collapsed destination after the manuscript loads, without
+            growing history, and an unknown topic id opening the manuscript instead of failing.</li>
+        <li>Keyboard: Enter/Space on a heading control, arrow keys on the tone and context rails, and focus after a
+            collapse never left inside unmounted content or on <code>&lt;body&gt;</code>.</li>
+        <li>Reload and revisit restoration: the open sections, the reading offset, the tone and the context, with an
+            explicit link outranking the remembered place.</li>
+        <li>A journal prompt saving under its own pattern id from inside the accordion.</li>
+        <li>The longest topic rendering to its last paragraph, the phone layout at 390 × 844 and 375 × 667, and the
+            desktop reading column centered and free of integration copy.</li>
+      </ul>
     </main>
   </body>
 </html>

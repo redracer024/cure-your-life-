@@ -269,9 +269,18 @@ console.log('4. text and video resolve independently, with specific placeholders
   const unnumbered = resolveChapterVideoAvailability('brutal-controller-my-way', null);
   assert('4.9 unnumbered matter has no missing-clip copy', unnumbered.state === 'missing' && unnumbered.note === null);
 
-  // Video: a guide outside the clip program has no chapter-level video UI.
+  // Video: EVERY handbook carries the slot, chapter by chapter. Most
+  // manuscripts have no clips recorded yet, and a numbered chapter says so in
+  // one line instead of rendering nothing at all — a silent page left readers
+  // unable to tell "no video yet" from "this book has no video".
   const unprogrammed = resolveChapterVideoAvailability('brutal-martyr-ledger', 1);
-  assert('4.10 a guide without a clip program is not "missing" each chapter', unprogrammed.programmed === false && unprogrammed.note === null);
+  assert(
+    '4.10 a numbered chapter with no clip names the gap, in any handbook',
+    unprogrammed.state === 'missing' && unprogrammed.note === CHAPTER_VIDEO_MISSING_NOTE && unprogrammed.programmed === true,
+    unprogrammed.note ?? 'null',
+  );
+  const unprogrammedMatter = resolveChapterVideoAvailability('brutal-martyr-ledger', null);
+  assert('4.10b unnumbered matter in that handbook still claims nothing', unprogrammedMatter.note === null);
 
   // Text: independent of the video program entirely.
   const textMissing = resolveChapterTextAvailability(false);

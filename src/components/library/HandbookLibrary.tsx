@@ -19,6 +19,7 @@ import {
   type HandbookEntry,
 } from '../../lib/library/handbookCatalog';
 import { LibraryBar, type LibrarySection } from './LibraryBar';
+import { buildHandbookCoverage, coverageLabelFor } from '../../lib/media/handbookCoverage';
 
 export type KindFilter = 'all' | 'satire' | 'recovery' | 'continue';
 
@@ -62,7 +63,17 @@ function StageBadge({ entry }: { entry: HandbookEntry }) {
   return <span className="lib-card__draft">{entry.stageLabel}</span>;
 }
 
-function BookCard({ entry, onOpen }: { entry: HandbookEntry; onOpen: (guideId: string) => void }) {
+function BookCard({
+  entry,
+  onOpen,
+  coverage,
+  onOpenCoverage,
+}: {
+  entry: HandbookEntry;
+  onOpen: (guideId: string) => void;
+  coverage: string | null;
+  onOpenCoverage?: (guideId: string | null) => void;
+}) {
   const resume = resumeLabel(entry);
   return (
     <li>
@@ -80,6 +91,17 @@ function BookCard({ entry, onOpen }: { entry: HandbookEntry; onOpen: (guideId: s
         <p className="lib-card__meta">
           {entry.book.chapterCount} {entry.book.chapterCount === 1 ? 'chapter' : 'chapters'} ·{' '}
           {entry.book.words.toLocaleString()} words
+          {/* Chapter coverage from the chapter map — chapters, never files.
+              An alternate object for a chapter is not a second covered
+              chapter, so this line cannot be gamed by extra uploads. */}
+          {coverage && (
+            <>
+              {' · '}
+              <span className="lib-card__coverage" data-card-coverage={coverage}>
+                {coverage}
+              </span>
+            </>
+          )}
         </p>
         <StageBadge entry={entry} />
         {entry.sharedPatternIds.length > 1 && (
@@ -90,6 +112,16 @@ function BookCard({ entry, onOpen }: { entry: HandbookEntry; onOpen: (guideId: s
         {resume && <p className="lib-card__resume">{resume}</p>}
         <span className="lib-card__open">Open the book →</span>
       </button>
+      {onOpenCoverage && coverage && (
+        <button
+          type="button"
+          className="lib-card__coverage-link"
+          onClick={() => onOpenCoverage(entry.guideId)}
+          aria-label={`Video coverage for ${entry.title}`}
+        >
+          Inspect chapter videos →
+        </button>
+      )}
     </li>
   );
 }
@@ -99,9 +131,12 @@ export interface HandbookLibraryProps {
   onNavigateBar: (section: LibrarySection) => void;
   filters: HandbookLibraryFilters;
   onFiltersChange: (next: HandbookLibraryFilters) => void;
+  /** Opens the coverage dashboard, optionally focused on one handbook.
+   *  Absent in public builds. */
+  onOpenCoverage?: (guideId: string | null) => void;
 }
 
-export function HandbookLibrary({ onOpenBook, onNavigateBar, filters, onFiltersChange }: HandbookLibraryProps) {
+export function HandbookLibrary({ onOpenBook, onNavigateBar, filters, onFiltersChange, onOpenCoverage }: HandbookLibraryProps) {
   const [entries, setEntries] = useState<HandbookEntry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const query = filters.query;
@@ -154,6 +189,10 @@ export function HandbookLibrary({ onOpenBook, onNavigateBar, filters, onFiltersC
   }, [entries, filter, pattern, query]);
 
   const pairs = useMemo(() => pairsByPattern(visible), [visible]);
+  // Chapter coverage for the cards, from the same model the dashboard uses:
+  // one computation, so a card can never show a different count than the room
+  // it opens.
+  const coverageModel = useMemo(() => (entries ? buildHandbookCoverage(entries) : null), [entries]);
   const pairCount = pairs.filter((pair) => pair.satire && pair.recovery).length;
   const draftCount = useMemo(() => visible.filter((entry) => !entry.published).length, [visible]);
   // Entries without a pattern still shelve: an ungrouped handbook is shown,
@@ -176,6 +215,19 @@ export function HandbookLibrary({ onOpenBook, onNavigateBar, filters, onFiltersC
               ? 'Every shelved handbook is published; short demo fixtures are badged as such.'
               : 'Reading the manuscript registry…'}
         </p>
+        {onOpenCoverage && coverageModel && (
+          <p className="lib-cov-entry">
+            <button type="button" onClick={() => onOpenCoverage(null)}>
+              Video coverage — which chapters have a clip
+            </button>
+            <span>
+              {' '}
+              {coverageModel.overview.chaptersWithVideo}/{coverageModel.overview.chapters} numbered chapters have a
+              clip in {coverageModel.overview.programmedHandbooks} of {coverageModel.overview.handbooks} handbooks;{' '}
+              {coverageModel.overview.unmatchedObjects} bucket objects are assigned to nothing.
+            </span>
+          </p>
+        )}
 
         {error && (
           <p className="lib-empty" role="alert">
@@ -262,7 +314,12 @@ export function HandbookLibrary({ onOpenBook, onNavigateBar, filters, onFiltersC
                       <ul className="lib-grid">
                         {entries.map((entry) => (
                           <React.Fragment key={entry.guideId}>
-                            <BookCard entry={entry} onOpen={onOpenBook} />
+                            <BookCard
+                              entry={entry}
+                              onOpen={onOpenBook}
+                              coverage={coverageModel ? coverageLabelFor(coverageModel, entry.guideId) : null}
+                              onOpenCoverage={onOpenCoverage}
+                            />
                           </React.Fragment>
                         ))}
                       </ul>
@@ -272,12 +329,16 @@ export function HandbookLibrary({ onOpenBook, onNavigateBar, filters, onFiltersC
                 {ungrouped.length > 0 && (
                   <section aria-label="Field guides">
                     <h2 className="lib-section-title">Field guides</h2>
-                    <ul className="lib-grid">
-                      {ungrouped.map((entry) => (
-                        <React.Fragment key={entry.guideId}>
-                          <BookCard entry={entry} onOpen={onOpenBook} />
-                        </React.Fragment>
-                      ))}
+                    <ul className="lib-grid">                        {ungrouped.map((entry) => (
+                          <React.Fragment key={entry.guideId}>
+                            <BookCard
+                              entry={entry}
+                              onOpen={onOpenBook}
+                              coverage={coverageModel ? coverageLabelFor(coverageModel, entry.guideId) : null}
+                              onOpenCoverage={onOpenCoverage}
+                            />
+                          </React.Fragment>
+                        ))}
                     </ul>
                   </section>
                 )}

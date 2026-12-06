@@ -124,15 +124,70 @@ test('the Handbook Library shelves unpublished manuscripts with honest stage lab
   // …and the prose itself is there to read: the manuscript's own Chapter 1,
   // not a placeholder or a coverage notice.
   await page.getByRole('button', { name: /Chapter 1: Convert Preference Into Policy/ }).click();
-  const article = page.getByRole('article').first();
-  await expect(article).toContainText('Convert Preference Into Policy');
-  // The chapter's opening leaf carries its clip; the prose continues on the
-  // following leaves. Turn until the manuscript's own first sentence appears.
-  for (let turn = 0; turn < 3; turn += 1) {
-    if (/Declare it the arrangement/.test(await article.innerText())) break;
-    await page.getByRole('button', { name: 'Next page' }).click();
+  // The chapter opens on its own leaf — heading, its motion plate, register —
+  // and the manuscript's first text leaf is the next sheet. The clip is ON the
+  // opening the reader lands on, not one turn ahead of it.
+  const sheetNow = page.locator('[data-sheet][data-active="true"]');
+  await expect(sheetNow).toContainText('Convert Preference Into Policy');
+  await expect(sheetNow.locator('[data-chapter-media-slot]')).toHaveCount(1);
+  await page.locator('button.sat-book__turn-btn').last().click();
+  // The next spread carries the chapter's own prose to its end — not a
+  // placeholder page and not a coverage notice.
+  await expect(sheetNow).toContainText(/End of Chapter 1\./);
+});
+
+// ---------------------------------------------------------------------------
+// 1b. Every handbook carries the chapter-video slot, clipped or not
+// ---------------------------------------------------------------------------
+test('every numbered chapter prints its motion plate, with the player where a clip is recorded and the gap named where it is not', async ({ page }) => {
+  await goLibrary(page);
+  await page.getByPlaceholder(/Search titles, patterns/).fill('Keeping Score');
+  const book = page.locator('.lib-card').filter({ hasText: 'Keeping Score' }).first();
+  await book.click();
+  await acknowledgeSatireIfGated(page);
+
+  // Chapter after chapter, not only the one it opened on: the plate is printed
+  // on the opening leaf of every NUMBERED chapter. The Agnes batch uploaded
+  // chapters 1–7 of this manuscript, so both halves of the contract are visible
+  // in one book — a real player where a clip is recorded, and the honest
+  // sentence where one is not yet, never an empty frame.
+  // The chapter rail labels numbered chapters "Chapter N: …"; front matter
+  // carries its own label instead. Every numbered chapter must print a plate.
+  const numbered = page.getByRole('navigation', { name: 'Chapters' }).getByRole('button', { name: /^Chapter \d+/ });
+  const cards = await numbered.count();
+  expect(cards).toBeGreaterThan(1);
+
+  let withClip = 0;
+  let namedGap = 0;
+  for (let index = 0; index < cards; index += 1) {
+    // The accessible name is the chapter label ("Chapter 4: …"); the button's
+    // inner text is the numeral alone. The status line counts CARDS (front
+    // matter is one), so the title — not the number — is what proves the reader
+    // landed on the chapter that was clicked.
+    const label = (await numbered.nth(index).getAttribute('aria-label')) ?? '';
+    const title = /^Chapter \d+:\s*(.+)$/.exec(label)?.[1] ?? '';
+    await numbered.nth(index).click();
+    // Wait for the reader to actually stand on that chapter before reading its
+    // plate; a bare click plus a locator count races the re-render.
+    await expect.poll(() => page.getByRole('status').innerText()).toContain(title.slice(0, 24));
+    const slotState = () =>
+      page.locator('[data-chapter-media-slot]').first().evaluate((slot) => {
+        if (slot.querySelector('video[src$=".mp4"]')) return 'clip';
+        return /No chapter video has been recorded for this chapter yet\./.test(slot.textContent ?? '') ? 'gap' : 'none';
+      });
+    await expect.poll(slotState, { timeout: 15_000 }).not.toBe('none');
+    if ((await slotState()) === 'clip') withClip += 1;
+    else namedGap += 1;
   }
-  await expect(article).toContainText(/Declare it the arrangement/);
+  // Chapters 1–7 of this manuscript were uploaded; chapter 8 has no clip yet.
+  expect(withClip).toBeGreaterThan(0);
+  expect(namedGap).toBeGreaterThan(0);
+
+  // The continuous column prints the same plate for the same chapters.
+  await page.getByRole('radio', { name: /Continuous view/ }).click();
+  await expect(page.locator('[data-handbook-landing]')).toContainText(/Continuous view/);
+  await expect(page.locator('[data-chapter-media="present"] video').first()).toHaveAttribute('src', /\.mp4$/, { timeout: 20_000 });
+  await expect(page.getByText(/No chapter video has been recorded for this chapter yet\./).first()).toBeVisible({ timeout: 20_000 });
 });
 
 // ---------------------------------------------------------------------------

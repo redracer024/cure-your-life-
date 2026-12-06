@@ -18,6 +18,9 @@
 //     a footnote is the more honest form for editorial voice.
 //   • The chapter spine is compact and expands over the desk, so the spread
 //     keeps the width it needs for a 58–68 character measure.
+//   • A handbook clip is a motion plate, never a chapter page: it prints on a
+//     wide leaf ahead of the chapter, so the chapter still opens on its own
+//     heading and its own first text.
 //
 // Deliberate limits, stated in the reader itself: an unpublished manuscript is
 // readable in every build from the draft registry, and its real editorial
@@ -43,7 +46,9 @@ import {
 import { argumentFor, editionFor, normalizeQuotes } from './synthesisEdition';
 import { ChapterFilm } from './ChapterFilm';
 import { filmForCardKey } from './chapterFilms';
-import { chapterVideoForCardKey, guideHasChapterVideos } from './handbookChapterVideos';
+import {
+  chapterVideoForCardKey,
+} from './handbookChapterVideos';
 import { HandbookChapterVideo } from '../components/media/ChapterVideo';
 import { balloonSet, BodyUnit, insertMap, noteMap, type NoteEntry } from './synthesisBlocks';
 import { ManuscriptTable } from './ManuscriptTable';
@@ -86,6 +91,10 @@ interface BlockSpec {
 
 interface Leaf {
   key: string;
+  /**
+   * `blank` is a guard leaf: a page of the book that is never printed, used
+   * only where a composition needs the next leaf to start a fresh sheet.
+   */
   kind: 'opening' | 'plan' | 'blank';
   plan: PagePlan | null;
   number: number;
@@ -93,18 +102,121 @@ interface Leaf {
 
 /* ------------------------------------------------------------------ modes */
 
+/** The nearest scrolling ancestor of the reader: the room it is printed in, or
+ *  the document itself when the reader is a page of its own. */
+function readerScroller(node: HTMLElement | null): HTMLElement | null {
+  let element = node?.parentElement ?? null;
+  while (element && element !== document.body) {
+    const overflowY = window.getComputedStyle(element).overflowY;
+    if (overflowY === 'auto' || overflowY === 'scroll') return element;
+    element = element.parentElement;
+  }
+  return null;
+}
+
+/** A page smaller than this is a slip, not a leaf. */
+const MIN_TYPE_H = 296;
+/** Taller windows get more desk around the book, not taller pages. */
+const MAX_TYPE_H = 680;
+/** Runhead, folio and the page's own padding: the page minus its type area. */
+const PAGE_CHROME = 64;
+
+/**
+ * Set the page to the desk the reader actually has.
+ *
+ * `--book-type-h` used to be `100dvh - 246px`, which is the arithmetic of a
+ * standalone route: inside the app shell the window also carries the site
+ * header, the section strip and the footer, and inside the Handbook Library it
+ * carries the room's own back-and-switch bar as well. The page was therefore
+ * ~230px taller than the space it was painted into, so its foot — folio,
+ * imprint, and the page turner under it — sat below the fold on a 1366×768
+ * laptop and the reader had to scroll to turn a page.
+ *
+ * This measures the space between the top of the reader and the bottom of the
+ * scrolling room (scroll-independent: both rects move together, so the room's
+ * `scrollTop` is added back), takes out the reader's own chrome, and gives the
+ * rest to the page. Resizing the window, switching view or opening another
+ * chapter re-measures; the result feeds pagination, so the text is still packed
+ * against the height it is actually printed at.
+ */
+function useFittedTypeHeight(
+  rootRef: React.RefObject<HTMLDivElement | null>,
+  mode: Mode,
+  /** False while the reader is still a loading or missing-book state: the desk
+   *  it will measure does not exist yet, and the ref is empty. */
+  mounted: boolean,
+): number | null {
+  const [height, setHeight] = useState<number | null>(null);
+
+  React.useLayoutEffect(() => {
+    if (!mounted) return;
+    if (mode === 'mobile') {
+      setHeight(null);
+      return;
+    }
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const node = rootRef.current;
+      if (!node) return;
+      const scroller = readerScroller(node);
+      const roomHeight = scroller ? scroller.clientHeight : window.innerHeight;
+      const roomTop = scroller ? scroller.getBoundingClientRect().top : 0;
+      const scrolled = scroller ? scroller.scrollTop : window.scrollY;
+      // Everything above the reader inside the room: the back-and-switch bar.
+      const headSpace = node.getBoundingClientRect().top - roomTop + scrolled;
+      const masthead = node.querySelector<HTMLElement>('.sat-book__masthead');
+      const desk = node.querySelector<HTMLElement>('.sat-book__desk');
+      const turner = node.querySelector<HTMLElement>('.sat-book__turner');
+      const stage = node.querySelector<HTMLElement>('.sat-book__stage');
+      const deskPad = desk
+        ? (parseFloat(window.getComputedStyle(desk).paddingTop) || 0) +
+          (parseFloat(window.getComputedStyle(desk).paddingBottom) || 0)
+        : 0;
+      const gaps = (stage ? parseFloat(window.getComputedStyle(stage).rowGap) || 0 : 0) * 2;
+      const chrome =
+        headSpace + (masthead?.offsetHeight ?? 0) + deskPad + (turner?.offsetHeight ?? 40) + gaps;
+      const next = Math.round(
+        Math.min(MAX_TYPE_H, Math.max(MIN_TYPE_H, roomHeight - chrome - PAGE_CHROME)),
+      );
+      setHeight((current) => (current === next ? current : next));
+    };
+    const schedule = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(measure);
+    };
+
+    // The first measurement runs before paint: the page is never painted at one
+    // height and then re-set at another.
+    measure();
+    window.addEventListener('resize', schedule);
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
+    const scroller = readerScroller(rootRef.current);
+    if (observer && rootRef.current) {
+      observer.observe(rootRef.current);
+      if (scroller) observer.observe(scroller);
+    }
+    return () => {
+      window.removeEventListener('resize', schedule);
+      observer?.disconnect();
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [mode, rootRef, mounted]);
+
+  return height;
+}
+
 function useReaderMode(): Mode {
   const [mode, setMode] = useState<Mode>('spread');
 
   useEffect(() => {
-    // A facing spread is only used where two portrait leaves fit the window.
-    // The book is capped at 1000px for the pair, so the leaves never stretch:
-    // a single wide leaf below 1360 is the same book, shown alone. The
-    // measure follows the object — about forty characters at 21px — because a
-    // portrait leaf at a comfortable reading size cannot hold DESIGN.md's
-    // 58–68; the single-column setting is where that band lives.
-    const spread = window.matchMedia('(min-width: 1360px)');
-    const single = window.matchMedia('(min-width: 900px)');
+    // The facing spread IS Book view. From 1024px the desk holds two leaves
+    // (the shell caps the book at ~944px, so a 1280 laptop gets 466px a side);
+    // a desktop reader is never quietly downgraded to one page. Narrower
+    // windows show the same leaves one at a time — a single page is not a
+    // different setting — and a phone gets the continuous column.
+    const spread = window.matchMedia('(min-width: 1024px)');
+    const single = window.matchMedia('(min-width: 700px)');
     const sync = () => setMode(spread.matches ? 'spread' : single.matches ? 'single' : 'mobile');
     sync();
     spread.addEventListener('change', sync);
@@ -405,7 +517,9 @@ const EMPTY_PLAN: Plan = { leaves: [], overflow: [], ready: false, integrity: 'p
  * passage, or a page that begins with an insert, resolves back to where the
  * passage started.
  */
-type Place = { kind: 'opening' | 'end' } | { kind: 'unit'; unit: number; block: string; part: number };
+type Place =
+  | { kind: 'plate' | 'opening' | 'end' }
+  | { kind: 'unit'; unit: number; block: string; part: number };
 
 /**
  * Measure once, pack once.
@@ -616,7 +730,7 @@ function NoteMarker({ number }: { number: number }) {
 
 interface PageViewProps {
   leaf: Leaf;
-  side: 'verso' | 'recto' | 'solo';
+  side: 'verso' | 'recto' | 'solo' | 'plate';
   chapter: ManuscriptChapter;
   index: number;
   pageCount: number;
@@ -628,10 +742,12 @@ interface PageViewProps {
   /** Martyr-only apparatus gates, threaded from the reader config. */
   editionEnabled: boolean;
   filmsEnabled: boolean;
-  /** Handbook id for verified chapter clips (null hides the video UI). */
-  chapterVideoGuideId?: string | null;
+  /** The handbook whose chapter clips the opening's motion plate resolves. */
+  videoGuideId: string;
   /** Names the chapter in the reader's own tone (a satire notice is not a recovery note). */
   tone: 'satire' | 'recovery';
+  /** The edition line printed on a chapter's title page, as the masthead names it. */
+  imprint: string;
   pageRef?: React.Ref<HTMLElement>;
 }
 
@@ -648,8 +764,9 @@ function PageView({
   draft,
   editionEnabled,
   filmsEnabled,
-  chapterVideoGuideId,
+  videoGuideId,
   tone,
+  imprint,
   pageRef,
 }: PageViewProps) {
   if (leaf.kind === 'blank') {
@@ -739,8 +856,10 @@ function PageView({
             edition={editionEnabled ? editionFor(chapter.cardKey) : null}
             editionEnabled={editionEnabled}
             filmsEnabled={filmsEnabled}
-            chapterVideoGuideId={chapterVideoGuideId}
             draft={draft}
+            tone={tone}
+            imprint={imprint}
+            videoGuideId={videoGuideId}
           />
         ) : (
           <div className={`${SKIN}__column`}>{content}</div>
@@ -770,25 +889,69 @@ function PageView({
   );
 }
 
+/**
+ * The chapter's motion plate, printed ON the chapter opening.
+ *
+ * Every handbook carries the slot at every numbered chapter: the player when a
+ * clip is recorded, and one honest line when the clip does not exist yet. Most
+ * manuscripts have no clips at all, so this block is where a reader learns
+ * that — the same four states the continuous column has, never an empty frame
+ * and never a silent page.
+ *
+ * It used to sit on its own leaf ahead of the chapter, which cost a page turn
+ * before the reader had even reached the heading and meant a handbook with no
+ * clips had no video affordance anywhere.
+ */
+function ChapterMotionPlate({ chapter, guideId }: { chapter: ManuscriptChapter; guideId: string }) {
+  // The number the plate speaks about is the MANUSCRIPT's own (`## Chapter N`),
+  // whether or not a clip exists for it: a numbered chapter with no clip must
+  // still say so here, or the reader meets an empty frame instead of a reason.
+  // Unnumbered matter (the satire notice, an opening note, an appendix) has no
+  // number to judge, so it only keeps the plate when it has no text either.
+  const clip = chapterVideoForCardKey(guideId, chapter.cardKey);
+  const chapterNumber = clip?.chapter ?? chapter.number;
+  if (chapterNumber === null && chapter.words > 0) return null;
+  return (
+    <div className={`${SKIN}__open-media`} data-chapter-media-slot={chapterNumber ?? 'unnumbered'}>
+      <p className={`${SKIN}__open-media-kicker`}>
+        <span>Motion plate</span>
+        <span>{clip ? clip.label : 'Chapter video'}</span>
+      </p>
+      <HandbookChapterVideo guideId={guideId} chapter={chapterNumber} hasBody={chapter.words > 0} />
+    </div>
+  );
+}
+
 function ChapterOpening({
   chapter,
   edition,
   editionEnabled,
   filmsEnabled,
-  chapterVideoGuideId,
   draft,
+  tone,
+  imprint,
+  videoGuideId,
 }: {
   chapter: ManuscriptChapter;
   edition: ReturnType<typeof editionFor>;
   editionEnabled: boolean;
   filmsEnabled: boolean;
-  chapterVideoGuideId?: string | null;
   draft: boolean;
+  tone: 'satire' | 'recovery';
+  imprint: string;
+  /** The handbook whose clips this chapter's motion plate resolves. */
+  videoGuideId: string;
 }) {
   const argument = editionEnabled ? argumentFor(chapter) : null;
   const film = filmsEnabled ? filmForCardKey(chapter.cardKey) : null;
   return (
-    <div className={`${SKIN}__open`}>
+    // A title page is composed, not packed: the number and the title open the
+    // leaf, the edition's device holds the optical centre, and the register
+    // (chapter, extent, imprint) closes the leaf on its floor. Without the
+    // register the composition was one corner of type on an otherwise blank
+    // leaf, which read as a page that had failed to set rather than as a title
+    // page facing its own first text.
+    <div className={`${SKIN}__open`} data-title-page="1">
       <div className={`${SKIN}__open-head`}>
         <span className={`${SKIN}__numeral`} aria-hidden="true">
           {railNumeral(chapter)}
@@ -828,25 +991,35 @@ function ChapterOpening({
             {argument}
           </p>
         )}
+        {/* The chapter's own clip, printed on the opening itself. Every
+            handbook carries the slot: a player where a clip is recorded, and
+            one honest line where it is not — never an empty frame, and never
+            a silent omission that leaves a video-less book looking like a
+            book without video. */}
+        <ChapterMotionPlate chapter={chapter} guideId={videoGuideId} />
         {/* The chapter's film plays here when the chapter has one, beneath the
             heading and the argument: chapters without a film render nothing,
             so their openings keep their composed shape. */}
         {film && <ChapterFilm film={film} title={chapter.title} />}
-        {/* The chapter's verified handbook clip plays here when the chapter
-            has one; chapters past the uploads name that honestly instead.
-            Unnumbered matter renders nothing. */}
-        {chapterVideoGuideId && guideHasChapterVideos(chapterVideoGuideId) && (
-          <HandbookChapterVideo
-            guideId={chapterVideoGuideId}
-            chapter={chapterVideoForCardKey(chapterVideoGuideId, chapter.cardKey)?.chapter ?? null}
-            hasBody={chapter.words > 0}
-          />
-        )}
+      </div>
 
+      {/* The device in the middle of the leaf: the same fleuron the colophon
+          closes with, so the white space above the register reads as the title
+          page's pause rather than as an unfinished page. */}
+      <span className={`${SKIN}__open-device`} aria-hidden="true">
+        <svg viewBox="0 0 120 24" fill="none" aria-hidden="true">
+          <path d="M0 12h32M88 12h32" stroke="currentColor" strokeWidth="1" />
+          <path d="M60 4c8 4 12 8 12 8s-4 4-12 8c-8-4-12-8-12-8s4-4 12-8Z" stroke="currentColor" strokeWidth="1" />
+        </svg>
+      </span>
+
+      <div className={`${SKIN}__open-foot`}>
         <p className={`${SKIN}__byline`}>
-          {chapter.sections.length} {chapter.sections.length === 1 ? 'section' : 'sections'} ·{' '}
-          {chapter.words.toLocaleString()} words{ draft ? ' · draft' : ''}
+          {chapterLabel(chapter, tone)} · {chapter.sections.length}{' '}
+          {chapter.sections.length === 1 ? 'section' : 'sections'} · {chapter.words.toLocaleString()} words
+          {draft ? ' · draft' : ''}
         </p>
+        <p className={`${SKIN}__open-imprint`}>{imprint}</p>
       </div>
     </div>
   );
@@ -958,6 +1131,28 @@ function useReaderBook(config: HandbookReaderConfig) {
   return generic;
 }
 
+/**
+ * Resets the surface the book is actually printed on.
+ *
+ * The reader used to call `window.scrollTo`, which was correct when the window
+ * was the scroller. Inside the app shell the content region is fixed-height and
+ * clipped, so the room around the book owns the scroll and the window never
+ * moves. Reset the nearest scrolling ancestor, and keep the window call as the
+ * fallback for the standalone/lab renders where the document does scroll.
+ */
+function resetDeskScroll(node: HTMLElement | null): void {
+  let element = node?.parentElement ?? null;
+  while (element && element !== document.body) {
+    const overflowY = window.getComputedStyle(element).overflowY;
+    if ((overflowY === 'auto' || overflowY === 'scroll') && element.scrollHeight > element.clientHeight) {
+      element.scrollTo({ top: 0, behavior: 'auto' });
+      return;
+    }
+    element = element.parentElement;
+  }
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
 export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }) {
   const state = useReaderBook(config);
   const book: Book | null = state.status === 'ready' ? state.book : null;
@@ -980,6 +1175,9 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
   const [announcement, setAnnouncement] = useState('');
   const restored = useRef(false);
   const pageRef = useRef<HTMLElement | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  // The page is set to the desk it is actually printed on (see the hook).
+  const fittedTypeHeight = useFittedTypeHeight(rootRef, mode, state.status === 'ready');
 
   // One restore, after the book arrives.
   useEffect(() => {
@@ -990,11 +1188,13 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
     if (found >= 0 && stored) {
       setChapterIndex(found);
       setPlace(
-        stored.at === 'opening'
-          ? { kind: 'opening' }
-          : stored.at === 'end'
-            ? { kind: 'end' }
-            : { kind: 'unit', unit: stored.unit, block: stored.block ?? '', part: stored.part ?? 0 },
+        stored.at === 'plate'
+          ? { kind: 'plate' }
+          : stored.at === 'opening'
+            ? { kind: 'opening' }
+            : stored.at === 'end'
+              ? { kind: 'end' }
+              : { kind: 'unit', unit: stored.unit, block: stored.block ?? '', part: stored.part ?? 0 },
       );
       return;
     }
@@ -1028,7 +1228,9 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
     [blocks],
   );
 
-  const signature = `${chapter?.key ?? 'none'}|${size}|${mode}`;
+  // The fitted height is part of the signature: a new page height is a new
+  // measurement of every block, so the chapter must be packed again.
+  const signature = `${chapter?.key ?? 'none'}|${size}|${mode}|${fittedTypeHeight ?? 'auto'}`;
   const packed = useBookPagination(
     blocks,
     chapterNotes,
@@ -1049,7 +1251,11 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
       return [{ key: `${chapter.key}-mobile`, kind: 'plan', plan: { fragments: [], used: 0 }, number: 1 }];
     }
     if (!plan.ready) return [];
-    const list: Leaf[] = [{ key: `${chapter.key}-open`, kind: 'opening', plan: null, number: 1 }];
+    const list: Leaf[] = [];
+    // The chapter opens on its own leaf — title, motion plate, register — and
+    // the manuscript's first text leaf faces it. No separate media leaf: the
+    // clip belongs on the opening the reader lands on, not one turn ahead.
+    list.push({ key: `${chapter.key}-open`, kind: 'opening', plan: null, number: 1 });
     plan.leaves.forEach((page, index) => {
       list.push({ key: `${chapter.key}-${index}`, kind: 'plan', plan: page, number: index + 2 });
     });
@@ -1090,7 +1296,13 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
   // same manuscript unit simply lands on whatever page now carries it.
   const leafIndex = useMemo(() => {
     if (leaves.length === 0) return 0;
-    if (place.kind === 'opening') return 0;
+    // The plate is the front of the chapter; the title page is a leaf of its
+    // own, one sheet in, so the two places never resolve to the same leaf.
+    if (place.kind === 'plate') return 0;
+    if (place.kind === 'opening') {
+      const opening = leaves.findIndex((leaf) => leaf.kind === 'opening');
+      return opening >= 0 ? opening : 0;
+    }
     if (place.kind === 'end') return leaves.length - 1;
     // The exact piece first: a paragraph split across a page break has one page
     // opening the passage and another continuing it, and the reader must be able
@@ -1122,8 +1334,9 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
   // A spread shows two leaves at once, so the reader moves a sheet at a time.
   const perSheet = mode === 'spread' ? 2 : 1;
   const sheetStart = mode === 'spread' ? leafIndex - (leafIndex % 2) : leafIndex;
+  const shownCount = perSheet;
   const shownFrom = Math.min(sheetStart, leaves.length - 1) + 1;
-  const shownTo = Math.min(leaves.length, sheetStart + perSheet);
+  const shownTo = Math.min(leaves.length, sheetStart + shownCount);
 
   const placeFor = useCallback(
     (index: number): Place => {
@@ -1177,13 +1390,14 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
       if (next < 0 || next >= chapters.length) return;
       const nextKey = chapters[next]?.key;
       if (!nextKey) return;
-      // A chapter chosen from the contents opens on its title page.
+      // A chapter chosen from the contents opens on its title page — the leaf
+      // that now carries the chapter's motion plate as well as its heading.
       const target: Place = position === 'last' ? { kind: 'end' } : { kind: 'opening' };
       setChapterIndex(next);
       setPlace(target);
       writePlace({ chapterKey: nextKey, unit: 0, at: target.kind }, storageScope);
       setAnnouncement(`Chapter ${next + 1} of ${chapters.length}: ${chapters[next]?.title ?? ''}`);
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      resetDeskScroll(pageRef.current);
     },
     [chapters, storageScope],
   );
@@ -1201,14 +1415,14 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
         return;
       }
       commitPlace(chapterIndex, next);
-      const to = Math.min(leaves.length, next + perSheet);
-      const span = mode === 'spread' ? `pages ${next + 1}–${to}` : `page ${next + 1}`;
-      const edge =
-        leaves[next]?.kind === 'opening'
-          ? ' Chapter opening.'
-          : (leaves[next]?.plan?.fragments ?? []).some((fragment) => fragment.block === 'z-colophon')
-            ? ' End of chapter.'
-            : '';
+      const count = perSheet;
+      const to = Math.min(leaves.length, next + count);
+      const span = count === 1 ? `page ${next + 1}` : `pages ${next + 1}–${to}`;
+      const edge = leaves[next]?.kind === 'opening'
+        ? ' Chapter opening.'
+        : (leaves[next]?.plan?.fragments ?? []).some((fragment) => fragment.block === 'z-colophon')
+          ? ' End of chapter.'
+          : '';
       setAnnouncement(`${chapter ? chapterLabel(chapter, config.tone) : ''}, ${span} of ${leaves.length}.${edge}`.trim());
     },
     [chapter, chapterIndex, commitPlace, config.tone, goToChapter, leaves, mode, perSheet, sheetStart],
@@ -1261,11 +1475,11 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
     pageRef.current?.focus({ preventScroll: true });
   }, [leafIndex, mode, chapterIndex]);
 
-  // Keep the desk inside the window: a spread is one screenful, and the turner
-  // must stay reachable without scrolling past a page.
+  // Keep the desk at its top when the setting changes: the turner must stay
+  // reachable without scrolling past a page.
   useEffect(() => {
     if (mode === 'mobile') return;
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    resetDeskScroll(pageRef.current);
   }, [mode, signature]);    if (state.status !== 'ready' || !book || !chapter) {
     return (
       <div className={`${SKIN} ${SKIN}--state`}>
@@ -1314,44 +1528,50 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
   const placeText =
     shownFrom === shownTo ? `page ${shownFrom} of ${leaves.length}` : `pages ${shownFrom}–${shownTo} of ${leaves.length}`;
 
+  // The links out of the book: the room's own doors and the companion volume.
+  const elsewhere = (
+    <nav className={`${SKIN}__where`} aria-label="Elsewhere">
+      {config.links.map((link) =>
+        link.onOpen ? (
+          <button key={link.label} type="button" onClick={link.onOpen}>
+            {link.label}
+          </button>
+        ) : (
+          <a key={link.href} href={link.href}>
+            {link.label}
+          </a>
+        ),
+      )}
+      {config.companion &&
+        (config.companion.onOpen ? (
+          <button type="button" onClick={config.companion.onOpen}>
+            {config.companion.label}
+          </button>
+        ) : (
+          <a href={config.companion.href}>{config.companion.label}</a>
+        ))}
+    </nav>
+  );
+
   return (
     <div
+      ref={rootRef}
       className={`${SKIN} ${TEXT}${config.tone === 'recovery' ? ` ${SKIN}--recovery` : ''}`}
       data-lamp={lamp}
       data-mode={mode}
       data-tone={config.tone}
-      style={{ ['--read-scale' as string]: READING_SCALE[size] } as React.CSSProperties}
+      data-fitted={fittedTypeHeight ? 'viewport' : 'natural'}
+      style={
+        {
+          ['--read-scale' as string]: READING_SCALE[size],
+          ...(fittedTypeHeight ? { ['--book-type-h' as string]: `${fittedTypeHeight}px` } : {}),
+        } as React.CSSProperties
+      }
     >
-      <header className={`${SKIN}__masthead`}>
-        <div className={`${SKIN}__brand`}>
-          <span className={`${SKIN}__wordmark`}>
-            Body<em>Signal</em>
-          </span>
-          <span className={`${SKIN}__imprint`}>{config.imprint}</span>
-        </div>
-        <ReadingControls skin={SKIN} size={size} lamp={lamp} onSize={setSize} onLamp={setLamp} />
-        <nav className={`${SKIN}__where`} aria-label="Elsewhere">
-          {config.links.map((link) =>
-            link.onOpen ? (
-              <button key={link.label} type="button" onClick={link.onOpen}>
-                {link.label}
-              </button>
-            ) : (
-              <a key={link.href} href={link.href}>
-                {link.label}
-              </a>
-            ),
-          )}
-          {config.companion &&
-            (config.companion.onOpen ? (
-              <button type="button" onClick={config.companion.onOpen}>
-                {config.companion.label}
-              </button>
-            ) : (
-              <a href={config.companion.href}>{config.companion.label}</a>
-            ))}
-        </nav>
-      </header>
+      {/* There is no reader masthead: the room above already names the book and
+          carries Back, and the reading controls have a home in the turner (a
+          desk) or the status bar (a phone). A second header cost 41px of desk
+          and repeated navigation the reader could already see. */}
 
       <div className={`${SKIN}__desk`}>
         {/* The expanded spine covers the verso page, so it carries a backdrop:
@@ -1401,6 +1621,18 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
             ))}
           </ol>
 
+          {/* The manuscript's own status, printed on the rail that is always on
+              screen beside the book: an unpublished manuscript is readable AND
+              says so, in full. It used to ride the masthead; with the masthead
+              gone, the rail is the permanent place for it and it costs the page
+              no height. */}
+          {isDraft && (
+            <p className={`${SKIN}__spine-mark`} data-spine-stage={stageLabel}>
+              {stageLabel}
+              {reviewPending ? ' · editorial review required' : ''} · not published
+            </p>
+          )}
+
           <div className={`${SKIN}__spine-body`} id="book-chapters" hidden={!spineOpen}>
             <p className={`${SKIN}__spine-kicker`}>The satirical book</p>
             <p className={`${SKIN}__spine-title`}>{book.title}</p>
@@ -1438,6 +1670,7 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
               {chapterLabel(chapter, config.tone)}
               {leaves.length > 0 ? ` · ${placeText}` : ''}
             </p>
+            <ReadingControls skin={SKIN} size={size} lamp={lamp} onSize={setSize} onLamp={setLamp} />
             {plan.integrity !== 'ok' && plan.integrity !== 'pending' && (
               <p className={`${SKIN}__devnote`} role="status">
                 Text integrity: {plan.integrity}
@@ -1503,16 +1736,17 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
               edition={edition}
               editionEnabled={config.editionEnabled}
               filmsEnabled={config.filmsEnabled}
-              chapterVideoGuideId={config.guideId}
+              videoGuideId={config.guideId}
               draft={isDraft}
               tone={config.tone}
+              imprint={config.imprint}
             />
           ) : leaves.length === 0 ? (
             <div className={`${SKIN}__spread ${SKIN}__spread--loading`} aria-busy="true">
               <p className={`${SKIN}__loading`}>Setting the chapter into pages…</p>
             </div>
-          ) : (
-            <div className={`${SKIN}__book`} data-pages={perSheet} data-chapter={chapter.key}>
+      ) : (
+        <div className={`${SKIN}__book`} data-pages={perSheet} data-chapter={chapter.key}>
               {sheets.map((sheet, sheetIndex) => {
                 const first = sheetIndex * perSheet;
                 const active = leafIndex >= first && leafIndex < first + perSheet;
@@ -1524,12 +1758,18 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
                     hidden={!active}
                     data-sheet={sheetIndex + 1}
                   >
-                    {sheet.map((leaf, slot) =>
-                      leaf ? (
+                    {sheet.map((leaf, slot) => {
+                      if (!leaf) {
+                        return (
+                          <div key={`blank-${slot}`} className={`${SKIN}__page ${SKIN}__page--blank`} aria-hidden="true" />
+                        );
+                      }
+                      const side = perSheet === 2 ? (slot === 0 ? 'verso' : 'recto') : 'solo';
+                      return (
                         <React.Fragment key={leaf.key}>
                           <PageView
                             leaf={leaf}
-                            side={perSheet === 2 ? (slot === 0 ? 'verso' : 'recto') : 'solo'}
+                            side={side}
                             chapter={chapter}
                             index={first + slot}
                             pageCount={leaves.length}
@@ -1540,15 +1780,14 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
                             draft={isDraft}
                             editionEnabled={config.editionEnabled}
                             filmsEnabled={config.filmsEnabled}
-                            chapterVideoGuideId={config.guideId}
+                            videoGuideId={config.guideId}
                             tone={config.tone}
+                            imprint={config.imprint}
                             pageRef={active && slot === 0 ? pageRef : undefined}
                           />
                         </React.Fragment>
-                      ) : (
-                        <div key={`blank-${slot}`} className={`${SKIN}__page ${SKIN}__page--blank`} aria-hidden="true" />
-                      ),
-                    )}
+                      );
+                    })}
                   </div>
                 );
               })}
@@ -1593,6 +1832,9 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
                 )}
               </span>
             )}
+            {mode !== 'mobile' && (
+              <ReadingControls skin={SKIN} size={size} lamp={lamp} onSize={setSize} onLamp={setLamp} />
+            )}
             <button
               type="button"
               className={`${SKIN}__turn-btn`}
@@ -1618,6 +1860,7 @@ export function SynthesisBookReader({ config }: { config: HandbookReaderConfig }
           {isDraft ? `${stageLabel} manuscript · unpublished · ` : ''}Keyboard: ← and → turn the page, Home and End go to
           the ends of the chapter.
         </p>
+        {elsewhere}
       </footer>
 
       <ChapterDrawer
@@ -1645,9 +1888,10 @@ function MobileColumn({
   edition,
   editionEnabled,
   filmsEnabled,
-  chapterVideoGuideId,
+  videoGuideId,
   draft,
   tone,
+  imprint,
 }: {
   blocks: readonly BlockSpec[];
   chapterNotes: { unit: number; block: string; number: number; body: string; kind: string }[];
@@ -1655,21 +1899,26 @@ function MobileColumn({
   edition: ReturnType<typeof editionFor>;
   editionEnabled: boolean;
   filmsEnabled: boolean;
-  chapterVideoGuideId?: string | null;
+  videoGuideId: string;
   draft: boolean;
   tone: 'satire' | 'recovery';
+  imprint: string;
 }) {
   const notesByUnit = new Map(chapterNotes.map((note) => [note.unit, note]));
   return (
     <div className={`${SKIN}__mobile`}>
+      {/* One column has no leaf: the opening prints its own motion plate, so a
+          phone gets the same clip in the same place as the paged book. */}
       <div className={`${SKIN}__mobile-open`}>
         <ChapterOpening
           chapter={chapter}
           edition={edition}
           editionEnabled={editionEnabled}
           filmsEnabled={filmsEnabled}
-          chapterVideoGuideId={chapterVideoGuideId}
           draft={draft}
+          tone={tone}
+          imprint={imprint}
+          videoGuideId={videoGuideId}
         />
       </div>
       <div className={`${SKIN}__column ${SKIN}__column--mobile`}>

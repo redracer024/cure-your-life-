@@ -22,14 +22,16 @@ import { resolveSourceAnimalForPattern } from '../../../lib/patterns/seed/source
 import { PATTERN_FAMILIES, PATTERN_FAMILY_IDS } from '../../../lib/patterns/taxonomy';
 import { AppBackButton } from '../../common/AppBackButton';
 import { HandbookProductionBoard } from './HandbookProductionBoard';
+import { HandbookChapterVideoPanel } from './HandbookChapterVideoPanel';
 import { EditorialProductionWorkspace } from './EditorialProductionWorkspace';
 import type { PatternContentStatus } from '../../../lib/patterns/canonicalPattern';
 
-type DashboardSection = 'completeness' | 'handbook' | 'production';
+type DashboardSection = 'completeness' | 'handbook' | 'videos' | 'production';
 
 const SECTION_TABS: { id: DashboardSection; label: string }[] = [
   { id: 'completeness', label: 'Content completeness' },
   { id: 'handbook', label: 'Handbook production' },
+  { id: 'videos', label: 'Chapter videos' },
   { id: 'production', label: 'Production workspace' },
 ];
 
@@ -153,6 +155,8 @@ export function PatternContentDashboard({ onBack, onNavigate, onOpenPattern }: P
       </div>
 
       {section === 'handbook' && <HandbookProductionBoard />}
+
+      {section === 'videos' && <HandbookChapterVideoPanel />}
 
       {section === 'production' && <EditorialProductionWorkspace onBack={onBack} onOpenPattern={onOpenPattern} />}
 

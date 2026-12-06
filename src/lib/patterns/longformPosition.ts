@@ -35,6 +35,15 @@ export interface LongformPosition {
   offsetRatio: number;
   tone: LongformToneKey | null;
   context: LongformContextKey | null;
+  /**
+   * Topic ids the reader had expanded.
+   *
+   * The reader is an accordion, so "where you were" includes which panels were
+   * open: restoring a scroll offset inside a collapsed panel would put the
+   * reader at nothing. Topic ids only — never manuscript text. Optional, so a
+   * record written before the accordion existed still loads.
+   */
+  openTopicIds?: string[];
   updatedAt: string;
 }
 
@@ -72,6 +81,16 @@ function normalizeContext(value: unknown): LongformContextKey | null {
     : null;
 }
 
+function normalizeOpenTopics(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const ids = value
+    .filter((entry): entry is string => typeof entry === 'string')
+    .map((entry) => entry.trim().slice(0, 80))
+    .filter((entry) => entry.length > 0);
+  // Bounded by the manuscript's own topic count (13 today) with room to spare.
+  return Array.from(new Set(ids)).slice(0, 40);
+}
+
 function normalizePosition(value: unknown): LongformPosition | null {
   if (!isObject(value)) return null;
   if (typeof value.topicId !== 'string' || value.topicId.trim().length === 0) return null;
@@ -82,6 +101,7 @@ function normalizePosition(value: unknown): LongformPosition | null {
     offsetRatio: Math.min(1, Math.max(0, value.offsetRatio)),
     tone: normalizeTone(value.tone),
     context: normalizeContext(value.context),
+    openTopicIds: normalizeOpenTopics(value.openTopicIds),
     updatedAt: value.updatedAt,
   };
 }

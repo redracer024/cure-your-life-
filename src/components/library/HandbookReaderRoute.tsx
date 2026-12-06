@@ -246,11 +246,15 @@ export function HandbookReader({ guideId, nav }: { guideId: string; nav: Handboo
 
   return (
     <div className="lib-room">
-      <div className="mx-auto w-full max-w-5xl space-y-3 px-4 pt-4 sm:px-6">
+      {/* One row, not three: Back, the view switch and the landing note share
+          the bar above the book. Stacked, they cost ~140px of a 768px window —
+          a fifth of the desk — and pushed the page's foot and its turner below
+          the fold. */}
+      <div className="handbook-reader-head">
         <AppBackButton onBack={nav.onBack} label={backLabel} ariaLabel={`Back to the ${backLabel}`} />
         <HandbookViewSwitch view={view} onChange={switchView} />
         {landed && (
-          <p role="status" data-handbook-landing className="rounded-xl border border-white/10 p-3 text-xs text-slate-300">
+          <p role="status" data-handbook-landing className="handbook-reader-landed">
             {landed}
           </p>
         )}

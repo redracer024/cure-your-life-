@@ -30,7 +30,14 @@
   flex: 1 1 auto;
   width: 100%;
   min-width: 0;
-  min-height: 100dvh;
+  /* The app's content region is a fixed-height, overflow-hidden shell. A room
+     taller than that region used to paint past the fold with no way to reach
+     it: a long shelf, and a book spread whose paper runs below the viewport,
+     were both clipped. The room owns the scroll instead. */
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background:
     radial-gradient(90% 60% at 50% -20%, rgba(201, 164, 76, 0.07), transparent 60%),
     var(--lib-desk);
@@ -671,4 +678,427 @@ button.lib-btn {
   border: none;
   font: inherit;
   cursor: pointer;
+}
+
+/* --- video coverage dashboard -------------------------------------------- */
+/* An editorial room, not a reader surface: the same desk and brass rules, but
+   denser — keys in mono, facts in a definition grid, status as a pill. Nothing
+   here is a new visual language; it is the shelf's typography at working size. */
+
+.lib-cov {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 28px 64px;
+}
+
+.lib-cov-scope {
+  border: 1px solid rgba(201, 164, 76, 0.28);
+  border-left: 3px solid var(--lib-brass);
+  background: rgba(201, 164, 76, 0.06);
+  padding: 14px 16px;
+  margin: 18px 0;
+}
+
+.lib-cov-scope p {
+  margin: 0 0 10px;
+  font-family: var(--lib-text);
+  color: var(--lib-paper-2);
+}
+
+.lib-cov-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
+  gap: 10px;
+  margin: 12px 0 8px;
+}
+
+.lib-cov-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid rgba(201, 164, 76, 0.2);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.lib-cov-metric--warn {
+  border-color: rgba(122, 37, 29, 0.55);
+  background: rgba(122, 37, 29, 0.12);
+}
+
+.lib-cov-metric--good {
+  border-color: rgba(157, 179, 138, 0.4);
+}
+
+.lib-cov-metric__value {
+  font-family: var(--lib-display);
+  font-size: 30px;
+  line-height: 1;
+  color: var(--lib-paper);
+}
+
+.lib-cov-metric__label {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lib-brass-text);
+}
+
+.lib-cov-metric__note {
+  font-size: 11px;
+  color: var(--lib-paper-2);
+  opacity: 0.7;
+}
+
+.lib-cov-note {
+  font-size: 12px;
+  line-height: 1.6;
+  color: rgba(242, 233, 214, 0.62);
+  margin: 10px 0;
+}
+
+.lib-cov-note code,
+.lib-cov-facts code {
+  font-family: var(--lib-mono);
+  font-size: 11px;
+  color: var(--lib-paper-2);
+}
+
+.lib-cov-filters {
+  margin: 26px 0 8px;
+  border-top: 1px solid rgba(201, 164, 76, 0.18);
+  padding-top: 18px;
+}
+
+.lib-cov-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lib-brass-text);
+}
+
+.lib-cov-field select {
+  background: var(--lib-leather);
+  color: var(--lib-paper);
+  border: 1px solid rgba(201, 164, 76, 0.3);
+  padding: 8px 10px;
+  font: inherit;
+  font-family: var(--lib-ui);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.lib-cov-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  margin-top: 22px;
+}
+
+.lib-cov-book {
+  border: 1px solid rgba(201, 164, 76, 0.22);
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.lib-cov-book__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid rgba(201, 164, 76, 0.18);
+  background: rgba(36, 28, 21, 0.6);
+}
+
+.lib-cov-book__title {
+  margin: 0;
+  font-family: var(--lib-display);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--lib-paper);
+}
+
+.lib-cov-book__meta {
+  margin: 4px 0 0;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lib-brass-text);
+}
+
+.lib-cov-book__nums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.lib-cov-book__score {
+  font-family: var(--lib-mono);
+  font-size: 12px;
+  color: var(--lib-paper);
+  border: 1px solid rgba(201, 164, 76, 0.35);
+  padding: 4px 8px;
+}
+
+.lib-cov-book__nums button,
+.lib-cov-actions button,
+.lib-cov-actions a,
+.lib-cov-candidates summary {
+  font-family: var(--lib-ui);
+  font-size: 12px;
+  color: var(--lib-paper);
+  background: rgba(201, 164, 76, 0.1);
+  border: 1px solid rgba(201, 164, 76, 0.35);
+  padding: 6px 10px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.lib-cov-book__nums button:hover,
+.lib-cov-actions button:hover,
+.lib-cov-actions a:hover {
+  background: rgba(201, 164, 76, 0.22);
+}
+
+.lib-cov-chapters {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lib-cov-chapter {
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.lib-cov-chapter:last-child {
+  border-bottom: none;
+}
+
+.lib-cov-chapter--missing {
+  background: rgba(122, 37, 29, 0.07);
+}
+
+.lib-cov-chapter__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.lib-cov-chapter__num {
+  font-family: var(--lib-mono);
+  font-size: 11px;
+  color: var(--lib-brass-text);
+  min-width: 22px;
+}
+
+.lib-cov-chapter__title {
+  margin: 0;
+  flex: 1 1 260px;
+  font-family: var(--lib-text);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--lib-paper);
+}
+
+.lib-cov-pill {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: rgba(242, 233, 214, 0.8);
+}
+
+.lib-cov-pill--assigned {
+  border-color: rgba(157, 179, 138, 0.55);
+  color: var(--lib-sage);
+}
+
+.lib-cov-pill--missing {
+  border-color: rgba(201, 164, 76, 0.5);
+  color: var(--lib-brass-text);
+}
+
+.lib-cov-pill--alt {
+  border-color: rgba(122, 37, 29, 0.7);
+  color: #d99a8b;
+}
+
+.lib-cov-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px 18px;
+  margin: 10px 0 8px;
+}
+
+.lib-cov-facts div {
+  min-width: 0;
+}
+
+.lib-cov-facts dt {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lib-brass-text);
+}
+
+.lib-cov-facts dd {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: rgba(242, 233, 214, 0.85);
+  overflow-wrap: anywhere;
+}
+
+.lib-cov-key {
+  font-family: var(--lib-mono);
+  font-size: 11px;
+  color: var(--lib-paper-2);
+  overflow-wrap: anywhere;
+}
+
+.lib-cov-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+
+.lib-cov-candidates {
+  margin-top: 10px;
+  border-top: 1px dashed rgba(201, 164, 76, 0.22);
+  padding-top: 8px;
+}
+
+.lib-cov-candidates summary {
+  display: inline-block;
+  list-style: none;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--lib-brass-text);
+}
+
+.lib-cov-candidates ul,
+.lib-cov-unmatched__list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lib-cov-candidates li,
+.lib-cov-unmatched__list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 6px 8px;
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.lib-cov-candidates li[data-candidate-chosen='true'] {
+  border-left: 2px solid var(--lib-sage);
+}
+
+.lib-cov-cand-meta {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(242, 233, 214, 0.55);
+}
+
+.lib-cov-missing {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: rgba(242, 233, 214, 0.62);
+  border-left: 2px solid rgba(201, 164, 76, 0.4);
+  padding-left: 10px;
+}
+
+.lib-cov-stage {
+  margin: 22px 0;
+  border: 1px solid rgba(201, 164, 76, 0.28);
+  padding: 14px 16px;
+}
+
+.lib-cov-stage video {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+  background: #000;
+  margin: 8px 0;
+}
+
+.lib-cov-unmatched {
+  margin-top: 34px;
+  border-top: 1px solid rgba(201, 164, 76, 0.18);
+  padding-top: 18px;
+}
+
+@media (max-width: 720px) {
+  .lib-cov {
+    padding: 0 16px 48px;
+  }
+
+  .lib-cov-facts {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The shelf's own way into the coverage room — one line beside the deck, and
+   one small link under a card. Both are editorial affordances, so both only
+   exist where the room exists. */
+
+.lib-cov-entry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+  margin: -4px 0 14px;
+  font-size: 12px;
+  color: rgba(242, 233, 214, 0.62);
+}
+
+.lib-cov-entry button,
+button.lib-card__coverage-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  color: var(--lib-brass);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.lib-cov-entry button:hover,
+button.lib-card__coverage-link:hover {
+  color: var(--lib-paper);
+}
+
+button.lib-card__coverage-link {
+  display: inline-block;
+  margin: 6px 0 0 2px;
+  font-size: 11px;
+  color: var(--lib-brass-text);
+}
+
+.lib-card__coverage {
+  white-space: nowrap;
+  color: var(--lib-brass-text);
 }

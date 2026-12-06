@@ -710,3 +710,50 @@ body[data-reading-focus='true'] div[data-current-topic]::before {
 .scrollbar-hide {
   scrollbar-width: none;
 }
+
+/* ---------------------------------------------------------------------------
+   Long-form manuscript notes
+
+   An isolated `**Label:** …` line is the editor stepping out of the prose — a
+   scope note, a boundary, an incident-vs-pattern distinction. It is set on a
+   faint plate in the reading serif, so it reads as an aside against the sans
+   body copy. A RUN of consecutive labelled lines (Common Forms' defining
+   feature / example / distinction, the loop's stages) keeps the plain row
+   layout instead: a border on every row would make a section a deck of cards,
+   and no ordinary paragraph gets a border at all.
+   ------------------------------------------------------------------------- */
+.lf-note {
+  border-left: 2px solid rgba(201, 162, 39, 0.42);
+  background: rgba(239, 231, 214, 0.035);
+  padding: 0.85rem 1rem 0.9rem;
+}
+
+.lf-note__label {
+  font-family: var(--bs-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--bs-brass);
+}
+
+.lf-note__text {
+  margin-top: 0.4rem;
+  font-family: var(--bs-text);
+  font-style: italic;
+  font-size: 1.02rem;
+  line-height: 1.7;
+  color: var(--bs-bone);
+}
+
+.lf-note__text strong {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--bs-bone);
+}
+
+@media (max-width: 640px) {
+  .lf-note__text {
+    font-size: 1rem;
+  }
+}

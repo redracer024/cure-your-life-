@@ -23,6 +23,9 @@ import { HandbookChapterVideo } from '../../media/ChapterVideo';
 import { useSatireAcknowledgement } from '../../../hooks/useSatireAcknowledgement';
 import { GuideTableBlock } from './GuideTableBlock';
 import { ACCOUNTABILITY_LINE, EPISTEMIC_LABEL_LABELS } from '../../../lib/patterns/taxonomy';
+// Continuous view is the same manuscript on the same paper as Book view: one
+// vertical flow instead of two facing leaves, never a second skin.
+import './reading-paper.css';
 
 interface BrutalGuideReaderProps {
   slug: string;
@@ -200,7 +203,7 @@ export function BrutalGuideReader({ showBack = true, slug, onBack, onOpenRecover
     .join(' · ');
 
   return (
-    <main className="mx-auto w-full max-w-3xl space-y-6 overflow-y-auto p-4 sm:p-6 md:p-10">
+    <main data-reader-skin="paper" className="mx-auto w-full max-w-3xl space-y-6 overflow-y-auto p-4 sm:p-6 md:p-10">
       {showBack && <AppBackButton onBack={onBack} label={backLabel ?? 'All patterns'} ariaLabel="Back to previous view" />}
 
       <header className="space-y-3">

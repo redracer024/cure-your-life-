@@ -144,6 +144,16 @@ async function openPattern(page: Page, title: string) {
 const topicNav = (page: Page) => page.getByRole('navigation', { name: 'Topics in this manuscript' });
 
 /**
+ * The topic's own heading control. Topics are accordion sections: the heading
+ * is a real button with aria-expanded, so a jump moves focus HERE (the row the
+ * reader sees and can act on) rather than to the section container.
+ */
+const topicToggle = (page: Page, topicId: string) =>
+  page.locator(`#longform-${topicId} [data-topic-toggle]`);
+
+const expandedToggles = (page: Page) => page.locator('[data-topic-toggle][aria-expanded="true"]');
+
+/**
  * Jumps to a topic through whichever control the viewport offers: the contents
  * list on a desktop, the labelled selector on a phone. Both land on the same
  * section and move focus there.
@@ -272,7 +282,9 @@ test('a topic jump lands on the section, clears the sticky bar and takes focus',
 
   await jumpTo(page, 'Practical roadmap');
   const section = page.locator('#longform-roadmap');
-  await expect(section).toBeFocused();
+  // The destination is expanded, and focus lands on its heading button.
+  await expect(topicToggle(page, 'roadmap')).toHaveAttribute('aria-expanded', 'true');
+  await expect(topicToggle(page, 'roadmap')).toBeFocused();
 
   const geometry = await page.evaluate(() => {
     const node = document.querySelector('#longform-roadmap');
@@ -295,6 +307,153 @@ test('a topic jump lands on the section, clears the sticky bar and takes focus',
   await page.setViewportSize({ width: 1440, height: 900 });
   await section.scrollIntoViewIfNeeded();
   await page.screenshot({ path: `${SHOT_DIR}/05-roadmap-desktop.png` });
+});
+
+// ---------------------------------------------------------------------------
+// 4b. Accordion: independent sections, all/none, keyboard, collapse focus
+// ---------------------------------------------------------------------------
+
+test('topics expand independently, and Expand all / Collapse all cover every one', async ({ page }) => {
+  const fixture = byId('cynic');
+  await bringAppUp(page);
+  await openPattern(page, fixture.patternTitle);
+
+  // First entry: the introductory topic is open and nothing else is.
+  await expect(topicToggle(page, 'definition')).toHaveAttribute('aria-expanded', 'true');
+  await expect(expandedToggles(page)).toHaveCount(1);
+  // The heading is a real control wired to its own labelled region.
+  const panelId = await topicToggle(page, 'definition').getAttribute('aria-controls');
+  expect(panelId).toBe('longform-definition-panel');
+  await expect(page.locator(`#${panelId}`)).toHaveAttribute('role', 'region');
+  await expect(page.locator(`#${panelId}`)).toHaveAttribute('aria-labelledby', 'longform-definition-heading');
+  // A collapsed topic renders no content at all, so it holds no focusable
+  // nodes and no truncated text: the promise is the whole section or nothing.
+  await expect(page.locator('#longform-journal [data-prompt-id]')).toHaveCount(0);
+
+  // Opening a second topic does not close the first.
+  await jumpTo(page, 'When the lens fits');
+  await expect(topicToggle(page, 'definition')).toHaveAttribute('aria-expanded', 'true');
+  await expect(topicToggle(page, 'fit')).toHaveAttribute('aria-expanded', 'true');
+  await expect(expandedToggles(page)).toHaveCount(2);
+
+  // Closing one leaves the other untouched.
+  await topicToggle(page, 'definition').click();
+  await expect(topicToggle(page, 'definition')).toHaveAttribute('aria-expanded', 'false');
+  await expect(topicToggle(page, 'fit')).toHaveAttribute('aria-expanded', 'true');
+  await expect(expandedToggles(page)).toHaveCount(1);
+
+  // Every topic, then none.
+  await page.getByRole('button', { name: 'Expand all' }).click();
+  await expect(expandedToggles(page)).toHaveCount(fixture.model.topics.length);
+  // The manuscript's own copy really is all there — every topic's panel.
+  for (const topic of fixture.model.topics) {
+    await expect(page.locator(`#longform-${topic.id} [role="region"]`)).toBeVisible();
+  }
+
+  // Collapsing all removes every panel, including the ones above the reader,
+  // so the document gets much shorter. The page may therefore clamp the
+  // offset — but the app must never scroll the reader anywhere: no downward
+  // jump, nothing past the new end of the page, and focus stays on a real
+  // control so a keyboard reader is not dropped on <body>.
+  await page.locator('#longform-forms [data-topic-toggle]').focus();
+  const before = await page.evaluate(() => Math.round(document.querySelector('main')?.scrollTop ?? 0));
+  // Invoked from the page rather than clicked so the harness cannot scroll the
+  // nav into view and take the credit (or the blame) for the offset.
+  await page.evaluate(() => {
+    const collapse = [...document.querySelectorAll('button')].find((node) => (node.textContent ?? '').trim() === 'Collapse all');
+    collapse?.click();
+  });
+  await expect(expandedToggles(page)).toHaveCount(0);
+  const after = await page.evaluate(() => {
+    const main = document.querySelector('main');
+    if (!main) return null;
+    return {
+      top: Math.round(main.scrollTop),
+      max: Math.round(main.scrollHeight - main.clientHeight),
+      focus: document.activeElement?.tagName ?? null,
+      focusedTopic: (document.activeElement as HTMLElement | null)?.dataset?.topicToggle ?? null,
+    };
+  });
+  expect(after, 'the reading region still exists').not.toBeNull();
+  expect(after!.top, 'collapsing never scrolls the reader further down').toBeLessThanOrEqual(before);
+  expect(after!.top, 'the reader is never past the shortened page').toBeLessThanOrEqual(after!.max);
+  expect(after!.focus, 'focus is never dropped on <body>').not.toBe('BODY');
+  expect(after!.focusedTopic, 'focus is still on the topic the reader was in').toBe('forms');
+  // The contents list is still the way back in, and one click reopens.
+  await expect(topicNav(page)).toBeVisible();
+  await page.getByRole('button', { name: 'Expand all' }).click();
+  await expect(expandedToggles(page)).toHaveCount(fixture.model.topics.length);
+});
+
+test('keyboard opens a topic, and a collapse never leaves focus in hidden content', async ({ page }) => {
+  const fixture = byId('cynic');
+  await bringAppUp(page);
+  await openPattern(page, fixture.patternTitle);
+
+  // Enter on the heading control opens the section.
+  const overview = topicToggle(page, 'overview');
+  await overview.focus();
+  await page.keyboard.press('Enter');
+  await expect(overview).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#longform-overview [role="region"]')).toBeVisible();
+  // Space collapses it again, and focus stays on the heading.
+  await page.keyboard.press('Space');
+  await expect(overview).toHaveAttribute('aria-expanded', 'false');
+  await expect(overview).toBeFocused();
+
+  // Collapse all while focus is inside a panel: focus moves to that panel's
+  // own heading rather than being dropped on <body> with the unmounted node.
+  await topicToggle(page, 'journal').click();
+  const promptButton = page.locator('#longform-journal [data-prompt-id] button').first();
+  await promptButton.focus();
+  await page.evaluate(() => {
+    const collapse = [...document.querySelectorAll('button')].find((node) => (node.textContent ?? '').trim() === 'Collapse all');
+    collapse?.click();
+  });
+  await expect(expandedToggles(page)).toHaveCount(0);
+  await expect(topicToggle(page, 'journal')).toBeFocused();
+});
+
+test('a reload restores the sections that were open', async ({ page }) => {
+  const fixture = byId('cynic');
+  await bringAppUp(page);
+  await openPattern(page, fixture.patternTitle);
+
+  await jumpTo(page, 'Tone profiles');
+  await jumpTo(page, 'Common forms');
+  await expect(topicToggle(page, 'tones')).toHaveAttribute('aria-expanded', 'true');
+  await expect(topicToggle(page, 'forms')).toHaveAttribute('aria-expanded', 'true');
+  // The save is debounced behind the smooth jump, so wait for the record itself
+  // instead of guessing at a pause: what gets written is the open set as the
+  // reader left it, and nothing else.
+  const storedOpenTopics = () =>
+    page.evaluate(() => {
+      for (const key of Object.keys(localStorage)) {
+        if (!key.startsWith('bodysignal-longform-position')) continue;
+        try {
+          const entry = JSON.parse(localStorage.getItem(key) ?? '{}')?.entries?.cynic as
+            | { openTopicIds?: string[]; topicId?: string }
+            | undefined;
+          if (entry) return { open: entry.openTopicIds ?? [], topicId: entry.topicId ?? null };
+        } catch {
+          /* a malformed record is not a reading position */
+        }
+      }
+      return { open: [] as string[], topicId: null };
+    });
+  await expect
+    .poll(async () => (await storedOpenTopics()).open, { timeout: 10_000 })
+    .toEqual(expect.arrayContaining(['definition', 'tones', 'forms']));
+  const recorded = await storedOpenTopics();
+  expect(recorded.topicId, 'the recorded place is the topic the reader landed on').toBe('forms');
+  expect(recorded.open, 'nothing else is recorded').not.toContain('journal');
+
+  await page.reload();
+  await expect(topicNav(page)).toBeVisible({ timeout: 30_000 });
+  await expect(topicToggle(page, 'tones')).toHaveAttribute('aria-expanded', 'true');
+  await expect(topicToggle(page, 'forms')).toHaveAttribute('aria-expanded', 'true');
+  // The restored destination is on screen and named by the sticky bar.
+  await expect(stickyBar(page)).toHaveAttribute('data-current-topic', 'Common forms');
 });
 
 // ---------------------------------------------------------------------------
@@ -480,7 +639,8 @@ test('the phone layout is readable, compact, and gives the reading the viewport'
 
   await jumpTo(page, 'Practical roadmap');
   const roadmap = page.locator('#longform-roadmap');
-  await expect(roadmap).toBeFocused();
+  await expect(roadmap).toBeVisible();
+  await expect(topicToggle(page, 'roadmap')).toBeFocused();
   await expect(stickyBar(page)).toHaveAttribute('data-current-topic', 'Practical roadmap');
   // The selector names the topic the reader is in — not the first topic it can
   // fall back to — and the caption says the same thing in words.
@@ -783,7 +943,9 @@ test('a topic link lands on its section after the manuscript loads, without grow
 
   const roadmap = page.locator('#longform-roadmap');
   await expect(roadmap).toBeVisible({ timeout: 30_000 });
-  await expect(roadmap).toBeFocused();
+  // A direct link into a topic that is collapsed on entry expands it first.
+  await expect(topicToggle(page, 'roadmap')).toHaveAttribute('aria-expanded', 'true');
+  await expect(topicToggle(page, 'roadmap')).toBeFocused();
   const geometry = await page.evaluate(() => {
     const node = document.querySelector('#longform-roadmap');
     const bar = document.querySelector('[role="tablist"][aria-label="Pattern sections"]');
@@ -805,7 +967,7 @@ test('a topic link lands on its section after the manuscript loads, without grow
   // thirteen Back steps away from the catalog.
   const historyBefore = await page.evaluate(() => window.history.length);
   await jumpTo(page, 'Lookalikes and adjacent patterns');
-  await expect(page.locator('#longform-lookalikes')).toBeFocused();
+  await expect(topicToggle(page, 'lookalikes')).toBeFocused();
   expect(new URL(page.url()).searchParams.get('topic')).toBe('lookalikes');
   expect(await page.evaluate(() => window.history.length)).toBe(historyBefore);
 
@@ -815,6 +977,13 @@ test('a topic link lands on its section after the manuscript loads, without grow
   const satireTab = page.getByRole('tablist', { name: 'Pattern sections' }).getByRole('tab', { name: 'Satire' });
   await satireTab.click();
   await page.getByRole('button', { name: /(Full|Demo) Satire Guide/i }).first().click();
+  await expect.poll(() => new URL(page.url()).searchParams.get('guide'), { timeout: 30_000 }).not.toBeNull();
+  await page.goBack();
+  await expect.poll(() => new URL(page.url()).searchParams.get('ptab'), { timeout: 30_000 }).toBe('satire');
+  // Forward walks the same entry again — the guide the reader stepped back out
+  // of, then back to the pattern with its manuscript intact. (Back/Forward are
+  // one popstate path, so both directions are checked, not just Back.)
+  await page.goForward();
   await expect.poll(() => new URL(page.url()).searchParams.get('guide'), { timeout: 30_000 }).not.toBeNull();
   await page.goBack();
   await expect.poll(() => new URL(page.url()).searchParams.get('ptab'), { timeout: 30_000 }).toBe('satire');
@@ -911,6 +1080,11 @@ test('a plain revisit restores the place; an explicit topic link outranks it', a
   await bringAppUp(page);
   await openPattern(page, fixture.patternTitle);
 
+  // Every section open, so the scroll offset below is a real position in the
+  // full manuscript rather than the end of a short page.
+  await page.getByRole('button', { name: 'Expand all' }).click();
+  await expect(expandedToggles(page)).toHaveCount(fixture.model.topics.length);
+
   // Scroll into the manuscript without jumping: no topic parameter is written.
   await scrollReading(page, 5200);
   await expect.poll(async () => (await stickyBar(page).getAttribute('data-current-topic')) ?? '').not.toBe('');
@@ -941,7 +1115,7 @@ test('a plain revisit restores the place; an explicit topic link outranks it', a
     return main instanceof HTMLElement ? main.scrollTop : 0;
   });
   await openDirect(page, `pattern=${fixture.patternId}&ptab=understand&topic=definition`);
-  await expect(page.locator('#longform-definition')).toBeFocused({ timeout: 30_000 });
+  await expect(topicToggle(page, 'definition')).toBeFocused({ timeout: 30_000 });
   const afterLink = await page.evaluate(() => {
     const main = document.querySelector('main');
     return main instanceof HTMLElement ? main.scrollTop : 0;

@@ -1,4 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { openSectionDestination, sectionDestination } from './helpers/nav';
 
 /**
@@ -10,6 +12,11 @@ import { openSectionDestination, sectionDestination } from './helpers/nav';
  * entry point (the shelf with its search intact, or the originating Satire
  * tab). A verified R2 chapter clip plays in both presentations, and a chapter
  * past the uploads names its missing clip while keeping its text.
+ *
+ * LAST but not least: the manuscript's own prose survives both presentations.
+ * The final test reads the imported Markdown straight off disk and proves every
+ * word of every paragraph is on screen in Book view and in Continuous view, so
+ * a pagination or prose-splitting change can never quietly drop a chapter.
  */
 
 test.setTimeout(240_000);
@@ -244,3 +251,130 @@ test('a chapter past the uploads names its missing clip and keeps its text', asy
   // The written chapter is still readable beside the missing-clip note.
   await expect(chapterSeven.getByText(/The written text for this chapter has not been added yet\./)).toHaveCount(0);
 });
+
+// ---------------------------------------------------------------------------
+// Content integrity: the manuscript on disk is the manuscript on screen
+// ---------------------------------------------------------------------------
+// A paginated reader re-flowed into leaves is exactly where prose goes missing:
+// a split at the wrong seam, a chapter whose leaves never mount, a block the
+// pager decides is "apparatus" and skips. Counting words against the imported
+// Markdown catches all three without pinning the layout, so the check survives
+// future typographic work. Every paragraph word of the source must appear at
+// least as often in the rendered text — extra words (running heads, folios,
+// margin notes) are furniture and cannot hide a loss.
+
+const HANDBOOK_DIR = join(process.cwd(), 'content-import/pattern-handbooks');
+
+function bodyOf(file: string): string {
+  const raw = readFileSync(join(HANDBOOK_DIR, file), 'utf8');
+  return raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '');
+}
+
+function wordCounts(text: string): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const word of text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []) {
+    counts.set(word, (counts.get(word) ?? 0) + 1);
+  }
+  return counts;
+}
+
+/** The manuscript's prose as authored: headings are navigation, the epistemic
+ *  voice markers are format metadata and are never printed. */
+function manuscriptProse(file: string): Map<string, number> {
+  return wordCounts(bodyOf(file).replace(/^#{1,6} .*$/gm, '').replace(/\[epistemic:[^\]]*\]/g, ' '));
+}
+
+function chapterHeadings(file: string): number {
+  return (bodyOf(file).match(/^## /gm) ?? []).length;
+}
+
+/** Words the source uses more often than the reader draws them. */
+function missingWords(source: Map<string, number>, drawn: Map<string, number>): string[] {
+  const missing: string[] = [];
+  for (const [word, needed] of source) {
+    const shown = drawn.get(word) ?? 0;
+    if (shown < needed) missing.push(`${word} ${shown}/${needed}`);
+  }
+  return missing;
+}
+
+/** Prose elements' own text, one per element and newline-separated.
+ *
+ *  Reading a whole leaf's textContent would glue the page furniture to the
+ *  manuscript — a running head reading "Draft" followed by "Pull the pin."
+ *  becomes the word "DraftPull" — and each glue point would look like a lost
+ *  word. Setting each prose element apart keeps the comparison honest without
+ *  pinning any class inside the text. */
+async function proseWords(page: Page, root: string): Promise<Map<string, number>> {
+  const pieces = await page.locator(root).evaluateAll((roots) =>
+    roots.flatMap((node) =>
+      Array.from(node.querySelectorAll('p, li, td, th, h1, h2, h3, h4, blockquote, figcaption')).map((element) =>
+        element.textContent ?? '',
+      ),
+    ),
+  );
+  return wordCounts(pieces.join('\n'));
+}
+
+/** The spine's chapters, in order and once each. The rail and the contents
+ *  panel both list a chapter, so the raw nodes are deduped by key. */
+async function chapterKeys(page: Page): Promise<string[]> {
+  return page
+    .getByRole('navigation', { name: 'Chapters' })
+    .locator('[data-chapter-key]')
+    .evaluateAll((nodes) =>
+      Array.from(new Set(nodes.map((node) => node.getAttribute('data-chapter-key') ?? ''))).filter(Boolean),
+    );
+}
+
+/** Every leaf of every chapter — the paged reader mounts one chapter at a time,
+ *  so the whole book is collected chapter by chapter from the spine. */
+async function drawnInBook(page: Page, keys: string[]): Promise<Map<string, number>> {
+  const spine = page.getByRole('navigation', { name: 'Chapters' });
+  const drawn = new Map<string, number>();
+  for (const key of keys) {
+    await spine.locator(`[data-chapter-key="${key}"]`).first().click();
+    await expect.poll(() => page.locator('[data-pages]').getAttribute('data-chapter')).toBe(key);
+    for (const [word, count] of await proseWords(page, '.sat-book__page')) {
+      drawn.set(word, (drawn.get(word) ?? 0) + count);
+    }
+  }
+  return drawn;
+}
+
+const manuscripts = [
+  { file: 'the-house-with-no-door.md', search: 'stonewaller', card: /the house with no door/i },
+  { file: 'the-human-hand-grenade.md', search: 'grenade', card: /the human hand grenade/i },
+];
+
+for (const manuscript of manuscripts) {
+  test(`every word of ${manuscript.file} is on screen in Book view and Continuous view`, async ({ page }) => {
+    test.setTimeout(300_000);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openFromShelf(page, manuscript.search, manuscript.card);
+
+    const source = manuscriptProse(manuscript.file);
+    const chapters = chapterHeadings(manuscript.file);
+    expect(source.size, 'the manuscript on disk has prose to check').toBeGreaterThan(50);
+
+    // Book view: every chapter, every leaf.
+    await expect(bookRadio(page)).toHaveAttribute('aria-checked', 'true');
+    const keys = await chapterKeys(page);
+    // Every `## ` chapter is a chapter of the book (the spine also carries the
+    // front matter, whose prose has to be printed just the same).
+    expect(keys.length, 'every manuscript chapter is in the spine').toBeGreaterThanOrEqual(chapters);
+    expect(missingWords(source, await drawnInBook(page, keys)), 'Book view prints every word of every paragraph').toEqual([]);
+
+    // Continuous view: the same manuscript, one column.
+    await continuousRadio(page).click();
+    await expect(page.locator('[data-handbook-landing]')).toContainText(/Continuous view/);
+    // Every manuscript chapter is a section of the column (the edition's own
+    // apparatus adds sections of its own, so this is a floor, not a count).
+    expect(
+      await page.locator('section[id^="guide-section-"]').count(),
+      'every manuscript chapter is a section of the continuous column',
+    ).toBeGreaterThanOrEqual(chapters);
+    const continuous = await proseWords(page, '.lib-room');
+    expect(missingWords(source, continuous), 'Continuous view prints every word of every paragraph').toEqual([]);
+  });
+}

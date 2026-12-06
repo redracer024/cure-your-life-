@@ -24,13 +24,15 @@
   --book-pad-outer: 28px;
   --book-pad-inner: 24px;
   --book-gap: 6px;
-  /* The desk is one screenful: masthead, contents strip, book and turner fit
-     the window, so a page is never half-scrolled. The chrome above and below
-     the book is a ~38px masthead, a ~44px contents strip, desk padding, a
-     ~40px turner and the gaps — so the type area is the window minus 246px.
-     The floor is 380px: below that a page stops being a page. The cap is
-     620px: taller windows get more desk, not taller pages. */
-  --book-type-h: clamp(380px, calc(100dvh - 246px), 620px);
+  /* The desk is one screenful: the bar above, the book and the turner fit the
+     room it is printed in, so a page is never half-scrolled and the turner is
+     never below the fold. This value is the FALLBACK, used before the reader
+     has measured its room; `useFittedTypeHeight` then sets the real one from
+     the space between the top of the reader and the bottom of its scroller.
+     A standalone route (the lab) still gets the window arithmetic. The floor
+     is 296px: below that a page stops being a page. The cap is 680px: taller
+     windows get more desk, not taller pages. */
+  --book-type-h: clamp(296px, calc(100dvh - 300px), 680px);
   --book-page-pad-top: 11px;
   --book-page-pad-bottom: 11px;
   --book-page-chrome: 64px;
@@ -105,11 +107,29 @@
 
 .sat-book__where {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 4px 16px;
   margin-left: auto;
   font-family: var(--syn-mono);
   font-size: 11px;
   letter-spacing: 0.02em;
+}
+
+/* On a desk the doors out of the book are set in the footer, with the note on
+   the text — the masthead is gone, so the leaf can start at the top of the
+   room and the reading controls keep their seat in the turner. */
+.sat-book__foot .sat-book__where {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(201, 164, 76, 0.18);
+}
+
+.sat-book__foot .sat-book__where a {
+  padding: 0;
+}
+
+.sat-book__foot .sat-book__where button {
+  font: inherit;
 }
 
 .sat-book__where a {
@@ -159,6 +179,45 @@
 .sat-book__seg-btn[aria-pressed='true'] {
   color: #14100c;
   background: var(--syn-brass);
+}
+
+/* --- the reader's bar (both entry paths) ---------------------------------
+   Back, the Book/Continuous switch and the landing note share one row above
+   the book. Stacked as three rows they were ~140px of a 768px window — a fifth
+   of the desk — and are what pushed the page's foot and its turner past the
+   fold. This bar lives OUTSIDE .sat-book, so it cannot use the edition's own
+   custom properties; the type is set literally here.
+   ------------------------------------------------------------------------- */
+
+.handbook-reader-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  width: 100%;
+  max-width: 1328px;
+  margin: 0 auto;
+  padding: 7px clamp(12px, 2vw, 22px) 5px;
+}
+
+.handbook-reader-head > [role='radiogroup'] {
+  flex: 0 0 auto;
+}
+
+.handbook-reader-landed {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9c7f3e;
 }
 
 /* --- desk, spine, stage -------------------------------------------------- */
@@ -283,6 +342,21 @@
   line-height: 1.35;
   letter-spacing: 0.01em;
   text-wrap: pretty;
+}
+
+/* The manuscript's status, at the foot of the rail: the publication facts,
+   stated in full beside a book that remains readable. */
+.sat-book__spine-mark {
+  flex: 0 0 auto;
+  margin: 8px 0 0;
+  padding: 6px 8px;
+  border: 1px solid rgba(143, 43, 32, 0.55);
+  font-family: var(--syn-mono);
+  font-size: 9.5px;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #d98d80;
 }
 
 /* The expanded spine is an overlay: it never takes width from the spread. */
@@ -410,6 +484,20 @@
   color: rgba(242, 233, 214, 0.66);
 }
 
+/* On a phone the status bar is the reader's bar: chapter, place, and the
+   reading controls, in the one strip above the column. */
+.sat-book__statusbar .sat-book__controls {
+  margin-left: auto;
+  gap: 6px;
+}
+
+.sat-book__statusbar .sat-book__seg-btn {
+  min-width: 28px;
+  min-height: 28px;
+  font-size: 10px;
+  padding: 0 6px;
+}
+
 .sat-book__draftmark {
   margin-left: auto;
   padding: 3px 8px;
@@ -519,14 +607,17 @@
    the leaf grows and the desk scrolls rather than the device being cut off at
    the page edge. Every packed leaf keeps the measured height. */
 .sat-book__page[data-leaf-kind='opening'],
+.sat-book__page[data-leaf-kind='preface'],
 .sat-book__page[data-leaf-kind='colophon'] {
   height: auto;
   min-height: calc(var(--book-type-h) + var(--book-page-chrome));
 }
 
 /* The `[data-mode='spread']` rule below sets a fixed type height; the opening's
-   auto height has to outrank it, hence the extra mode attribute here. */
+   and the plate's auto height has to outrank it, hence the extra mode
+   attribute here. */
 .sat-book[data-mode] .sat-book__page[data-leaf-kind='opening'] .sat-book__type,
+.sat-book[data-mode] .sat-book__page[data-leaf-kind='preface'] .sat-book__type,
 .sat-book[data-mode] .sat-book__page[data-leaf-kind='colophon'] .sat-book__type {
   height: auto;
   min-height: var(--book-type-h);
@@ -569,6 +660,20 @@
   width: min(100%, 560px);
   justify-self: center;
   border-radius: 3px;
+}
+
+/* The motion plate: the chapter's clip printed on one wide leaf before the
+   chapter spread. It spans the sheet because it is a plate, not a page of
+   prose, and it is capped so a 16:9 frame does not stretch across the desk. */
+.sat-book__page--plate {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(100%, 720px);
+  border-radius: 3px;
+  background:
+    linear-gradient(to right, rgba(33, 26, 19, 0.05), transparent 9%),
+    linear-gradient(to left, rgba(33, 26, 19, 0.05), transparent 9%),
+    var(--syn-paper);
 }
 
 .sat-book__page--blank {
@@ -638,6 +743,7 @@
 /* The imprint line sits at the foot of a chapter opening, beside the folio's
    usual seat — so on composed leaves the folio moves to the outer edge. */
 .sat-book__page[data-leaf-kind='opening'] .sat-book__folio,
+.sat-book__page[data-leaf-kind='preface'] .sat-book__folio,
 .sat-book__page[data-leaf-kind='colophon'] .sat-book__folio {
   left: auto;
   right: var(--book-pad-outer);
@@ -837,13 +943,47 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  flex: 1 0 auto;
+  flex: 0 0 auto;
   margin-top: 10px;
 }
 
-.sat-book__open-copy > .sat-book__byline {
+/* The leaf's pause, set in the middle of the page: a device, not a blank. */
+.sat-book__open-device {
+  display: block;
+  align-self: center;
+  width: 132px;
+  margin: auto 0;
+  color: var(--syn-accent);
+  opacity: 0.5;
+}
+
+.sat-book__open-device svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The register: what this chapter is, how long it runs, and which edition it
+   belongs to. It sits on the page's floor, so the title page is composed top
+   and bottom instead of stopping halfway down the leaf. */
+.sat-book__open-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 0 0 auto;
   margin-top: auto;
-  padding-top: 20px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(33, 26, 19, 0.2);
+}
+
+.sat-book__open-imprint {
+  margin: 0;
+  font-family: var(--syn-mono);
+  font-size: 10.5px;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(33, 26, 19, 0.5);
 }
 
 /* The numeral is the chapter's number, not a watermark: DESIGN.md's "ink at
@@ -852,18 +992,18 @@
 .sat-book__numeral {
   display: block;
   font-family: var(--syn-display);
-  font-size: 34px;
+  font-size: 40px;
   line-height: 0.9;
   letter-spacing: 0.02em;
   color: rgba(33, 26, 19, 0.65);
-  margin-bottom: 2px;
+  margin-bottom: 6px;
 }
 
 .sat-book__title {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
   font-family: var(--syn-display);
   font-weight: 500;
-  font-size: clamp(24px, 2.2vw, 32px);
+  font-size: clamp(27px, 2.6vw, 38px);
   line-height: 1.02;
   letter-spacing: -0.01em;
   color: var(--syn-ink);
@@ -955,6 +1095,114 @@
   font-size: 11px;
   line-height: 1.4;
   color: rgba(33, 26, 19, 0.62);
+}
+
+/* --- motion plate (the chapter's clip, ON the chapter opening) ----------- */
+
+/* Every chapter opening carries its clip: the player where one is recorded, and
+   one honest line where it is not. The block used to be a leaf of its own ahead
+   of the chapter, which cost a page turn and left a handbook with no clips
+   looking like a handbook without video. It sits under the heading and the
+   argument, sized so that the register still closes the leaf on its floor. */
+.sat-book__open-media {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.sat-book__open-media-kicker {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(33, 26, 19, 0.2);
+  font-family: var(--syn-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(33, 26, 19, 0.7);
+}
+
+/* The shared player is a night-ground embed. On this page only its frame is
+   squared off and its caption set in the edition's brass, so the plate reads
+   as an illustration in this book rather than an app widget dropped on paper.
+   The dark ground stays: a video needs one. */
+.sat-book__open-media figure > div {
+  border-radius: 0;
+  border-color: rgba(33, 26, 19, 0.35);
+}
+
+/* The frame is held open at the clip's own shape before the first frame is
+   fetched, so the plate does not resize once the poster or the metadata
+   arrives. Portrait uploads keep their column and a cap on height. */
+.sat-book__open-media figure > div > video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  object-fit: contain;
+  /* The element paints its own ground while `preload="none"` holds no frame:
+     an unlit screen between the plate's label and its caption. */
+  background:
+    radial-gradient(120% 90% at 50% 38%, rgba(58, 46, 33, 0.85), rgba(10, 8, 6, 1) 70%),
+    #0b0806;
+}
+
+/* The plate shares its leaf with the heading, the argument, the device and the
+   register, so it may not take the page: a 16:9 frame at full width is taller
+   than a 720p window's type area and would push the register off the leaf. The
+   width is what the leaf's height leaves over, centred, so the composition
+   holds at 1280x720 as it does at 1920x1080. */
+.sat-book__open-media figure > div {
+  width: min(100%, calc((var(--book-type-h) - 210px) * 16 / 9));
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.sat-book__open-media figure[data-video-orientation='portrait'] > div {
+  width: min(100%, calc((var(--book-type-h) - 210px) * 9 / 16));
+}
+
+.sat-book__open-media figure[data-video-orientation='portrait'] > div > video {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  margin-inline: auto;
+}
+
+.sat-book__open-media figure > figcaption {
+  margin-top: 7px;
+  font-family: var(--syn-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--book-brass-text);
+}
+
+/* The idle frame, before the clip is asked to play: a night plate with a
+   vignette, so a preloaded-nothing player reads as an unlit screen between
+   its label and its caption — never as a broken black rectangle dropped on
+   the page. */
+.sat-book__open-media figure > div {
+  background:
+    radial-gradient(120% 90% at 50% 38%, rgba(58, 46, 33, 0.9), rgba(10, 8, 6, 1) 68%),
+    #0b0806;
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.55);
+}
+
+/* The media block's own notice — no clip recorded yet, source not connected,
+   clip failed to load — set in the edition's ink rather than the night
+   chrome's. A missing clip is an editorial fact of this book, printed like a
+   note in the margin, not an error box parked on the paper. */
+.sat-book__open-media [role='note'] {
+  border-radius: 0;
+  border-color: rgba(33, 26, 19, 0.28);
+  color: var(--syn-ink-soft);
+  font-family: var(--syn-text);
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 /* --- recovery tone ------------------------------------------------------- */
@@ -1095,13 +1343,40 @@
 
 /* --- page turner --------------------------------------------------------- */
 
+/* The turner is the reader's one control bar, and it never leaves the screen:
+   sticky to the foot of the scrolling room, so a page taller than the window
+   (a short laptop, a phone, a chapter opening that outgrows its type area)
+   still shows the page-turn controls without scrolling to find them. Its own
+   ground is opaque enough to sit over paper if a page ever grows behind it. */
 .sat-book__turner {
+  position: sticky;
+  bottom: 0;
+  z-index: 35;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  padding: 2px 2px 0;
+  gap: 10px;
+  flex-wrap: nowrap;
+  min-height: 40px;
+  margin-top: 4px;
+  padding: 5px 8px;
+  background: linear-gradient(to top, rgba(16, 12, 9, 0.99) 70%, rgba(16, 12, 9, 0.94));
+  border-top: 1px solid rgba(201, 164, 76, 0.22);
+  backdrop-filter: blur(2px);
+}
+
+/* The reading controls live here on a desk, between the place and the next
+   page: the row reads prev · position · place · controls · next. */
+.sat-book__turner .sat-book__controls {
+  flex: 0 0 auto;
+  gap: 6px;
+}
+
+.sat-book__turner .sat-book__seg-btn {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0 6px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
 }
 
 /* The control row carries the place as well as the turns: chapter and pages in
@@ -1112,14 +1387,26 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: 4px 14px;
+  flex-wrap: nowrap;
+  gap: 4px 12px;
+  flex: 1 1 auto;
   min-width: 0;
-  order: 2;
+  overflow: hidden;
 }
 
 .sat-book__turn-mid .sat-book__place {
   text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+/* The draft mark is already in the masthead imprint and the title page's
+   register; in the turn row it takes width the place needs, so the row keeps
+   only the dev notes the packer actually has to say. */
+.sat-book__turn-mid .sat-book__draftmark {
+  display: none;
 }
 
 .sat-book__turn-mid .sat-book__draftmark,
@@ -1239,6 +1526,25 @@
   background: var(--syn-paper);
   color: var(--syn-ink);
   box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+}
+
+/* The one column has no page to hold, so the clip may take the width: the
+   opening's block already carries the leaf's composition and this only lets the
+   player breathe on a phone. */
+.sat-book__mobile .sat-book__open-media figure > div {
+  width: 100%;
+}
+
+.sat-book__mobile .sat-book__open-media video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+}
+
+.sat-book__mobile .sat-book__open-media figure[data-video-orientation='portrait'] video {
+  width: auto;
+  max-height: 60vh;
+  aspect-ratio: 9 / 16;
 }
 
 .sat-book__mobile-open {
@@ -1475,7 +1781,7 @@
 }
 
 /* Below 1440px the book is narrower than its maximum, so the chrome tightens
-   around it. The reader's own mode breakpoint (1360px, in
+   around it. The reader's own mode breakpoint (1024px, in
    SynthesisBookReader.tsx) is separate: a window can be narrow enough for the
    tighter chrome and still be a spread. */
 @media (max-width: 1439px) {
@@ -1486,6 +1792,18 @@
 
   .sat-book__desk {
     padding-inline: 12px;
+  }
+}
+
+/* A wide desk gives the book a bigger page, not longer lines: the leaves grow
+   to 620px a side and the extra width goes into their margins, so the measure
+   stays the same ~500px type column the 1100px spread sets. The book is the
+   centre of the room instead of a card in the middle of it. */
+@media (min-width: 1600px) {
+  .sat-book {
+    --book-spread-max: 1240px;
+    --book-pad-outer: 64px;
+    --book-pad-inner: 58px;
   }
 }
 
@@ -1553,10 +1871,6 @@
     display: none;
   }
 
-  .sat-book__turner {
-    display: none;
-  }
-
   .sat-book__masthead {
     position: static;
     padding: 10px 14px;
@@ -1579,6 +1893,16 @@
 
   .sat-book__foot {
     padding-bottom: 40px;
+  }
+}
+
+/* A phone reads one column, so it has no pages to turn: the masthead above the
+   column carries the controls and the contents button opens the chapters. From
+   tablet width up the leaves are real pages and the turner stays.
+   (700–898px is a single leaf, not a phone: it keeps its turner.) */
+@media (max-width: 699px) {
+  .sat-book__turner {
+    display: none;
   }
 }
 
