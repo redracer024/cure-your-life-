@@ -178,6 +178,67 @@ export interface StudioCollection {
   subtitle: string | null;
   eventYear: number | null;
   state: string;
+  /** What the archive actually proposed. A rename never changes this. */
+  proposedTitle?: string;
+  proposedKind?: 'event' | 'handbook';
+  reviewState?: 'proposed' | 'confirmed' | 'rejected' | 'merged';
+  mergedIntoId?: string | null;
+  rejectedAt?: string | null;
+  kind?: 'event' | 'handbook';
+}
+
+export type StudioConfidence = 'confirmed' | 'strong' | 'probable' | 'weak';
+
+export interface StudioCollectionRow extends StudioCollection {
+  sketchCount: number;
+  publishedCount: number;
+  playableCount: number;
+  unresolvedCount: number;
+  readyCount: number;
+  confidence: StudioConfidence;
+  confidenceReasons: string[];
+  evidence: {
+    submissionCount: number;
+    takeCount: number;
+    fileCount: number;
+    registeredCount: number;
+    sketchesWithFile: number;
+    sketchesWithPrompt: number;
+    sketchesWithResolvedAssignment: number;
+    labelsConfirmed: number;
+    labelsTotal: number;
+    prefixes: string[];
+    duplicateTitles: string[];
+    titleFromToken: boolean;
+    namedInSource: boolean;
+    kindInferredFromCode: boolean;
+  };
+  decisions: number;
+}
+
+export type CollectionDecisionAction =
+  | 'confirm'
+  | 'rename'
+  | 'reclassify'
+  | 'merge'
+  | 'split'
+  | 'reject'
+  | 'reopen';
+
+export interface StudioCollectionDecision {
+  id: string;
+  action: CollectionDecisionAction;
+  collectionId: string;
+  collectionTitle: string;
+  counterpartId: string | null;
+  counterpartTitle: string | null;
+  actorId: string;
+  decidedAt: string;
+  note: string | null;
+  movedSketches: number;
+  before: { title: string; kind: 'event' | 'handbook'; reviewState: string; confirmedAt: string | null };
+  after: { title: string; kind: 'event' | 'handbook'; reviewState: string; confirmedAt: string | null };
+  undoneAt: string | null;
 }
 
 export interface StudioLocalFile {
@@ -370,13 +431,75 @@ export async function applyFolder(path: string, depth?: number): Promise<{
 }
 
 export async function getStudioCatalog(): Promise<{
-  collections: (StudioCollection & { sketchCount: number; publishedCount: number; playableCount: number; unresolvedCount: number })[];
+  collections: StudioCollectionRow[];
   imports: { id: string; sourceName: string; importedAt: string; rowsTotal: number; rowsUnresolved: number }[];
   rows: { id: string; locator: string; state: string; reason: string | null; sketchCodes: string[] }[];
   counts: Record<string, number>;
   scans: { id: string; root: string; rootName: string; scannedAt: string; filesTotal: number; filesHashed: number; truncated: boolean }[];
+  decisions: StudioCollectionDecision[];
+  queue: {
+    readySketchCount: number;
+    blockedSketchCount: number;
+    publishedSketchCount: number;
+    collectionsReady: number;
+    byBlocker: { blocker: string; count: number }[];
+  };
 }> {
   const response = await studioFetch('/api/studio/catalog');
+  return readJson(response);
+}
+
+export async function decideCollection(
+  id: string,
+  input: {
+    action: CollectionDecisionAction;
+    title?: string;
+    kind?: 'event' | 'handbook';
+    targetCollectionId?: string;
+    newSlug?: string;
+    newTitle?: string;
+    sketchIds?: string[];
+    note?: string;
+  },
+): Promise<{ ok: boolean; decision: StudioCollectionDecision | null }> {
+  const response = await studioFetch(`/api/studio/collections/${encodeURIComponent(id)}/decision`, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+  return readJson(response);
+}
+
+export async function undoCollectionDecision(id: string): Promise<{ ok: boolean }> {
+  const response = await studioFetch(`/api/studio/collection-decisions/${encodeURIComponent(id)}/undo`, {
+    method: 'POST',
+    body: JSON.stringify({}),
+  });
+  return readJson(response);
+}
+
+export interface EditorialQueueResponse {
+  collections: {
+    id: string;
+    slug: string;
+    title: string;
+    kind: 'event' | 'handbook';
+    reviewState: string;
+    confidence: StudioConfidence;
+    readyCount: number;
+    publishedCount: number;
+    blockedCount: number;
+    blockers: { blocker: string; count: number }[];
+    sketches: { id: string; code: string; title: string; readiness: 'ready' | 'published' | 'blocked'; blockers: string[]; availability: string }[];
+  }[];
+  readySketchCount: number;
+  blockedSketchCount: number;
+  publishedSketchCount: number;
+  collectionsReady: number;
+  byBlocker: { blocker: string; count: number }[];
+}
+
+export async function getEditorialQueue(): Promise<EditorialQueueResponse> {
+  const response = await studioFetch('/api/studio/editorial-queue');
   return readJson(response);
 }
 

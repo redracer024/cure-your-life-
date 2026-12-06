@@ -36,10 +36,25 @@ function cancelSpeech(): void {
   }
 }
 
-export function ChapterVideo({ url, title, chapterLabel }: { url: string; title: string; chapterLabel: string }) {
+export function ChapterVideo({
+  url,
+  title,
+  chapterLabel,
+  poster,
+}: {
+  url: string;
+  title: string;
+  chapterLabel: string;
+  /** Optional still shown before the first frame is fetched. */
+  poster?: string | null;
+}) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [failed, setFailed] = useState(false);
+  // Orientation decides the frame's width, not the source's: a 9:16 clip is
+  // never stretched, cropped, or blown up past the reading column.
+  const [orientation, setOrientation] = useState<'landscape' | 'portrait'>('landscape');
   const safeUrl = sanitizeMediaUrl(url);
+  const safePoster = poster ? sanitizeMediaUrl(poster) : null;
   useEffect(() => setFailed(false), [url]);
 
   // Out of view pauses — a chapter jump never leaves audio behind.
@@ -81,8 +96,15 @@ export function ChapterVideo({ url, title, chapterLabel }: { url: string; title:
   if (!safeUrl) return null;
 
   return (
-    <figure className="space-y-1.5" data-handbook-video={chapterLabel} data-chapter-video-state={failed ? 'failed' : 'present'}>
-      <div className="relative w-full overflow-hidden rounded-xl border border-white/10 bg-black">
+    <figure
+      className="space-y-1.5"
+      data-handbook-video={chapterLabel}
+      data-chapter-video-state={failed ? 'failed' : 'present'}
+      data-video-orientation={orientation}
+    >
+      {/* Centred so a portrait clip sits in the text column at a comfortable
+          size instead of being stretched across it. */}
+      <div className="relative flex w-full justify-center overflow-hidden rounded-xl border border-white/10 bg-black">
         {failed ? (
           <p role="note" className="p-4 text-xs leading-relaxed text-slate-400">
             {CHAPTER_VIDEO_FAILED_NOTE}
@@ -97,9 +119,14 @@ export function ChapterVideo({ url, title, chapterLabel }: { url: string; title:
             controls
             playsInline
             preload="none"
+            poster={safePoster ?? undefined}
             src={safeUrl}
-            className="h-auto max-h-[60vh] w-full"
+            className="mx-auto block h-auto max-h-[60vh] w-auto max-w-full"
             aria-label={`${chapterLabel}: ${title}`}
+            onLoadedMetadata={(event) => {
+              const element = event.currentTarget;
+              setOrientation(element.videoHeight > element.videoWidth ? 'portrait' : 'landscape');
+            }}
             onError={() => setFailed(true)}
           />
         )}
@@ -119,9 +146,9 @@ export function ChapterVideo({ url, title, chapterLabel }: { url: string; title:
  *   • clip failed       → the player's own one-line load failure
  *   • no text           → "The written text for this chapter has not been added yet."
  *
- * A guide outside the verified clip program gets no video affordance at all
- * (a guide-level fact, not a missing chapter); unnumbered matter never claims
- * a numbered clip is missing.
+ * Every handbook gets the slot, chapter by chapter: most manuscripts have no
+ * clips recorded yet, and their chapters say so in one line rather than
+ * rendering nothing. Unnumbered matter never claims a numbered clip is missing.
  */
 export function HandbookChapterVideo({
   guideId,
@@ -162,7 +189,7 @@ export function HandbookChapterVideo({
   return (
     <div className="space-y-1.5" data-chapter-media={video.programmed ? video.state : 'none'} data-chapter-text={text.state}>
       {video.state === 'present' && video.url && video.label && (
-        <ChapterVideo url={video.url} title={video.label} chapterLabel={video.label} />
+        <ChapterVideo url={video.url} title={video.label} chapterLabel={video.label} poster={video.poster} />
       )}
       {note && (
         <p role="note" className="rounded-xl border border-dashed border-white/15 p-3 text-xs leading-relaxed text-slate-400">

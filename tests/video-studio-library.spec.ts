@@ -149,7 +149,12 @@ test.describe('shared video catalog', () => {
     await expect(page.getByTestId('studio-counts')).toContainText('50 sketches');
     await expect(page.getByTestId('studio-counts')).toContainText('unresolved assignment');
 
-    await page.getByTestId('studio-collection').filter({ hasText: 'Salem' }).click();
+    // The collection list is the review queue now: every row opens the same
+    // sketch pane, and the row carries the evidence the confirmation rests on.
+    const salemCollection = page.getByTestId('studio-review-row').filter({ hasText: 'Salem' });
+    await expect(salemCollection).toBeVisible();
+    await expect(salemCollection).toHaveAttribute('data-confidence', 'confirmed');
+    await salemCollection.getByTestId('studio-review-open').click();
     const salemRow = page.getByTestId('studio-sketch-row').filter({ hasText: 'SALEM-01' });
 
     // The review filters the operator needs, against real counts.

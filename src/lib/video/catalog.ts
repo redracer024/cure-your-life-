@@ -37,13 +37,19 @@ import {
 } from './importSources';
 import { buildPatternIndex, resolvePatternLabel, splitPatternLabels, type PatternIndex } from './patternLabel';
 import type {
+  CollectionAction,
+  CollectionReviewState,
   ImportRowState,
   LocalFileCandidate,
   ReviewDecision,
+  SeriesKind,
   SketchStatus,
   SubmissionRelation,
   SubmissionState,
   VideoCatalogState,
+  VideoCollection,
+  VideoCollectionDecision,
+  VideoCollectionSnapshot,
   VideoImportBatch,
   VideoImportRow,
   VideoLocalFile,
@@ -55,7 +61,7 @@ import type {
   VideoTake,
 } from './types';
 
-export const CATALOG_SCHEMA_VERSION = 2;
+export const CATALOG_SCHEMA_VERSION = 3;
 export const EVENTS_SERIES_ID = 'series-events';
 export const HANDBOOK_SERIES_ID = 'series-handbook';
 
@@ -102,7 +108,51 @@ export function emptyCatalog(): VideoCatalogState {
     scans: [],
     localFiles: [],
     roles: [],
+    collectionDecisions: [],
   };
+}
+
+/**
+ * Fills the fields a catalog written by an older build does not have. It is
+ * additive and never rewrites an existing value: `proposedTitle` is seeded from
+ * the title the importer wrote, which is the only surviving trace of what the
+ * archive said before anyone renamed it. Running it twice is a no-op.
+ */
+export function upgradeCatalog(state: VideoCatalogState): VideoCatalogState {
+  state.schemaVersion = CATALOG_SCHEMA_VERSION;
+  state.series ??= [];
+  state.collections ??= [];
+  state.sketches ??= [];
+  state.sketchPatterns ??= [];
+  state.sketchCharacters ??= [];
+  state.assignmentDecisions ??= [];
+  state.prompts ??= [];
+  state.batches ??= [];
+  state.submissions ??= [];
+  state.submissionSketches ??= [];
+  state.takes ??= [];
+  state.assets ??= [];
+  state.reviews ??= [];
+  state.selections ??= [];
+  state.publications ??= [];
+  state.importBatches ??= [];
+  state.importRows ??= [];
+  state.scans ??= [];
+  state.localFiles ??= [];
+  state.roles ??= [];
+  state.collectionDecisions ??= [];
+  for (const collection of state.collections ?? []) {
+    collection.kind ??= 'event';
+    collection.proposedTitle ??= collection.title;
+    collection.proposedKind ??= collection.kind;
+    collection.confirmedAt ??= null;
+    collection.confirmedBy ??= null;
+    collection.mergedIntoId ??= null;
+    collection.rejectedAt ??= null;
+    collection.rejectedBy ??= null;
+    collection.reviewState ??= collection.confirmedAt ? 'confirmed' : 'proposed';
+  }
+  return state;
 }
 
 function cloneCatalog(state: VideoCatalogState): VideoCatalogState {
@@ -821,6 +871,14 @@ export function applyImportPlan(
       seriesId: planned.kind === 'handbook' ? HANDBOOK_SERIES.id : EVENT_SERIES.id,
       slug: planned.slug,
       title: planned.title,
+      // The parser's reading is kept beside the editorial title, not replaced
+      // by it: a rename must never erase what the archive actually said.
+      proposedTitle: planned.title,
+      proposedKind: planned.kind,
+      reviewState: planned.seeded ? 'confirmed' : 'proposed',
+      mergedIntoId: null,
+      rejectedAt: null,
+      rejectedBy: null,
       subtitle: planned.subtitle,
       description: null,
       eventYear: planned.eventYear,
@@ -834,10 +892,17 @@ export function applyImportPlan(
     });
     created.collections = (created.collections ?? 0) + 1;
   }
-  // Older collections created before `kind` existed stay events.
+  // Older collections created before `kind` existed stay events, and every
+  // collection carries the proposal it was discovered from.
   for (const collection of next.collections) {
     if (!collection.kind) collection.kind = 'event';
     if (collection.confirmedAt === undefined) collection.confirmedAt = null;
+    if (!collection.proposedTitle) collection.proposedTitle = collection.title;
+    if (!collection.proposedKind) collection.proposedKind = collection.kind;
+    if (!collection.reviewState) collection.reviewState = collection.confirmedAt ? 'confirmed' : 'proposed';
+    if (collection.mergedIntoId === undefined) collection.mergedIntoId = null;
+    if (collection.rejectedAt === undefined) collection.rejectedAt = null;
+    if (collection.rejectedBy === undefined) collection.rejectedBy = null;
   }
 
   // Sketches, their pattern labels and their prompt revisions.
@@ -1946,7 +2011,27 @@ export type CatalogMutation =
       actorId: string;
       now: string;
     }
-  | { kind: 'register-asset'; takeId: string; actorId: string; now: string; asset: Omit<VideoAssetRecord, 'registeredBy' | 'registeredAt'> };
+  | { kind: 'register-asset'; takeId: string; actorId: string; now: string; asset: Omit<VideoAssetRecord, 'registeredBy' | 'registeredAt'> }
+  /**
+   * Editorial review of a discovered collection. Every action appends a
+   * decision with the state before and after; nothing overwrites the
+   * importer's `proposedTitle`.
+   */
+  | {
+      kind: 'collection-decision';
+      collectionId: string;
+      action: CollectionAction;
+      title?: string;
+      collectionKind?: SeriesKind;
+      targetCollectionId?: string;
+      newSlug?: string;
+      newTitle?: string;
+      sketchIds?: string[];
+      note?: string | null;
+      actorId: string;
+      now: string;
+    }
+  | { kind: 'undo-collection-decision'; decisionId: string; actorId: string; now: string };
 
 export interface VideoAssetRecord {
   id: string;
@@ -1976,11 +2061,33 @@ export class CatalogError extends Error {
   }
 }
 
+/**
+ * A local asset registered from a scanned file names that file in its key:
+ * `scan:<scanId>:<relPath>` (see the registration route). Registration has to
+ * leave the inventory row pointing at the object it produced — `assetId` is the
+ * only column the review screen and the reports count registration from, so a
+ * null here reads as “nothing was ever registered”. Hosted (r2) assets carry no
+ * inventory key and are left alone.
+ */
+function linkRegisteredFile(state: VideoCatalogState, key: string, assetId: string) {
+  if (!key.startsWith('scan:')) return;
+  const [, scanId, ...rest] = key.split(':');
+  const relPath = rest.join(':');
+  const file = (state.localFiles ?? []).find((entry) => entry.scanId === scanId && entry.relPath === relPath);
+  if (file) file.assetId = assetId;
+}
+
 export function applyMutation(state: VideoCatalogState, mutation: CatalogMutation): VideoCatalogState {
   const next = cloneCatalog(state);
   const sketch = 'sketchId' in mutation ? next.sketches.find((entry) => entry.id === mutation.sketchId) : undefined;
 
   switch (mutation.kind) {
+    case 'collection-decision': {
+      return applyCollectionDecision(next, mutation);
+    }
+    case 'undo-collection-decision': {
+      return applyCollectionUndo(next, mutation.decisionId, mutation.actorId, mutation.now);
+    }
     case 'review': {
       if (!sketch) throw new CatalogError('unknown sketch', 404);
       next.reviews.push({
@@ -2161,9 +2268,11 @@ export function applyMutation(state: VideoCatalogState, mutation: CatalogMutatio
         // Same bytes are the same object. Point the take at it instead of
         // registering a second copy.
         take.state = 'verified';
+        linkRegisteredFile(next, mutation.asset.key, duplicate.id);
         return next;
       }
       next.assets.push({ ...mutation.asset, registeredBy: mutation.actorId, registeredAt: mutation.now });
+      linkRegisteredFile(next, mutation.asset.key, mutation.asset.id);
       take.state = 'verified';
       take.width = mutation.asset.width ?? take.width;
       take.height = mutation.asset.height ?? take.height;
@@ -2174,6 +2283,268 @@ export function applyMutation(state: VideoCatalogState, mutation: CatalogMutatio
     default:
       return next;
   }
+}
+
+// ---------------------------------------------------------------------------
+// Collection review — confirm, rename, reclassify, merge, split, reject, undo
+// ---------------------------------------------------------------------------
+
+export function collectionSnapshot(collection: VideoCollection): VideoCollectionSnapshot {
+  return {
+    title: collection.title,
+    kind: collection.kind,
+    seriesId: collection.seriesId,
+    subtitle: collection.subtitle,
+    confirmedAt: collection.confirmedAt,
+    confirmedBy: collection.confirmedBy,
+    reviewState: collection.reviewState,
+    mergedIntoId: collection.mergedIntoId,
+    rejectedAt: collection.rejectedAt,
+    rejectedBy: collection.rejectedBy,
+    state: collection.state,
+    publishedAt: collection.publishedAt,
+    publishedBy: collection.publishedBy,
+  };
+}
+
+function restoreCollection(collection: VideoCollection, snapshot: VideoCollectionSnapshot) {
+  collection.title = snapshot.title;
+  collection.kind = snapshot.kind;
+  collection.seriesId = snapshot.seriesId;
+  collection.subtitle = snapshot.subtitle;
+  collection.confirmedAt = snapshot.confirmedAt;
+  collection.confirmedBy = snapshot.confirmedBy;
+  collection.reviewState = snapshot.reviewState;
+  collection.mergedIntoId = snapshot.mergedIntoId;
+  collection.rejectedAt = snapshot.rejectedAt;
+  collection.rejectedBy = snapshot.rejectedBy;
+  collection.state = snapshot.state;
+  collection.publishedAt = snapshot.publishedAt;
+  collection.publishedBy = snapshot.publishedBy;
+}
+
+function seriesFor(kind: SeriesKind): string {
+  return kind === 'handbook' ? HANDBOOK_SERIES.id : EVENT_SERIES.id;
+}
+
+function cleanTitle(value: string | undefined, field: string): string {
+  const title = (value ?? '').trim();
+  if (!title) throw new CatalogError(`${field} is required`, 400);
+  return title.slice(0, 160);
+}
+
+/**
+ * The single place a collection's review state changes. `next` is already a
+ * clone; the function appends the decision and returns it.
+ */
+export function applyCollectionDecision(
+  next: VideoCatalogState,
+  mutation: Extract<CatalogMutation, { kind: 'collection-decision' }>,
+): VideoCatalogState {
+  next.collectionDecisions ??= [];
+  const collection = next.collections.find((entry) => entry.id === mutation.collectionId);
+  if (!collection) throw new CatalogError('unknown collection', 404);
+  if (collection.mergedIntoId) {
+    throw new CatalogError('this collection was merged away; undo that decision instead', 409);
+  }
+  if (collection.state === 'published' && (mutation.action === 'merge' || mutation.action === 'reject')) {
+    throw new CatalogError('unpublish the collection before merging or rejecting it', 409);
+  }
+
+  const before = collectionSnapshot(collection);
+  const movedSketchIds: string[] = [];
+  let counterpartId: string | null = null;
+
+  switch (mutation.action) {
+    case 'confirm': {
+      if (mutation.title !== undefined) collection.title = cleanTitle(mutation.title, 'a collection title');
+      if (mutation.collectionKind !== undefined) {
+        collection.kind = mutation.collectionKind;
+        collection.seriesId = seriesFor(mutation.collectionKind);
+      }
+      collection.reviewState = 'confirmed';
+      collection.confirmedAt = mutation.now;
+      collection.confirmedBy = mutation.actorId;
+      collection.rejectedAt = null;
+      collection.rejectedBy = null;
+      break;
+    }
+    case 'rename': {
+      collection.title = cleanTitle(mutation.title, 'a collection title');
+      break;
+    }
+    case 'reclassify': {
+      if (!mutation.collectionKind) throw new CatalogError('choose event or handbook', 400);
+      collection.kind = mutation.collectionKind;
+      collection.seriesId = seriesFor(mutation.collectionKind);
+      break;
+    }
+    case 'reject': {
+      collection.reviewState = 'rejected';
+      collection.rejectedAt = mutation.now;
+      collection.rejectedBy = mutation.actorId;
+      break;
+    }
+    case 'reopen': {
+      collection.reviewState = 'proposed';
+      collection.confirmedAt = null;
+      collection.confirmedBy = null;
+      collection.rejectedAt = null;
+      collection.rejectedBy = null;
+      break;
+    }
+    case 'merge': {
+      const target = next.collections.find((entry) => entry.id === mutation.targetCollectionId);
+      if (!target) throw new CatalogError('choose the collection to merge into', 400);
+      if (target.id === collection.id) throw new CatalogError('a collection cannot merge into itself', 400);
+      if (target.reviewState === 'merged' || target.reviewState === 'rejected') {
+        throw new CatalogError('the target collection is not in the review', 409);
+      }
+      const sourceSketches = next.sketches.filter((sketch) => sketch.collectionId === collection.id);
+      const collisions = sourceSketches
+        .filter((sketch) => next.sketches.some((other) => other.collectionId === target.id && other.code === sketch.code))
+        .map((sketch) => sketch.code);
+      if (collisions.length > 0) {
+        throw new CatalogError(`these sketch codes already exist in ${target.title}: ${collisions.join(', ')}`, 409);
+      }
+      for (const sketch of sourceSketches) {
+        sketch.collectionId = target.id;
+        sketch.updatedAt = mutation.now;
+        movedSketchIds.push(sketch.id);
+      }
+      collection.reviewState = 'merged';
+      collection.mergedIntoId = target.id;
+      counterpartId = target.id;
+      break;
+    }
+    case 'split': {
+      const ids = [...new Set(mutation.sketchIds ?? [])];
+      if (ids.length === 0) throw new CatalogError('choose at least one sketch to move', 400);
+      const selected = ids.map((id) => next.sketches.find((sketch) => sketch.id === id));
+      if (selected.some((sketch) => !sketch || sketch.collectionId !== collection.id)) {
+        throw new CatalogError('every sketch must currently belong to this collection', 400);
+      }
+      const title = cleanTitle(mutation.newTitle, 'a title for the new collection');
+      const slug = kebab(mutation.newSlug?.trim() || `${collection.slug}-${barrierWord(title)}-${next.collections.length + 1}`);
+      if (next.collections.some((entry) => entry.slug === slug)) {
+        throw new CatalogError('a collection already uses that slug', 409);
+      }
+      const created: VideoCollection = {
+        id: collectionId(slug),
+        seriesId: collection.seriesId,
+        slug,
+        title,
+        // A split is a human act, so there is no archive proposal to preserve.
+        // The source label records where the sketches came from instead.
+        proposedTitle: title,
+        proposedKind: collection.kind,
+        reviewState: 'confirmed',
+        mergedIntoId: null,
+        rejectedAt: null,
+        rejectedBy: null,
+        subtitle: null,
+        description: null,
+        eventYear: collection.eventYear,
+        kind: collection.kind,
+        confirmedAt: mutation.now,
+        confirmedBy: mutation.actorId,
+        sourceLabel: `split from ${collection.proposedTitle}`,
+        state: 'draft',
+        publishedAt: null,
+        publishedBy: null,
+      };
+      next.collections.push(created);
+      counterpartId = created.id;
+      for (const sketch of selected) {
+        if (!sketch) continue;
+        sketch.collectionId = created.id;
+        sketch.updatedAt = mutation.now;
+        movedSketchIds.push(sketch.id);
+      }
+      break;
+    }
+    default:
+      throw new CatalogError('unknown collection action', 400);
+  }
+
+  const decision: VideoCollectionDecision = {
+    id: `cd-${mutation.action}-${collection.id}-${next.collectionDecisions.length + 1}`,
+    action: mutation.action,
+    collectionId: collection.id,
+    counterpartId,
+    actorId: mutation.actorId,
+    decidedAt: mutation.now,
+    note: mutation.note?.trim() || null,
+    before,
+    after: collectionSnapshot(collection),
+    movedSketchIds,
+    undoneAt: null,
+    undoneBy: null,
+  };
+  next.collectionDecisions.push(decision);
+  return next;
+}
+
+/** A slug-safe word from the new title, so a split gets a stable, readable id. */
+function barrierWord(title: string): string {
+  return kebab(title).split('-').slice(0, 3).join('-') || 'part';
+}
+
+/**
+ * Reverses the most recent open decision for its collection. Undo is a stack:
+ * a later decision must be undone first, so the restored snapshot cannot skip
+ * over an edit it never saw.
+ */
+export function applyCollectionUndo(
+  next: VideoCatalogState,
+  decisionId: string,
+  actorId: string,
+  now: string,
+): VideoCatalogState {
+  next.collectionDecisions ??= [];
+  const decision = next.collectionDecisions.find((entry) => entry.id === decisionId);
+  if (!decision) throw new CatalogError('unknown decision', 404);
+  if (decision.undoneAt) throw new CatalogError('that decision was already undone', 409);
+  const later = next.collectionDecisions.find(
+    (entry) => entry.collectionId === decision.collectionId && !entry.undoneAt && entry.decidedAt > decision.decidedAt,
+  );
+  if (later) {
+    throw new CatalogError(`undo “${later.action}” first — it was decided after this one`, 409);
+  }
+  const collection = next.collections.find((entry) => entry.id === decision.collectionId);
+  if (!collection) throw new CatalogError('the collection no longer exists', 404);
+
+  if (decision.action === 'merge') {
+    for (const sketchRowId of decision.movedSketchIds) {
+      const sketch = next.sketches.find((entry) => entry.id === sketchRowId);
+      if (!sketch) throw new CatalogError('a moved sketch no longer exists', 409);
+      if (sketch.collectionId !== decision.counterpartId) {
+        throw new CatalogError('a moved sketch has been filed elsewhere since; undo is no longer safe', 409);
+      }
+      sketch.collectionId = decision.collectionId;
+      sketch.updatedAt = now;
+    }
+  }
+
+  if (decision.action === 'split') {
+    const created = next.collections.find((entry) => entry.id === decision.counterpartId);
+    if (!created) throw new CatalogError('the split collection no longer exists', 409);
+    if (created.state === 'published') throw new CatalogError('unpublish the split collection before undoing the split', 409);
+    const remaining = next.sketches.filter((sketch) => sketch.collectionId === created.id);
+    if (remaining.some((sketch) => !decision.movedSketchIds.includes(sketch.id))) {
+      throw new CatalogError('the split collection has gained sketches since; undo is no longer safe', 409);
+    }
+    for (const sketch of remaining) {
+      sketch.collectionId = decision.collectionId;
+      sketch.updatedAt = now;
+    }
+    next.collections = next.collections.filter((entry) => entry.id !== created.id);
+  }
+
+  restoreCollection(collection, decision.before);
+  decision.undoneAt = now;
+  decision.undoneBy = actorId;
+  return next;
 }
 
 export function orientationFor(width: number | null, height: number | null): 'landscape' | 'portrait' | 'square' | null {

@@ -16,7 +16,7 @@
 
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
-import { emptyCatalog, type CatalogMutation } from '../video/catalog';
+import { emptyCatalog, upgradeCatalog, type CatalogMutation } from '../video/catalog';
 import type { VideoCatalogState } from '../video/types';
 
 export interface VideoStore {
@@ -41,7 +41,10 @@ class FileVideoStore implements VideoStore {
   async read(): Promise<VideoCatalogState> {
     try {
       const raw = await readFile(this.file, 'utf8');
-      return JSON.parse(raw) as VideoCatalogState;
+      // Older documents predate the collection-review fields. Upgrading on read
+      // keeps the routes on one shape without rewriting the file behind a
+      // running import.
+      return upgradeCatalog(JSON.parse(raw) as VideoCatalogState);
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') return emptyCatalog();
       throw error;

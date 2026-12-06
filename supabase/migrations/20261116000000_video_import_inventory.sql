@@ -37,6 +37,40 @@ alter table public.video_collections
 alter table public.video_collections
   add column if not exists source_label text;
 
+-- The import's own reading of the archive, kept so a rename never erases it.
+-- `title` is the editorial title; `proposed_title` is what the folder line or
+-- prompt actually said. Backfilled from `title` for rows that predate the
+-- column, which is the only honest value available for them.
+alter table public.video_collections
+  add column if not exists proposed_title text;
+alter table public.video_collections
+  add column if not exists proposed_kind text
+    check (proposed_kind in ('event', 'handbook'));
+
+update public.video_collections
+  set proposed_title = title
+  where proposed_title is null;
+update public.video_collections
+  set proposed_kind = kind
+  where proposed_kind is null;
+
+-- A proposal is reviewed, not assumed. `review_state` is separate from `state`:
+-- `state` is app publication, `review_state` is whether editorial has accepted
+-- the discovered collection at all.
+alter table public.video_collections
+  add column if not exists review_state text not null default 'proposed'
+    check (review_state in ('proposed', 'confirmed', 'rejected', 'merged'));
+alter table public.video_collections
+  add column if not exists merged_into_id text references public.video_collections(id) on delete restrict;
+alter table public.video_collections
+  add column if not exists rejected_at timestamptz;
+alter table public.video_collections
+  add column if not exists rejected_by text;
+
+update public.video_collections
+  set review_state = 'confirmed'
+  where confirmed_at is not null and review_state = 'proposed';
+
 -- A confirmed collection needs a confirmer, and a series kind must agree with
 -- the series row it points at. The seed rows written by an import (Salem,
 -- Titanic) use `import:seed` as their confirmer.
@@ -62,6 +96,49 @@ alter table public.video_submission_sketches
 alter table public.video_submission_sketches
   add constraint video_submission_sketches_relation_check
   check (relation in ('primary', 'repeat', 'merged-into-prompt'));
+
+-- A merged collection must name where its sketches went; a rejected one must
+-- name who rejected it. Without these a half-applied decision is invisible.
+alter table public.video_collections
+  drop constraint if exists video_collections_review_state_check;
+alter table public.video_collections
+  add constraint video_collections_review_state_check
+  check (
+    (review_state <> 'merged' or merged_into_id is not null)
+    and (merged_into_id is null or merged_into_id <> id)
+    and (review_state <> 'rejected' or (rejected_at is not null and rejected_by is not null))
+  );
+
+-- ---------------------------------------------------------------------------
+-- Collection decisions (append-only, undoable)
+-- ---------------------------------------------------------------------------
+--
+-- Confirming, renaming, merging, splitting and rejecting a discovered
+-- collection are editorial acts on imported evidence. Each one appends a row
+-- with the collection's state before and after, so a later decision can be
+-- undone without losing what the archive originally proposed.
+
+create table if not exists public.video_collection_decisions (
+  id text primary key,
+  action text not null check (action in ('confirm', 'rename', 'reclassify', 'merge', 'split', 'reject', 'reopen')),
+  collection_id text not null references public.video_collections(id) on delete restrict,
+  -- For `merge`, the collection that absorbed the sketches. For `split`, the
+  -- collection that was created.
+  counterpart_id text references public.video_collections(id) on delete restrict,
+  actor_id text not null,
+  decided_at timestamptz not null default now(),
+  note text,
+  before jsonb not null,
+  after jsonb not null,
+  moved_sketch_ids text[] not null default array[]::text[],
+  undone_at timestamptz,
+  undone_by text
+);
+
+create index if not exists video_collection_decisions_subject_idx
+  on public.video_collection_decisions(collection_id, decided_at desc);
+create index if not exists video_collection_decisions_open_idx
+  on public.video_collection_decisions(collection_id) where undone_at is null;
 
 -- ---------------------------------------------------------------------------
 -- Scans
@@ -144,6 +221,35 @@ create unique index if not exists video_local_files_one_per_submission_idx
 
 alter table public.video_scans enable row level security;
 alter table public.video_local_files enable row level security;
+alter table public.video_collection_decisions enable row level security;
+
+-- The policy predicate this migration uses. `is_app_admin()` answers "may this
+-- user read the catalog at all?"; this one answers "does this user hold one of
+-- these roles?", which is what a narrower surface (scans and local paths, never
+-- exposed to a public reader) needs.
+--
+-- It must exist before the policies below: `create policy` resolves its
+-- expression immediately, so a missing function aborts the whole migration.
+-- The empty search_path plus qualified names keeps a security-definer function
+-- from being redirected by a caller's search_path, and `auth.uid()` is wrapped
+-- in a subselect so it is evaluated once per statement, not once per row.
+create or replace function public.has_app_role(roles text[])
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.app_roles
+    where user_id = (select auth.uid())
+      and role = any(roles)
+      and revoked_at is null
+  );
+$$;
+
+revoke all on function public.has_app_role(text[]) from public;
+grant execute on function public.has_app_role(text[]) to authenticated;
 
 do $$
 begin
@@ -153,6 +259,10 @@ begin
   end if;
   if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'video_local_files' and policyname = 'video_local_files_staff_read') then
     create policy video_local_files_staff_read on public.video_local_files
+      for select using (public.has_app_role(array['admin', 'editor']));
+  end if;
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'video_collection_decisions' and policyname = 'video_collection_decisions_staff_read') then
+    create policy video_collection_decisions_staff_read on public.video_collection_decisions
       for select using (public.has_app_role(array['admin', 'editor']));
   end if;
 end $$;

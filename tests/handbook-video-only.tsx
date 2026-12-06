@@ -90,12 +90,19 @@ const SOURCE = (path: string) => readFileSync(path, 'utf8');
   assert('the missing-clip sentence is specific', textOnly.includes('No chapter video has been recorded for this chapter yet.'));
   assert('a missing clip never renders a player', !textOnly.includes('<video'));
 
-  // A guide with no clip program makes no per-chapter claim.
+  // A handbook with no clips recorded yet still carries the slot for every
+  // numbered chapter: the gap is named, and the missing text keeps its own line.
   const unprogrammed = renderToStaticMarkup(
     <HandbookChapterVideo guideId="brutal-martyr-ledger" chapter={1} hasBody={false} />,
   );
-  assert('an unprogrammed guide still names its missing text', unprogrammed.includes(CHAPTER_TEXT_MISSING_NOTE));
-  assert('an unprogrammed guide claims nothing about video', !unprogrammed.includes('No chapter video'));
+  assert('an unclipped handbook still names its missing text', unprogrammed.includes(CHAPTER_TEXT_MISSING_NOTE));
+  assert('an unclipped handbook names the missing clip too', unprogrammed.includes('No chapter video has been recorded for this chapter yet.'));
+  assert('an unclipped handbook never fakes a player', !unprogrammed.includes('<video'));
+  // Unnumbered matter is not a chapter, so it claims no numbered clip is missing.
+  const unnumberedMatter = renderToStaticMarkup(
+    <HandbookChapterVideo guideId="brutal-martyr-ledger" chapter={null} hasBody />,
+  );
+  assert('unnumbered matter claims nothing about video', !unnumberedMatter.includes('No chapter video'));
 }
 
 // ---------------------------------------------------------------------------
@@ -138,10 +145,12 @@ const SOURCE = (path: string) => readFileSync(path, 'utf8');
   const book = SOURCE('src/satire/SynthesisBookReader.tsx');
   assert('book view renders the chapter media block', book.includes('<HandbookChapterVideo'));
   assert('book view passes the chapter\'s own text state', book.includes('hasBody={chapter.words > 0}'));
-  assert(
-    'book view does not gate the clip on the text',
-    /chapterVideoGuideId && guideHasChapterVideos\(chapterVideoGuideId\) && \(\s*<HandbookChapterVideo/.test(book),
-  );
+  // The slot lives ON the chapter opening (not on a leaf ahead of it), and it
+  // is not gated on the guide having a clip program: an unclipped handbook must
+  // still print the slot and name the gap, chapter by chapter.
+  assert('the motion plate is printed inside the chapter opening', /<ChapterMotionPlate chapter=\{chapter\} guideId=\{videoGuideId\} \/>/.test(book));
+  assert('book view does not gate the slot on the guide\'s clip program', !/guideHasChapterVideos\(/.test(book));
+  assert('no separate plate leaf survives', !/kind: 'opening' \| 'plan' \| 'blank' \| 'preface'/.test(book));
 
   // Video pauses on chapter/view/mode changes and when leaving the reader:
   // the player pauses on unmount, and one soundtrack at a time is enforced.

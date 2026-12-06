@@ -312,6 +312,85 @@ const claimed = applyMutation(state, {
 });
 assert(claimed.assets.length === 2, 'a supplied digest is not evidence that two files are the same bytes');
 
+// Registration has to leave the inventory row pointing at its object: the
+// review screen and the reports count registration from `localFiles[].assetId`,
+// so a null there reads as “never registered” even after a successful register.
+const inventory: typeof first.state = JSON.parse(JSON.stringify(first.state));
+const scannedFile = {
+  id: 'lf-salem-01',
+  scanId: 'scan-1',
+  relPath: 'salem/salem-01.mp4',
+  name: 'salem-01.mp4',
+  bytes: 3944328,
+  sha256: 'b'.repeat(64),
+  modifiedAt: NOW,
+  matchState: 'filename-proposed' as const,
+  note: null,
+  submissionId: take.submissionId,
+  sketchCodes: ['SALEM-01'],
+  tag: 'SALEM-01',
+  kind: 'event' as const,
+  candidates: [],
+  duplicateOf: null,
+  assetId: null,
+  firstSeenAt: NOW,
+  lastSeenAt: NOW,
+};
+inventory.localFiles = [scannedFile];
+const linked = applyMutation(inventory, {
+  kind: 'register-asset',
+  takeId: take.id,
+  actorId: 'owner-1',
+  now: NOW,
+  asset: {
+    id: `asset-${take.id}`,
+    takeId: take.id,
+    kind: 'original',
+    storage: 'local-fixture',
+    key: 'scan:scan-1:salem/salem-01.mp4',
+    url: '/dev-media/bbbbbbbbbbbbbbbb',
+    sha256: 'b'.repeat(64),
+    hashSource: 'measured',
+    bytes: 3944328,
+    mime: 'video/mp4',
+    width: 1280,
+    height: 720,
+    durationSeconds: 10.144,
+    verifiedAt: NOW,
+  },
+});
+assert(
+  linked.localFiles?.[0]?.assetId === `asset-${take.id}`,
+  `registering a scanned file points that inventory row at the asset (got ${linked.localFiles?.[0]?.assetId})`,
+);
+const reRegistered = applyMutation(linked, {
+  kind: 'register-asset',
+  takeId: take.id,
+  actorId: 'owner-1',
+  now: NOW,
+  asset: {
+    id: `asset-copy-${take.id}`,
+    takeId: take.id,
+    kind: 'original',
+    storage: 'local-fixture',
+    key: 'scan:scan-1:salem/salem-01.mp4',
+    url: '/dev-media/cccccccccccccccc',
+    sha256: 'b'.repeat(64),
+    hashSource: 'measured',
+    bytes: 3944328,
+    mime: 'video/mp4',
+    width: 1280,
+    height: 720,
+    durationSeconds: 10.144,
+    verifiedAt: NOW,
+  },
+});
+assert(
+  reRegistered.assets.length === linked.assets.length &&
+    reRegistered.localFiles?.[0]?.assetId === `asset-${take.id}`,
+  're-registering the same bytes reuses the first object instead of inventing a second',
+);
+
 state = applyMutation(state, { kind: 'select', sketchId: salem01.id, takeId: take.id, reason: 'cleanest take', actorId: 'owner-1', now: NOW });
 view = sketchView(state, state.sketches.find((sketch) => sketch.code === 'SALEM-01')!);
 assert(view.availability === 'unreviewed', 'a selected but unreviewed take is not playable');

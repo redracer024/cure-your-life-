@@ -1,0 +1,4472 @@
+{
+  "listedAt": "2026-12-03T11:34:24.811Z",
+  "bucket": "bodysignal-media",
+  "prefix": "video/handbooks/",
+  "totals": {
+    "objects": 909,
+    "folders": 31,
+    "matched": 424,
+    "brutalMatched": 170,
+    "recoveryMatched": 254,
+    "unmatched": 116,
+    "ambiguous": 178,
+    "chaptersWithVideo": 424,
+    "chaptersWithoutVideo": 28
+  },
+  "coverage": [
+    {
+      "guideId": "brutal-angry-one-human-hand-grenade",
+      "contentType": "brutal-guide",
+      "patternId": "the-angry-one",
+      "chapters": 6,
+      "withVideo": 6,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "brutal-avoider-phantom-exit",
+      "contentType": "brutal-guide",
+      "patternId": "avoider",
+      "chapters": 7,
+      "withVideo": 7,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "brutal-boundary-less-house-with-no-doors",
+      "contentType": "brutal-guide",
+      "patternId": "the-boundary-less-one",
+      "chapters": 6,
+      "withVideo": 6,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "brutal-chronic-comparer-keeping-score",
+      "contentType": "brutal-guide",
+      "patternId": "chronic-comparer",
+      "chapters": 8,
+      "withVideo": 7,
+      "withoutVideo": [
+        8
+      ]
+    },
+    {
+      "guideId": "brutal-chronic-interrupter-sentence-ends",
+      "contentType": "brutal-guide",
+      "patternId": "the-chronic-interrupter",
+      "chapters": 8,
+      "withVideo": 7,
+      "withoutVideo": [
+        8
+      ]
+    },
+    {
+      "guideId": "brutal-conflict-avoidant-hard-conversation",
+      "contentType": "brutal-guide",
+      "patternId": "the-conflict-avoidant",
+      "chapters": 8,
+      "withVideo": 8,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "brutal-controller-my-way",
+      "contentType": "brutal-guide",
+      "patternId": "controller",
+      "chapters": 10,
+      "withVideo": 10,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "brutal-defensive-drawbridge",
+      "contentType": "brutal-guide",
+      "patternId": "the-defensive-one",
+      "chapters": 6,
+      "withVideo": 6,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "brutal-guilt-tripper-everyone-owes",
+      "contentType": "brutal-guide",
+      "patternId": "guilt-tripper",
+      "chapters": 8,
+      "withVideo": 7,
+      "withoutVideo": [
+        8
+      ]
+    },
+    {
+      "guideId": "brutal-hypervig-radar",
+      "contentType": "brutal-guide",
+      "patternId": "hypervigilant-one",
+      "chapters": 8,
+      "withVideo": 7,
+      "withoutVideo": [
+        8
+      ]
+    },
+    {
+      "guideId": "brutal-im-not-angry-thermostat",
+      "contentType": "brutal-guide",
+      "patternId": "im-not-angry-one",
+      "chapters": 6,
+      "withVideo": 6,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "brutal-mask-fine-is-the-costume",
+      "contentType": "brutal-guide",
+      "patternId": "the-mask",
+      "chapters": 8,
+      "withVideo": 8,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "brutal-negative-nelly-forecast",
+      "contentType": "brutal-guide",
+      "patternId": "negative-nelly",
+      "chapters": 8,
+      "withVideo": 7,
+      "withoutVideo": [
+        8
+      ]
+    },
+    {
+      "guideId": "brutal-over-explainer-appendix",
+      "contentType": "brutal-guide",
+      "patternId": "the-over-explainer",
+      "chapters": 8,
+      "withVideo": 7,
+      "withoutVideo": [
+        8
+      ]
+    },
+    {
+      "guideId": "brutal-pasagg-smiling-standoff",
+      "contentType": "brutal-guide",
+      "patternId": "the-passive-aggressive-one",
+      "chapters": 6,
+      "withVideo": 6,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "brutal-perfectionist-measure-twice-cut-never",
+      "contentType": "brutal-guide",
+      "patternId": "perfectionist",
+      "chapters": 8,
+      "withVideo": 8,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "brutal-performer-the-show-is-excellent",
+      "contentType": "brutal-guide",
+      "patternId": "the-performer",
+      "chapters": 8,
+      "withVideo": 8,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "brutal-persecutor-on-trial",
+      "contentType": "brutal-guide",
+      "patternId": "persecutor",
+      "chapters": 8,
+      "withVideo": 7,
+      "withoutVideo": [
+        8
+      ]
+    },
+    {
+      "guideId": "brutal-resentful-museum-of-every-wrong",
+      "contentType": "brutal-guide",
+      "patternId": "the-resentful-one",
+      "chapters": 6,
+      "withVideo": 6,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "brutal-self-righteous-above-review",
+      "contentType": "brutal-guide",
+      "patternId": "self-righteous-one",
+      "chapters": 8,
+      "withVideo": 7,
+      "withoutVideo": [
+        8
+      ]
+    },
+    {
+      "guideId": "brutal-shame-bearer-i-apologize-for-my-own-reflection",
+      "contentType": "brutal-guide",
+      "patternId": "shame-bearer",
+      "chapters": 8,
+      "withVideo": 8,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "brutal-stonewaller-house-with-no-door",
+      "contentType": "brutal-guide",
+      "patternId": "stonewaller",
+      "chapters": 7,
+      "withVideo": 7,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "brutal-white-knight-i-can-fix-them",
+      "contentType": "brutal-guide",
+      "patternId": "the-white-knight",
+      "chapters": 6,
+      "withVideo": 6,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "brutal-withdrawn-one-human-ghost",
+      "contentType": "brutal-guide",
+      "patternId": "the-withdrawn-one",
+      "chapters": 8,
+      "withVideo": 8,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "recovery-angry-one-keep-the-anger",
+      "contentType": "recovery-guide",
+      "patternId": "the-angry-one",
+      "chapters": 10,
+      "withVideo": 10,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "recovery-avoider-door-you-can-choose",
+      "contentType": "recovery-guide",
+      "patternId": "avoider",
+      "chapters": 10,
+      "withVideo": 10,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "recovery-boundary-less-put-a-door-on-it",
+      "contentType": "recovery-guide",
+      "patternId": "the-boundary-less-one",
+      "chapters": 7,
+      "withVideo": 7,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "recovery-chronic-comparer-your-life-your-measures",
+      "contentType": "recovery-guide",
+      "patternId": "chronic-comparer",
+      "chapters": 10,
+      "withVideo": 10,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "recovery-chronic-interrupter-give-the-floor",
+      "contentType": "recovery-guide",
+      "patternId": "the-chronic-interrupter",
+      "chapters": 12,
+      "withVideo": 10,
+      "withoutVideo": [
+        11,
+        12
+      ]
+    },
+    {
+      "guideId": "recovery-conflict-avoidant-peace-with-room",
+      "contentType": "recovery-guide",
+      "patternId": "the-conflict-avoidant",
+      "chapters": 12,
+      "withVideo": 12,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "recovery-controller-not-a-permit",
+      "contentType": "recovery-guide",
+      "patternId": "controller",
+      "chapters": 12,
+      "withVideo": 6,
+      "withoutVideo": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "guideId": "recovery-defensive-hear-the-point",
+      "contentType": "recovery-guide",
+      "patternId": "the-defensive-one",
+      "chapters": 10,
+      "withVideo": 10,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "recovery-guilt-tripper-ask",
+      "contentType": "recovery-guide",
+      "patternId": "guilt-tripper",
+      "chapters": 12,
+      "withVideo": 10,
+      "withoutVideo": [
+        11,
+        12
+      ]
+    },
+    {
+      "guideId": "recovery-hypervig-alarm-information",
+      "contentType": "recovery-guide",
+      "patternId": "hypervigilant-one",
+      "chapters": 12,
+      "withVideo": 10,
+      "withoutVideo": [
+        11,
+        12
+      ]
+    },
+    {
+      "guideId": "recovery-hypochondriac-care-plan",
+      "contentType": "recovery-guide",
+      "patternId": "hypochondriac",
+      "chapters": 12,
+      "withVideo": 12,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "recovery-im-not-angry-admit",
+      "contentType": "recovery-guide",
+      "patternId": "im-not-angry-one",
+      "chapters": 10,
+      "withVideo": 10,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "recovery-mask-let-the-relevant-truth-in",
+      "contentType": "recovery-guide",
+      "patternId": "the-mask",
+      "chapters": 12,
+      "withVideo": 12,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "recovery-negative-nelly-whole-truth",
+      "contentType": "recovery-guide",
+      "patternId": "negative-nelly",
+      "chapters": 12,
+      "withVideo": 10,
+      "withoutVideo": [
+        11,
+        12
+      ]
+    },
+    {
+      "guideId": "recovery-over-explainer-make-the-point",
+      "contentType": "recovery-guide",
+      "patternId": "the-over-explainer",
+      "chapters": 12,
+      "withVideo": 10,
+      "withoutVideo": [
+        11,
+        12
+      ]
+    },
+    {
+      "guideId": "recovery-pasagg-say-the-no",
+      "contentType": "recovery-guide",
+      "patternId": "the-passive-aggressive-one",
+      "chapters": 10,
+      "withVideo": 10,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "recovery-perfectionist-set-the-standard",
+      "contentType": "recovery-guide",
+      "patternId": "perfectionist",
+      "chapters": 12,
+      "withVideo": 12,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "recovery-performer-give-an-accurate-answer",
+      "contentType": "recovery-guide",
+      "patternId": "the-performer",
+      "chapters": 12,
+      "withVideo": 12,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "recovery-persecutor-address-the-act",
+      "contentType": "recovery-guide",
+      "patternId": "persecutor",
+      "chapters": 12,
+      "withVideo": 10,
+      "withoutVideo": [
+        11,
+        12
+      ]
+    },
+    {
+      "guideId": "recovery-resentful-stop-living-in-the-evidence-room",
+      "contentType": "recovery-guide",
+      "patternId": "the-resentful-one",
+      "chapters": 10,
+      "withVideo": 10,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "recovery-self-righteous-lose-exemption",
+      "contentType": "recovery-guide",
+      "patternId": "self-righteous-one",
+      "chapters": 12,
+      "withVideo": 10,
+      "withoutVideo": [
+        11,
+        12
+      ]
+    },
+    {
+      "guideId": "recovery-shame-bearer-name-the-act",
+      "contentType": "recovery-guide",
+      "patternId": "shame-bearer",
+      "chapters": 12,
+      "withVideo": 12,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "recovery-stonewaller-door-a-pause-a-way-back",
+      "contentType": "recovery-guide",
+      "patternId": "stonewaller",
+      "chapters": 11,
+      "withVideo": 11,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "recovery-white-knight-put-down-the-cape",
+      "contentType": "recovery-guide",
+      "patternId": "the-white-knight",
+      "chapters": 7,
+      "withVideo": 7,
+      "withoutVideo": []
+    },
+    {
+      "guideId": "recovery-withdrawn-one-way-back-that-fits",
+      "contentType": "recovery-guide",
+      "patternId": "the-withdrawn-one",
+      "chapters": 11,
+      "withVideo": 11,
+      "withoutVideo": []
+    }
+  ],
+  "conflicts": [
+    {
+      "guideId": "brutal-angry-one-human-hand-grenade",
+      "chapter": 1,
+      "kept": "video/handbooks/angry-one/angry-one-b01-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/angry-one/angry-one-b01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-172__angry-one-b01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-087__angry-one-b01-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-angry-one-human-hand-grenade",
+      "chapter": 2,
+      "kept": "video/handbooks/angry-one/angry-one-b02-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/angry-one/angry-one-b02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-173__angry-one-b02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-088__angry-one-b02-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-angry-one-human-hand-grenade",
+      "chapter": 3,
+      "kept": "video/handbooks/angry-one/angry-one-b03-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/angry-one/angry-one-b03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-174__angry-one-b03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-089__angry-one-b03-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-angry-one-human-hand-grenade",
+      "chapter": 4,
+      "kept": "video/handbooks/angry-one/angry-one-b04-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/angry-one/angry-one-b04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-175__angry-one-b04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-090__angry-one-b04-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-angry-one-human-hand-grenade",
+      "chapter": 5,
+      "kept": "video/handbooks/angry-one/angry-one-b05-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/angry-one/angry-one-b05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-176__angry-one-b05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-091__angry-one-b05-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-angry-one-human-hand-grenade",
+      "chapter": 6,
+      "kept": "video/handbooks/angry-one/angry-one-b06-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/angry-one/angry-one-b06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-177__angry-one-b06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-092__angry-one-b06-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-angry-one-keep-the-anger",
+      "chapter": 1,
+      "kept": "video/handbooks/angry-one/angry-one-r01-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/angry-one/angry-one-r01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-179__angry-one-r01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-094__angry-one-r01-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-angry-one-keep-the-anger",
+      "chapter": 2,
+      "kept": "video/handbooks/angry-one/angry-one-r02-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/angry-one/angry-one-r02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-180__angry-one-r02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-095__angry-one-r02-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-angry-one-keep-the-anger",
+      "chapter": 3,
+      "kept": "video/handbooks/angry-one/angry-one-r03-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/angry-one/angry-one-r03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-181__angry-one-r03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-096__angry-one-r03-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-angry-one-keep-the-anger",
+      "chapter": 4,
+      "kept": "video/handbooks/angry-one/angry-one-r04-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/angry-one/angry-one-r04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-182__angry-one-r04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-097__angry-one-r04-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-angry-one-keep-the-anger",
+      "chapter": 5,
+      "kept": "video/handbooks/angry-one/angry-one-r05-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/angry-one/angry-one-r05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-183__angry-one-r05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-098__angry-one-r05-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-angry-one-keep-the-anger",
+      "chapter": 6,
+      "kept": "video/handbooks/angry-one/angry-one-r06-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/angry-one/angry-one-r06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-184__angry-one-r06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-099__angry-one-r06-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-angry-one-keep-the-anger",
+      "chapter": 7,
+      "kept": "video/handbooks/angry-one/angry-one-r07-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/angry-one/angry-one-r07-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-185__angry-one-r07-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-100__angry-one-r07-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-angry-one-keep-the-anger",
+      "chapter": 8,
+      "kept": "video/handbooks/angry-one/angry-one-r08-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/angry-one/angry-one-r08-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-186__angry-one-r08-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-101__angry-one-r08-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-angry-one-keep-the-anger",
+      "chapter": 9,
+      "kept": "video/handbooks/angry-one/angry-one-r09-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/angry-one/angry-one-r09-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-187__angry-one-r09-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-102__angry-one-r09-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-angry-one-keep-the-anger",
+      "chapter": 10,
+      "kept": "video/handbooks/angry-one/angry-one-r10-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/angry-one/angry-one-r10-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-188__angry-one-r10-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/angry-one/batch4__prompt-103__angry-one-r10-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-chronic-interrupter-sentence-ends",
+      "chapter": 1,
+      "kept": "video/handbooks/chronic interrupter/prompt-086__chronic-interrupter-b01-v04.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-086__chronic-interrupter-b01-v04.mp4",
+          "version": 4
+        },
+        {
+          "key": "video/handbooks/chronic-interrupter/chronic-interrupter-b01-v04.mp4",
+          "version": 4
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-103__chronic-interrupter-b01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-069__chronic-interrupter-b01-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-chronic-interrupter-sentence-ends",
+      "chapter": 2,
+      "kept": "video/handbooks/chronic interrupter/prompt-104__chronic-interrupter-b02-v06.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-104__chronic-interrupter-b02-v06.mp4",
+          "version": 6
+        },
+        {
+          "key": "video/handbooks/chronic-interrupter/chronic-interrupter-b02-v06.mp4",
+          "version": 6
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-087__chronic-interrupter-b02-v05.mp4",
+          "version": 5
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-070__chronic-interrupter-b02-v04.mp4",
+          "version": 4
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-chronic-interrupter-sentence-ends",
+      "chapter": 3,
+      "kept": "video/handbooks/chronic interrupter/prompt-105__chronic-interrupter-b03-v05.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-105__chronic-interrupter-b03-v05.mp4",
+          "version": 5
+        },
+        {
+          "key": "video/handbooks/chronic-interrupter/chronic-interrupter-b03-v05.mp4",
+          "version": 5
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-088__chronic-interrupter-b03-v04.mp4",
+          "version": 4
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-071__chronic-interrupter-b03-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-chronic-interrupter-sentence-ends",
+      "chapter": 4,
+      "kept": "video/handbooks/chronic interrupter/prompt-106__chronic-interrupter-b04-v05.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-106__chronic-interrupter-b04-v05.mp4",
+          "version": 5
+        },
+        {
+          "key": "video/handbooks/chronic-interrupter/chronic-interrupter-b04-v05.mp4",
+          "version": 5
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-089__chronic-interrupter-b04-v04.mp4",
+          "version": 4
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-072__chronic-interrupter-b04-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-chronic-interrupter-sentence-ends",
+      "chapter": 5,
+      "kept": "video/handbooks/chronic interrupter/prompt-107__chronic-interrupter-b05-v05.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-107__chronic-interrupter-b05-v05.mp4",
+          "version": 5
+        },
+        {
+          "key": "video/handbooks/chronic-interrupter/chronic-interrupter-b05-v05.mp4",
+          "version": 5
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-090__chronic-interrupter-b05-v04.mp4",
+          "version": 4
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-073__chronic-interrupter-b05-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-chronic-interrupter-sentence-ends",
+      "chapter": 6,
+      "kept": "video/handbooks/chronic interrupter/prompt-108__chronic-interrupter-b06-v05.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-108__chronic-interrupter-b06-v05.mp4",
+          "version": 5
+        },
+        {
+          "key": "video/handbooks/chronic-interrupter/chronic-interrupter-b06-v05.mp4",
+          "version": 5
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-091__chronic-interrupter-b06-v04.mp4",
+          "version": 4
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-074__chronic-interrupter-b06-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-chronic-interrupter-sentence-ends",
+      "chapter": 7,
+      "kept": "video/handbooks/chronic interrupter/prompt-092__chronic-interrupter-b07-v05.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-092__chronic-interrupter-b07-v05.mp4",
+          "version": 5
+        },
+        {
+          "key": "video/handbooks/chronic-interrupter/chronic-interrupter-b07-v05.mp4",
+          "version": 5
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-075__chronic-interrupter-b07-v04.mp4",
+          "version": 4
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-109__chronic-interrupter-b07-v03.mp4",
+          "version": 3
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-chronic-interrupter-give-the-floor",
+      "chapter": 1,
+      "kept": "video/handbooks/chronic interrupter/prompt-110__chronic-interrupter-r01-v06.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-110__chronic-interrupter-r01-v06.mp4",
+          "version": 6
+        },
+        {
+          "key": "video/handbooks/chronic-interrupter/chronic-interrupter-r01-v06.mp4",
+          "version": 6
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-093__chronic-interrupter-r01-v05.mp4",
+          "version": 5
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-076__chronic-interrupter-r01-v04.mp4",
+          "version": 4
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-chronic-interrupter-give-the-floor",
+      "chapter": 2,
+      "kept": "video/handbooks/chronic interrupter/prompt-111__chronic-interrupter-r02-v06.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-111__chronic-interrupter-r02-v06.mp4",
+          "version": 6
+        },
+        {
+          "key": "video/handbooks/chronic-interrupter/chronic-interrupter-r02-v06.mp4",
+          "version": 6
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-094__chronic-interrupter-r02-v05.mp4",
+          "version": 5
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-077__chronic-interrupter-r02-v04.mp4",
+          "version": 4
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-chronic-interrupter-give-the-floor",
+      "chapter": 3,
+      "kept": "video/handbooks/chronic interrupter/prompt-112__chronic-interrupter-r03-v05.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-112__chronic-interrupter-r03-v05.mp4",
+          "version": 5
+        },
+        {
+          "key": "video/handbooks/chronic-interrupter/chronic-interrupter-r03-v05.mp4",
+          "version": 5
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-095__chronic-interrupter-r03-v04.mp4",
+          "version": 4
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-078__chronic-interrupter-r03-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-chronic-interrupter-give-the-floor",
+      "chapter": 4,
+      "kept": "video/handbooks/chronic interrupter/prompt-113__chronic-interrupter-r04-v05.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-113__chronic-interrupter-r04-v05.mp4",
+          "version": 5
+        },
+        {
+          "key": "video/handbooks/chronic-interrupter/chronic-interrupter-r04-v05.mp4",
+          "version": 5
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-096__chronic-interrupter-r04-v04.mp4",
+          "version": 4
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-079__chronic-interrupter-r04-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-chronic-interrupter-give-the-floor",
+      "chapter": 5,
+      "kept": "video/handbooks/chronic interrupter/prompt-114__chronic-interrupter-r05-v06.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-114__chronic-interrupter-r05-v06.mp4",
+          "version": 6
+        },
+        {
+          "key": "video/handbooks/chronic-interrupter/chronic-interrupter-r05-v06.mp4",
+          "version": 6
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-097__chronic-interrupter-r05-v05.mp4",
+          "version": 5
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-080__chronic-interrupter-r05-v04.mp4",
+          "version": 4
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-chronic-interrupter-give-the-floor",
+      "chapter": 6,
+      "kept": "video/handbooks/chronic interrupter/prompt-115__chronic-interrupter-r06-v06.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-115__chronic-interrupter-r06-v06.mp4",
+          "version": 6
+        },
+        {
+          "key": "video/handbooks/chronic-interrupter/chronic-interrupter-r06-v06.mp4",
+          "version": 6
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-098__chronic-interrupter-r06-v05.mp4",
+          "version": 5
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-081__chronic-interrupter-r06-v04.mp4",
+          "version": 4
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-chronic-interrupter-give-the-floor",
+      "chapter": 7,
+      "kept": "video/handbooks/chronic interrupter/prompt-099__chronic-interrupter-r07-v04.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-099__chronic-interrupter-r07-v04.mp4",
+          "version": 4
+        },
+        {
+          "key": "video/handbooks/chronic-interrupter/chronic-interrupter-r07-v04.mp4",
+          "version": 4
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-116__chronic-interrupter-r07-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-082__chronic-interrupter-r07-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-chronic-interrupter-give-the-floor",
+      "chapter": 8,
+      "kept": "video/handbooks/chronic interrupter/prompt-117__chronic-interrupter-r08-v06.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-117__chronic-interrupter-r08-v06.mp4",
+          "version": 6
+        },
+        {
+          "key": "video/handbooks/chronic-interrupter/chronic-interrupter-r08-v06.mp4",
+          "version": 6
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-100__chronic-interrupter-r08-v05.mp4",
+          "version": 5
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-083__chronic-interrupter-r08-v04.mp4",
+          "version": 4
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-chronic-interrupter-give-the-floor",
+      "chapter": 9,
+      "kept": "video/handbooks/chronic interrupter/prompt-118__chronic-interrupter-r09-v06.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-118__chronic-interrupter-r09-v06.mp4",
+          "version": 6
+        },
+        {
+          "key": "video/handbooks/chronic-interrupter/chronic-interrupter-r09-v06.mp4",
+          "version": 6
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-101__chronic-interrupter-r09-v05.mp4",
+          "version": 5
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-084__chronic-interrupter-r09-v04.mp4",
+          "version": 4
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-chronic-interrupter-give-the-floor",
+      "chapter": 10,
+      "kept": "video/handbooks/chronic interrupter/prompt-119__chronic-interrupter-r10-v06.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-119__chronic-interrupter-r10-v06.mp4",
+          "version": 6
+        },
+        {
+          "key": "video/handbooks/chronic-interrupter/chronic-interrupter-r10-v06.mp4",
+          "version": 6
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-102__chronic-interrupter-r10-v05.mp4",
+          "version": 5
+        },
+        {
+          "key": "video/handbooks/chronic interrupter/prompt-085__chronic-interrupter-r10-v04.mp4",
+          "version": 4
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-guilt-tripper-ask",
+      "chapter": 10,
+      "kept": "video/handbooks/guilt tripper/prompt-187__persecutor-r10-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/guilt tripper/prompt-187__persecutor-r10-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt tripper/prompt-221__guilt-tripper-r10-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt-tripper/guilt-tripper-r10-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt tripper/prompt-204__guilt-tripper-r10-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-guilt-tripper-everyone-owes",
+      "chapter": 1,
+      "kept": "video/handbooks/guilt tripper/prompt-205__guilt-tripper-b01-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/guilt tripper/prompt-205__guilt-tripper-b01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt-tripper/guilt-tripper-b01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt tripper/prompt-188__guilt-tripper-b01-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-guilt-tripper-everyone-owes",
+      "chapter": 2,
+      "kept": "video/handbooks/guilt tripper/prompt-206__guilt-tripper-b02-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/guilt tripper/prompt-206__guilt-tripper-b02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt-tripper/guilt-tripper-b02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt tripper/prompt-189__guilt-tripper-b02-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-guilt-tripper-everyone-owes",
+      "chapter": 3,
+      "kept": "video/handbooks/guilt tripper/prompt-207__guilt-tripper-b03-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/guilt tripper/prompt-207__guilt-tripper-b03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt-tripper/guilt-tripper-b03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt tripper/prompt-190__guilt-tripper-b03-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-guilt-tripper-everyone-owes",
+      "chapter": 4,
+      "kept": "video/handbooks/guilt tripper/prompt-208__guilt-tripper-b04-v02.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/guilt tripper/prompt-208__guilt-tripper-b04-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/guilt-tripper/guilt-tripper-b04-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/guilt tripper/prompt-191__guilt-tripper-b04-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-guilt-tripper-everyone-owes",
+      "chapter": 5,
+      "kept": "video/handbooks/guilt tripper/prompt-209__guilt-tripper-b05-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/guilt tripper/prompt-209__guilt-tripper-b05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt-tripper/guilt-tripper-b05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt tripper/prompt-192__guilt-tripper-b05-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-guilt-tripper-everyone-owes",
+      "chapter": 6,
+      "kept": "video/handbooks/guilt tripper/prompt-210__guilt-tripper-b06-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/guilt tripper/prompt-210__guilt-tripper-b06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt-tripper/guilt-tripper-b06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt tripper/prompt-193__guilt-tripper-b06-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-guilt-tripper-everyone-owes",
+      "chapter": 7,
+      "kept": "video/handbooks/guilt tripper/prompt-211__guilt-tripper-b07-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/guilt tripper/prompt-211__guilt-tripper-b07-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt-tripper/guilt-tripper-b07-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt tripper/prompt-194__guilt-tripper-b07-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-guilt-tripper-ask",
+      "chapter": 1,
+      "kept": "video/handbooks/guilt tripper/prompt-212__guilt-tripper-r01-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/guilt tripper/prompt-212__guilt-tripper-r01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt-tripper/guilt-tripper-r01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt tripper/prompt-195__guilt-tripper-r01-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-guilt-tripper-ask",
+      "chapter": 2,
+      "kept": "video/handbooks/guilt tripper/prompt-213__guilt-tripper-r02-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/guilt tripper/prompt-213__guilt-tripper-r02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt-tripper/guilt-tripper-r02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt tripper/prompt-196__guilt-tripper-r02-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-guilt-tripper-ask",
+      "chapter": 3,
+      "kept": "video/handbooks/guilt tripper/prompt-214__guilt-tripper-r03-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/guilt tripper/prompt-214__guilt-tripper-r03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt-tripper/guilt-tripper-r03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt tripper/prompt-197__guilt-tripper-r03-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-guilt-tripper-ask",
+      "chapter": 4,
+      "kept": "video/handbooks/guilt tripper/prompt-215__guilt-tripper-r04-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/guilt tripper/prompt-215__guilt-tripper-r04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt-tripper/guilt-tripper-r04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt tripper/prompt-198__guilt-tripper-r04-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-guilt-tripper-ask",
+      "chapter": 5,
+      "kept": "video/handbooks/guilt tripper/prompt-216__guilt-tripper-r05-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/guilt tripper/prompt-216__guilt-tripper-r05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt-tripper/guilt-tripper-r05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt tripper/prompt-199__guilt-tripper-r05-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-guilt-tripper-ask",
+      "chapter": 6,
+      "kept": "video/handbooks/guilt tripper/prompt-217__guilt-tripper-r06-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/guilt tripper/prompt-217__guilt-tripper-r06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt-tripper/guilt-tripper-r06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt tripper/prompt-200__guilt-tripper-r06-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-guilt-tripper-ask",
+      "chapter": 7,
+      "kept": "video/handbooks/guilt tripper/prompt-218__guilt-tripper-r07-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/guilt tripper/prompt-218__guilt-tripper-r07-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt-tripper/guilt-tripper-r07-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt tripper/prompt-201__guilt-tripper-r07-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-guilt-tripper-ask",
+      "chapter": 8,
+      "kept": "video/handbooks/guilt tripper/prompt-219__guilt-tripper-r08-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/guilt tripper/prompt-219__guilt-tripper-r08-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt-tripper/guilt-tripper-r08-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt tripper/prompt-202__guilt-tripper-r08-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-guilt-tripper-ask",
+      "chapter": 9,
+      "kept": "video/handbooks/guilt tripper/prompt-220__guilt-tripper-r09-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/guilt tripper/prompt-220__guilt-tripper-r09-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt-tripper/guilt-tripper-r09-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/guilt tripper/prompt-203__guilt-tripper-r09-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-hypervig-radar",
+      "chapter": 1,
+      "kept": "video/handbooks/hypervigilant-one/batch4__prompt-121__hypervigilant-one-b01-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-121__hypervigilant-one-b01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/hypervigilant-one-b01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-001__hypervigilant-one-b01-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-hypervig-radar",
+      "chapter": 2,
+      "kept": "video/handbooks/hypervigilant-one/batch4__prompt-122__hypervigilant-one-b02-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-122__hypervigilant-one-b02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/hypervigilant-one-b02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-002__hypervigilant-one-b02-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-hypervig-radar",
+      "chapter": 3,
+      "kept": "video/handbooks/hypervigilant-one/batch4__prompt-123__hypervigilant-one-b03-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-123__hypervigilant-one-b03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/hypervigilant-one-b03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-003__hypervigilant-one-b03-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-hypervig-radar",
+      "chapter": 4,
+      "kept": "video/handbooks/hypervigilant-one/batch4__prompt-124__hypervigilant-one-b04-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-124__hypervigilant-one-b04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/hypervigilant-one-b04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-004__hypervigilant-one-b04-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-hypervig-radar",
+      "chapter": 5,
+      "kept": "video/handbooks/hypervigilant-one/batch4__prompt-125__hypervigilant-one-b05-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-125__hypervigilant-one-b05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/hypervigilant-one-b05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-005__hypervigilant-one-b05-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-hypervig-radar",
+      "chapter": 6,
+      "kept": "video/handbooks/hypervigilant-one/hypervigilant-one-b06-v02.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypervigilant-one/hypervigilant-one-b06-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-006__hypervigilant-one-b06-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-hypervig-radar",
+      "chapter": 7,
+      "kept": "video/handbooks/hypervigilant-one/batch4__prompt-127__hypervigilant-one-b07-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-127__hypervigilant-one-b07-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/hypervigilant-one-b07-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-007__hypervigilant-one-b07-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-hypervig-alarm-information",
+      "chapter": 1,
+      "kept": "video/handbooks/hypervigilant-one/batch4__prompt-128__hypervigilant-one-r01-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-128__hypervigilant-one-r01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/hypervigilant-one-r01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-008__hypervigilant-one-r01-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-hypervig-alarm-information",
+      "chapter": 2,
+      "kept": "video/handbooks/hypervigilant-one/batch4__prompt-129__hypervigilant-one-r02-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-129__hypervigilant-one-r02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/hypervigilant-one-r02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-009__hypervigilant-one-r02-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-hypervig-alarm-information",
+      "chapter": 3,
+      "kept": "video/handbooks/hypervigilant-one/batch4__prompt-130__hypervigilant-one-r03-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-130__hypervigilant-one-r03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/hypervigilant-one-r03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-010__hypervigilant-one-r03-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-hypervig-alarm-information",
+      "chapter": 4,
+      "kept": "video/handbooks/hypervigilant-one/batch4__prompt-131__hypervigilant-one-r04-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-131__hypervigilant-one-r04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/hypervigilant-one-r04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-011__hypervigilant-one-r04-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-hypervig-alarm-information",
+      "chapter": 5,
+      "kept": "video/handbooks/hypervigilant-one/batch4__prompt-132__hypervigilant-one-r05-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-132__hypervigilant-one-r05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/hypervigilant-one-r05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-012__hypervigilant-one-r05-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-hypervig-alarm-information",
+      "chapter": 6,
+      "kept": "video/handbooks/hypervigilant-one/batch4__prompt-133__hypervigilant-one-r06-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-133__hypervigilant-one-r06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/hypervigilant-one-r06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-013__hypervigilant-one-r06-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-hypervig-alarm-information",
+      "chapter": 7,
+      "kept": "video/handbooks/hypervigilant-one/batch4__prompt-134__hypervigilant-one-r07-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-134__hypervigilant-one-r07-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/hypervigilant-one-r07-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-014__hypervigilant-one-r07-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-hypervig-alarm-information",
+      "chapter": 8,
+      "kept": "video/handbooks/hypervigilant-one/batch4__prompt-135__hypervigilant-one-r08-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-135__hypervigilant-one-r08-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/hypervigilant-one-r08-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-015__hypervigilant-one-r08-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-hypervig-alarm-information",
+      "chapter": 9,
+      "kept": "video/handbooks/hypervigilant-one/batch4__prompt-136__hypervigilant-one-r09-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-136__hypervigilant-one-r09-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/hypervigilant-one-r09-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-016__hypervigilant-one-r09-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-hypervig-alarm-information",
+      "chapter": 10,
+      "kept": "video/handbooks/hypervigilant-one/batch4__prompt-137__hypervigilant-one-r10-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-137__hypervigilant-one-r10-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/hypervigilant-one-r10-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/hypervigilant-one/batch4__prompt-017__hypervigilant-one-r10-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-hypochondriac-care-plan",
+      "chapter": 1,
+      "kept": "video/handbooks/hypochondriac/hypochondriac-r01-v01.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypochondriac/hypochondriac-r01-v01.mp4",
+          "version": 1
+        },
+        {
+          "key": "video/handbooks/hypochondriac/prompt-001__hypochondriac-r01-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-hypochondriac-care-plan",
+      "chapter": 2,
+      "kept": "video/handbooks/hypochondriac/hypochondriac-r02-v02.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypochondriac/hypochondriac-r02-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/hypochondriac/prompt-012__hypochondriac-r02-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/hypochondriac/prompt-002__hypochondriac-r02-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-hypochondriac-care-plan",
+      "chapter": 3,
+      "kept": "video/handbooks/hypochondriac/hypochondriac-r03-v02.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypochondriac/hypochondriac-r03-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/hypochondriac/prompt-013__hypochondriac-r03-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/hypochondriac/prompt-003__hypochondriac-r03-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-hypochondriac-care-plan",
+      "chapter": 4,
+      "kept": "video/handbooks/hypochondriac/hypochondriac-r04-v02.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypochondriac/hypochondriac-r04-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/hypochondriac/prompt-014__hypochondriac-r04-v02.mp4",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-hypochondriac-care-plan",
+      "chapter": 5,
+      "kept": "video/handbooks/hypochondriac/hypochondriac-r05-v02.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypochondriac/hypochondriac-r05-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/hypochondriac/prompt-015__hypochondriac-r05-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/hypochondriac/prompt-004__hypochondriac-r05-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-hypochondriac-care-plan",
+      "chapter": 6,
+      "kept": "video/handbooks/hypochondriac/hypochondriac-r06-v01.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypochondriac/hypochondriac-r06-v01.mp4",
+          "version": 1
+        },
+        {
+          "key": "video/handbooks/hypochondriac/prompt-005__hypochondriac-r06-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-hypochondriac-care-plan",
+      "chapter": 7,
+      "kept": "video/handbooks/hypochondriac/hypochondriac-r07-v02.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypochondriac/hypochondriac-r07-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/hypochondriac/prompt-016__hypochondriac-r07-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/hypochondriac/prompt-006__hypochondriac-r07-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-hypochondriac-care-plan",
+      "chapter": 8,
+      "kept": "video/handbooks/hypochondriac/hypochondriac-r08-v01.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypochondriac/hypochondriac-r08-v01.mp4",
+          "version": 1
+        },
+        {
+          "key": "video/handbooks/hypochondriac/prompt-007__hypochondriac-r08-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-hypochondriac-care-plan",
+      "chapter": 9,
+      "kept": "video/handbooks/hypochondriac/hypochondriac-r09-v02.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypochondriac/hypochondriac-r09-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/hypochondriac/prompt-017__hypochondriac-r09-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/hypochondriac/prompt-008__hypochondriac-r09-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-hypochondriac-care-plan",
+      "chapter": 10,
+      "kept": "video/handbooks/hypochondriac/hypochondriac-r10-v02.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypochondriac/hypochondriac-r10-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/hypochondriac/prompt-018__hypochondriac-r10-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/hypochondriac/prompt-009__hypochondriac-r10-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-hypochondriac-care-plan",
+      "chapter": 11,
+      "kept": "video/handbooks/hypochondriac/hypochondriac-r11-v02.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypochondriac/hypochondriac-r11-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/hypochondriac/prompt-019__hypochondriac-r11-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/hypochondriac/prompt-010__hypochondriac-r11-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-hypochondriac-care-plan",
+      "chapter": 12,
+      "kept": "video/handbooks/hypochondriac/hypochondriac-r12-v02.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/hypochondriac/hypochondriac-r12-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/hypochondriac/prompt-020__hypochondriac-r12-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/hypochondriac/prompt-011__hypochondriac-r12-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-im-not-angry-thermostat",
+      "chapter": 1,
+      "kept": "video/handbooks/im-not-angry-one/batch4__prompt-138__im-not-angry-one-b01-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-138__im-not-angry-one-b01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/im-not-angry-one-b01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-052__im-not-angry-one-b01-v02.mp4",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-im-not-angry-thermostat",
+      "chapter": 2,
+      "kept": "video/handbooks/im-not-angry-one/batch4__prompt-139__im-not-angry-one-b02-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-139__im-not-angry-one-b02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/im-not-angry-one-b02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-053__im-not-angry-one-b02-v02.mp4",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-im-not-angry-thermostat",
+      "chapter": 3,
+      "kept": "video/handbooks/im-not-angry-one/batch4__prompt-140__im-not-angry-one-b03-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-140__im-not-angry-one-b03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/im-not-angry-one-b03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-054__im-not-angry-one-b03-v02.mp4",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-im-not-angry-thermostat",
+      "chapter": 4,
+      "kept": "video/handbooks/im-not-angry-one/batch4__prompt-141__im-not-angry-one-b04-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-141__im-not-angry-one-b04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/im-not-angry-one-b04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-055__im-not-angry-one-b04-v02.mp4",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-im-not-angry-thermostat",
+      "chapter": 5,
+      "kept": "video/handbooks/im-not-angry-one/batch4__prompt-142__im-not-angry-one-b05-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-142__im-not-angry-one-b05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/im-not-angry-one-b05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-056__im-not-angry-one-b05-v02.mp4",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-im-not-angry-thermostat",
+      "chapter": 6,
+      "kept": "video/handbooks/im-not-angry-one/batch4__prompt-143__im-not-angry-one-b06-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-143__im-not-angry-one-b06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/im-not-angry-one-b06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-057__im-not-angry-one-b06-v02.mp4",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-im-not-angry-admit",
+      "chapter": 1,
+      "kept": "video/handbooks/im-not-angry-one/batch4__prompt-145__im-not-angry-one-r01-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-145__im-not-angry-one-r01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/im-not-angry-one-r01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-059__im-not-angry-one-r01-v02.mp4",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-im-not-angry-admit",
+      "chapter": 2,
+      "kept": "video/handbooks/im-not-angry-one/batch4__prompt-146__im-not-angry-one-r02-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-146__im-not-angry-one-r02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/im-not-angry-one-r02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-060__im-not-angry-one-r02-v02.mp4",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-im-not-angry-admit",
+      "chapter": 3,
+      "kept": "video/handbooks/im-not-angry-one/batch4__prompt-147__im-not-angry-one-r03-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-147__im-not-angry-one-r03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/im-not-angry-one-r03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-061__im-not-angry-one-r03-v02.mp4",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-im-not-angry-admit",
+      "chapter": 4,
+      "kept": "video/handbooks/im-not-angry-one/batch4__prompt-148__im-not-angry-one-r04-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-148__im-not-angry-one-r04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/im-not-angry-one-r04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-062__im-not-angry-one-r04-v02.mp4",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-im-not-angry-admit",
+      "chapter": 5,
+      "kept": "video/handbooks/im-not-angry-one/batch4__prompt-149__im-not-angry-one-r05-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-149__im-not-angry-one-r05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/im-not-angry-one-r05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-063__im-not-angry-one-r05-v02.mp4",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-im-not-angry-admit",
+      "chapter": 6,
+      "kept": "video/handbooks/im-not-angry-one/batch4__prompt-150__im-not-angry-one-r06-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-150__im-not-angry-one-r06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/im-not-angry-one-r06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-064__im-not-angry-one-r06-v02.mp4",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-im-not-angry-admit",
+      "chapter": 7,
+      "kept": "video/handbooks/im-not-angry-one/batch4__prompt-151__im-not-angry-one-r07-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-151__im-not-angry-one-r07-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/im-not-angry-one-r07-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-065__im-not-angry-one-r07-v02.mp4",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-im-not-angry-admit",
+      "chapter": 8,
+      "kept": "video/handbooks/im-not-angry-one/batch4__prompt-152__im-not-angry-one-r08-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-152__im-not-angry-one-r08-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/im-not-angry-one-r08-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-066__im-not-angry-one-r08-v02.mp4",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-im-not-angry-admit",
+      "chapter": 9,
+      "kept": "video/handbooks/im-not-angry-one/batch4__prompt-153__im-not-angry-one-r09-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-153__im-not-angry-one-r09-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/im-not-angry-one-r09-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-067__im-not-angry-one-r09-v02.mp4",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-im-not-angry-admit",
+      "chapter": 10,
+      "kept": "video/handbooks/im-not-angry-one/batch4__prompt-154__im-not-angry-one-r10-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-154__im-not-angry-one-r10-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/im-not-angry-one-r10-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/im-not-angry-one/batch4__prompt-068__im-not-angry-one-r10-v02.mp4",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-negative-nelly-forecast",
+      "chapter": 1,
+      "kept": "video/handbooks/negative nelly/prompt-018__negative-nelly-b01-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/negative nelly/prompt-018__negative-nelly-b01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/negative-nelly/negative-nelly-b01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/negative nelly/prompt-001__negative-nelly-b01-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-negative-nelly-forecast",
+      "chapter": 2,
+      "kept": "video/handbooks/negative nelly/prompt-019__negative-nelly-b02-v02.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/negative nelly/prompt-019__negative-nelly-b02-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/negative-nelly/negative-nelly-b02-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/negative nelly/prompt-002__negative-nelly-b02-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-negative-nelly-forecast",
+      "chapter": 3,
+      "kept": "video/handbooks/negative nelly/prompt-020__negative-nelly-b03-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/negative nelly/prompt-020__negative-nelly-b03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/negative-nelly/negative-nelly-b03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/negative nelly/prompt-003__negative-nelly-b03-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-negative-nelly-forecast",
+      "chapter": 4,
+      "kept": "video/handbooks/negative nelly/prompt-021__negative-nelly-b04-v02.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/negative nelly/prompt-021__negative-nelly-b04-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/negative-nelly/negative-nelly-b04-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/negative nelly/prompt-004__negative-nelly-b04-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-negative-nelly-forecast",
+      "chapter": 5,
+      "kept": "video/handbooks/negative nelly/prompt-022__negative-nelly-b05-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/negative nelly/prompt-022__negative-nelly-b05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/negative-nelly/negative-nelly-b05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/negative nelly/prompt-005__negative-nelly-b05-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-negative-nelly-forecast",
+      "chapter": 6,
+      "kept": "video/handbooks/negative nelly/prompt-023__negative-nelly-b06-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/negative nelly/prompt-023__negative-nelly-b06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/negative-nelly/negative-nelly-b06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/negative nelly/prompt-006__negative-nelly-b06-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-negative-nelly-forecast",
+      "chapter": 7,
+      "kept": "video/handbooks/negative nelly/prompt-024__negative-nelly-b07-v02.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/negative nelly/prompt-024__negative-nelly-b07-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/negative-nelly/negative-nelly-b07-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/negative nelly/prompt-007__negative-nelly-b07-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-negative-nelly-whole-truth",
+      "chapter": 1,
+      "kept": "video/handbooks/negative nelly/prompt-008__negative-nelly-r01-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/negative nelly/prompt-008__negative-nelly-r01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/negative-nelly/negative-nelly-r01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/negative nelly/prompt-025__negative-nelly-r01-v02.mp4",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-negative-nelly-whole-truth",
+      "chapter": 2,
+      "kept": "video/handbooks/negative nelly/prompt-026__negative-nelly-r02-v02.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/negative nelly/prompt-026__negative-nelly-r02-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/negative-nelly/negative-nelly-r02-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/negative nelly/prompt-009__negative-nelly-r02-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-negative-nelly-whole-truth",
+      "chapter": 3,
+      "kept": "video/handbooks/negative nelly/prompt-027__negative-nelly-r03-v02.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/negative nelly/prompt-027__negative-nelly-r03-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/negative-nelly/negative-nelly-r03-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/negative nelly/prompt-010__negative-nelly-r03-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-negative-nelly-whole-truth",
+      "chapter": 4,
+      "kept": "video/handbooks/negative nelly/prompt-028__negative-nelly-r04-v02.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/negative nelly/prompt-028__negative-nelly-r04-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/negative-nelly/negative-nelly-r04-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/negative nelly/prompt-011__negative-nelly-r04-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-negative-nelly-whole-truth",
+      "chapter": 5,
+      "kept": "video/handbooks/negative nelly/prompt-012__negative-nelly-r05-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/negative nelly/prompt-012__negative-nelly-r05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/negative-nelly/negative-nelly-r05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/negative nelly/prompt-029__negative-nelly-r05-v02.mp4",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-negative-nelly-whole-truth",
+      "chapter": 6,
+      "kept": "video/handbooks/negative nelly/prompt-030__negative-nelly-r06-v02.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/negative nelly/prompt-030__negative-nelly-r06-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/negative-nelly/negative-nelly-r06-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/negative nelly/prompt-013__negative-nelly-r06-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-negative-nelly-whole-truth",
+      "chapter": 7,
+      "kept": "video/handbooks/negative nelly/prompt-031__negative-nelly-r07-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/negative nelly/prompt-031__negative-nelly-r07-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/negative-nelly/negative-nelly-r07-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/negative nelly/prompt-014__negative-nelly-r07-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-negative-nelly-whole-truth",
+      "chapter": 8,
+      "kept": "video/handbooks/negative nelly/prompt-032__negative-nelly-r08-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/negative nelly/prompt-032__negative-nelly-r08-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/negative-nelly/negative-nelly-r08-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/negative nelly/prompt-015__negative-nelly-r08-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-negative-nelly-whole-truth",
+      "chapter": 9,
+      "kept": "video/handbooks/negative nelly/prompt-033__negative-nelly-r09-v02.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/negative nelly/prompt-033__negative-nelly-r09-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/negative-nelly/negative-nelly-r09-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/negative nelly/prompt-016__negative-nelly-r09-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-negative-nelly-whole-truth",
+      "chapter": 10,
+      "kept": "video/handbooks/negative nelly/prompt-034__negative-nelly-r10-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/negative nelly/prompt-034__negative-nelly-r10-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/negative-nelly/negative-nelly-r10-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/negative nelly/prompt-017__negative-nelly-r10-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-over-explainer-appendix",
+      "chapter": 1,
+      "kept": "video/handbooks/over explainer/prompt-052__over-explainer-b01-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/over explainer/prompt-052__over-explainer-b01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over-explainer/over-explainer-b01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over explainer/prompt-035__over-explainer-b01-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-over-explainer-appendix",
+      "chapter": 2,
+      "kept": "video/handbooks/over explainer/prompt-053__over-explainer-b02-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/over explainer/prompt-053__over-explainer-b02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over-explainer/over-explainer-b02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over explainer/prompt-036__over-explainer-b02-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-over-explainer-appendix",
+      "chapter": 3,
+      "kept": "video/handbooks/over explainer/prompt-054__over-explainer-b03-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/over explainer/prompt-054__over-explainer-b03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over-explainer/over-explainer-b03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over explainer/prompt-037__over-explainer-b03-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-over-explainer-appendix",
+      "chapter": 4,
+      "kept": "video/handbooks/over explainer/prompt-055__over-explainer-b04-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/over explainer/prompt-055__over-explainer-b04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over-explainer/over-explainer-b04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over explainer/prompt-038__over-explainer-b04-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-over-explainer-appendix",
+      "chapter": 5,
+      "kept": "video/handbooks/over explainer/prompt-056__over-explainer-b05-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/over explainer/prompt-056__over-explainer-b05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over-explainer/over-explainer-b05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over explainer/prompt-039__over-explainer-b05-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-over-explainer-appendix",
+      "chapter": 6,
+      "kept": "video/handbooks/over explainer/prompt-057__over-explainer-b06-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/over explainer/prompt-057__over-explainer-b06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over-explainer/over-explainer-b06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over explainer/prompt-040__over-explainer-b06-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-over-explainer-appendix",
+      "chapter": 7,
+      "kept": "video/handbooks/over explainer/prompt-058__over-explainer-b07-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/over explainer/prompt-058__over-explainer-b07-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over-explainer/over-explainer-b07-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over explainer/prompt-041__over-explainer-b07-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-over-explainer-make-the-point",
+      "chapter": 1,
+      "kept": "video/handbooks/over explainer/prompt-059__over-explainer-r01-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/over explainer/prompt-059__over-explainer-r01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over-explainer/over-explainer-r01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over explainer/prompt-042__over-explainer-r01-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-over-explainer-make-the-point",
+      "chapter": 2,
+      "kept": "video/handbooks/over explainer/prompt-060__over-explainer-r02-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/over explainer/prompt-060__over-explainer-r02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over-explainer/over-explainer-r02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over explainer/prompt-043__over-explainer-r02-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-over-explainer-make-the-point",
+      "chapter": 3,
+      "kept": "video/handbooks/over explainer/prompt-061__over-explainer-r03-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/over explainer/prompt-061__over-explainer-r03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over-explainer/over-explainer-r03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over explainer/prompt-044__over-explainer-r03-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-over-explainer-make-the-point",
+      "chapter": 4,
+      "kept": "video/handbooks/over explainer/prompt-062__over-explainer-r04-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/over explainer/prompt-062__over-explainer-r04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over-explainer/over-explainer-r04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over explainer/prompt-045__over-explainer-r04-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-over-explainer-make-the-point",
+      "chapter": 5,
+      "kept": "video/handbooks/over explainer/prompt-063__over-explainer-r05-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/over explainer/prompt-063__over-explainer-r05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over-explainer/over-explainer-r05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over explainer/prompt-046__over-explainer-r05-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-over-explainer-make-the-point",
+      "chapter": 6,
+      "kept": "video/handbooks/over explainer/prompt-064__over-explainer-r06-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/over explainer/prompt-064__over-explainer-r06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over-explainer/over-explainer-r06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over explainer/prompt-047__over-explainer-r06-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-over-explainer-make-the-point",
+      "chapter": 7,
+      "kept": "video/handbooks/over explainer/prompt-065__over-explainer-r07-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/over explainer/prompt-065__over-explainer-r07-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over-explainer/over-explainer-r07-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over explainer/prompt-048__over-explainer-r07-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-over-explainer-make-the-point",
+      "chapter": 8,
+      "kept": "video/handbooks/over explainer/prompt-066__over-explainer-r08-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/over explainer/prompt-066__over-explainer-r08-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over-explainer/over-explainer-r08-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over explainer/prompt-049__over-explainer-r08-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-over-explainer-make-the-point",
+      "chapter": 9,
+      "kept": "video/handbooks/over explainer/prompt-067__over-explainer-r09-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/over explainer/prompt-067__over-explainer-r09-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over-explainer/over-explainer-r09-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over explainer/prompt-050__over-explainer-r09-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-over-explainer-make-the-point",
+      "chapter": 10,
+      "kept": "video/handbooks/over explainer/prompt-068__over-explainer-r10-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/over explainer/prompt-068__over-explainer-r10-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over-explainer/over-explainer-r10-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/over explainer/prompt-051__over-explainer-r10-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-pasagg-smiling-standoff",
+      "chapter": 1,
+      "kept": "video/handbooks/passive-aggressive-one/batch4__prompt-155__passive-aggressive-one-b01-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-155__passive-aggressive-one-b01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-b01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-086__passive-aggressive-one-b01-v02.mp4",
+          "version": 2
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-069__passive-aggressive-one-b01-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-pasagg-smiling-standoff",
+      "chapter": 2,
+      "kept": "video/handbooks/passive-aggressive-one/batch4__prompt-156__passive-aggressive-one-b02-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-156__passive-aggressive-one-b02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-b02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-070__passive-aggressive-one-b02-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-pasagg-smiling-standoff",
+      "chapter": 3,
+      "kept": "video/handbooks/passive-aggressive-one/batch4__prompt-157__passive-aggressive-one-b03-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-157__passive-aggressive-one-b03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-b03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-071__passive-aggressive-one-b03-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-pasagg-smiling-standoff",
+      "chapter": 4,
+      "kept": "video/handbooks/passive-aggressive-one/batch4__prompt-158__passive-aggressive-one-b04-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-158__passive-aggressive-one-b04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-b04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-072__passive-aggressive-one-b04-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-pasagg-smiling-standoff",
+      "chapter": 5,
+      "kept": "video/handbooks/passive-aggressive-one/batch4__prompt-159__passive-aggressive-one-b05-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-159__passive-aggressive-one-b05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-b05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-073__passive-aggressive-one-b05-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-pasagg-smiling-standoff",
+      "chapter": 6,
+      "kept": "video/handbooks/passive-aggressive-one/batch4__prompt-160__passive-aggressive-one-b06-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-160__passive-aggressive-one-b06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-b06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-074__passive-aggressive-one-b06-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-pasagg-say-the-no",
+      "chapter": 1,
+      "kept": "video/handbooks/passive-aggressive-one/batch4__prompt-162__passive-aggressive-one-r01-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-162__passive-aggressive-one-r01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-r01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-076__passive-aggressive-one-r01-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-pasagg-say-the-no",
+      "chapter": 2,
+      "kept": "video/handbooks/passive-aggressive-one/batch4__prompt-163__passive-aggressive-one-r02-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-163__passive-aggressive-one-r02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-r02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-077__passive-aggressive-one-r02-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-pasagg-say-the-no",
+      "chapter": 3,
+      "kept": "video/handbooks/passive-aggressive-one/batch4__prompt-164__passive-aggressive-one-r03-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-164__passive-aggressive-one-r03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-r03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-078__passive-aggressive-one-r03-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-pasagg-say-the-no",
+      "chapter": 4,
+      "kept": "video/handbooks/passive-aggressive-one/batch4__prompt-165__passive-aggressive-one-r04-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-165__passive-aggressive-one-r04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-r04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-079__passive-aggressive-one-r04-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-pasagg-say-the-no",
+      "chapter": 5,
+      "kept": "video/handbooks/passive-aggressive-one/batch4__prompt-166__passive-aggressive-one-r05-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-166__passive-aggressive-one-r05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-r05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-080__passive-aggressive-one-r05-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-pasagg-say-the-no",
+      "chapter": 6,
+      "kept": "video/handbooks/passive-aggressive-one/batch4__prompt-167__passive-aggressive-one-r06-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-167__passive-aggressive-one-r06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-r06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-081__passive-aggressive-one-r06-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-pasagg-say-the-no",
+      "chapter": 7,
+      "kept": "video/handbooks/passive-aggressive-one/batch4__prompt-168__passive-aggressive-one-r07-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-168__passive-aggressive-one-r07-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-r07-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-082__passive-aggressive-one-r07-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-pasagg-say-the-no",
+      "chapter": 8,
+      "kept": "video/handbooks/passive-aggressive-one/batch4__prompt-169__passive-aggressive-one-r08-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-169__passive-aggressive-one-r08-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-r08-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-083__passive-aggressive-one-r08-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-pasagg-say-the-no",
+      "chapter": 9,
+      "kept": "video/handbooks/passive-aggressive-one/batch4__prompt-170__passive-aggressive-one-r09-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-170__passive-aggressive-one-r09-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-r09-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-084__passive-aggressive-one-r09-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-pasagg-say-the-no",
+      "chapter": 10,
+      "kept": "video/handbooks/passive-aggressive-one/batch4__prompt-171__passive-aggressive-one-r10-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-171__passive-aggressive-one-r10-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-r10-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/passive-aggressive-one/batch4__prompt-085__passive-aggressive-one-r10-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-persecutor-on-trial",
+      "chapter": 1,
+      "kept": "video/handbooks/persecutor/persecutor-b01-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/persecutor/persecutor-b01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-171__persecutor-b01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-154__persecutor-b01-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-persecutor-on-trial",
+      "chapter": 2,
+      "kept": "video/handbooks/persecutor/persecutor-b02-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/persecutor/persecutor-b02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-172__persecutor-b02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-155__persecutor-b02-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-persecutor-on-trial",
+      "chapter": 3,
+      "kept": "video/handbooks/persecutor/persecutor-b03-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/persecutor/persecutor-b03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-173__persecutor-b03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-156__persecutor-b03-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-persecutor-on-trial",
+      "chapter": 4,
+      "kept": "video/handbooks/persecutor/persecutor-b04-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/persecutor/persecutor-b04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-174__persecutor-b04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-157__persecutor-b04-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-persecutor-on-trial",
+      "chapter": 5,
+      "kept": "video/handbooks/persecutor/persecutor-b05-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/persecutor/persecutor-b05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-175__persecutor-b05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-158__persecutor-b05-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-persecutor-on-trial",
+      "chapter": 6,
+      "kept": "video/handbooks/persecutor/persecutor-b06-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/persecutor/persecutor-b06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-176__persecutor-b06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-159__persecutor-b06-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-persecutor-on-trial",
+      "chapter": 7,
+      "kept": "video/handbooks/persecutor/persecutor-b07-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/persecutor/persecutor-b07-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-177__persecutor-b07-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-160__persecutor-b07-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-persecutor-address-the-act",
+      "chapter": 1,
+      "kept": "video/handbooks/persecutor/persecutor-r01-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/persecutor/persecutor-r01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-178__persecutor-r01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-161__persecutor-r01-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-persecutor-address-the-act",
+      "chapter": 2,
+      "kept": "video/handbooks/persecutor/persecutor-r02-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/persecutor/persecutor-r02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-179__persecutor-r02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-162__persecutor-r02-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-persecutor-address-the-act",
+      "chapter": 3,
+      "kept": "video/handbooks/persecutor/persecutor-r03-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/persecutor/persecutor-r03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-180__persecutor-r03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-163__persecutor-r03-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-persecutor-address-the-act",
+      "chapter": 4,
+      "kept": "video/handbooks/persecutor/persecutor-r04-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/persecutor/persecutor-r04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-181__persecutor-r04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-164__persecutor-r04-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-persecutor-address-the-act",
+      "chapter": 5,
+      "kept": "video/handbooks/persecutor/persecutor-r05-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/persecutor/persecutor-r05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-182__persecutor-r05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-165__persecutor-r05-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-persecutor-address-the-act",
+      "chapter": 6,
+      "kept": "video/handbooks/persecutor/persecutor-r06-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/persecutor/persecutor-r06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-183__persecutor-r06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-166__persecutor-r06-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-persecutor-address-the-act",
+      "chapter": 7,
+      "kept": "video/handbooks/persecutor/persecutor-r07-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/persecutor/persecutor-r07-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-184__persecutor-r07-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-167__persecutor-r07-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-persecutor-address-the-act",
+      "chapter": 8,
+      "kept": "video/handbooks/persecutor/persecutor-r08-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/persecutor/persecutor-r08-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-185__persecutor-r08-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-168__persecutor-r08-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-persecutor-address-the-act",
+      "chapter": 9,
+      "kept": "video/handbooks/persecutor/persecutor-r09-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/persecutor/persecutor-r09-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-186__persecutor-r09-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-169__persecutor-r09-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-persecutor-address-the-act",
+      "chapter": 10,
+      "kept": "video/handbooks/persecutor/persecutor-r10-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/persecutor/persecutor-r10-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/persecutor/prompt-170__persecutor-r10-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-resentful-museum-of-every-wrong",
+      "chapter": 1,
+      "kept": "video/handbooks/resentful-one/batch4__prompt-189__resentful-one-b01-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-189__resentful-one-b01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/resentful-one-b01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-104__resentful-one-b01-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-resentful-museum-of-every-wrong",
+      "chapter": 2,
+      "kept": "video/handbooks/resentful-one/batch4__prompt-190__resentful-one-b02-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-190__resentful-one-b02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/resentful-one-b02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-105__resentful-one-b02-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-resentful-museum-of-every-wrong",
+      "chapter": 3,
+      "kept": "video/handbooks/resentful-one/batch4__prompt-191__resentful-one-b03-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-191__resentful-one-b03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/resentful-one-b03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-106__resentful-one-b03-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-resentful-museum-of-every-wrong",
+      "chapter": 4,
+      "kept": "video/handbooks/resentful-one/batch4__prompt-192__resentful-one-b04-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-192__resentful-one-b04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/resentful-one-b04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-107__resentful-one-b04-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-resentful-museum-of-every-wrong",
+      "chapter": 5,
+      "kept": "video/handbooks/resentful-one/batch4__prompt-193__resentful-one-b05-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-193__resentful-one-b05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/resentful-one-b05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-108__resentful-one-b05-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "brutal-resentful-museum-of-every-wrong",
+      "chapter": 6,
+      "kept": "video/handbooks/resentful-one/batch4__prompt-194__resentful-one-b06-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-194__resentful-one-b06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/resentful-one-b06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-109__resentful-one-b06-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-resentful-stop-living-in-the-evidence-room",
+      "chapter": 1,
+      "kept": "video/handbooks/resentful-one/batch4__prompt-196__resentful-one-r01-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-196__resentful-one-r01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/resentful-one-r01-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-111__resentful-one-r01-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-resentful-stop-living-in-the-evidence-room",
+      "chapter": 2,
+      "kept": "video/handbooks/resentful-one/batch4__prompt-197__resentful-one-r02-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-197__resentful-one-r02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/resentful-one-r02-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-112__resentful-one-r02-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-resentful-stop-living-in-the-evidence-room",
+      "chapter": 3,
+      "kept": "video/handbooks/resentful-one/batch4__prompt-198__resentful-one-r03-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-198__resentful-one-r03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/resentful-one-r03-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-113__resentful-one-r03-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-resentful-stop-living-in-the-evidence-room",
+      "chapter": 4,
+      "kept": "video/handbooks/resentful-one/batch4__prompt-199__resentful-one-r04-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-199__resentful-one-r04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/resentful-one-r04-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-114__resentful-one-r04-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-resentful-stop-living-in-the-evidence-room",
+      "chapter": 5,
+      "kept": "video/handbooks/resentful-one/batch4__prompt-200__resentful-one-r05-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-200__resentful-one-r05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/resentful-one-r05-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-115__resentful-one-r05-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-resentful-stop-living-in-the-evidence-room",
+      "chapter": 6,
+      "kept": "video/handbooks/resentful-one/batch4__prompt-201__resentful-one-r06-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-201__resentful-one-r06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/resentful-one-r06-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-116__resentful-one-r06-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-resentful-stop-living-in-the-evidence-room",
+      "chapter": 7,
+      "kept": "video/handbooks/resentful-one/batch4__prompt-202__resentful-one-r07-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-202__resentful-one-r07-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/resentful-one-r07-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-117__resentful-one-r07-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-resentful-stop-living-in-the-evidence-room",
+      "chapter": 8,
+      "kept": "video/handbooks/resentful-one/batch4__prompt-203__resentful-one-r08-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-203__resentful-one-r08-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/resentful-one-r08-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-118__resentful-one-r08-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-resentful-stop-living-in-the-evidence-room",
+      "chapter": 9,
+      "kept": "video/handbooks/resentful-one/batch4__prompt-204__resentful-one-r09-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-204__resentful-one-r09-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/resentful-one-r09-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-119__resentful-one-r09-v01.mp4",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "guideId": "recovery-resentful-stop-living-in-the-evidence-room",
+      "chapter": 10,
+      "kept": "video/handbooks/resentful-one/batch4__prompt-205__resentful-one-r10-v03.mp4",
+      "candidates": [
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-205__resentful-one-r10-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/resentful-one-r10-v03.mp4",
+          "version": 3
+        },
+        {
+          "key": "video/handbooks/resentful-one/batch4__prompt-120__resentful-one-r10-v01.mp4",
+          "version": 1
+        }
+      ]
+    }
+  ],
+  "unmatched": [
+    {
+      "key": "video/handbooks/",
+      "reason": "not-an-mp4",
+      "detail": "cannot be placed"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-093__angry-one-b07-v01.mp4",
+      "reason": "chapter-not-in-manuscript",
+      "detail": "brutal-angry-one-human-hand-grenade has chapters 1, 2, 3, 4, 5, 6; no chapter 7"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-178__angry-one-b07-v03.mp4",
+      "reason": "chapter-not-in-manuscript",
+      "detail": "brutal-angry-one-human-hand-grenade has chapters 1, 2, 3, 4, 5, 6; no chapter 7"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-018__hypervigilant-one-bs01-v02.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"bs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-019__hypervigilant-one-bs02-v02.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"bs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-020__hypervigilant-one-bs03-v02.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"bs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-021__hypervigilant-one-bs04-v02.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"bs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-022__hypervigilant-one-bs05-v02.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"bs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-023__hypervigilant-one-bs06-v02.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"bs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-024__hypervigilant-one-bs07-v02.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"bs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-025__hypervigilant-one-rs01-v02.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"rs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-026__hypervigilant-one-rs02-v02.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"rs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-027__hypervigilant-one-rs03-v02.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"rs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-028__hypervigilant-one-rs04-v02.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"rs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-029__hypervigilant-one-rs05-v02.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"rs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-030__hypervigilant-one-rs06-v02.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"rs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-031__hypervigilant-one-rs07-v02.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"rs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-032__hypervigilant-one-rs08-v02.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"rs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-033__hypervigilant-one-rs09-v02.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"rs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-034__hypervigilant-one-rs10-v02.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"rs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-035__im-not-angry-one-bs01-v01.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"bs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-036__im-not-angry-one-bs02-v01.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"bs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-037__im-not-angry-one-bs03-v01.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"bs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-038__im-not-angry-one-bs04-v01.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"bs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-039__im-not-angry-one-bs05-v01.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"bs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-040__im-not-angry-one-bs06-v01.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"bs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-041__im-not-angry-one-bs07-v01.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"bs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-042__im-not-angry-one-rs01-v01.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"rs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-043__im-not-angry-one-rs02-v01.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"rs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-044__im-not-angry-one-rs03-v01.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"rs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-045__im-not-angry-one-rs04-v01.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"rs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-046__im-not-angry-one-rs05-v01.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"rs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-047__im-not-angry-one-rs06-v01.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"rs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-048__im-not-angry-one-rs07-v01.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"rs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-049__im-not-angry-one-rs08-v01.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"rs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-050__im-not-angry-one-rs09-v01.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"rs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-051__im-not-angry-one-rs10-v01.mp4",
+      "reason": "unrecognized-mode",
+      "detail": "mode \"rs\" is not b (brutal) or r (recovery); not guessed"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-058__im-not-angry-one-b07-v02.mp4",
+      "reason": "chapter-not-in-manuscript",
+      "detail": "brutal-im-not-angry-thermostat has chapters 1, 2, 3, 4, 5, 6; no chapter 7"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-144__im-not-angry-one-b07-v03.mp4",
+      "reason": "chapter-not-in-manuscript",
+      "detail": "brutal-im-not-angry-thermostat has chapters 1, 2, 3, 4, 5, 6; no chapter 7"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-075__passive-aggressive-one-b07-v01.mp4",
+      "reason": "chapter-not-in-manuscript",
+      "detail": "brutal-pasagg-smiling-standoff has chapters 1, 2, 3, 4, 5, 6; no chapter 7"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-161__passive-aggressive-one-b07-v03.mp4",
+      "reason": "chapter-not-in-manuscript",
+      "detail": "brutal-pasagg-smiling-standoff has chapters 1, 2, 3, 4, 5, 6; no chapter 7"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-110__resentful-one-b07-v01.mp4",
+      "reason": "chapter-not-in-manuscript",
+      "detail": "brutal-resentful-museum-of-every-wrong has chapters 1, 2, 3, 4, 5, 6; no chapter 7"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-195__resentful-one-b07-v03.mp4",
+      "reason": "chapter-not-in-manuscript",
+      "detail": "brutal-resentful-museum-of-every-wrong has chapters 1, 2, 3, 4, 5, 6; no chapter 7"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-021__sarcastic-one-r01-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-021__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-022__sarcastic-one-r02-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-022__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-023__sarcastic-one-r03-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-023__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-024__sarcastic-one-r04-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-024__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-025__sarcastic-one-r05-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-025__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-026__sarcastic-one-r06-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-026__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-027__sarcastic-one-r07-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-027__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-028__sarcastic-one-r08-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-028__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-029__sarcastic-one-r09-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-029__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-030__sarcastic-one-r10-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-030__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-031__sarcastic-one-r11-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-031__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-032__sarcastic-one-r12-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-032__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-033__sarcastic-one-b01-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-033__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-034__sarcastic-one-b02-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-034__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-035__sarcastic-one-b03-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-035__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-036__sarcastic-one-b04-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-036__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-037__sarcastic-one-b05-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-037__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-038__sarcastic-one-b06-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-038__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-039__sarcastic-one-b07-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-039__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-040__sarcastic-one-b08-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-040__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-041__sarcastic-one-b01-v02.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-041__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-042__sarcastic-one-b02-v02.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-042__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-043__sarcastic-one-b03-v02.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-043__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-044__sarcastic-one-b04-v02.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-044__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-045__sarcastic-one-b05-v02.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-045__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-046__sarcastic-one-b06-v02.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-046__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-047__sarcastic-one-b07-v02.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-047__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-048__sarcastic-one-b08-v02.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-048__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-049__sarcastic-one-r01-v02.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-049__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-050__sarcastic-one-r02-v02.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-050__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-051__sarcastic-one-r03-v02.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-051__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-052__sarcastic-one-r04-v02.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-052__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-053__sarcastic-one-r05-v02.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-053__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-054__sarcastic-one-r06-v02.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-054__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-055__sarcastic-one-r07-v02.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-055__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-056__sarcastic-one-r08-v02.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-056__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-057__sarcastic-one-r09-v02.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-057__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-058__sarcastic-one-r10-v02.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-058__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-059__sarcastic-one-r11-v02.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-059__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-060__sarcastic-one-r12-v02.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-060__sarcastic-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-120__self-righteous-one-b01-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-120__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-121__self-righteous-one-b02-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-121__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-122__self-righteous-one-b03-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-122__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-123__self-righteous-one-b04-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-123__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-124__self-righteous-one-b05-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-124__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-125__self-righteous-one-b06-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-125__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-126__self-righteous-one-b07-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-126__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-127__self-righteous-one-r01-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-127__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-128__self-righteous-one-r02-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-128__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-129__self-righteous-one-r03-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-129__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-130__self-righteous-one-r04-v03.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-130__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-131__self-righteous-one-r05-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-131__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-132__self-righteous-one-r06-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-132__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-133__self-righteous-one-r07-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-133__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-134__self-righteous-one-r08-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-134__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-135__self-righteous-one-r09-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-135__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-136__self-righteous-one-r10-v01.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-136__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-137__self-righteous-one-b01-v03.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-137__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-138__self-righteous-one-b02-v03.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-138__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-139__self-righteous-one-b03-v03.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-139__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-140__self-righteous-one-b04-v02.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-140__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-141__self-righteous-one-b05-v02.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-141__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-142__self-righteous-one-b06-v03.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-142__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-143__self-righteous-one-b07-v03.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no brutal handbook claims pattern \"prompt-143__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-144__self-righteous-one-r01-v03.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-144__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-145__self-righteous-one-r02-v03.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-145__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-146__self-righteous-one-r03-v03.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-146__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-147__self-righteous-one-r04-v04.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-147__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-148__self-righteous-one-r05-v03.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-148__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-149__self-righteous-one-r06-v03.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-149__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-150__self-righteous-one-r07-v03.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-150__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-152__self-righteous-one-r09-v03.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-152__self-righteous-one\""
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-153__self-righteous-one-r10-v03.mp4",
+      "reason": "folder-does-not-match-pattern",
+      "detail": "no recovery handbook claims pattern \"prompt-153__self-righteous-one\""
+    }
+  ]
+}

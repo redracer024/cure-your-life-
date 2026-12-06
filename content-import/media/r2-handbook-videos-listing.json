@@ -1,0 +1,4555 @@
+{
+  "bucket": "bodysignal-media",
+  "prefix": "video/handbooks/",
+  "playbackBase": "https://pub-61a6f2a3fc254836a9d34227d4473a6c.r2.dev",
+  "listedAt": "2026-12-03T11:34:24.811Z",
+  "source": "Cloudflare R2 S3 ListObjectsV2 via scripts/sync-handbook-videos.ts (credentials from the environment, never stored)",
+  "objectCount": 909,
+  "objects": [
+    {
+      "key": "video/handbooks/",
+      "size": 0,
+      "modified": "2026-11-11T04:47:52.146Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/angry-one-b01-v03.mp4",
+      "size": 2863266,
+      "modified": "2026-12-03T10:54:06.065Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/angry-one-b02-v03.mp4",
+      "size": 2479385,
+      "modified": "2026-12-03T10:54:06.356Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/angry-one-b03-v03.mp4",
+      "size": 2056795,
+      "modified": "2026-12-03T10:54:04.547Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/angry-one-b04-v03.mp4",
+      "size": 2988844,
+      "modified": "2026-12-03T10:54:05.018Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/angry-one-b05-v03.mp4",
+      "size": 2276502,
+      "modified": "2026-12-03T10:53:58.006Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/angry-one-b06-v03.mp4",
+      "size": 1758599,
+      "modified": "2026-12-03T10:54:02.833Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/angry-one-r01-v03.mp4",
+      "size": 1307733,
+      "modified": "2026-12-03T11:11:44.975Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/angry-one-r02-v03.mp4",
+      "size": 1368842,
+      "modified": "2026-12-03T11:11:59.669Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/angry-one-r03-v03.mp4",
+      "size": 1472700,
+      "modified": "2026-12-03T11:12:03.010Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/angry-one-r04-v03.mp4",
+      "size": 2331670,
+      "modified": "2026-12-03T11:12:22.405Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/angry-one-r05-v03.mp4",
+      "size": 2588105,
+      "modified": "2026-12-03T11:12:39.603Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/angry-one-r06-v03.mp4",
+      "size": 2671294,
+      "modified": "2026-12-03T11:12:48.977Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/angry-one-r07-v03.mp4",
+      "size": 1549353,
+      "modified": "2026-12-03T11:12:38.001Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/angry-one-r08-v03.mp4",
+      "size": 2238232,
+      "modified": "2026-12-03T11:12:45.254Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/angry-one-r09-v03.mp4",
+      "size": 3034418,
+      "modified": "2026-12-03T11:13:13.551Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/angry-one-r10-v03.mp4",
+      "size": 2445465,
+      "modified": "2026-12-03T11:12:03.614Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-087__angry-one-b01-v01.mp4",
+      "size": 3154296,
+      "modified": "2026-12-03T04:34:57.435Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-088__angry-one-b02-v01.mp4",
+      "size": 2275070,
+      "modified": "2026-12-03T04:34:56.175Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-089__angry-one-b03-v01.mp4",
+      "size": 3059382,
+      "modified": "2026-12-03T04:34:57.274Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-090__angry-one-b04-v01.mp4",
+      "size": 2270178,
+      "modified": "2026-12-03T04:34:56.590Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-091__angry-one-b05-v01.mp4",
+      "size": 2080031,
+      "modified": "2026-12-03T04:34:55.591Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-092__angry-one-b06-v01.mp4",
+      "size": 1269450,
+      "modified": "2026-12-03T04:34:57.925Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-093__angry-one-b07-v01.mp4",
+      "size": 2698633,
+      "modified": "2026-12-03T04:35:05.155Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-094__angry-one-r01-v01.mp4",
+      "size": 2851210,
+      "modified": "2026-12-03T04:35:06.378Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-095__angry-one-r02-v01.mp4",
+      "size": 1359535,
+      "modified": "2026-12-03T04:35:03.202Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-096__angry-one-r03-v01.mp4",
+      "size": 3031702,
+      "modified": "2026-12-03T04:35:06.901Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-097__angry-one-r04-v01.mp4",
+      "size": 1372533,
+      "modified": "2026-12-03T04:35:03.606Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-098__angry-one-r05-v01.mp4",
+      "size": 2628177,
+      "modified": "2026-12-03T04:35:11.723Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-099__angry-one-r06-v01.mp4",
+      "size": 2300028,
+      "modified": "2026-12-03T04:35:10.986Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-100__angry-one-r07-v01.mp4",
+      "size": 2161403,
+      "modified": "2026-12-03T04:35:12.745Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-101__angry-one-r08-v01.mp4",
+      "size": 1805244,
+      "modified": "2026-12-03T04:35:12.988Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-102__angry-one-r09-v01.mp4",
+      "size": 2086895,
+      "modified": "2026-12-03T04:35:13.577Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-103__angry-one-r10-v01.mp4",
+      "size": 1031444,
+      "modified": "2026-12-03T04:35:14.456Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-172__angry-one-b01-v03.mp4",
+      "size": 2863266,
+      "modified": "2026-12-03T04:35:21.807Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-173__angry-one-b02-v03.mp4",
+      "size": 2479385,
+      "modified": "2026-12-03T04:35:21.157Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-174__angry-one-b03-v03.mp4",
+      "size": 2056795,
+      "modified": "2026-12-03T04:35:20.445Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-175__angry-one-b04-v03.mp4",
+      "size": 2988844,
+      "modified": "2026-12-03T04:35:23.034Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-176__angry-one-b05-v03.mp4",
+      "size": 2276502,
+      "modified": "2026-12-03T04:35:22.712Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-177__angry-one-b06-v03.mp4",
+      "size": 1758599,
+      "modified": "2026-12-03T04:35:25.651Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-178__angry-one-b07-v03.mp4",
+      "size": 2324638,
+      "modified": "2026-12-03T04:35:27.700Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-179__angry-one-r01-v03.mp4",
+      "size": 1307733,
+      "modified": "2026-12-03T04:35:27.240Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-180__angry-one-r02-v03.mp4",
+      "size": 1368842,
+      "modified": "2026-12-03T04:35:27.453Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-181__angry-one-r03-v03.mp4",
+      "size": 1472700,
+      "modified": "2026-12-03T04:35:27.797Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-182__angry-one-r04-v03.mp4",
+      "size": 2331670,
+      "modified": "2026-12-03T04:35:32.121Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-183__angry-one-r05-v03.mp4",
+      "size": 2588105,
+      "modified": "2026-12-03T04:35:36.413Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-184__angry-one-r06-v03.mp4",
+      "size": 2671294,
+      "modified": "2026-12-03T04:35:37.235Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-185__angry-one-r07-v03.mp4",
+      "size": 1549353,
+      "modified": "2026-12-03T04:35:33.794Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-186__angry-one-r08-v03.mp4",
+      "size": 2238232,
+      "modified": "2026-12-03T04:35:35.851Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-187__angry-one-r09-v03.mp4",
+      "size": 3034418,
+      "modified": "2026-12-03T04:35:39.534Z"
+    },
+    {
+      "key": "video/handbooks/angry-one/batch4__prompt-188__angry-one-r10-v03.mp4",
+      "size": 2445465,
+      "modified": "2026-12-03T04:35:39.493Z"
+    },
+    {
+      "key": "video/handbooks/avoider/avoider-b01-v21.mp4",
+      "size": 2934001,
+      "modified": "2026-12-03T10:54:17.255Z"
+    },
+    {
+      "key": "video/handbooks/avoider/avoider-b02-v21.mp4",
+      "size": 1675161,
+      "modified": "2026-12-03T10:54:32.094Z"
+    },
+    {
+      "key": "video/handbooks/avoider/avoider-b03-v21.mp4",
+      "size": 2839652,
+      "modified": "2026-12-03T10:54:34.138Z"
+    },
+    {
+      "key": "video/handbooks/avoider/avoider-b04-v21.mp4",
+      "size": 3120665,
+      "modified": "2026-12-03T10:54:36.020Z"
+    },
+    {
+      "key": "video/handbooks/avoider/avoider-b05-v20.mp4",
+      "size": 3203966,
+      "modified": "2026-12-03T10:54:38.714Z"
+    },
+    {
+      "key": "video/handbooks/avoider/avoider-b06-v21.mp4",
+      "size": 2891426,
+      "modified": "2026-12-03T10:54:37.395Z"
+    },
+    {
+      "key": "video/handbooks/avoider/avoider-b07-v20.mp4",
+      "size": 2544391,
+      "modified": "2026-12-03T10:54:38.775Z"
+    },
+    {
+      "key": "video/handbooks/avoider/avoider-r01-v30.mp4",
+      "size": 2624805,
+      "modified": "2026-12-03T11:13:09.864Z"
+    },
+    {
+      "key": "video/handbooks/avoider/avoider-r02-v21.mp4",
+      "size": 1190338,
+      "modified": "2026-12-03T11:13:16.316Z"
+    },
+    {
+      "key": "video/handbooks/avoider/avoider-r03-v20.mp4",
+      "size": 2425150,
+      "modified": "2026-12-03T11:13:39.124Z"
+    },
+    {
+      "key": "video/handbooks/avoider/avoider-r04-v21.mp4",
+      "size": 2455736,
+      "modified": "2026-12-03T11:13:36.884Z"
+    },
+    {
+      "key": "video/handbooks/avoider/avoider-r05-v21.mp4",
+      "size": 1681004,
+      "modified": "2026-12-03T11:13:44.422Z"
+    },
+    {
+      "key": "video/handbooks/avoider/avoider-r06-v20.mp4",
+      "size": 2980202,
+      "modified": "2026-12-03T11:13:57.912Z"
+    },
+    {
+      "key": "video/handbooks/avoider/avoider-r07-v30.mp4",
+      "size": 3650845,
+      "modified": "2026-12-03T11:14:05.433Z"
+    },
+    {
+      "key": "video/handbooks/avoider/avoider-r08-v20.mp4",
+      "size": 2401736,
+      "modified": "2026-12-03T11:14:04.826Z"
+    },
+    {
+      "key": "video/handbooks/avoider/avoider-r09-v21.mp4",
+      "size": 2316098,
+      "modified": "2026-12-03T11:14:05.043Z"
+    },
+    {
+      "key": "video/handbooks/avoider/avoider-r10-v20.mp4",
+      "size": 2652285,
+      "modified": "2026-12-03T11:13:34.086Z"
+    },
+    {
+      "key": "video/handbooks/boundary-less-one/boundary-less-one-b01-v03.mp4",
+      "size": 2847741,
+      "modified": "2026-12-03T10:54:59.627Z"
+    },
+    {
+      "key": "video/handbooks/boundary-less-one/boundary-less-one-b02-v03.mp4",
+      "size": 3494963,
+      "modified": "2026-12-03T10:55:11.590Z"
+    },
+    {
+      "key": "video/handbooks/boundary-less-one/boundary-less-one-b03-v03.mp4",
+      "size": 2578469,
+      "modified": "2026-12-03T10:55:10.456Z"
+    },
+    {
+      "key": "video/handbooks/boundary-less-one/boundary-less-one-b04-v03.mp4",
+      "size": 3030375,
+      "modified": "2026-12-03T10:55:05.099Z"
+    },
+    {
+      "key": "video/handbooks/boundary-less-one/boundary-less-one-b05-v03.mp4",
+      "size": 2030512,
+      "modified": "2026-12-03T10:55:10.079Z"
+    },
+    {
+      "key": "video/handbooks/boundary-less-one/boundary-less-one-b06-v03.mp4",
+      "size": 3074012,
+      "modified": "2026-12-03T10:55:10.260Z"
+    },
+    {
+      "key": "video/handbooks/boundary-less-one/boundary-less-one-r01-v03.mp4",
+      "size": 3235992,
+      "modified": "2026-12-03T11:14:08.168Z"
+    },
+    {
+      "key": "video/handbooks/boundary-less-one/boundary-less-one-r02-v03.mp4",
+      "size": 3273987,
+      "modified": "2026-12-03T11:14:07.791Z"
+    },
+    {
+      "key": "video/handbooks/boundary-less-one/boundary-less-one-r03-v03.mp4",
+      "size": 3097635,
+      "modified": "2026-12-03T11:14:09.280Z"
+    },
+    {
+      "key": "video/handbooks/boundary-less-one/boundary-less-one-r04-v03.mp4",
+      "size": 3357039,
+      "modified": "2026-12-03T11:14:25.647Z"
+    },
+    {
+      "key": "video/handbooks/boundary-less-one/boundary-less-one-r05-v03.mp4",
+      "size": 1964257,
+      "modified": "2026-12-03T11:14:24.781Z"
+    },
+    {
+      "key": "video/handbooks/boundary-less-one/boundary-less-one-r06-v03.mp4",
+      "size": 4163001,
+      "modified": "2026-12-03T11:14:21.620Z"
+    },
+    {
+      "key": "video/handbooks/boundary-less-one/boundary-less-one-r07-v03.mp4",
+      "size": 3157108,
+      "modified": "2026-12-03T11:14:32.817Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-069__chronic-interrupter-b01-v01.mp4",
+      "size": 2811745,
+      "modified": "2026-12-03T04:50:02.817Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-070__chronic-interrupter-b02-v04.mp4",
+      "size": 1744754,
+      "modified": "2026-12-03T04:49:59.482Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-071__chronic-interrupter-b03-v01.mp4",
+      "size": 2983857,
+      "modified": "2026-12-03T04:50:02.836Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-072__chronic-interrupter-b04-v01.mp4",
+      "size": 2339496,
+      "modified": "2026-12-03T04:50:01.026Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-073__chronic-interrupter-b05-v01.mp4",
+      "size": 2898638,
+      "modified": "2026-12-03T04:50:02.690Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-074__chronic-interrupter-b06-v01.mp4",
+      "size": 2357902,
+      "modified": "2026-12-03T04:50:07.286Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-075__chronic-interrupter-b07-v04.mp4",
+      "size": 3026803,
+      "modified": "2026-12-03T04:50:11.032Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-076__chronic-interrupter-r01-v04.mp4",
+      "size": 1949855,
+      "modified": "2026-12-03T04:50:10.401Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-077__chronic-interrupter-r02-v04.mp4",
+      "size": 2123147,
+      "modified": "2026-12-03T04:50:11.182Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-078__chronic-interrupter-r03-v01.mp4",
+      "size": 2127194,
+      "modified": "2026-12-03T04:50:11.668Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-079__chronic-interrupter-r04-v01.mp4",
+      "size": 1304262,
+      "modified": "2026-12-03T04:50:11.619Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-080__chronic-interrupter-r05-v04.mp4",
+      "size": 2054772,
+      "modified": "2026-12-03T04:50:15.428Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-081__chronic-interrupter-r06-v04.mp4",
+      "size": 2574897,
+      "modified": "2026-12-03T04:50:19.782Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-082__chronic-interrupter-r07-v01.mp4",
+      "size": 2727930,
+      "modified": "2026-12-03T04:50:21.157Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-083__chronic-interrupter-r08-v04.mp4",
+      "size": 2563969,
+      "modified": "2026-12-03T04:50:20.926Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-084__chronic-interrupter-r09-v04.mp4",
+      "size": 4323696,
+      "modified": "2026-12-03T04:50:26.111Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-085__chronic-interrupter-r10-v04.mp4",
+      "size": 2319611,
+      "modified": "2026-12-03T04:50:23.775Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-086__chronic-interrupter-b01-v04.mp4",
+      "size": 2873440,
+      "modified": "2026-12-03T04:50:28.978Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-087__chronic-interrupter-b02-v05.mp4",
+      "size": 3217905,
+      "modified": "2026-12-03T04:50:31.622Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-088__chronic-interrupter-b03-v04.mp4",
+      "size": 2649991,
+      "modified": "2026-12-03T04:50:30.807Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-089__chronic-interrupter-b04-v04.mp4",
+      "size": 2941233,
+      "modified": "2026-12-03T04:50:34.162Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-090__chronic-interrupter-b05-v04.mp4",
+      "size": 2964704,
+      "modified": "2026-12-03T04:50:36.053Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-091__chronic-interrupter-b06-v04.mp4",
+      "size": 3282430,
+      "modified": "2026-12-03T04:50:39.476Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-092__chronic-interrupter-b07-v05.mp4",
+      "size": 1929816,
+      "modified": "2026-12-03T04:50:37.472Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-093__chronic-interrupter-r01-v05.mp4",
+      "size": 3381022,
+      "modified": "2026-12-03T04:50:43.066Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-094__chronic-interrupter-r02-v05.mp4",
+      "size": 3567771,
+      "modified": "2026-12-03T04:50:46.374Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-095__chronic-interrupter-r03-v04.mp4",
+      "size": 2941436,
+      "modified": "2026-12-03T04:50:46.158Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-096__chronic-interrupter-r04-v04.mp4",
+      "size": 2609300,
+      "modified": "2026-12-03T04:50:46.770Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-097__chronic-interrupter-r05-v05.mp4",
+      "size": 2632324,
+      "modified": "2026-12-03T04:50:47.708Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-098__chronic-interrupter-r06-v05.mp4",
+      "size": 3828381,
+      "modified": "2026-12-03T04:50:55.201Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-099__chronic-interrupter-r07-v04.mp4",
+      "size": 2591626,
+      "modified": "2026-12-03T04:50:55.436Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-100__chronic-interrupter-r08-v05.mp4",
+      "size": 2982367,
+      "modified": "2026-12-03T04:50:56.547Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-101__chronic-interrupter-r09-v05.mp4",
+      "size": 1769054,
+      "modified": "2026-12-03T04:50:54.640Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-102__chronic-interrupter-r10-v05.mp4",
+      "size": 3709775,
+      "modified": "2026-12-03T04:50:58.138Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-103__chronic-interrupter-b01-v03.mp4",
+      "size": 2646239,
+      "modified": "2026-12-03T04:51:02.630Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-104__chronic-interrupter-b02-v06.mp4",
+      "size": 1410707,
+      "modified": "2026-12-03T04:50:59.960Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-105__chronic-interrupter-b03-v05.mp4",
+      "size": 3243691,
+      "modified": "2026-12-03T04:51:07.385Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-106__chronic-interrupter-b04-v05.mp4",
+      "size": 2395682,
+      "modified": "2026-12-03T04:51:06.203Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-107__chronic-interrupter-b05-v05.mp4",
+      "size": 2964450,
+      "modified": "2026-12-03T04:51:07.970Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-108__chronic-interrupter-b06-v05.mp4",
+      "size": 2393266,
+      "modified": "2026-12-03T04:51:08.240Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-109__chronic-interrupter-b07-v03.mp4",
+      "size": 2554697,
+      "modified": "2026-12-03T04:51:10.571Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-110__chronic-interrupter-r01-v06.mp4",
+      "size": 2013579,
+      "modified": "2026-12-03T04:51:12.636Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-111__chronic-interrupter-r02-v06.mp4",
+      "size": 2168149,
+      "modified": "2026-12-03T04:51:14.712Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-112__chronic-interrupter-r03-v05.mp4",
+      "size": 1962699,
+      "modified": "2026-12-03T04:51:14.861Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-113__chronic-interrupter-r04-v05.mp4",
+      "size": 1820320,
+      "modified": "2026-12-03T04:51:15.187Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-114__chronic-interrupter-r05-v06.mp4",
+      "size": 2479425,
+      "modified": "2026-12-03T04:51:17.211Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-115__chronic-interrupter-r06-v06.mp4",
+      "size": 2207104,
+      "modified": "2026-12-03T04:51:20.361Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-116__chronic-interrupter-r07-v03.mp4",
+      "size": 2149486,
+      "modified": "2026-12-03T04:51:22.168Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-117__chronic-interrupter-r08-v06.mp4",
+      "size": 2677086,
+      "modified": "2026-12-03T04:51:23.149Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-118__chronic-interrupter-r09-v06.mp4",
+      "size": 2726905,
+      "modified": "2026-12-03T04:51:23.611Z"
+    },
+    {
+      "key": "video/handbooks/chronic interrupter/prompt-119__chronic-interrupter-r10-v06.mp4",
+      "size": 1937612,
+      "modified": "2026-12-03T04:51:23.674Z"
+    },
+    {
+      "key": "video/handbooks/chronic-comparer/chronic-comparer-b01-v30.mp4",
+      "size": 4219086,
+      "modified": "2026-12-03T10:57:21.601Z"
+    },
+    {
+      "key": "video/handbooks/chronic-comparer/chronic-comparer-b02-v30.mp4",
+      "size": 2337645,
+      "modified": "2026-12-03T10:55:29.561Z"
+    },
+    {
+      "key": "video/handbooks/chronic-comparer/chronic-comparer-b03-v30.mp4",
+      "size": 4357996,
+      "modified": "2026-12-03T10:55:43.542Z"
+    },
+    {
+      "key": "video/handbooks/chronic-comparer/chronic-comparer-b04-v30.mp4",
+      "size": 4448393,
+      "modified": "2026-12-03T10:55:48.923Z"
+    },
+    {
+      "key": "video/handbooks/chronic-comparer/chronic-comparer-b05-v30.mp4",
+      "size": 3301042,
+      "modified": "2026-12-03T10:55:38.036Z"
+    },
+    {
+      "key": "video/handbooks/chronic-comparer/chronic-comparer-b06-v30.mp4",
+      "size": 2722908,
+      "modified": "2026-12-03T10:55:41.134Z"
+    },
+    {
+      "key": "video/handbooks/chronic-comparer/chronic-comparer-b07-v20.mp4",
+      "size": 6341748,
+      "modified": "2026-12-03T10:55:50.326Z"
+    },
+    {
+      "key": "video/handbooks/chronic-comparer/chronic-comparer-r01-v20.mp4",
+      "size": 4101636,
+      "modified": "2026-12-03T11:14:35.381Z"
+    },
+    {
+      "key": "video/handbooks/chronic-comparer/chronic-comparer-r02-v20.mp4",
+      "size": 4269959,
+      "modified": "2026-12-03T11:14:49.522Z"
+    },
+    {
+      "key": "video/handbooks/chronic-comparer/chronic-comparer-r03-v20.mp4",
+      "size": 3787921,
+      "modified": "2026-12-03T11:14:57.653Z"
+    },
+    {
+      "key": "video/handbooks/chronic-comparer/chronic-comparer-r04-v20.mp4",
+      "size": 5329805,
+      "modified": "2026-12-03T11:14:54.467Z"
+    },
+    {
+      "key": "video/handbooks/chronic-comparer/chronic-comparer-r05-v20.mp4",
+      "size": 5943261,
+      "modified": "2026-12-03T11:15:08.468Z"
+    },
+    {
+      "key": "video/handbooks/chronic-comparer/chronic-comparer-r06-v20.mp4",
+      "size": 4741745,
+      "modified": "2026-12-03T11:15:04.613Z"
+    },
+    {
+      "key": "video/handbooks/chronic-comparer/chronic-comparer-r07-v20.mp4",
+      "size": 5547933,
+      "modified": "2026-12-03T11:15:08.766Z"
+    },
+    {
+      "key": "video/handbooks/chronic-comparer/chronic-comparer-r08-v20.mp4",
+      "size": 4121291,
+      "modified": "2026-12-03T11:15:13.818Z"
+    },
+    {
+      "key": "video/handbooks/chronic-comparer/chronic-comparer-r09-v20.mp4",
+      "size": 3595432,
+      "modified": "2026-12-03T11:15:14.416Z"
+    },
+    {
+      "key": "video/handbooks/chronic-comparer/chronic-comparer-r10-v20.mp4",
+      "size": 4214752,
+      "modified": "2026-12-03T11:14:36.607Z"
+    },
+    {
+      "key": "video/handbooks/chronic-interrupter/chronic-interrupter-b01-v04.mp4",
+      "size": 2873440,
+      "modified": "2026-12-03T10:57:20.628Z"
+    },
+    {
+      "key": "video/handbooks/chronic-interrupter/chronic-interrupter-b02-v06.mp4",
+      "size": 1410707,
+      "modified": "2026-12-03T10:57:06.943Z"
+    },
+    {
+      "key": "video/handbooks/chronic-interrupter/chronic-interrupter-b03-v05.mp4",
+      "size": 3243691,
+      "modified": "2026-12-03T10:57:19.806Z"
+    },
+    {
+      "key": "video/handbooks/chronic-interrupter/chronic-interrupter-b04-v05.mp4",
+      "size": 2395682,
+      "modified": "2026-12-03T10:57:13.280Z"
+    },
+    {
+      "key": "video/handbooks/chronic-interrupter/chronic-interrupter-b05-v05.mp4",
+      "size": 2964450,
+      "modified": "2026-12-03T10:57:14.492Z"
+    },
+    {
+      "key": "video/handbooks/chronic-interrupter/chronic-interrupter-b06-v05.mp4",
+      "size": 2393266,
+      "modified": "2026-12-03T10:57:21.621Z"
+    },
+    {
+      "key": "video/handbooks/chronic-interrupter/chronic-interrupter-b07-v05.mp4",
+      "size": 1929816,
+      "modified": "2026-12-03T10:57:17.613Z"
+    },
+    {
+      "key": "video/handbooks/chronic-interrupter/chronic-interrupter-r01-v06.mp4",
+      "size": 2013579,
+      "modified": "2026-12-03T11:15:11.474Z"
+    },
+    {
+      "key": "video/handbooks/chronic-interrupter/chronic-interrupter-r02-v06.mp4",
+      "size": 2168149,
+      "modified": "2026-12-03T11:15:28.087Z"
+    },
+    {
+      "key": "video/handbooks/chronic-interrupter/chronic-interrupter-r03-v05.mp4",
+      "size": 1962699,
+      "modified": "2026-12-03T11:15:29.272Z"
+    },
+    {
+      "key": "video/handbooks/chronic-interrupter/chronic-interrupter-r04-v05.mp4",
+      "size": 1820320,
+      "modified": "2026-12-03T11:15:33.540Z"
+    },
+    {
+      "key": "video/handbooks/chronic-interrupter/chronic-interrupter-r05-v06.mp4",
+      "size": 2479425,
+      "modified": "2026-12-03T11:15:34.844Z"
+    },
+    {
+      "key": "video/handbooks/chronic-interrupter/chronic-interrupter-r06-v06.mp4",
+      "size": 2207104,
+      "modified": "2026-12-03T11:15:37.443Z"
+    },
+    {
+      "key": "video/handbooks/chronic-interrupter/chronic-interrupter-r07-v04.mp4",
+      "size": 2591626,
+      "modified": "2026-12-03T11:15:37.562Z"
+    },
+    {
+      "key": "video/handbooks/chronic-interrupter/chronic-interrupter-r08-v06.mp4",
+      "size": 2677086,
+      "modified": "2026-12-03T11:15:49.649Z"
+    },
+    {
+      "key": "video/handbooks/chronic-interrupter/chronic-interrupter-r09-v06.mp4",
+      "size": 2726905,
+      "modified": "2026-12-03T11:15:46.892Z"
+    },
+    {
+      "key": "video/handbooks/chronic-interrupter/chronic-interrupter-r10-v06.mp4",
+      "size": 1937612,
+      "modified": "2026-12-03T11:15:18.747Z"
+    },
+    {
+      "key": "video/handbooks/conflict-avoidant/conflict-avoidant-b01-v00.mp4",
+      "size": 1865857,
+      "modified": "2026-12-03T10:57:15.962Z"
+    },
+    {
+      "key": "video/handbooks/conflict-avoidant/conflict-avoidant-b02-v00.mp4",
+      "size": 2017896,
+      "modified": "2026-12-03T10:57:20.707Z"
+    },
+    {
+      "key": "video/handbooks/conflict-avoidant/conflict-avoidant-b03-v00.mp4",
+      "size": 1970859,
+      "modified": "2026-12-03T10:57:20.183Z"
+    },
+    {
+      "key": "video/handbooks/conflict-avoidant/conflict-avoidant-b04-v00.mp4",
+      "size": 1426040,
+      "modified": "2026-12-03T10:57:15.708Z"
+    },
+    {
+      "key": "video/handbooks/conflict-avoidant/conflict-avoidant-b05-v00.mp4",
+      "size": 2296408,
+      "modified": "2026-12-03T10:58:14.213Z"
+    },
+    {
+      "key": "video/handbooks/conflict-avoidant/conflict-avoidant-b06-v00.mp4",
+      "size": 1698185,
+      "modified": "2026-12-03T10:58:07.876Z"
+    },
+    {
+      "key": "video/handbooks/conflict-avoidant/conflict-avoidant-b07-v00.mp4",
+      "size": 1981585,
+      "modified": "2026-12-03T10:58:13.444Z"
+    },
+    {
+      "key": "video/handbooks/conflict-avoidant/conflict-avoidant-b08-v00.mp4",
+      "size": 3062657,
+      "modified": "2026-12-03T10:58:32.014Z"
+    },
+    {
+      "key": "video/handbooks/conflict-avoidant/conflict-avoidant-r01-v00.mp4",
+      "size": 1965864,
+      "modified": "2026-12-03T11:15:54.999Z"
+    },
+    {
+      "key": "video/handbooks/conflict-avoidant/conflict-avoidant-r02-v00.mp4",
+      "size": 2643637,
+      "modified": "2026-12-03T11:16:16.439Z"
+    },
+    {
+      "key": "video/handbooks/conflict-avoidant/conflict-avoidant-r03-v00.mp4",
+      "size": 1955899,
+      "modified": "2026-12-03T11:16:13.025Z"
+    },
+    {
+      "key": "video/handbooks/conflict-avoidant/conflict-avoidant-r04-v00.mp4",
+      "size": 2170980,
+      "modified": "2026-12-03T11:16:20.040Z"
+    },
+    {
+      "key": "video/handbooks/conflict-avoidant/conflict-avoidant-r05-v00.mp4",
+      "size": 1433993,
+      "modified": "2026-12-03T11:16:21.079Z"
+    },
+    {
+      "key": "video/handbooks/conflict-avoidant/conflict-avoidant-r06-v00.mp4",
+      "size": 1577613,
+      "modified": "2026-12-03T11:16:26.449Z"
+    },
+    {
+      "key": "video/handbooks/conflict-avoidant/conflict-avoidant-r07-v00.mp4",
+      "size": 2039747,
+      "modified": "2026-12-03T11:16:25.438Z"
+    },
+    {
+      "key": "video/handbooks/conflict-avoidant/conflict-avoidant-r08-v00.mp4",
+      "size": 2199963,
+      "modified": "2026-12-03T11:16:34.168Z"
+    },
+    {
+      "key": "video/handbooks/conflict-avoidant/conflict-avoidant-r09-v00.mp4",
+      "size": 2187660,
+      "modified": "2026-12-03T11:16:41.074Z"
+    },
+    {
+      "key": "video/handbooks/conflict-avoidant/conflict-avoidant-r10-v00.mp4",
+      "size": 1602737,
+      "modified": "2026-12-03T11:15:56.984Z"
+    },
+    {
+      "key": "video/handbooks/conflict-avoidant/conflict-avoidant-r11-v00.mp4",
+      "size": 1729312,
+      "modified": "2026-12-03T11:16:02.779Z"
+    },
+    {
+      "key": "video/handbooks/conflict-avoidant/conflict-avoidant-r12-v00.mp4",
+      "size": 1953316,
+      "modified": "2026-12-03T11:16:00.391Z"
+    },
+    {
+      "key": "video/handbooks/controller/controller-b01.mp4",
+      "size": 3011168,
+      "modified": "2026-11-11T04:48:23.934Z"
+    },
+    {
+      "key": "video/handbooks/controller/controller-b02.mp4",
+      "size": 2873693,
+      "modified": "2026-11-11T04:48:31.274Z"
+    },
+    {
+      "key": "video/handbooks/controller/controller-b03.mp4",
+      "size": 3301072,
+      "modified": "2026-11-11T04:48:17.439Z"
+    },
+    {
+      "key": "video/handbooks/controller/controller-b04.mp4",
+      "size": 1794850,
+      "modified": "2026-11-11T04:48:14.095Z"
+    },
+    {
+      "key": "video/handbooks/controller/controller-b05.mp4",
+      "size": 2368439,
+      "modified": "2026-11-11T04:48:23.396Z"
+    },
+    {
+      "key": "video/handbooks/controller/controller-b06.mp4",
+      "size": 2657026,
+      "modified": "2026-11-11T04:48:31.455Z"
+    },
+    {
+      "key": "video/handbooks/controller/controller-b07.mp4",
+      "size": 2844310,
+      "modified": "2026-11-11T04:52:12.003Z"
+    },
+    {
+      "key": "video/handbooks/controller/controller-b08.mp4",
+      "size": 2299938,
+      "modified": "2026-11-11T04:48:22.216Z"
+    },
+    {
+      "key": "video/handbooks/controller/controller-b09.mp4",
+      "size": 1805825,
+      "modified": "2026-11-11T04:48:21.324Z"
+    },
+    {
+      "key": "video/handbooks/controller/controller-b10.mp4",
+      "size": 2728690,
+      "modified": "2026-11-11T04:48:14.819Z"
+    },
+    {
+      "key": "video/handbooks/controller/controller-r01.mp4",
+      "size": 1862762,
+      "modified": "2026-11-11T04:48:24.239Z"
+    },
+    {
+      "key": "video/handbooks/controller/controller-r02.mp4",
+      "size": 1662799,
+      "modified": "2026-11-11T04:48:13.689Z"
+    },
+    {
+      "key": "video/handbooks/controller/controller-r03.mp4",
+      "size": 1749399,
+      "modified": "2026-11-11T04:48:13.766Z"
+    },
+    {
+      "key": "video/handbooks/controller/controller-r04.mp4",
+      "size": 1307467,
+      "modified": "2026-11-11T04:48:28.963Z"
+    },
+    {
+      "key": "video/handbooks/controller/controller-r05.mp4",
+      "size": 1689628,
+      "modified": "2026-11-11T04:48:30.873Z"
+    },
+    {
+      "key": "video/handbooks/controller/controller-r06.mp4",
+      "size": 2359045,
+      "modified": "2026-11-11T04:48:31.711Z"
+    },
+    {
+      "key": "video/handbooks/defensive-one/defensive-one-b01-v30.mp4",
+      "size": 2042078,
+      "modified": "2026-12-03T10:59:59.506Z"
+    },
+    {
+      "key": "video/handbooks/defensive-one/defensive-one-b02-v30.mp4",
+      "size": 1863932,
+      "modified": "2026-12-03T11:00:05.260Z"
+    },
+    {
+      "key": "video/handbooks/defensive-one/defensive-one-b03-v30.mp4",
+      "size": 2900036,
+      "modified": "2026-12-03T11:00:23.580Z"
+    },
+    {
+      "key": "video/handbooks/defensive-one/defensive-one-b04-v21.mp4",
+      "size": 4357994,
+      "modified": "2026-12-03T11:00:40.330Z"
+    },
+    {
+      "key": "video/handbooks/defensive-one/defensive-one-b05-v30.mp4",
+      "size": 2177542,
+      "modified": "2026-12-03T11:00:12.706Z"
+    },
+    {
+      "key": "video/handbooks/defensive-one/defensive-one-b06-v30.mp4",
+      "size": 2695068,
+      "modified": "2026-12-03T11:00:27.921Z"
+    },
+    {
+      "key": "video/handbooks/defensive-one/defensive-one-r01-v30.mp4",
+      "size": 2283518,
+      "modified": "2026-12-03T11:17:10.787Z"
+    },
+    {
+      "key": "video/handbooks/defensive-one/defensive-one-r02-v30.mp4",
+      "size": 2513923,
+      "modified": "2026-12-03T11:17:14.280Z"
+    },
+    {
+      "key": "video/handbooks/defensive-one/defensive-one-r03-v30.mp4",
+      "size": 2924733,
+      "modified": "2026-12-03T11:17:18.113Z"
+    },
+    {
+      "key": "video/handbooks/defensive-one/defensive-one-r04-v30.mp4",
+      "size": 2558687,
+      "modified": "2026-12-03T11:17:22.623Z"
+    },
+    {
+      "key": "video/handbooks/defensive-one/defensive-one-r05-v30.mp4",
+      "size": 2875873,
+      "modified": "2026-12-03T11:17:26.990Z"
+    },
+    {
+      "key": "video/handbooks/defensive-one/defensive-one-r06-v30.mp4",
+      "size": 2652818,
+      "modified": "2026-12-03T11:17:34.178Z"
+    },
+    {
+      "key": "video/handbooks/defensive-one/defensive-one-r07-v30.mp4",
+      "size": 1714541,
+      "modified": "2026-12-03T11:17:36.611Z"
+    },
+    {
+      "key": "video/handbooks/defensive-one/defensive-one-r08-v30.mp4",
+      "size": 2462709,
+      "modified": "2026-12-03T11:17:37.927Z"
+    },
+    {
+      "key": "video/handbooks/defensive-one/defensive-one-r09-v30.mp4",
+      "size": 2470282,
+      "modified": "2026-12-03T11:17:44.363Z"
+    },
+    {
+      "key": "video/handbooks/defensive-one/defensive-one-r10-v30.mp4",
+      "size": 2423507,
+      "modified": "2026-12-03T11:17:14.525Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-187__persecutor-r10-v03.mp4",
+      "size": 2859959,
+      "modified": "2026-12-03T04:55:58.618Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-188__guilt-tripper-b01-v01.mp4",
+      "size": 2081972,
+      "modified": "2026-12-03T04:55:57.627Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-189__guilt-tripper-b02-v01.mp4",
+      "size": 1932908,
+      "modified": "2026-12-03T04:55:57.113Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-190__guilt-tripper-b03-v01.mp4",
+      "size": 1918825,
+      "modified": "2026-12-03T04:55:57.374Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-191__guilt-tripper-b04-v01.mp4",
+      "size": 2866762,
+      "modified": "2026-12-03T04:55:58.705Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-192__guilt-tripper-b05-v01.mp4",
+      "size": 1669975,
+      "modified": "2026-12-03T04:56:01.022Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-193__guilt-tripper-b06-v01.mp4",
+      "size": 2037558,
+      "modified": "2026-12-03T04:56:04.805Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-194__guilt-tripper-b07-v01.mp4",
+      "size": 1880996,
+      "modified": "2026-12-03T04:56:05.104Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-195__guilt-tripper-r01-v01.mp4",
+      "size": 1595293,
+      "modified": "2026-12-03T04:56:05.012Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-196__guilt-tripper-r02-v01.mp4",
+      "size": 2401639,
+      "modified": "2026-12-03T04:56:06.248Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-197__guilt-tripper-r03-v01.mp4",
+      "size": 1822406,
+      "modified": "2026-12-03T04:56:06.616Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-198__guilt-tripper-r04-v01.mp4",
+      "size": 3417426,
+      "modified": "2026-12-03T04:56:16.027Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-199__guilt-tripper-r05-v01.mp4",
+      "size": 1678856,
+      "modified": "2026-12-03T04:56:11.468Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-200__guilt-tripper-r06-v01.mp4",
+      "size": 1954629,
+      "modified": "2026-12-03T04:56:11.692Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-201__guilt-tripper-r07-v01.mp4",
+      "size": 2995252,
+      "modified": "2026-12-03T04:56:16.401Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-202__guilt-tripper-r08-v01.mp4",
+      "size": 2447241,
+      "modified": "2026-12-03T04:56:15.291Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-203__guilt-tripper-r09-v01.mp4",
+      "size": 3777594,
+      "modified": "2026-12-03T04:56:23.565Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-204__guilt-tripper-r10-v01.mp4",
+      "size": 2032695,
+      "modified": "2026-12-03T04:56:17.825Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-205__guilt-tripper-b01-v03.mp4",
+      "size": 2214986,
+      "modified": "2026-12-03T04:56:23.908Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-206__guilt-tripper-b02-v03.mp4",
+      "size": 2511922,
+      "modified": "2026-12-03T04:56:25.230Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-207__guilt-tripper-b03-v03.mp4",
+      "size": 2670405,
+      "modified": "2026-12-03T04:56:26.530Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-208__guilt-tripper-b04-v02.mp4",
+      "size": 2391316,
+      "modified": "2026-12-03T04:56:26.691Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-209__guilt-tripper-b05-v03.mp4",
+      "size": 2143891,
+      "modified": "2026-12-03T04:56:30.491Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-210__guilt-tripper-b06-v03.mp4",
+      "size": 3205353,
+      "modified": "2026-12-03T04:56:34.620Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-211__guilt-tripper-b07-v03.mp4",
+      "size": 2137995,
+      "modified": "2026-12-03T04:56:33.236Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-212__guilt-tripper-r01-v03.mp4",
+      "size": 2361918,
+      "modified": "2026-12-03T04:56:35.532Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-213__guilt-tripper-r02-v03.mp4",
+      "size": 1850384,
+      "modified": "2026-12-03T04:56:34.256Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-214__guilt-tripper-r03-v03.mp4",
+      "size": 1785020,
+      "modified": "2026-12-03T04:56:36.313Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-215__guilt-tripper-r04-v03.mp4",
+      "size": 3083201,
+      "modified": "2026-12-03T04:56:43.057Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-216__guilt-tripper-r05-v03.mp4",
+      "size": 2759207,
+      "modified": "2026-12-03T04:56:43.245Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-217__guilt-tripper-r06-v03.mp4",
+      "size": 2241284,
+      "modified": "2026-12-03T04:56:42.444Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-218__guilt-tripper-r07-v03.mp4",
+      "size": 2001769,
+      "modified": "2026-12-03T04:56:43.372Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-219__guilt-tripper-r08-v03.mp4",
+      "size": 2507300,
+      "modified": "2026-12-03T04:56:43.941Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-220__guilt-tripper-r09-v03.mp4",
+      "size": 2318326,
+      "modified": "2026-12-03T04:56:46.514Z"
+    },
+    {
+      "key": "video/handbooks/guilt tripper/prompt-221__guilt-tripper-r10-v03.mp4",
+      "size": 3584506,
+      "modified": "2026-12-03T04:56:48.123Z"
+    },
+    {
+      "key": "video/handbooks/guilt-tripper/guilt-tripper-b01-v03.mp4",
+      "size": 2214986,
+      "modified": "2026-12-03T11:00:36.088Z"
+    },
+    {
+      "key": "video/handbooks/guilt-tripper/guilt-tripper-b02-v03.mp4",
+      "size": 2511922,
+      "modified": "2026-12-03T11:00:42.793Z"
+    },
+    {
+      "key": "video/handbooks/guilt-tripper/guilt-tripper-b03-v03.mp4",
+      "size": 2670405,
+      "modified": "2026-12-03T11:00:52.288Z"
+    },
+    {
+      "key": "video/handbooks/guilt-tripper/guilt-tripper-b04-v02.mp4",
+      "size": 2391316,
+      "modified": "2026-12-03T11:01:29.965Z"
+    },
+    {
+      "key": "video/handbooks/guilt-tripper/guilt-tripper-b05-v03.mp4",
+      "size": 2143891,
+      "modified": "2026-12-03T11:01:28.260Z"
+    },
+    {
+      "key": "video/handbooks/guilt-tripper/guilt-tripper-b06-v03.mp4",
+      "size": 3205353,
+      "modified": "2026-12-03T11:01:53.538Z"
+    },
+    {
+      "key": "video/handbooks/guilt-tripper/guilt-tripper-b07-v03.mp4",
+      "size": 2137995,
+      "modified": "2026-12-03T11:01:25.119Z"
+    },
+    {
+      "key": "video/handbooks/guilt-tripper/guilt-tripper-r01-v03.mp4",
+      "size": 2361918,
+      "modified": "2026-12-03T11:17:43.287Z"
+    },
+    {
+      "key": "video/handbooks/guilt-tripper/guilt-tripper-r02-v03.mp4",
+      "size": 1850384,
+      "modified": "2026-12-03T11:17:57.920Z"
+    },
+    {
+      "key": "video/handbooks/guilt-tripper/guilt-tripper-r03-v03.mp4",
+      "size": 1785020,
+      "modified": "2026-12-03T11:17:59.298Z"
+    },
+    {
+      "key": "video/handbooks/guilt-tripper/guilt-tripper-r04-v03.mp4",
+      "size": 3083201,
+      "modified": "2026-12-03T11:18:03.614Z"
+    },
+    {
+      "key": "video/handbooks/guilt-tripper/guilt-tripper-r05-v03.mp4",
+      "size": 2759207,
+      "modified": "2026-12-03T11:18:10.208Z"
+    },
+    {
+      "key": "video/handbooks/guilt-tripper/guilt-tripper-r06-v03.mp4",
+      "size": 2241284,
+      "modified": "2026-12-03T11:18:09.052Z"
+    },
+    {
+      "key": "video/handbooks/guilt-tripper/guilt-tripper-r07-v03.mp4",
+      "size": 2001769,
+      "modified": "2026-12-03T11:18:17.069Z"
+    },
+    {
+      "key": "video/handbooks/guilt-tripper/guilt-tripper-r08-v03.mp4",
+      "size": 2507300,
+      "modified": "2026-12-03T11:18:19.405Z"
+    },
+    {
+      "key": "video/handbooks/guilt-tripper/guilt-tripper-r09-v03.mp4",
+      "size": 2318326,
+      "modified": "2026-12-03T11:18:21.783Z"
+    },
+    {
+      "key": "video/handbooks/guilt-tripper/guilt-tripper-r10-v03.mp4",
+      "size": 3584506,
+      "modified": "2026-12-03T11:17:52.758Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-001__hypervigilant-one-b01-v01.mp4",
+      "size": 1744114,
+      "modified": "2026-12-03T04:29:36.807Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-002__hypervigilant-one-b02-v01.mp4",
+      "size": 1260183,
+      "modified": "2026-12-03T04:29:35.686Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-003__hypervigilant-one-b03-v01.mp4",
+      "size": 3813964,
+      "modified": "2026-12-03T04:29:42.829Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-004__hypervigilant-one-b04-v01.mp4",
+      "size": 1450890,
+      "modified": "2026-12-03T04:29:36.599Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-005__hypervigilant-one-b05-v01.mp4",
+      "size": 1928786,
+      "modified": "2026-12-03T04:29:37.442Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-006__hypervigilant-one-b06-v01.mp4",
+      "size": 3229899,
+      "modified": "2026-12-03T04:29:44.381Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-007__hypervigilant-one-b07-v01.mp4",
+      "size": 1837005,
+      "modified": "2026-12-03T04:29:43.762Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-008__hypervigilant-one-r01-v01.mp4",
+      "size": 2124405,
+      "modified": "2026-12-03T04:29:44.398Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-009__hypervigilant-one-r02-v01.mp4",
+      "size": 2076058,
+      "modified": "2026-12-03T04:29:44.689Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-010__hypervigilant-one-r03-v01.mp4",
+      "size": 2450923,
+      "modified": "2026-12-03T04:29:49.087Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-011__hypervigilant-one-r04-v01.mp4",
+      "size": 2196433,
+      "modified": "2026-12-03T04:29:52.213Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-012__hypervigilant-one-r05-v01.mp4",
+      "size": 3743113,
+      "modified": "2026-12-03T04:29:55.544Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-013__hypervigilant-one-r06-v01.mp4",
+      "size": 1625635,
+      "modified": "2026-12-03T04:29:51.197Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-014__hypervigilant-one-r07-v01.mp4",
+      "size": 2109825,
+      "modified": "2026-12-03T04:29:52.534Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-015__hypervigilant-one-r08-v01.mp4",
+      "size": 1870007,
+      "modified": "2026-12-03T04:29:54.622Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-016__hypervigilant-one-r09-v01.mp4",
+      "size": 3126793,
+      "modified": "2026-12-03T04:30:01.545Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-017__hypervigilant-one-r10-v01.mp4",
+      "size": 1792289,
+      "modified": "2026-12-03T04:29:58.478Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-018__hypervigilant-one-bs01-v02.mp4",
+      "size": 1288151,
+      "modified": "2026-12-03T04:29:58.129Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-019__hypervigilant-one-bs02-v02.mp4",
+      "size": 1826187,
+      "modified": "2026-12-03T04:30:00.701Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-020__hypervigilant-one-bs03-v02.mp4",
+      "size": 2856277,
+      "modified": "2026-12-03T04:30:05.540Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-021__hypervigilant-one-bs04-v02.mp4",
+      "size": 1830864,
+      "modified": "2026-12-03T04:30:05.616Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-022__hypervigilant-one-bs05-v02.mp4",
+      "size": 3142215,
+      "modified": "2026-12-03T04:30:08.777Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-023__hypervigilant-one-bs06-v02.mp4",
+      "size": 2398953,
+      "modified": "2026-12-03T04:30:08.663Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-024__hypervigilant-one-bs07-v02.mp4",
+      "size": 2604831,
+      "modified": "2026-12-03T04:30:10.037Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-025__hypervigilant-one-rs01-v02.mp4",
+      "size": 1977075,
+      "modified": "2026-12-03T04:30:12.130Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-026__hypervigilant-one-rs02-v02.mp4",
+      "size": 2416277,
+      "modified": "2026-12-03T04:30:14.229Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-027__hypervigilant-one-rs03-v02.mp4",
+      "size": 1609525,
+      "modified": "2026-12-03T04:30:14.715Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-028__hypervigilant-one-rs04-v02.mp4",
+      "size": 2262381,
+      "modified": "2026-12-03T04:30:15.938Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-029__hypervigilant-one-rs05-v02.mp4",
+      "size": 2806421,
+      "modified": "2026-12-03T04:30:19.531Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-030__hypervigilant-one-rs06-v02.mp4",
+      "size": 3258186,
+      "modified": "2026-12-03T04:30:21.591Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-031__hypervigilant-one-rs07-v02.mp4",
+      "size": 1906478,
+      "modified": "2026-12-03T04:30:21.284Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-032__hypervigilant-one-rs08-v02.mp4",
+      "size": 1918733,
+      "modified": "2026-12-03T04:30:22.420Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-033__hypervigilant-one-rs09-v02.mp4",
+      "size": 1937529,
+      "modified": "2026-12-03T04:30:22.216Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-034__hypervigilant-one-rs10-v02.mp4",
+      "size": 1455870,
+      "modified": "2026-12-03T04:30:24.696Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-121__hypervigilant-one-b01-v03.mp4",
+      "size": 2435512,
+      "modified": "2026-12-03T04:30:29.401Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-122__hypervigilant-one-b02-v03.mp4",
+      "size": 2190791,
+      "modified": "2026-12-03T04:30:29.297Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-123__hypervigilant-one-b03-v03.mp4",
+      "size": 2323207,
+      "modified": "2026-12-03T04:30:30.796Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-124__hypervigilant-one-b04-v03.mp4",
+      "size": 3293119,
+      "modified": "2026-12-03T04:30:32.109Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-125__hypervigilant-one-b05-v03.mp4",
+      "size": 1785251,
+      "modified": "2026-12-03T04:30:30.604Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-127__hypervigilant-one-b07-v03.mp4",
+      "size": 1706794,
+      "modified": "2026-12-03T04:30:35.102Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-128__hypervigilant-one-r01-v03.mp4",
+      "size": 1713035,
+      "modified": "2026-12-03T04:30:35.924Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-129__hypervigilant-one-r02-v03.mp4",
+      "size": 3646357,
+      "modified": "2026-12-03T04:30:42.285Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-130__hypervigilant-one-r03-v03.mp4",
+      "size": 1982958,
+      "modified": "2026-12-03T04:30:37.784Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-131__hypervigilant-one-r04-v03.mp4",
+      "size": 2577930,
+      "modified": "2026-12-03T04:30:41.288Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-132__hypervigilant-one-r05-v03.mp4",
+      "size": 2370166,
+      "modified": "2026-12-03T04:30:42.865Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-133__hypervigilant-one-r06-v03.mp4",
+      "size": 2153022,
+      "modified": "2026-12-03T04:30:43.351Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-134__hypervigilant-one-r07-v03.mp4",
+      "size": 2014928,
+      "modified": "2026-12-03T04:30:44.026Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-135__hypervigilant-one-r08-v03.mp4",
+      "size": 1917370,
+      "modified": "2026-12-03T04:30:46.091Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-136__hypervigilant-one-r09-v03.mp4",
+      "size": 1878613,
+      "modified": "2026-12-03T04:30:47.380Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/batch4__prompt-137__hypervigilant-one-r10-v03.mp4",
+      "size": 2215446,
+      "modified": "2026-12-03T04:30:47.691Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/hypervigilant-one-b01-v03.mp4",
+      "size": 2435512,
+      "modified": "2026-12-03T11:01:35.537Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/hypervigilant-one-b02-v03.mp4",
+      "size": 2190791,
+      "modified": "2026-12-03T11:01:31.863Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/hypervigilant-one-b03-v03.mp4",
+      "size": 2323207,
+      "modified": "2026-12-03T11:01:58.134Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/hypervigilant-one-b04-v03.mp4",
+      "size": 3293119,
+      "modified": "2026-12-03T11:02:28.381Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/hypervigilant-one-b05-v03.mp4",
+      "size": 1785251,
+      "modified": "2026-12-03T11:02:08.391Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/hypervigilant-one-b06-v02.mp4",
+      "size": 2398953,
+      "modified": "2026-12-03T11:02:12.642Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/hypervigilant-one-b07-v03.mp4",
+      "size": 1706794,
+      "modified": "2026-12-03T11:02:13.668Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/hypervigilant-one-r01-v03.mp4",
+      "size": 1713035,
+      "modified": "2026-12-03T11:18:28.233Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/hypervigilant-one-r02-v03.mp4",
+      "size": 3646357,
+      "modified": "2026-12-03T11:18:35.993Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/hypervigilant-one-r03-v03.mp4",
+      "size": 1982958,
+      "modified": "2026-12-03T11:18:39.523Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/hypervigilant-one-r04-v03.mp4",
+      "size": 2577930,
+      "modified": "2026-12-03T11:18:42.908Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/hypervigilant-one-r05-v03.mp4",
+      "size": 2370166,
+      "modified": "2026-12-03T11:18:44.611Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/hypervigilant-one-r06-v03.mp4",
+      "size": 2153022,
+      "modified": "2026-12-03T11:18:48.318Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/hypervigilant-one-r07-v03.mp4",
+      "size": 2014928,
+      "modified": "2026-12-03T11:18:57.056Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/hypervigilant-one-r08-v03.mp4",
+      "size": 1917370,
+      "modified": "2026-12-03T11:18:56.008Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/hypervigilant-one-r09-v03.mp4",
+      "size": 1878613,
+      "modified": "2026-12-03T11:18:58.817Z"
+    },
+    {
+      "key": "video/handbooks/hypervigilant-one/hypervigilant-one-r10-v03.mp4",
+      "size": 2215446,
+      "modified": "2026-12-03T11:18:31.422Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/hypochondriac-r01-v01.mp4",
+      "size": 3617646,
+      "modified": "2026-12-03T11:19:03.547Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/hypochondriac-r02-v02.mp4",
+      "size": 4042037,
+      "modified": "2026-12-03T11:07:53.557Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/hypochondriac-r03-v02.mp4",
+      "size": 5419838,
+      "modified": "2026-12-03T11:08:07.695Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/hypochondriac-r04-v02.mp4",
+      "size": 3220273,
+      "modified": "2026-12-03T11:07:34.638Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/hypochondriac-r05-v02.mp4",
+      "size": 3819510,
+      "modified": "2026-12-03T11:07:49.756Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/hypochondriac-r06-v01.mp4",
+      "size": 9520788,
+      "modified": "2026-12-03T11:09:08.939Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/hypochondriac-r07-v02.mp4",
+      "size": 3875591,
+      "modified": "2026-12-03T11:07:50.836Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/hypochondriac-r08-v01.mp4",
+      "size": 8137085,
+      "modified": "2026-12-03T11:08:48.506Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/hypochondriac-r09-v02.mp4",
+      "size": 2714054,
+      "modified": "2026-12-03T11:07:37.334Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/hypochondriac-r10-v02.mp4",
+      "size": 3536787,
+      "modified": "2026-12-03T11:19:09.251Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/hypochondriac-r11-v02.mp4",
+      "size": 3304253,
+      "modified": "2026-12-03T11:19:11.555Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/hypochondriac-r12-v02.mp4",
+      "size": 2893264,
+      "modified": "2026-12-03T11:07:29.256Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/prompt-001__hypochondriac-r01-v01.mp4",
+      "size": 3617646,
+      "modified": "2026-12-03T05:07:30.620Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/prompt-002__hypochondriac-r02-v01.mp4",
+      "size": 3113228,
+      "modified": "2026-12-03T05:07:29.194Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/prompt-003__hypochondriac-r03-v01.mp4",
+      "size": 2542144,
+      "modified": "2026-12-03T05:07:27.616Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/prompt-004__hypochondriac-r05-v01.mp4",
+      "size": 3693470,
+      "modified": "2026-12-03T05:07:31.355Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/prompt-005__hypochondriac-r06-v01.mp4",
+      "size": 9520788,
+      "modified": "2026-12-03T05:07:51.561Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/prompt-006__hypochondriac-r07-v01.mp4",
+      "size": 3728482,
+      "modified": "2026-12-03T05:07:40.944Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/prompt-007__hypochondriac-r08-v01.mp4",
+      "size": 8137085,
+      "modified": "2026-12-03T05:07:58.910Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/prompt-008__hypochondriac-r09-v01.mp4",
+      "size": 3690955,
+      "modified": "2026-12-03T05:07:44.461Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/prompt-009__hypochondriac-r10-v01.mp4",
+      "size": 4636974,
+      "modified": "2026-12-03T05:07:50.063Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/prompt-010__hypochondriac-r11-v01.mp4",
+      "size": 3269390,
+      "modified": "2026-12-03T05:07:54.505Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/prompt-011__hypochondriac-r12-v01.mp4",
+      "size": 4376189,
+      "modified": "2026-12-03T05:08:02.516Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/prompt-012__hypochondriac-r02-v02.mp4",
+      "size": 4042037,
+      "modified": "2026-12-03T05:08:06.259Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/prompt-013__hypochondriac-r03-v02.mp4",
+      "size": 5419838,
+      "modified": "2026-12-03T05:08:12.361Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/prompt-014__hypochondriac-r04-v02.mp4",
+      "size": 3220273,
+      "modified": "2026-12-03T05:08:07.635Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/prompt-015__hypochondriac-r05-v02.mp4",
+      "size": 3819510,
+      "modified": "2026-12-03T05:08:12.661Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/prompt-016__hypochondriac-r07-v02.mp4",
+      "size": 3875591,
+      "modified": "2026-12-03T05:08:15.900Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/prompt-017__hypochondriac-r09-v02.mp4",
+      "size": 2714054,
+      "modified": "2026-12-03T05:08:16.171Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/prompt-018__hypochondriac-r10-v02.mp4",
+      "size": 3536787,
+      "modified": "2026-12-03T05:08:18.339Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/prompt-019__hypochondriac-r11-v02.mp4",
+      "size": 3304253,
+      "modified": "2026-12-03T05:08:21.724Z"
+    },
+    {
+      "key": "video/handbooks/hypochondriac/prompt-020__hypochondriac-r12-v02.mp4",
+      "size": 2893264,
+      "modified": "2026-12-03T05:08:20.841Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-035__im-not-angry-one-bs01-v01.mp4",
+      "size": 2303497,
+      "modified": "2026-12-03T04:32:25.196Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-036__im-not-angry-one-bs02-v01.mp4",
+      "size": 2704657,
+      "modified": "2026-12-03T04:32:25.592Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-037__im-not-angry-one-bs03-v01.mp4",
+      "size": 2488210,
+      "modified": "2026-12-03T04:32:25.211Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-038__im-not-angry-one-bs04-v01.mp4",
+      "size": 2305836,
+      "modified": "2026-12-03T04:32:25.356Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-039__im-not-angry-one-bs05-v01.mp4",
+      "size": 2281351,
+      "modified": "2026-12-03T04:32:25.012Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-040__im-not-angry-one-bs06-v01.mp4",
+      "size": 1729168,
+      "modified": "2026-12-03T04:32:28.729Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-041__im-not-angry-one-bs07-v01.mp4",
+      "size": 2423611,
+      "modified": "2026-12-03T04:32:33.468Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-042__im-not-angry-one-rs01-v01.mp4",
+      "size": 2029569,
+      "modified": "2026-12-03T04:32:33.210Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-043__im-not-angry-one-rs02-v01.mp4",
+      "size": 2249854,
+      "modified": "2026-12-03T04:32:33.918Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-044__im-not-angry-one-rs03-v01.mp4",
+      "size": 2629524,
+      "modified": "2026-12-03T04:32:34.640Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-045__im-not-angry-one-rs04-v01.mp4",
+      "size": 1764133,
+      "modified": "2026-12-03T04:32:34.577Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-046__im-not-angry-one-rs05-v01.mp4",
+      "size": 3615758,
+      "modified": "2026-12-03T04:32:43.760Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-047__im-not-angry-one-rs06-v01.mp4",
+      "size": 2220732,
+      "modified": "2026-12-03T04:32:40.617Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-048__im-not-angry-one-rs07-v01.mp4",
+      "size": 2810440,
+      "modified": "2026-12-03T04:32:43.990Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-049__im-not-angry-one-rs08-v01.mp4",
+      "size": 2244302,
+      "modified": "2026-12-03T04:32:43.005Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-050__im-not-angry-one-rs09-v01.mp4",
+      "size": 2038647,
+      "modified": "2026-12-03T04:32:42.177Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-051__im-not-angry-one-rs10-v01.mp4",
+      "size": 1557243,
+      "modified": "2026-12-03T04:32:45.262Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-052__im-not-angry-one-b01-v02.mp4",
+      "size": 2296190,
+      "modified": "2026-12-03T04:32:48.982Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-053__im-not-angry-one-b02-v02.mp4",
+      "size": 2243193,
+      "modified": "2026-12-03T04:32:51.330Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-054__im-not-angry-one-b03-v02.mp4",
+      "size": 2623160,
+      "modified": "2026-12-03T04:32:52.513Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-055__im-not-angry-one-b04-v02.mp4",
+      "size": 2480303,
+      "modified": "2026-12-03T04:32:52.274Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-056__im-not-angry-one-b05-v02.mp4",
+      "size": 1488075,
+      "modified": "2026-12-03T04:32:51.670Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-057__im-not-angry-one-b06-v02.mp4",
+      "size": 2384875,
+      "modified": "2026-12-03T04:32:55.755Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-058__im-not-angry-one-b07-v02.mp4",
+      "size": 3066405,
+      "modified": "2026-12-03T04:33:00.763Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-059__im-not-angry-one-r01-v02.mp4",
+      "size": 1540761,
+      "modified": "2026-12-03T04:32:58.220Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-060__im-not-angry-one-r02-v02.mp4",
+      "size": 1869764,
+      "modified": "2026-12-03T04:32:59.080Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-061__im-not-angry-one-r03-v02.mp4",
+      "size": 3196945,
+      "modified": "2026-12-03T04:33:02.892Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-062__im-not-angry-one-r04-v02.mp4",
+      "size": 2349081,
+      "modified": "2026-12-03T04:33:03.686Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-063__im-not-angry-one-r05-v02.mp4",
+      "size": 2409742,
+      "modified": "2026-12-03T04:33:05.517Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-064__im-not-angry-one-r06-v02.mp4",
+      "size": 1373791,
+      "modified": "2026-12-03T04:33:04.376Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-065__im-not-angry-one-r07-v02.mp4",
+      "size": 1960503,
+      "modified": "2026-12-03T04:33:06.455Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-066__im-not-angry-one-r08-v02.mp4",
+      "size": 1943231,
+      "modified": "2026-12-03T04:33:09.844Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-067__im-not-angry-one-r09-v02.mp4",
+      "size": 2913929,
+      "modified": "2026-12-03T04:33:14.328Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-068__im-not-angry-one-r10-v02.mp4",
+      "size": 2905643,
+      "modified": "2026-12-03T04:33:14.816Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-138__im-not-angry-one-b01-v03.mp4",
+      "size": 2899838,
+      "modified": "2026-12-03T04:33:15.553Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-139__im-not-angry-one-b02-v03.mp4",
+      "size": 3079555,
+      "modified": "2026-12-03T04:33:16.168Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-140__im-not-angry-one-b03-v03.mp4",
+      "size": 2886384,
+      "modified": "2026-12-03T04:33:19.237Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-141__im-not-angry-one-b04-v03.mp4",
+      "size": 1876615,
+      "modified": "2026-12-03T04:33:21.164Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-142__im-not-angry-one-b05-v03.mp4",
+      "size": 1699875,
+      "modified": "2026-12-03T04:33:20.774Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-143__im-not-angry-one-b06-v03.mp4",
+      "size": 2110524,
+      "modified": "2026-12-03T04:33:21.884Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-144__im-not-angry-one-b07-v03.mp4",
+      "size": 1368590,
+      "modified": "2026-12-03T04:33:21.584Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-145__im-not-angry-one-r01-v03.mp4",
+      "size": 1385955,
+      "modified": "2026-12-03T04:33:23.491Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-146__im-not-angry-one-r02-v03.mp4",
+      "size": 2320451,
+      "modified": "2026-12-03T04:33:28.821Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-147__im-not-angry-one-r03-v03.mp4",
+      "size": 3077290,
+      "modified": "2026-12-03T04:33:31.334Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-148__im-not-angry-one-r04-v03.mp4",
+      "size": 3297050,
+      "modified": "2026-12-03T04:33:33.061Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-149__im-not-angry-one-r05-v03.mp4",
+      "size": 1954709,
+      "modified": "2026-12-03T04:33:29.348Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-150__im-not-angry-one-r06-v03.mp4",
+      "size": 2521575,
+      "modified": "2026-12-03T04:33:33.266Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-151__im-not-angry-one-r07-v03.mp4",
+      "size": 1603406,
+      "modified": "2026-12-03T04:33:33.951Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-152__im-not-angry-one-r08-v03.mp4",
+      "size": 2669052,
+      "modified": "2026-12-03T04:33:36.637Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-153__im-not-angry-one-r09-v03.mp4",
+      "size": 1861739,
+      "modified": "2026-12-03T04:33:36.122Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/batch4__prompt-154__im-not-angry-one-r10-v03.mp4",
+      "size": 3611263,
+      "modified": "2026-12-03T04:33:38.312Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/im-not-angry-one-b01-v03.mp4",
+      "size": 2899838,
+      "modified": "2026-12-03T10:59:28.861Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/im-not-angry-one-b02-v03.mp4",
+      "size": 3079555,
+      "modified": "2026-12-03T10:59:33.318Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/im-not-angry-one-b03-v03.mp4",
+      "size": 2886384,
+      "modified": "2026-12-03T10:59:28.151Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/im-not-angry-one-b04-v03.mp4",
+      "size": 1876615,
+      "modified": "2026-12-03T10:59:15.642Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/im-not-angry-one-b05-v03.mp4",
+      "size": 1699875,
+      "modified": "2026-12-03T10:59:08.874Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/im-not-angry-one-b06-v03.mp4",
+      "size": 2110524,
+      "modified": "2026-12-03T10:59:17.901Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/im-not-angry-one-r01-v03.mp4",
+      "size": 1385955,
+      "modified": "2026-12-03T11:07:29.915Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/im-not-angry-one-r02-v03.mp4",
+      "size": 2320451,
+      "modified": "2026-12-03T11:07:54.174Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/im-not-angry-one-r03-v03.mp4",
+      "size": 3077290,
+      "modified": "2026-12-03T11:07:58.715Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/im-not-angry-one-r04-v03.mp4",
+      "size": 3297050,
+      "modified": "2026-12-03T11:08:18.182Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/im-not-angry-one-r05-v03.mp4",
+      "size": 1954709,
+      "modified": "2026-12-03T11:08:05.529Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/im-not-angry-one-r06-v03.mp4",
+      "size": 2521575,
+      "modified": "2026-12-03T11:08:08.915Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/im-not-angry-one-r07-v03.mp4",
+      "size": 1603406,
+      "modified": "2026-12-03T11:07:59.429Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/im-not-angry-one-r08-v03.mp4",
+      "size": 2669052,
+      "modified": "2026-12-03T11:08:05.709Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/im-not-angry-one-r09-v03.mp4",
+      "size": 1861739,
+      "modified": "2026-12-03T11:08:06.563Z"
+    },
+    {
+      "key": "video/handbooks/im-not-angry-one/im-not-angry-one-r10-v03.mp4",
+      "size": 3611263,
+      "modified": "2026-12-03T11:08:10.711Z"
+    },
+    {
+      "key": "video/handbooks/mask/mask-b01-v30.mp4",
+      "size": 3852052,
+      "modified": "2026-12-03T10:59:39.066Z"
+    },
+    {
+      "key": "video/handbooks/mask/mask-b02-v31.mp4",
+      "size": 3137951,
+      "modified": "2026-12-03T10:59:28.090Z"
+    },
+    {
+      "key": "video/handbooks/mask/mask-b03-v31.mp4",
+      "size": 2337366,
+      "modified": "2026-12-03T10:59:24.589Z"
+    },
+    {
+      "key": "video/handbooks/mask/mask-b04-v31.mp4",
+      "size": 1688046,
+      "modified": "2026-12-03T10:59:21.668Z"
+    },
+    {
+      "key": "video/handbooks/mask/mask-b05-v33.mp4",
+      "size": 2203989,
+      "modified": "2026-12-03T10:59:32.246Z"
+    },
+    {
+      "key": "video/handbooks/mask/mask-b06-v32.mp4",
+      "size": 3481960,
+      "modified": "2026-12-03T10:59:55.119Z"
+    },
+    {
+      "key": "video/handbooks/mask/mask-b07-v31.mp4",
+      "size": 3718530,
+      "modified": "2026-12-03T10:59:56.393Z"
+    },
+    {
+      "key": "video/handbooks/mask/mask-b08-v31.mp4",
+      "size": 3381821,
+      "modified": "2026-12-03T10:59:52.469Z"
+    },
+    {
+      "key": "video/handbooks/mask/mask-r01-v31.mp4",
+      "size": 3397056,
+      "modified": "2026-12-03T11:08:23.143Z"
+    },
+    {
+      "key": "video/handbooks/mask/mask-r02-v30.mp4",
+      "size": 2663993,
+      "modified": "2026-12-03T11:08:26.457Z"
+    },
+    {
+      "key": "video/handbooks/mask/mask-r03-v32.mp4",
+      "size": 2009194,
+      "modified": "2026-12-03T11:08:23.649Z"
+    },
+    {
+      "key": "video/handbooks/mask/mask-r04-v30.mp4",
+      "size": 2391340,
+      "modified": "2026-12-03T11:08:29.138Z"
+    },
+    {
+      "key": "video/handbooks/mask/mask-r05-v31.mp4",
+      "size": 2974831,
+      "modified": "2026-12-03T11:08:46.883Z"
+    },
+    {
+      "key": "video/handbooks/mask/mask-r06-v33.mp4",
+      "size": 2544329,
+      "modified": "2026-12-03T11:08:41.573Z"
+    },
+    {
+      "key": "video/handbooks/mask/mask-r07-v30.mp4",
+      "size": 1720601,
+      "modified": "2026-12-03T11:08:30.613Z"
+    },
+    {
+      "key": "video/handbooks/mask/mask-r08-v31.mp4",
+      "size": 2637566,
+      "modified": "2026-12-03T11:08:41.918Z"
+    },
+    {
+      "key": "video/handbooks/mask/mask-r09-v30.mp4",
+      "size": 1837516,
+      "modified": "2026-12-03T11:08:32.229Z"
+    },
+    {
+      "key": "video/handbooks/mask/mask-r10-v30.mp4",
+      "size": 2054035,
+      "modified": "2026-12-03T11:08:23.146Z"
+    },
+    {
+      "key": "video/handbooks/mask/mask-r11-v31.mp4",
+      "size": 2032929,
+      "modified": "2026-12-03T11:08:23.391Z"
+    },
+    {
+      "key": "video/handbooks/mask/mask-r12-v30.mp4",
+      "size": 2647230,
+      "modified": "2026-12-03T11:08:30.524Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-001__negative-nelly-b01-v01.mp4",
+      "size": 3110055,
+      "modified": "2026-12-03T04:44:41.019Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-002__negative-nelly-b02-v01.mp4",
+      "size": 2637503,
+      "modified": "2026-12-03T04:44:40.838Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-003__negative-nelly-b03-v01.mp4",
+      "size": 2750219,
+      "modified": "2026-12-03T04:44:41.045Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-004__negative-nelly-b04-v01.mp4",
+      "size": 2643624,
+      "modified": "2026-12-03T04:44:40.669Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-005__negative-nelly-b05-v01.mp4",
+      "size": 2489744,
+      "modified": "2026-12-03T04:44:40.360Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-006__negative-nelly-b06-v01.mp4",
+      "size": 1345255,
+      "modified": "2026-12-03T04:44:42.597Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-007__negative-nelly-b07-v01.mp4",
+      "size": 1498664,
+      "modified": "2026-12-03T04:44:45.812Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-008__negative-nelly-r01-v03.mp4",
+      "size": 2607545,
+      "modified": "2026-12-03T04:44:50.618Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-009__negative-nelly-r02-v01.mp4",
+      "size": 2985997,
+      "modified": "2026-12-03T04:44:51.752Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-010__negative-nelly-r03-v01.mp4",
+      "size": 3612096,
+      "modified": "2026-12-03T04:44:54.015Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-011__negative-nelly-r04-v01.mp4",
+      "size": 2868302,
+      "modified": "2026-12-03T04:44:53.430Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-012__negative-nelly-r05-v03.mp4",
+      "size": 2225212,
+      "modified": "2026-12-03T04:44:54.628Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-013__negative-nelly-r06-v01.mp4",
+      "size": 3117099,
+      "modified": "2026-12-03T04:45:01.471Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-014__negative-nelly-r07-v01.mp4",
+      "size": 3056681,
+      "modified": "2026-12-03T04:45:02.335Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-015__negative-nelly-r08-v01.mp4",
+      "size": 2086692,
+      "modified": "2026-12-03T04:45:01.990Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-016__negative-nelly-r09-v01.mp4",
+      "size": 2610501,
+      "modified": "2026-12-03T04:45:04.920Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-017__negative-nelly-r10-v01.mp4",
+      "size": 6838066,
+      "modified": "2026-12-03T04:45:17.822Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-018__negative-nelly-b01-v03.mp4",
+      "size": 2246978,
+      "modified": "2026-12-03T04:45:09.794Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-019__negative-nelly-b02-v02.mp4",
+      "size": 2241963,
+      "modified": "2026-12-03T04:45:10.645Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-020__negative-nelly-b03-v03.mp4",
+      "size": 2044368,
+      "modified": "2026-12-03T04:45:10.278Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-021__negative-nelly-b04-v02.mp4",
+      "size": 3691649,
+      "modified": "2026-12-03T04:45:18.333Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-022__negative-nelly-b05-v03.mp4",
+      "size": 2080103,
+      "modified": "2026-12-03T04:45:18.364Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-023__negative-nelly-b06-v03.mp4",
+      "size": 5013849,
+      "modified": "2026-12-03T04:45:27.031Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-024__negative-nelly-b07-v02.mp4",
+      "size": 2588344,
+      "modified": "2026-12-03T04:45:20.025Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-025__negative-nelly-r01-v02.mp4",
+      "size": 2307266,
+      "modified": "2026-12-03T04:45:26.325Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-026__negative-nelly-r02-v02.mp4",
+      "size": 3317072,
+      "modified": "2026-12-03T04:45:30.640Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-027__negative-nelly-r03-v02.mp4",
+      "size": 2065161,
+      "modified": "2026-12-03T04:45:27.015Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-028__negative-nelly-r04-v02.mp4",
+      "size": 1761531,
+      "modified": "2026-12-03T04:45:26.954Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-029__negative-nelly-r05-v02.mp4",
+      "size": 2449510,
+      "modified": "2026-12-03T04:45:36.284Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-030__negative-nelly-r06-v02.mp4",
+      "size": 3192228,
+      "modified": "2026-12-03T04:45:38.436Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-031__negative-nelly-r07-v03.mp4",
+      "size": 2502794,
+      "modified": "2026-12-03T04:45:37.833Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-032__negative-nelly-r08-v03.mp4",
+      "size": 2472004,
+      "modified": "2026-12-03T04:45:37.038Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-033__negative-nelly-r09-v02.mp4",
+      "size": 2618320,
+      "modified": "2026-12-03T04:45:38.880Z"
+    },
+    {
+      "key": "video/handbooks/negative nelly/prompt-034__negative-nelly-r10-v03.mp4",
+      "size": 2760399,
+      "modified": "2026-12-03T04:45:40.505Z"
+    },
+    {
+      "key": "video/handbooks/negative-nelly/negative-nelly-b01-v03.mp4",
+      "size": 2246978,
+      "modified": "2026-12-03T10:59:42.866Z"
+    },
+    {
+      "key": "video/handbooks/negative-nelly/negative-nelly-b02-v02.mp4",
+      "size": 2241963,
+      "modified": "2026-12-03T10:59:47.461Z"
+    },
+    {
+      "key": "video/handbooks/negative-nelly/negative-nelly-b03-v03.mp4",
+      "size": 2044368,
+      "modified": "2026-12-03T10:59:44.579Z"
+    },
+    {
+      "key": "video/handbooks/negative-nelly/negative-nelly-b04-v02.mp4",
+      "size": 3691649,
+      "modified": "2026-12-03T11:00:11.200Z"
+    },
+    {
+      "key": "video/handbooks/negative-nelly/negative-nelly-b05-v03.mp4",
+      "size": 2080103,
+      "modified": "2026-12-03T10:59:44.345Z"
+    },
+    {
+      "key": "video/handbooks/negative-nelly/negative-nelly-b06-v03.mp4",
+      "size": 5013849,
+      "modified": "2026-12-03T11:00:32.852Z"
+    },
+    {
+      "key": "video/handbooks/negative-nelly/negative-nelly-b07-v02.mp4",
+      "size": 2588344,
+      "modified": "2026-12-03T11:00:04.190Z"
+    },
+    {
+      "key": "video/handbooks/negative-nelly/negative-nelly-r01-v03.mp4",
+      "size": 2607545,
+      "modified": "2026-12-03T11:08:38.244Z"
+    },
+    {
+      "key": "video/handbooks/negative-nelly/negative-nelly-r02-v02.mp4",
+      "size": 3317072,
+      "modified": "2026-12-03T11:09:08.198Z"
+    },
+    {
+      "key": "video/handbooks/negative-nelly/negative-nelly-r03-v02.mp4",
+      "size": 2065161,
+      "modified": "2026-12-03T11:08:49.171Z"
+    },
+    {
+      "key": "video/handbooks/negative-nelly/negative-nelly-r04-v02.mp4",
+      "size": 1761531,
+      "modified": "2026-12-03T11:08:54.308Z"
+    },
+    {
+      "key": "video/handbooks/negative-nelly/negative-nelly-r05-v03.mp4",
+      "size": 2225212,
+      "modified": "2026-12-03T11:08:52.736Z"
+    },
+    {
+      "key": "video/handbooks/negative-nelly/negative-nelly-r06-v02.mp4",
+      "size": 3192228,
+      "modified": "2026-12-03T11:09:14.022Z"
+    },
+    {
+      "key": "video/handbooks/negative-nelly/negative-nelly-r07-v03.mp4",
+      "size": 2502794,
+      "modified": "2026-12-03T11:09:07.102Z"
+    },
+    {
+      "key": "video/handbooks/negative-nelly/negative-nelly-r08-v03.mp4",
+      "size": 2472004,
+      "modified": "2026-12-03T11:09:02.985Z"
+    },
+    {
+      "key": "video/handbooks/negative-nelly/negative-nelly-r09-v02.mp4",
+      "size": 2618320,
+      "modified": "2026-12-03T11:09:04.566Z"
+    },
+    {
+      "key": "video/handbooks/negative-nelly/negative-nelly-r10-v03.mp4",
+      "size": 2760399,
+      "modified": "2026-12-03T11:08:58.292Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-035__over-explainer-b01-v01.mp4",
+      "size": 2682207,
+      "modified": "2026-12-03T04:48:29.006Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-036__over-explainer-b02-v01.mp4",
+      "size": 2174547,
+      "modified": "2026-12-03T04:48:27.492Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-037__over-explainer-b03-v01.mp4",
+      "size": 3922428,
+      "modified": "2026-12-03T04:48:30.867Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-038__over-explainer-b04-v01.mp4",
+      "size": 2621430,
+      "modified": "2026-12-03T04:48:28.489Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-039__over-explainer-b05-v01.mp4",
+      "size": 1732674,
+      "modified": "2026-12-03T04:48:26.838Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-040__over-explainer-b06-v01.mp4",
+      "size": 2371174,
+      "modified": "2026-12-03T04:48:34.778Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-041__over-explainer-b07-v01.mp4",
+      "size": 3884377,
+      "modified": "2026-12-03T04:48:37.600Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-042__over-explainer-r01-v01.mp4",
+      "size": 2821586,
+      "modified": "2026-12-03T04:48:37.032Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-043__over-explainer-r02-v01.mp4",
+      "size": 2963385,
+      "modified": "2026-12-03T04:48:37.521Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-044__over-explainer-r03-v01.mp4",
+      "size": 2147140,
+      "modified": "2026-12-03T04:48:53.405Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-045__over-explainer-r04-v01.mp4",
+      "size": 1974836,
+      "modified": "2026-12-03T04:48:52.572Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-046__over-explainer-r05-v01.mp4",
+      "size": 2778626,
+      "modified": "2026-12-03T04:48:54.250Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-047__over-explainer-r06-v01.mp4",
+      "size": 2875163,
+      "modified": "2026-12-03T04:48:54.190Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-048__over-explainer-r07-v01.mp4",
+      "size": 2247251,
+      "modified": "2026-12-03T04:48:53.394Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-049__over-explainer-r08-v01.mp4",
+      "size": 1898344,
+      "modified": "2026-12-03T04:48:57.196Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-050__over-explainer-r09-v01.mp4",
+      "size": 3578581,
+      "modified": "2026-12-03T04:49:03.515Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-051__over-explainer-r10-v01.mp4",
+      "size": 2045882,
+      "modified": "2026-12-03T04:49:01.861Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-052__over-explainer-b01-v03.mp4",
+      "size": 2971345,
+      "modified": "2026-12-03T04:49:02.997Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-053__over-explainer-b02-v03.mp4",
+      "size": 2017950,
+      "modified": "2026-12-03T04:49:01.674Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-054__over-explainer-b03-v03.mp4",
+      "size": 2304690,
+      "modified": "2026-12-03T04:49:15.936Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-055__over-explainer-b04-v03.mp4",
+      "size": 2033328,
+      "modified": "2026-12-03T04:49:14.440Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-056__over-explainer-b05-v03.mp4",
+      "size": 1598324,
+      "modified": "2026-12-03T04:49:13.358Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-057__over-explainer-b06-v03.mp4",
+      "size": 3092345,
+      "modified": "2026-12-03T04:49:16.604Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-058__over-explainer-b07-v03.mp4",
+      "size": 2006237,
+      "modified": "2026-12-03T04:49:14.663Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-059__over-explainer-r01-v03.mp4",
+      "size": 2889490,
+      "modified": "2026-12-03T04:49:21.295Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-060__over-explainer-r02-v03.mp4",
+      "size": 1878570,
+      "modified": "2026-12-03T04:49:20.103Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-061__over-explainer-r03-v03.mp4",
+      "size": 1384418,
+      "modified": "2026-12-03T04:49:19.077Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-062__over-explainer-r04-v03.mp4",
+      "size": 1996877,
+      "modified": "2026-12-03T04:49:22.333Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-063__over-explainer-r05-v03.mp4",
+      "size": 2704349,
+      "modified": "2026-12-03T04:49:22.776Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-064__over-explainer-r06-v03.mp4",
+      "size": 2304593,
+      "modified": "2026-12-03T04:49:34.415Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-065__over-explainer-r07-v03.mp4",
+      "size": 1928772,
+      "modified": "2026-12-03T04:49:33.921Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-066__over-explainer-r08-v03.mp4",
+      "size": 1661412,
+      "modified": "2026-12-03T04:49:34.231Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-067__over-explainer-r09-v03.mp4",
+      "size": 2607493,
+      "modified": "2026-12-03T04:49:35.043Z"
+    },
+    {
+      "key": "video/handbooks/over explainer/prompt-068__over-explainer-r10-v03.mp4",
+      "size": 1583368,
+      "modified": "2026-12-03T04:49:33.783Z"
+    },
+    {
+      "key": "video/handbooks/over-explainer/over-explainer-b01-v03.mp4",
+      "size": 2971345,
+      "modified": "2026-12-03T11:00:11.485Z"
+    },
+    {
+      "key": "video/handbooks/over-explainer/over-explainer-b02-v03.mp4",
+      "size": 2017950,
+      "modified": "2026-12-03T10:59:59.812Z"
+    },
+    {
+      "key": "video/handbooks/over-explainer/over-explainer-b03-v03.mp4",
+      "size": 2304690,
+      "modified": "2026-12-03T11:00:02.174Z"
+    },
+    {
+      "key": "video/handbooks/over-explainer/over-explainer-b04-v03.mp4",
+      "size": 2033328,
+      "modified": "2026-12-03T11:00:02.554Z"
+    },
+    {
+      "key": "video/handbooks/over-explainer/over-explainer-b05-v03.mp4",
+      "size": 1598324,
+      "modified": "2026-12-03T10:59:58.835Z"
+    },
+    {
+      "key": "video/handbooks/over-explainer/over-explainer-b06-v03.mp4",
+      "size": 3092345,
+      "modified": "2026-12-03T11:00:27.450Z"
+    },
+    {
+      "key": "video/handbooks/over-explainer/over-explainer-b07-v03.mp4",
+      "size": 2006237,
+      "modified": "2026-12-03T11:00:08.928Z"
+    },
+    {
+      "key": "video/handbooks/over-explainer/over-explainer-r01-v03.mp4",
+      "size": 2889490,
+      "modified": "2026-12-03T11:09:14.216Z"
+    },
+    {
+      "key": "video/handbooks/over-explainer/over-explainer-r02-v03.mp4",
+      "size": 1878570,
+      "modified": "2026-12-03T11:09:15.947Z"
+    },
+    {
+      "key": "video/handbooks/over-explainer/over-explainer-r03-v03.mp4",
+      "size": 1384418,
+      "modified": "2026-12-03T11:09:09.343Z"
+    },
+    {
+      "key": "video/handbooks/over-explainer/over-explainer-r04-v03.mp4",
+      "size": 1996877,
+      "modified": "2026-12-03T11:09:22.120Z"
+    },
+    {
+      "key": "video/handbooks/over-explainer/over-explainer-r05-v03.mp4",
+      "size": 2704349,
+      "modified": "2026-12-03T11:09:28.508Z"
+    },
+    {
+      "key": "video/handbooks/over-explainer/over-explainer-r06-v03.mp4",
+      "size": 2304593,
+      "modified": "2026-12-03T11:09:24.155Z"
+    },
+    {
+      "key": "video/handbooks/over-explainer/over-explainer-r07-v03.mp4",
+      "size": 1928772,
+      "modified": "2026-12-03T11:09:21.593Z"
+    },
+    {
+      "key": "video/handbooks/over-explainer/over-explainer-r08-v03.mp4",
+      "size": 1661412,
+      "modified": "2026-12-03T11:09:20.827Z"
+    },
+    {
+      "key": "video/handbooks/over-explainer/over-explainer-r09-v03.mp4",
+      "size": 2607493,
+      "modified": "2026-12-03T11:09:32.656Z"
+    },
+    {
+      "key": "video/handbooks/over-explainer/over-explainer-r10-v03.mp4",
+      "size": 1583368,
+      "modified": "2026-12-03T11:09:03.977Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-069__passive-aggressive-one-b01-v01.mp4",
+      "size": 1723477,
+      "modified": "2026-12-03T04:33:55.337Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-070__passive-aggressive-one-b02-v01.mp4",
+      "size": 2626320,
+      "modified": "2026-12-03T04:33:58.293Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-071__passive-aggressive-one-b03-v01.mp4",
+      "size": 2775211,
+      "modified": "2026-12-03T04:33:58.214Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-072__passive-aggressive-one-b04-v01.mp4",
+      "size": 2493047,
+      "modified": "2026-12-03T04:33:58.434Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-073__passive-aggressive-one-b05-v01.mp4",
+      "size": 1477175,
+      "modified": "2026-12-03T04:33:55.115Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-074__passive-aggressive-one-b06-v01.mp4",
+      "size": 2313841,
+      "modified": "2026-12-03T04:33:59.558Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-075__passive-aggressive-one-b07-v01.mp4",
+      "size": 901112,
+      "modified": "2026-12-03T04:33:58.741Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-076__passive-aggressive-one-r01-v01.mp4",
+      "size": 2013064,
+      "modified": "2026-12-03T04:34:05.263Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-077__passive-aggressive-one-r02-v01.mp4",
+      "size": 1938106,
+      "modified": "2026-12-03T04:34:06.286Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-078__passive-aggressive-one-r03-v01.mp4",
+      "size": 2060689,
+      "modified": "2026-12-03T04:34:06.100Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-079__passive-aggressive-one-r04-v01.mp4",
+      "size": 2492467,
+      "modified": "2026-12-03T04:34:06.735Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-080__passive-aggressive-one-r05-v01.mp4",
+      "size": 2711707,
+      "modified": "2026-12-03T04:34:07.858Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-081__passive-aggressive-one-r06-v01.mp4",
+      "size": 2568719,
+      "modified": "2026-12-03T04:34:13.105Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-082__passive-aggressive-one-r07-v01.mp4",
+      "size": 2432978,
+      "modified": "2026-12-03T04:34:13.938Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-083__passive-aggressive-one-r08-v01.mp4",
+      "size": 1971651,
+      "modified": "2026-12-03T04:34:13.893Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-084__passive-aggressive-one-r09-v01.mp4",
+      "size": 1744005,
+      "modified": "2026-12-03T04:34:13.491Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-085__passive-aggressive-one-r10-v01.mp4",
+      "size": 1161373,
+      "modified": "2026-12-03T04:34:13.113Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-086__passive-aggressive-one-b01-v02.mp4",
+      "size": 2820345,
+      "modified": "2026-12-03T04:34:20.803Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-155__passive-aggressive-one-b01-v03.mp4",
+      "size": 1709382,
+      "modified": "2026-12-03T04:34:18.740Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-156__passive-aggressive-one-b02-v03.mp4",
+      "size": 1313773,
+      "modified": "2026-12-03T04:34:18.853Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-157__passive-aggressive-one-b03-v03.mp4",
+      "size": 1666874,
+      "modified": "2026-12-03T04:34:20.527Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-158__passive-aggressive-one-b04-v03.mp4",
+      "size": 1491710,
+      "modified": "2026-12-03T04:34:19.843Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-159__passive-aggressive-one-b05-v03.mp4",
+      "size": 2011551,
+      "modified": "2026-12-03T04:34:23.787Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-160__passive-aggressive-one-b06-v03.mp4",
+      "size": 2286559,
+      "modified": "2026-12-03T04:34:25.210Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-161__passive-aggressive-one-b07-v03.mp4",
+      "size": 1349607,
+      "modified": "2026-12-03T04:34:25.012Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-162__passive-aggressive-one-r01-v03.mp4",
+      "size": 1487375,
+      "modified": "2026-12-03T04:34:26.442Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-163__passive-aggressive-one-r02-v03.mp4",
+      "size": 3326565,
+      "modified": "2026-12-03T04:34:31.793Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-164__passive-aggressive-one-r03-v03.mp4",
+      "size": 2067090,
+      "modified": "2026-12-03T04:34:29.923Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-165__passive-aggressive-one-r04-v03.mp4",
+      "size": 1723238,
+      "modified": "2026-12-03T04:34:31.870Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-166__passive-aggressive-one-r05-v03.mp4",
+      "size": 1613992,
+      "modified": "2026-12-03T04:34:32.104Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-167__passive-aggressive-one-r06-v03.mp4",
+      "size": 2296684,
+      "modified": "2026-12-03T04:34:33.142Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-168__passive-aggressive-one-r07-v03.mp4",
+      "size": 2062559,
+      "modified": "2026-12-03T04:34:35.273Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-169__passive-aggressive-one-r08-v03.mp4",
+      "size": 1739764,
+      "modified": "2026-12-03T04:34:37.060Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-170__passive-aggressive-one-r09-v03.mp4",
+      "size": 1487407,
+      "modified": "2026-12-03T04:34:36.511Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/batch4__prompt-171__passive-aggressive-one-r10-v03.mp4",
+      "size": 2497594,
+      "modified": "2026-12-03T04:34:38.235Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-b01-v03.mp4",
+      "size": 1709382,
+      "modified": "2026-12-03T11:00:09.995Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-b02-v03.mp4",
+      "size": 1313773,
+      "modified": "2026-12-03T11:00:06.018Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-b03-v03.mp4",
+      "size": 1666874,
+      "modified": "2026-12-03T11:00:16.070Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-b04-v03.mp4",
+      "size": 1491710,
+      "modified": "2026-12-03T11:00:14.618Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-b05-v03.mp4",
+      "size": 2011551,
+      "modified": "2026-12-03T11:00:21.903Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-b06-v03.mp4",
+      "size": 2286559,
+      "modified": "2026-12-03T11:00:27.547Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-r01-v03.mp4",
+      "size": 1487375,
+      "modified": "2026-12-03T11:09:25.957Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-r02-v03.mp4",
+      "size": 3326565,
+      "modified": "2026-12-03T11:09:51.769Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-r03-v03.mp4",
+      "size": 2067090,
+      "modified": "2026-12-03T11:09:39.138Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-r04-v03.mp4",
+      "size": 1723238,
+      "modified": "2026-12-03T11:09:33.775Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-r05-v03.mp4",
+      "size": 1613992,
+      "modified": "2026-12-03T11:09:34.263Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-r06-v03.mp4",
+      "size": 2296684,
+      "modified": "2026-12-03T11:09:45.561Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-r07-v03.mp4",
+      "size": 2062559,
+      "modified": "2026-12-03T11:09:38.920Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-r08-v03.mp4",
+      "size": 1739764,
+      "modified": "2026-12-03T11:09:34.490Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-r09-v03.mp4",
+      "size": 1487407,
+      "modified": "2026-12-03T11:09:36.548Z"
+    },
+    {
+      "key": "video/handbooks/passive-aggressive-one/passive-aggressive-one-r10-v03.mp4",
+      "size": 2497594,
+      "modified": "2026-12-03T11:09:44.626Z"
+    },
+    {
+      "key": "video/handbooks/perfectionist/perfectionist-b01-v31.mp4",
+      "size": 2806887,
+      "modified": "2026-12-03T11:00:39.526Z"
+    },
+    {
+      "key": "video/handbooks/perfectionist/perfectionist-b02-v31.mp4",
+      "size": 2120777,
+      "modified": "2026-12-03T11:00:32.035Z"
+    },
+    {
+      "key": "video/handbooks/perfectionist/perfectionist-b03-v31.mp4",
+      "size": 2159035,
+      "modified": "2026-12-03T11:00:31.504Z"
+    },
+    {
+      "key": "video/handbooks/perfectionist/perfectionist-b04-v31.mp4",
+      "size": 3455833,
+      "modified": "2026-12-03T11:00:58.534Z"
+    },
+    {
+      "key": "video/handbooks/perfectionist/perfectionist-b05-v31.mp4",
+      "size": 2487061,
+      "modified": "2026-12-03T11:00:38.102Z"
+    },
+    {
+      "key": "video/handbooks/perfectionist/perfectionist-b06-v31.mp4",
+      "size": 2409477,
+      "modified": "2026-12-03T11:02:36.510Z"
+    },
+    {
+      "key": "video/handbooks/perfectionist/perfectionist-b07-v31.mp4",
+      "size": 2218474,
+      "modified": "2026-12-03T11:02:30.996Z"
+    },
+    {
+      "key": "video/handbooks/perfectionist/perfectionist-b08-v31.mp4",
+      "size": 2378697,
+      "modified": "2026-12-03T11:02:48.863Z"
+    },
+    {
+      "key": "video/handbooks/perfectionist/perfectionist-r01-v31.mp4",
+      "size": 3478027,
+      "modified": "2026-12-03T11:10:09.882Z"
+    },
+    {
+      "key": "video/handbooks/perfectionist/perfectionist-r02-v31.mp4",
+      "size": 2213173,
+      "modified": "2026-12-03T11:09:59.025Z"
+    },
+    {
+      "key": "video/handbooks/perfectionist/perfectionist-r03-v31.mp4",
+      "size": 3543299,
+      "modified": "2026-12-03T11:10:21.254Z"
+    },
+    {
+      "key": "video/handbooks/perfectionist/perfectionist-r04-v31.mp4",
+      "size": 2586230,
+      "modified": "2026-12-03T11:10:12.978Z"
+    },
+    {
+      "key": "video/handbooks/perfectionist/perfectionist-r05-v31.mp4",
+      "size": 3039727,
+      "modified": "2026-12-03T11:10:12.731Z"
+    },
+    {
+      "key": "video/handbooks/perfectionist/perfectionist-r06-v31.mp4",
+      "size": 3023666,
+      "modified": "2026-12-03T11:10:21.542Z"
+    },
+    {
+      "key": "video/handbooks/perfectionist/perfectionist-r07-v31.mp4",
+      "size": 2623574,
+      "modified": "2026-12-03T11:10:12.838Z"
+    },
+    {
+      "key": "video/handbooks/perfectionist/perfectionist-r08-v31.mp4",
+      "size": 2795264,
+      "modified": "2026-12-03T11:10:17.428Z"
+    },
+    {
+      "key": "video/handbooks/perfectionist/perfectionist-r09-v31.mp4",
+      "size": 2570299,
+      "modified": "2026-12-03T11:10:15.801Z"
+    },
+    {
+      "key": "video/handbooks/perfectionist/perfectionist-r10-v31.mp4",
+      "size": 1847010,
+      "modified": "2026-12-03T11:09:40.815Z"
+    },
+    {
+      "key": "video/handbooks/perfectionist/perfectionist-r11-v31.mp4",
+      "size": 3099085,
+      "modified": "2026-12-03T11:10:04.277Z"
+    },
+    {
+      "key": "video/handbooks/perfectionist/perfectionist-r12-v31.mp4",
+      "size": 2472444,
+      "modified": "2026-12-03T11:10:03.467Z"
+    },
+    {
+      "key": "video/handbooks/performer/performer-b01-v30.mp4",
+      "size": 2833132,
+      "modified": "2026-12-03T11:03:09.345Z"
+    },
+    {
+      "key": "video/handbooks/performer/performer-b02-v30.mp4",
+      "size": 3290109,
+      "modified": "2026-12-03T11:03:14.802Z"
+    },
+    {
+      "key": "video/handbooks/performer/performer-b03-v30.mp4",
+      "size": 3543260,
+      "modified": "2026-12-03T11:03:19.117Z"
+    },
+    {
+      "key": "video/handbooks/performer/performer-b04-v30.mp4",
+      "size": 2266624,
+      "modified": "2026-12-03T11:03:15.234Z"
+    },
+    {
+      "key": "video/handbooks/performer/performer-b05-v30.mp4",
+      "size": 2586439,
+      "modified": "2026-12-03T11:03:20.255Z"
+    },
+    {
+      "key": "video/handbooks/performer/performer-b06-v30.mp4",
+      "size": 2420816,
+      "modified": "2026-12-03T11:03:26.254Z"
+    },
+    {
+      "key": "video/handbooks/performer/performer-b07-v30.mp4",
+      "size": 2881991,
+      "modified": "2026-12-03T11:03:57.758Z"
+    },
+    {
+      "key": "video/handbooks/performer/performer-b08-v30.mp4",
+      "size": 1518875,
+      "modified": "2026-12-03T11:03:49.265Z"
+    },
+    {
+      "key": "video/handbooks/performer/performer-r01-v30.mp4",
+      "size": 3751783,
+      "modified": "2026-12-03T11:10:34.317Z"
+    },
+    {
+      "key": "video/handbooks/performer/performer-r02-v30.mp4",
+      "size": 2558124,
+      "modified": "2026-12-03T11:10:30.327Z"
+    },
+    {
+      "key": "video/handbooks/performer/performer-r03-v30.mp4",
+      "size": 3500575,
+      "modified": "2026-12-03T11:10:53.635Z"
+    },
+    {
+      "key": "video/handbooks/performer/performer-r04-v30.mp4",
+      "size": 2836740,
+      "modified": "2026-12-03T11:10:41.734Z"
+    },
+    {
+      "key": "video/handbooks/performer/performer-r05-v30.mp4",
+      "size": 3914393,
+      "modified": "2026-12-03T11:10:55.358Z"
+    },
+    {
+      "key": "video/handbooks/performer/performer-r06-v30.mp4",
+      "size": 2068206,
+      "modified": "2026-12-03T11:10:44.193Z"
+    },
+    {
+      "key": "video/handbooks/performer/performer-r07-v30.mp4",
+      "size": 2621214,
+      "modified": "2026-12-03T11:10:41.186Z"
+    },
+    {
+      "key": "video/handbooks/performer/performer-r08-v30.mp4",
+      "size": 1969191,
+      "modified": "2026-12-03T11:10:45.084Z"
+    },
+    {
+      "key": "video/handbooks/performer/performer-r09-v30.mp4",
+      "size": 1570943,
+      "modified": "2026-12-03T11:10:33.962Z"
+    },
+    {
+      "key": "video/handbooks/performer/performer-r10-v30.mp4",
+      "size": 1676991,
+      "modified": "2026-12-03T11:10:09.689Z"
+    },
+    {
+      "key": "video/handbooks/performer/performer-r11-v30.mp4",
+      "size": 3095013,
+      "modified": "2026-12-03T11:10:29.686Z"
+    },
+    {
+      "key": "video/handbooks/performer/performer-r12-v30.mp4",
+      "size": 2060038,
+      "modified": "2026-12-03T11:10:18.874Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/persecutor-b01-v03.mp4",
+      "size": 1933301,
+      "modified": "2026-12-03T11:04:04.136Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/persecutor-b02-v03.mp4",
+      "size": 4296863,
+      "modified": "2026-12-03T11:04:31.112Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/persecutor-b03-v03.mp4",
+      "size": 2628208,
+      "modified": "2026-12-03T11:04:11.185Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/persecutor-b04-v03.mp4",
+      "size": 1946892,
+      "modified": "2026-12-03T11:04:04.812Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/persecutor-b05-v03.mp4",
+      "size": 2603233,
+      "modified": "2026-12-03T11:04:34.908Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/persecutor-b06-v03.mp4",
+      "size": 3668719,
+      "modified": "2026-12-03T11:05:02.339Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/persecutor-b07-v03.mp4",
+      "size": 3063152,
+      "modified": "2026-12-03T11:05:04.015Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/persecutor-r01-v03.mp4",
+      "size": 1933995,
+      "modified": "2026-12-03T11:10:48.073Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/persecutor-r02-v03.mp4",
+      "size": 3302681,
+      "modified": "2026-12-03T11:11:03.812Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/persecutor-r03-v03.mp4",
+      "size": 2392604,
+      "modified": "2026-12-03T11:10:55.670Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/persecutor-r04-v03.mp4",
+      "size": 2294677,
+      "modified": "2026-12-03T11:10:50.694Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/persecutor-r05-v03.mp4",
+      "size": 2893020,
+      "modified": "2026-12-03T11:11:09.335Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/persecutor-r06-v03.mp4",
+      "size": 3555803,
+      "modified": "2026-12-03T11:11:24.757Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/persecutor-r07-v03.mp4",
+      "size": 2387275,
+      "modified": "2026-12-03T11:11:00.871Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/persecutor-r08-v03.mp4",
+      "size": 3091104,
+      "modified": "2026-12-03T11:11:19.406Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/persecutor-r09-v03.mp4",
+      "size": 1901732,
+      "modified": "2026-12-03T11:11:00.382Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/persecutor-r10-v03.mp4",
+      "size": 2859959,
+      "modified": "2026-12-03T11:11:05.568Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-154__persecutor-b01-v01.mp4",
+      "size": 2398976,
+      "modified": "2026-12-03T04:54:36.913Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-155__persecutor-b02-v01.mp4",
+      "size": 1860949,
+      "modified": "2026-12-03T04:54:35.257Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-156__persecutor-b03-v01.mp4",
+      "size": 2764624,
+      "modified": "2026-12-03T04:54:37.839Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-157__persecutor-b04-v01.mp4",
+      "size": 2717274,
+      "modified": "2026-12-03T04:54:37.672Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-158__persecutor-b05-v01.mp4",
+      "size": 2112977,
+      "modified": "2026-12-03T04:54:36.167Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-159__persecutor-b06-v01.mp4",
+      "size": 2946640,
+      "modified": "2026-12-03T04:54:44.321Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-160__persecutor-b07-v01.mp4",
+      "size": 2194531,
+      "modified": "2026-12-03T04:54:43.258Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-161__persecutor-r01-v01.mp4",
+      "size": 2366026,
+      "modified": "2026-12-03T04:54:46.030Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-162__persecutor-r02-v01.mp4",
+      "size": 2589486,
+      "modified": "2026-12-03T04:54:47.177Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-163__persecutor-r03-v01.mp4",
+      "size": 2490802,
+      "modified": "2026-12-03T04:54:47.250Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-164__persecutor-r04-v01.mp4",
+      "size": 2517100,
+      "modified": "2026-12-03T04:54:51.627Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-165__persecutor-r05-v01.mp4",
+      "size": 3337965,
+      "modified": "2026-12-03T04:54:54.906Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-166__persecutor-r06-v01.mp4",
+      "size": 1938013,
+      "modified": "2026-12-03T04:54:53.049Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-167__persecutor-r07-v01.mp4",
+      "size": 2051360,
+      "modified": "2026-12-03T04:54:54.293Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-168__persecutor-r08-v01.mp4",
+      "size": 1902465,
+      "modified": "2026-12-03T04:54:54.747Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-169__persecutor-r09-v01.mp4",
+      "size": 2285532,
+      "modified": "2026-12-03T04:54:59.574Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-170__persecutor-r10-v01.mp4",
+      "size": 2428826,
+      "modified": "2026-12-03T04:55:01.665Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-171__persecutor-b01-v03.mp4",
+      "size": 1933301,
+      "modified": "2026-12-03T04:55:01.214Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-172__persecutor-b02-v03.mp4",
+      "size": 4296863,
+      "modified": "2026-12-03T04:55:08.039Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-173__persecutor-b03-v03.mp4",
+      "size": 2628208,
+      "modified": "2026-12-03T04:55:02.998Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-174__persecutor-b04-v03.mp4",
+      "size": 1946892,
+      "modified": "2026-12-03T04:55:07.409Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-175__persecutor-b05-v03.mp4",
+      "size": 2603233,
+      "modified": "2026-12-03T04:55:10.255Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-176__persecutor-b06-v03.mp4",
+      "size": 3668719,
+      "modified": "2026-12-03T04:55:14.175Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-177__persecutor-b07-v03.mp4",
+      "size": 3063152,
+      "modified": "2026-12-03T04:55:13.696Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-178__persecutor-r01-v03.mp4",
+      "size": 1933995,
+      "modified": "2026-12-03T04:55:14.279Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-179__persecutor-r02-v03.mp4",
+      "size": 3302681,
+      "modified": "2026-12-03T04:55:19.133Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-180__persecutor-r03-v03.mp4",
+      "size": 2392604,
+      "modified": "2026-12-03T04:55:18.524Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-181__persecutor-r04-v03.mp4",
+      "size": 2294677,
+      "modified": "2026-12-03T04:55:21.324Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-182__persecutor-r05-v03.mp4",
+      "size": 2893020,
+      "modified": "2026-12-03T04:55:24.898Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-183__persecutor-r06-v03.mp4",
+      "size": 3555803,
+      "modified": "2026-12-03T04:55:27.139Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-184__persecutor-r07-v03.mp4",
+      "size": 2387275,
+      "modified": "2026-12-03T04:55:27.213Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-185__persecutor-r08-v03.mp4",
+      "size": 3091104,
+      "modified": "2026-12-03T04:55:28.484Z"
+    },
+    {
+      "key": "video/handbooks/persecutor/prompt-186__persecutor-r09-v03.mp4",
+      "size": 1901732,
+      "modified": "2026-12-03T04:55:27.895Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-104__resentful-one-b01-v01.mp4",
+      "size": 2569682,
+      "modified": "2026-12-03T04:36:04.833Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-105__resentful-one-b02-v01.mp4",
+      "size": 2318368,
+      "modified": "2026-12-03T04:36:04.611Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-106__resentful-one-b03-v01.mp4",
+      "size": 2282892,
+      "modified": "2026-12-03T04:36:04.426Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-107__resentful-one-b04-v01.mp4",
+      "size": 1974507,
+      "modified": "2026-12-03T04:36:03.521Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-108__resentful-one-b05-v01.mp4",
+      "size": 793619,
+      "modified": "2026-12-03T04:35:59.928Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-109__resentful-one-b06-v01.mp4",
+      "size": 3836471,
+      "modified": "2026-12-03T04:36:11.322Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-110__resentful-one-b07-v01.mp4",
+      "size": 1254356,
+      "modified": "2026-12-03T04:36:08.119Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-111__resentful-one-r01-v01.mp4",
+      "size": 2335299,
+      "modified": "2026-12-03T04:36:12.530Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-112__resentful-one-r02-v01.mp4",
+      "size": 2194159,
+      "modified": "2026-12-03T04:36:12.216Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-113__resentful-one-r03-v01.mp4",
+      "size": 2724814,
+      "modified": "2026-12-03T04:36:13.524Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-114__resentful-one-r04-v01.mp4",
+      "size": 1706023,
+      "modified": "2026-12-03T04:36:14.334Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-115__resentful-one-r05-v01.mp4",
+      "size": 2731701,
+      "modified": "2026-12-03T04:36:20.601Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-116__resentful-one-r06-v01.mp4",
+      "size": 2259075,
+      "modified": "2026-12-03T04:36:20.141Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-117__resentful-one-r07-v01.mp4",
+      "size": 3356309,
+      "modified": "2026-12-03T04:36:22.928Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-118__resentful-one-r08-v01.mp4",
+      "size": 1153686,
+      "modified": "2026-12-03T04:36:18.339Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-119__resentful-one-r09-v01.mp4",
+      "size": 2992657,
+      "modified": "2026-12-03T04:36:24.400Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-120__resentful-one-r10-v01.mp4",
+      "size": 1887333,
+      "modified": "2026-12-03T04:36:24.248Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-189__resentful-one-b01-v03.mp4",
+      "size": 2653389,
+      "modified": "2026-12-03T04:36:28.830Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-190__resentful-one-b02-v03.mp4",
+      "size": 3344698,
+      "modified": "2026-12-03T04:36:32.493Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-191__resentful-one-b03-v03.mp4",
+      "size": 2990502,
+      "modified": "2026-12-03T04:36:32.701Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-192__resentful-one-b04-v03.mp4",
+      "size": 2199682,
+      "modified": "2026-12-03T04:36:32.477Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-193__resentful-one-b05-v03.mp4",
+      "size": 1561300,
+      "modified": "2026-12-03T04:36:30.505Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-194__resentful-one-b06-v03.mp4",
+      "size": 1537554,
+      "modified": "2026-12-03T04:36:33.689Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-195__resentful-one-b07-v03.mp4",
+      "size": 2982154,
+      "modified": "2026-12-03T04:36:38.508Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-196__resentful-one-r01-v03.mp4",
+      "size": 4127787,
+      "modified": "2026-12-03T04:36:45.466Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-197__resentful-one-r02-v03.mp4",
+      "size": 2229307,
+      "modified": "2026-12-03T04:36:41.107Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-198__resentful-one-r03-v03.mp4",
+      "size": 3153271,
+      "modified": "2026-12-03T04:36:43.587Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-199__resentful-one-r04-v03.mp4",
+      "size": 2431982,
+      "modified": "2026-12-03T04:36:42.623Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-200__resentful-one-r05-v03.mp4",
+      "size": 2521905,
+      "modified": "2026-12-03T04:36:46.880Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-201__resentful-one-r06-v03.mp4",
+      "size": 2384566,
+      "modified": "2026-12-03T04:36:49.608Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-202__resentful-one-r07-v03.mp4",
+      "size": 3388422,
+      "modified": "2026-12-03T04:36:53.515Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-203__resentful-one-r08-v03.mp4",
+      "size": 3276305,
+      "modified": "2026-12-03T04:36:54.135Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-204__resentful-one-r09-v03.mp4",
+      "size": 4327861,
+      "modified": "2026-12-03T04:36:55.727Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/batch4__prompt-205__resentful-one-r10-v03.mp4",
+      "size": 2650493,
+      "modified": "2026-12-03T04:36:54.440Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/resentful-one-b01-v03.mp4",
+      "size": 2653389,
+      "modified": "2026-12-03T11:04:55.163Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/resentful-one-b02-v03.mp4",
+      "size": 3344698,
+      "modified": "2026-12-03T11:05:06.825Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/resentful-one-b03-v03.mp4",
+      "size": 2990502,
+      "modified": "2026-12-03T11:05:20.054Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/resentful-one-b04-v03.mp4",
+      "size": 2199682,
+      "modified": "2026-12-03T11:05:18.852Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/resentful-one-b05-v03.mp4",
+      "size": 1561300,
+      "modified": "2026-12-03T11:05:25.545Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/resentful-one-b06-v03.mp4",
+      "size": 1537554,
+      "modified": "2026-12-03T11:05:33.354Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/resentful-one-r01-v03.mp4",
+      "size": 4127787,
+      "modified": "2026-12-03T11:11:40.888Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/resentful-one-r02-v03.mp4",
+      "size": 2229307,
+      "modified": "2026-12-03T11:11:18.721Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/resentful-one-r03-v03.mp4",
+      "size": 3153271,
+      "modified": "2026-12-03T11:11:32.633Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/resentful-one-r04-v03.mp4",
+      "size": 2431982,
+      "modified": "2026-12-03T11:11:25.440Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/resentful-one-r05-v03.mp4",
+      "size": 2521905,
+      "modified": "2026-12-03T11:11:30.083Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/resentful-one-r06-v03.mp4",
+      "size": 2384566,
+      "modified": "2026-12-03T11:11:24.188Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/resentful-one-r07-v03.mp4",
+      "size": 3388422,
+      "modified": "2026-12-03T11:11:38.340Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/resentful-one-r08-v03.mp4",
+      "size": 3276305,
+      "modified": "2026-12-03T11:11:47.933Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/resentful-one-r09-v03.mp4",
+      "size": 4327861,
+      "modified": "2026-12-03T11:12:02.960Z"
+    },
+    {
+      "key": "video/handbooks/resentful-one/resentful-one-r10-v03.mp4",
+      "size": 2650493,
+      "modified": "2026-12-03T11:11:20.762Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-021__sarcastic-one-r01-v01.mp4",
+      "size": 2914241,
+      "modified": "2026-12-03T05:09:45.079Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-022__sarcastic-one-r02-v01.mp4",
+      "size": 2321555,
+      "modified": "2026-12-03T05:09:44.564Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-023__sarcastic-one-r03-v01.mp4",
+      "size": 2804555,
+      "modified": "2026-12-03T05:09:45.268Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-024__sarcastic-one-r04-v01.mp4",
+      "size": 2586825,
+      "modified": "2026-12-03T05:09:44.822Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-025__sarcastic-one-r05-v01.mp4",
+      "size": 4384089,
+      "modified": "2026-12-03T05:09:46.251Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-026__sarcastic-one-r06-v01.mp4",
+      "size": 3912658,
+      "modified": "2026-12-03T05:09:56.580Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-027__sarcastic-one-r07-v01.mp4",
+      "size": 3192456,
+      "modified": "2026-12-03T05:09:56.351Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-028__sarcastic-one-r08-v01.mp4",
+      "size": 2677813,
+      "modified": "2026-12-03T05:09:55.968Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-029__sarcastic-one-r09-v01.mp4",
+      "size": 2737493,
+      "modified": "2026-12-03T05:09:56.315Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-030__sarcastic-one-r10-v01.mp4",
+      "size": 3134312,
+      "modified": "2026-12-03T05:09:57.132Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-031__sarcastic-one-r11-v01.mp4",
+      "size": 3608939,
+      "modified": "2026-12-03T05:10:07.119Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-032__sarcastic-one-r12-v01.mp4",
+      "size": 3006384,
+      "modified": "2026-12-03T05:10:07.070Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-033__sarcastic-one-b01-v01.mp4",
+      "size": 2590801,
+      "modified": "2026-12-03T05:10:06.517Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-034__sarcastic-one-b02-v01.mp4",
+      "size": 2399349,
+      "modified": "2026-12-03T05:10:06.358Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-035__sarcastic-one-b03-v01.mp4",
+      "size": 3381863,
+      "modified": "2026-12-03T05:10:07.640Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-036__sarcastic-one-b04-v01.mp4",
+      "size": 2031866,
+      "modified": "2026-12-03T05:10:11.432Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-037__sarcastic-one-b05-v01.mp4",
+      "size": 3471015,
+      "modified": "2026-12-03T05:10:18.893Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-038__sarcastic-one-b06-v01.mp4",
+      "size": 3411817,
+      "modified": "2026-12-03T05:10:19.261Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-039__sarcastic-one-b07-v01.mp4",
+      "size": 2823539,
+      "modified": "2026-12-03T05:10:17.228Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-040__sarcastic-one-b08-v01.mp4",
+      "size": 3335426,
+      "modified": "2026-12-03T05:10:20.119Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-041__sarcastic-one-b01-v02.mp4",
+      "size": 4176502,
+      "modified": "2026-12-03T05:10:25.052Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-042__sarcastic-one-b02-v02.mp4",
+      "size": 3235787,
+      "modified": "2026-12-03T05:10:28.750Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-043__sarcastic-one-b03-v02.mp4",
+      "size": 2303458,
+      "modified": "2026-12-03T05:10:28.608Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-044__sarcastic-one-b04-v02.mp4",
+      "size": 2547992,
+      "modified": "2026-12-03T05:10:29.588Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-045__sarcastic-one-b05-v02.mp4",
+      "size": 2265991,
+      "modified": "2026-12-03T05:10:29.130Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-046__sarcastic-one-b06-v02.mp4",
+      "size": 2727949,
+      "modified": "2026-12-03T05:10:32.031Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-047__sarcastic-one-b07-v02.mp4",
+      "size": 3517590,
+      "modified": "2026-12-03T05:10:41.315Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-048__sarcastic-one-b08-v02.mp4",
+      "size": 3273521,
+      "modified": "2026-12-03T05:10:41.064Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-049__sarcastic-one-r01-v02.mp4",
+      "size": 1927125,
+      "modified": "2026-12-03T05:10:36.529Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-050__sarcastic-one-r02-v02.mp4",
+      "size": 2269414,
+      "modified": "2026-12-03T05:10:39.395Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-051__sarcastic-one-r03-v02.mp4",
+      "size": 2868523,
+      "modified": "2026-12-03T05:10:42.319Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-052__sarcastic-one-r04-v02.mp4",
+      "size": 2598896,
+      "modified": "2026-12-03T05:10:46.008Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-053__sarcastic-one-r05-v02.mp4",
+      "size": 3415196,
+      "modified": "2026-12-03T05:10:51.513Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-054__sarcastic-one-r06-v02.mp4",
+      "size": 3098863,
+      "modified": "2026-12-03T05:10:51.938Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-055__sarcastic-one-r07-v02.mp4",
+      "size": 2164065,
+      "modified": "2026-12-03T05:10:49.763Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-056__sarcastic-one-r08-v02.mp4",
+      "size": 3064631,
+      "modified": "2026-12-03T05:10:53.460Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-057__sarcastic-one-r09-v02.mp4",
+      "size": 2370761,
+      "modified": "2026-12-03T05:10:54.225Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-058__sarcastic-one-r10-v02.mp4",
+      "size": 3019334,
+      "modified": "2026-12-03T05:10:58.832Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-059__sarcastic-one-r11-v02.mp4",
+      "size": 2692088,
+      "modified": "2026-12-03T05:10:58.994Z"
+    },
+    {
+      "key": "video/handbooks/sarcastic one/prompt-060__sarcastic-one-r12-v02.mp4",
+      "size": 2279496,
+      "modified": "2026-12-03T05:10:59.000Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-120__self-righteous-one-b01-v01.mp4",
+      "size": 6684193,
+      "modified": "2026-12-03T04:52:27.765Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-121__self-righteous-one-b02-v01.mp4",
+      "size": 5560963,
+      "modified": "2026-12-03T04:52:24.313Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-122__self-righteous-one-b03-v01.mp4",
+      "size": 4358940,
+      "modified": "2026-12-03T04:52:21.563Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-123__self-righteous-one-b04-v01.mp4",
+      "size": 10319358,
+      "modified": "2026-12-03T04:52:40.713Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-124__self-righteous-one-b05-v01.mp4",
+      "size": 10028849,
+      "modified": "2026-12-03T04:52:39.503Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-125__self-righteous-one-b06-v01.mp4",
+      "size": 12615642,
+      "modified": "2026-12-03T04:53:04.705Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-126__self-righteous-one-b07-v01.mp4",
+      "size": 5940511,
+      "modified": "2026-12-03T04:52:45.707Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-127__self-righteous-one-r01-v01.mp4",
+      "size": 4929313,
+      "modified": "2026-12-03T04:52:45.516Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-128__self-righteous-one-r02-v01.mp4",
+      "size": 8124895,
+      "modified": "2026-12-03T04:53:06.563Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-129__self-righteous-one-r03-v01.mp4",
+      "size": 4470477,
+      "modified": "2026-12-03T04:52:56.431Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-130__self-righteous-one-r04-v03.mp4",
+      "size": 2791621,
+      "modified": "2026-12-03T04:52:56.067Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-131__self-righteous-one-r05-v01.mp4",
+      "size": 3700339,
+      "modified": "2026-12-03T04:52:58.846Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-132__self-righteous-one-r06-v01.mp4",
+      "size": 4871821,
+      "modified": "2026-12-03T04:53:13.231Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-133__self-righteous-one-r07-v01.mp4",
+      "size": 4239836,
+      "modified": "2026-12-03T04:53:12.285Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-134__self-righteous-one-r08-v01.mp4",
+      "size": 3616604,
+      "modified": "2026-12-03T04:53:12.564Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-135__self-righteous-one-r09-v01.mp4",
+      "size": 3915155,
+      "modified": "2026-12-03T04:53:17.747Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-136__self-righteous-one-r10-v01.mp4",
+      "size": 7252509,
+      "modified": "2026-12-03T04:53:29.890Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-137__self-righteous-one-b01-v03.mp4",
+      "size": 3168278,
+      "modified": "2026-12-03T04:53:22.897Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-138__self-righteous-one-b02-v03.mp4",
+      "size": 4789112,
+      "modified": "2026-12-03T04:53:29.339Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-139__self-righteous-one-b03-v03.mp4",
+      "size": 3308612,
+      "modified": "2026-12-03T04:53:24.914Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-140__self-righteous-one-b04-v02.mp4",
+      "size": 6181373,
+      "modified": "2026-12-03T04:53:39.667Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-141__self-righteous-one-b05-v02.mp4",
+      "size": 5972566,
+      "modified": "2026-12-03T04:53:42.960Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-142__self-righteous-one-b06-v03.mp4",
+      "size": 2798783,
+      "modified": "2026-12-03T04:53:35.479Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-143__self-righteous-one-b07-v03.mp4",
+      "size": 3724786,
+      "modified": "2026-12-03T04:53:43.383Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-144__self-righteous-one-r01-v03.mp4",
+      "size": 3775306,
+      "modified": "2026-12-03T04:53:43.723Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-145__self-righteous-one-r02-v03.mp4",
+      "size": 4663908,
+      "modified": "2026-12-03T04:53:51.883Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-146__self-righteous-one-r03-v03.mp4",
+      "size": 4876427,
+      "modified": "2026-12-03T04:53:55.544Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-147__self-righteous-one-r04-v04.mp4",
+      "size": 6772901,
+      "modified": "2026-12-03T04:54:06.802Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-148__self-righteous-one-r05-v03.mp4",
+      "size": 6553314,
+      "modified": "2026-12-03T04:54:06.554Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-149__self-righteous-one-r06-v03.mp4",
+      "size": 6807736,
+      "modified": "2026-12-03T04:54:07.876Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-150__self-righteous-one-r07-v03.mp4",
+      "size": 2483732,
+      "modified": "2026-12-03T04:54:01.844Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-152__self-righteous-one-r09-v03.mp4",
+      "size": 3234577,
+      "modified": "2026-12-03T04:54:07.411Z"
+    },
+    {
+      "key": "video/handbooks/self rigfhteuos one/prompt-153__self-righteous-one-r10-v03.mp4",
+      "size": 5036603,
+      "modified": "2026-12-03T04:54:10.155Z"
+    },
+    {
+      "key": "video/handbooks/self-righteous-one/self-righteous-one-b01-v03.mp4",
+      "size": 3168278,
+      "modified": "2026-12-03T11:06:01.597Z"
+    },
+    {
+      "key": "video/handbooks/self-righteous-one/self-righteous-one-b02-v03.mp4",
+      "size": 4789112,
+      "modified": "2026-12-03T11:06:20.443Z"
+    },
+    {
+      "key": "video/handbooks/self-righteous-one/self-righteous-one-b03-v03.mp4",
+      "size": 3308612,
+      "modified": "2026-12-03T11:06:18.854Z"
+    },
+    {
+      "key": "video/handbooks/self-righteous-one/self-righteous-one-b04-v02.mp4",
+      "size": 6181373,
+      "modified": "2026-12-03T11:07:16.212Z"
+    },
+    {
+      "key": "video/handbooks/self-righteous-one/self-righteous-one-b05-v02.mp4",
+      "size": 5972566,
+      "modified": "2026-12-03T11:07:13.259Z"
+    },
+    {
+      "key": "video/handbooks/self-righteous-one/self-righteous-one-b06-v03.mp4",
+      "size": 2798783,
+      "modified": "2026-12-03T11:06:29.005Z"
+    },
+    {
+      "key": "video/handbooks/self-righteous-one/self-righteous-one-b07-v03.mp4",
+      "size": 3724786,
+      "modified": "2026-12-03T11:07:19.757Z"
+    },
+    {
+      "key": "video/handbooks/self-righteous-one/self-righteous-one-r01-v03.mp4",
+      "size": 3775306,
+      "modified": "2026-12-03T11:11:49.729Z"
+    },
+    {
+      "key": "video/handbooks/self-righteous-one/self-righteous-one-r02-v03.mp4",
+      "size": 4663908,
+      "modified": "2026-12-03T11:12:08.473Z"
+    },
+    {
+      "key": "video/handbooks/self-righteous-one/self-righteous-one-r03-v03.mp4",
+      "size": 4876427,
+      "modified": "2026-12-03T11:12:23.670Z"
+    },
+    {
+      "key": "video/handbooks/self-righteous-one/self-righteous-one-r04-v04.mp4",
+      "size": 6772901,
+      "modified": "2026-12-03T11:12:53.774Z"
+    },
+    {
+      "key": "video/handbooks/self-righteous-one/self-righteous-one-r05-v03.mp4",
+      "size": 6553314,
+      "modified": "2026-12-03T11:12:48.548Z"
+    },
+    {
+      "key": "video/handbooks/self-righteous-one/self-righteous-one-r06-v03.mp4",
+      "size": 6807736,
+      "modified": "2026-12-03T11:12:55.303Z"
+    },
+    {
+      "key": "video/handbooks/self-righteous-one/self-righteous-one-r07-v03.mp4",
+      "size": 2483732,
+      "modified": "2026-12-03T11:12:01.549Z"
+    },
+    {
+      "key": "video/handbooks/self-righteous-one/self-righteous-one-r08-v01.mp4",
+      "size": 3616604,
+      "modified": "2026-12-03T11:12:16.244Z"
+    },
+    {
+      "key": "video/handbooks/self-righteous-one/self-righteous-one-r09-v03.mp4",
+      "size": 3234577,
+      "modified": "2026-12-03T11:12:01.999Z"
+    },
+    {
+      "key": "video/handbooks/self-righteous-one/self-righteous-one-r10-v03.mp4",
+      "size": 5036603,
+      "modified": "2026-12-03T11:12:17.271Z"
+    },
+    {
+      "key": "video/handbooks/shame-bearer/shame-bearer-b01-v30.mp4",
+      "size": 2924416,
+      "modified": "2026-12-03T11:07:22.050Z"
+    },
+    {
+      "key": "video/handbooks/shame-bearer/shame-bearer-b02-v30.mp4",
+      "size": 2014679,
+      "modified": "2026-12-03T11:07:10.868Z"
+    },
+    {
+      "key": "video/handbooks/shame-bearer/shame-bearer-b03-v30.mp4",
+      "size": 1222476,
+      "modified": "2026-12-03T11:07:06.187Z"
+    },
+    {
+      "key": "video/handbooks/shame-bearer/shame-bearer-b04-v30.mp4",
+      "size": 2341122,
+      "modified": "2026-12-03T11:07:59.431Z"
+    },
+    {
+      "key": "video/handbooks/shame-bearer/shame-bearer-b05-v30.mp4",
+      "size": 2017069,
+      "modified": "2026-12-03T11:08:08.345Z"
+    },
+    {
+      "key": "video/handbooks/shame-bearer/shame-bearer-b06-v30.mp4",
+      "size": 1439285,
+      "modified": "2026-12-03T11:08:00.755Z"
+    },
+    {
+      "key": "video/handbooks/shame-bearer/shame-bearer-b07-v30.mp4",
+      "size": 1925270,
+      "modified": "2026-12-03T11:08:13.292Z"
+    },
+    {
+      "key": "video/handbooks/shame-bearer/shame-bearer-b08-v30.mp4",
+      "size": 1466698,
+      "modified": "2026-12-03T11:08:05.658Z"
+    },
+    {
+      "key": "video/handbooks/shame-bearer/shame-bearer-r01-v30.mp4",
+      "size": 2228164,
+      "modified": "2026-12-03T11:11:59.440Z"
+    },
+    {
+      "key": "video/handbooks/shame-bearer/shame-bearer-r02-v30.mp4",
+      "size": 1936353,
+      "modified": "2026-12-03T11:12:16.733Z"
+    },
+    {
+      "key": "video/handbooks/shame-bearer/shame-bearer-r03-v30.mp4",
+      "size": 1524184,
+      "modified": "2026-12-03T11:12:12.134Z"
+    },
+    {
+      "key": "video/handbooks/shame-bearer/shame-bearer-r04-v30.mp4",
+      "size": 3881658,
+      "modified": "2026-12-03T11:12:55.653Z"
+    },
+    {
+      "key": "video/handbooks/shame-bearer/shame-bearer-r05-v30.mp4",
+      "size": 2898480,
+      "modified": "2026-12-03T11:12:41.954Z"
+    },
+    {
+      "key": "video/handbooks/shame-bearer/shame-bearer-r06-v30.mp4",
+      "size": 1652880,
+      "modified": "2026-12-03T11:12:26.697Z"
+    },
+    {
+      "key": "video/handbooks/shame-bearer/shame-bearer-r07-v30.mp4",
+      "size": 2843135,
+      "modified": "2026-12-03T11:12:38.409Z"
+    },
+    {
+      "key": "video/handbooks/shame-bearer/shame-bearer-r08-v30.mp4",
+      "size": 1679543,
+      "modified": "2026-12-03T11:12:34.579Z"
+    },
+    {
+      "key": "video/handbooks/shame-bearer/shame-bearer-r09-v30.mp4",
+      "size": 2084523,
+      "modified": "2026-12-03T11:12:36.672Z"
+    },
+    {
+      "key": "video/handbooks/shame-bearer/shame-bearer-r10-v30.mp4",
+      "size": 2255710,
+      "modified": "2026-12-03T11:12:06.578Z"
+    },
+    {
+      "key": "video/handbooks/shame-bearer/shame-bearer-r11-v30.mp4",
+      "size": 2887085,
+      "modified": "2026-12-03T11:12:16.879Z"
+    },
+    {
+      "key": "video/handbooks/shame-bearer/shame-bearer-r12-v30.mp4",
+      "size": 1957510,
+      "modified": "2026-12-03T11:12:07.168Z"
+    },
+    {
+      "key": "video/handbooks/stonewaller/stonewaller-b01.mp4",
+      "size": 2666240,
+      "modified": "2026-11-11T04:52:52.964Z"
+    },
+    {
+      "key": "video/handbooks/stonewaller/stonewaller-b02.mp4",
+      "size": 2466363,
+      "modified": "2026-11-11T04:52:52.536Z"
+    },
+    {
+      "key": "video/handbooks/stonewaller/stonewaller-b03.mp4",
+      "size": 3245812,
+      "modified": "2026-11-11T04:52:53.374Z"
+    },
+    {
+      "key": "video/handbooks/stonewaller/stonewaller-b04.mp4",
+      "size": 2598968,
+      "modified": "2026-11-11T04:52:53.118Z"
+    },
+    {
+      "key": "video/handbooks/stonewaller/stonewaller-b05.mp4",
+      "size": 2301294,
+      "modified": "2026-11-11T04:52:52.273Z"
+    },
+    {
+      "key": "video/handbooks/stonewaller/stonewaller-b06.mp4",
+      "size": 2599073,
+      "modified": "2026-11-11T04:52:59.965Z"
+    },
+    {
+      "key": "video/handbooks/stonewaller/stonewaller-b07.mp4",
+      "size": 3016299,
+      "modified": "2026-11-11T04:53:02.878Z"
+    },
+    {
+      "key": "video/handbooks/stonewaller/stonewaller-r01.mp4",
+      "size": 3574255,
+      "modified": "2026-11-11T04:53:04.260Z"
+    },
+    {
+      "key": "video/handbooks/stonewaller/stonewaller-r02.mp4",
+      "size": 2649330,
+      "modified": "2026-11-11T04:53:02.867Z"
+    },
+    {
+      "key": "video/handbooks/stonewaller/stonewaller-r03.mp4",
+      "size": 3475225,
+      "modified": "2026-11-11T04:54:08.178Z"
+    },
+    {
+      "key": "video/handbooks/stonewaller/stonewaller-r04.mp4",
+      "size": 3874662,
+      "modified": "2026-11-11T04:54:09.025Z"
+    },
+    {
+      "key": "video/handbooks/stonewaller/stonewaller-r05.mp4",
+      "size": 2931245,
+      "modified": "2026-11-11T04:54:07.755Z"
+    },
+    {
+      "key": "video/handbooks/stonewaller/stonewaller-r06.mp4",
+      "size": 2575480,
+      "modified": "2026-11-11T04:54:06.567Z"
+    },
+    {
+      "key": "video/handbooks/stonewaller/stonewaller-r07.mp4",
+      "size": 2382618,
+      "modified": "2026-11-11T04:54:06.167Z"
+    },
+    {
+      "key": "video/handbooks/stonewaller/stonewaller-r08.mp4",
+      "size": 3453740,
+      "modified": "2026-11-11T04:54:15.812Z"
+    },
+    {
+      "key": "video/handbooks/stonewaller/stonewaller-r09.mp4",
+      "size": 3830798,
+      "modified": "2026-11-11T04:54:17.418Z"
+    },
+    {
+      "key": "video/handbooks/stonewaller/stonewaller-r10.mp4",
+      "size": 3302653,
+      "modified": "2026-11-11T04:54:17.094Z"
+    },
+    {
+      "key": "video/handbooks/stonewaller/stonewaller-r11.mp4",
+      "size": 4211134,
+      "modified": "2026-11-11T04:54:18.292Z"
+    },
+    {
+      "key": "video/handbooks/white-knight/white-knight-b01-v02.mp4",
+      "size": 3375778,
+      "modified": "2026-12-03T11:10:03.879Z"
+    },
+    {
+      "key": "video/handbooks/white-knight/white-knight-b02-v02.mp4",
+      "size": 3751963,
+      "modified": "2026-12-03T11:10:04.611Z"
+    },
+    {
+      "key": "video/handbooks/white-knight/white-knight-b03-v01.mp4",
+      "size": 2859509,
+      "modified": "2026-12-03T11:10:11.141Z"
+    },
+    {
+      "key": "video/handbooks/white-knight/white-knight-b04-v01.mp4",
+      "size": 2996634,
+      "modified": "2026-12-03T11:10:12.481Z"
+    },
+    {
+      "key": "video/handbooks/white-knight/white-knight-b05-v02.mp4",
+      "size": 3257413,
+      "modified": "2026-12-03T11:10:27.671Z"
+    },
+    {
+      "key": "video/handbooks/white-knight/white-knight-b06-v01.mp4",
+      "size": 3280344,
+      "modified": "2026-12-03T11:10:32.879Z"
+    },
+    {
+      "key": "video/handbooks/white-knight/white-knight-r01-v02.mp4",
+      "size": 3081592,
+      "modified": "2026-12-03T11:13:23.784Z"
+    },
+    {
+      "key": "video/handbooks/white-knight/white-knight-r02-v02.mp4",
+      "size": 3240371,
+      "modified": "2026-12-03T11:13:37.232Z"
+    },
+    {
+      "key": "video/handbooks/white-knight/white-knight-r03-v01.mp4",
+      "size": 3156440,
+      "modified": "2026-12-03T11:13:38.889Z"
+    },
+    {
+      "key": "video/handbooks/white-knight/white-knight-r04-v02.mp4",
+      "size": 2616472,
+      "modified": "2026-12-03T11:13:29.564Z"
+    },
+    {
+      "key": "video/handbooks/white-knight/white-knight-r05-v02.mp4",
+      "size": 3800694,
+      "modified": "2026-12-03T11:13:45.314Z"
+    },
+    {
+      "key": "video/handbooks/white-knight/white-knight-r06-v01.mp4",
+      "size": 3946575,
+      "modified": "2026-12-03T11:13:50.050Z"
+    },
+    {
+      "key": "video/handbooks/white-knight/white-knight-r07-v01.mp4",
+      "size": 3751328,
+      "modified": "2026-12-03T11:13:47.648Z"
+    },
+    {
+      "key": "video/handbooks/withdrawn-one/withdrawn-one-b01.mp4",
+      "size": 3977800,
+      "modified": "2026-11-11T04:56:06.485Z"
+    },
+    {
+      "key": "video/handbooks/withdrawn-one/withdrawn-one-b02.mp4",
+      "size": 3407323,
+      "modified": "2026-11-11T04:56:05.379Z"
+    },
+    {
+      "key": "video/handbooks/withdrawn-one/withdrawn-one-b03.mp4",
+      "size": 3153846,
+      "modified": "2026-11-11T04:56:04.834Z"
+    },
+    {
+      "key": "video/handbooks/withdrawn-one/withdrawn-one-b04.mp4",
+      "size": 2641192,
+      "modified": "2026-11-11T04:56:03.309Z"
+    },
+    {
+      "key": "video/handbooks/withdrawn-one/withdrawn-one-b05.mp4",
+      "size": 3906099,
+      "modified": "2026-11-11T04:56:06.478Z"
+    },
+    {
+      "key": "video/handbooks/withdrawn-one/withdrawn-one-b06.mp4",
+      "size": 3324016,
+      "modified": "2026-11-11T04:56:13.268Z"
+    },
+    {
+      "key": "video/handbooks/withdrawn-one/withdrawn-one-b07.mp4",
+      "size": 3745344,
+      "modified": "2026-11-11T04:56:17.767Z"
+    },
+    {
+      "key": "video/handbooks/withdrawn-one/withdrawn-one-b08.mp4",
+      "size": 3677256,
+      "modified": "2026-11-11T04:56:17.990Z"
+    },
+    {
+      "key": "video/handbooks/withdrawn-one/withdrawn-one-r01.mp4",
+      "size": 3204083,
+      "modified": "2026-11-11T04:56:18.137Z"
+    },
+    {
+      "key": "video/handbooks/withdrawn-one/withdrawn-one-r02.mp4",
+      "size": 3169264,
+      "modified": "2026-11-11T04:56:18.285Z"
+    },
+    {
+      "key": "video/handbooks/withdrawn-one/withdrawn-one-r03.mp4",
+      "size": 4868949,
+      "modified": "2026-11-11T04:56:27.229Z"
+    },
+    {
+      "key": "video/handbooks/withdrawn-one/withdrawn-one-r04.mp4",
+      "size": 3100660,
+      "modified": "2026-11-11T04:56:27.925Z"
+    },
+    {
+      "key": "video/handbooks/withdrawn-one/withdrawn-one-r05.mp4",
+      "size": 2549976,
+      "modified": "2026-11-11T04:56:27.792Z"
+    },
+    {
+      "key": "video/handbooks/withdrawn-one/withdrawn-one-r06.mp4",
+      "size": 2046733,
+      "modified": "2026-11-11T04:56:26.581Z"
+    },
+    {
+      "key": "video/handbooks/withdrawn-one/withdrawn-one-r07.mp4",
+      "size": 2459290,
+      "modified": "2026-11-11T04:56:27.579Z"
+    },
+    {
+      "key": "video/handbooks/withdrawn-one/withdrawn-one-r08.mp4",
+      "size": 3367601,
+      "modified": "2026-11-11T04:56:34.702Z"
+    },
+    {
+      "key": "video/handbooks/withdrawn-one/withdrawn-one-r09.mp4",
+      "size": 2475746,
+      "modified": "2026-11-11T04:56:34.916Z"
+    },
+    {
+      "key": "video/handbooks/withdrawn-one/withdrawn-one-r10.mp4",
+      "size": 3463349,
+      "modified": "2026-11-11T04:56:36.432Z"
+    },
+    {
+      "key": "video/handbooks/withdrawn-one/withdrawn-one-r11.mp4",
+      "size": 4393985,
+      "modified": "2026-11-11T04:56:37.226Z"
+    }
+  ]
+}

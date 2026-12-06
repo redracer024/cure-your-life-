@@ -14,7 +14,7 @@
 // their own parser with an explicit limit.
 
 import express from 'express';
-import { existsSync, createReadStream } from 'node:fs';
+import { existsSync, createReadStream, readFileSync, writeFileSync } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { basename, join, resolve, sep } from 'node:path';
@@ -34,10 +34,21 @@ import {
   takesForSketch,
   type CatalogMutation,
 } from '../video/catalog';
-import type { AppRole, VideoCatalogState } from '../video/types';
+import { collectionConfidence, collectionEvidence, editorialQueue } from '../video/collectionReview';
+import {
+  buildHandbookVideoMap,
+  parseHandbookObject,
+  patternKey,
+  type HandbookGuideRecord,
+  type HandbookVideoOverrides,
+  type ListingObject,
+} from '../media/handbookVideoSync';
+import { R2_MEDIA_BASE } from '../../data/patternMedia';
+import type { AppRole, SeriesKind, VideoCatalogState } from '../video/types';
 import { AuthorizedError, assertCapability, developmentStudioArmed, resolveVideoActor, type VideoCapability } from './videoAuth';
 import { getVideoStore } from './videoStore';
 import { ScanError, scanFolder } from './videoScan';
+import { loadHandbookGuideRegistry } from '../../../content-import/pattern-library/handbookGuideRegistry';
 
 const NO_STORE = { 'Cache-Control': 'no-store' } as const;
 
@@ -173,13 +184,20 @@ function collectionSummary(state: VideoCatalogState) {
   return state.collections.map((collection) => {
     const sketches = state.sketches.filter((sketch) => sketch.collectionId === collection.id);
     const views = sketches.map((sketch) => sketchView(state, sketch));
+    const evidence = collectionEvidence(state, collection);
+    const confidence = collectionConfidence(collection, evidence);
     return {
       id: collection.id,
       slug: collection.slug,
       title: collection.title,
+      proposedTitle: collection.proposedTitle,
       subtitle: collection.subtitle,
       eventYear: collection.eventYear,
       kind: collection.kind ?? 'event',
+      proposedKind: collection.proposedKind,
+      reviewState: collection.reviewState,
+      mergedIntoId: collection.mergedIntoId,
+      rejectedAt: collection.rejectedAt,
       confirmedAt: collection.confirmedAt ?? null,
       sourceLabel: collection.sourceLabel ?? null,
       state: collection.state,
@@ -188,6 +206,26 @@ function collectionSummary(state: VideoCatalogState) {
       publishedCount: views.filter((view) => view.publication === 'published').length,
       playableCount: views.filter((view) => view.availability === 'playable').length,
       unresolvedCount: views.filter((view) => !view.assignmentResolved || view.patterns.some((pattern) => pattern.state !== 'confirmed')).length,
+      readyCount: views.filter((view) => view.canPublish).length,
+      confidence: confidence.tier,
+      confidenceReasons: confidence.reasons,
+      evidence: {
+        submissionCount: evidence.submissionCount,
+        takeCount: evidence.takeCount,
+        fileCount: evidence.fileCount,
+        registeredCount: evidence.registeredCount,
+        sketchesWithFile: evidence.sketchesWithFile,
+        sketchesWithPrompt: evidence.sketchesWithPrompt,
+        sketchesWithResolvedAssignment: evidence.sketchesWithResolvedAssignment,
+        labelsConfirmed: evidence.labelsConfirmed,
+        labelsTotal: evidence.labelsTotal,
+        prefixes: evidence.prefixes,
+        duplicateTitles: evidence.duplicateTitles,
+        titleFromToken: evidence.titleFromToken,
+        namedInSource: evidence.namedInSource,
+        kindInferredFromCode: evidence.kindInferredFromCode,
+      },
+      decisions: (state.collectionDecisions ?? []).filter((decision) => decision.collectionId === collection.id).length,
     };
   });
 }
@@ -240,6 +278,38 @@ export function createStudioRouter(): express.Router {
         filesHashed: scan.filesHashed,
         truncated: scan.truncated,
       })),
+      // The last editorial acts, newest first, with the titles resolved so the
+      // history reads without a second lookup.
+      decisions: (state.collectionDecisions ?? [])
+        .slice(-40)
+        .reverse()
+        .map((decision) => ({
+          id: decision.id,
+          action: decision.action,
+          collectionId: decision.collectionId,
+          collectionTitle: state.collections.find((entry) => entry.id === decision.collectionId)?.title ?? decision.collectionId,
+          counterpartId: decision.counterpartId,
+          counterpartTitle: decision.counterpartId
+            ? state.collections.find((entry) => entry.id === decision.counterpartId)?.title ?? decision.counterpartId
+            : null,
+          actorId: decision.actorId,
+          decidedAt: decision.decidedAt,
+          note: decision.note,
+          movedSketches: decision.movedSketchIds.length,
+          before: decision.before,
+          after: decision.after,
+          undoneAt: decision.undoneAt,
+        })),
+      queue: (() => {
+        const queue = editorialQueue(state);
+        return {
+          readySketchCount: queue.readySketchCount,
+          blockedSketchCount: queue.blockedSketchCount,
+          publishedSketchCount: queue.publishedSketchCount,
+          collectionsReady: queue.collectionsReady,
+          byBlocker: queue.byBlocker,
+        };
+      })(),
     });
   });
 
@@ -522,12 +592,60 @@ export function createStudioRouter(): express.Router {
     },
   );
 
-  // Confirming a discovered collection ---------------------------------------
+  // Reviewing a discovered collection -----------------------------------------
   //
   // An import proposes a collection: its title is the parser's best reading of
   // the archive's own words, its kind is inferred from the code shape, and it
-  // is a private draft. This records the human's decision — the title, the
-  // event/handbook split — without ever publishing it.
+  // is a private draft. Confirming, renaming, reclassifying, merging, splitting
+  // and rejecting all go through the same append-only decision log, so each act
+  // keeps the state it replaced and can be undone. Nothing here publishes.
+  const COLLECTION_ACTIONS = ['confirm', 'rename', 'reclassify', 'merge', 'split', 'reject', 'reopen'] as const;
+  const collectionDecisionRoute = (method: 'post', path: string) => {
+    router[method](path, express.json({ limit: '32kb' }), async (req, res) => {
+      const store = getVideoStore();
+      if (!store) return sendError(res, 503, 'the video catalog is not configured on this server');
+      try {
+        const state = await store.read();
+        const resolved = await resolveVideoActor(req, state);
+        if (!resolved.actor) return sendError(res, resolved.status, resolved.reason);
+        assertCapability(resolved.actor, 'review');
+        const action = req.body?.action;
+        if (!COLLECTION_ACTIONS.includes(action)) throw new CatalogError('unknown collection action', 400);
+        const kind: SeriesKind | undefined = req.body?.kind === 'handbook' || req.body?.kind === 'event' ? req.body.kind : undefined;
+        const result = await store.update((current) => {
+          const next = applyMutation(current, {
+            kind: 'collection-decision',
+            collectionId: req.params.id,
+            action,
+            title: optionalString(req.body?.title) ?? undefined,
+            collectionKind: kind,
+            targetCollectionId: optionalString(req.body?.targetCollectionId) ?? undefined,
+            newSlug: optionalString(req.body?.newSlug) ?? undefined,
+            newTitle: optionalString(req.body?.newTitle) ?? undefined,
+            sketchIds: Array.isArray(req.body?.sketchIds)
+              ? req.body.sketchIds.filter((value: unknown): value is string => typeof value === 'string').slice(0, 500)
+              : undefined,
+            note: optionalString(req.body?.note),
+            actorId: resolved.actor!.userId,
+            now: new Date().toISOString(),
+          });
+          const decision = next.collectionDecisions[next.collectionDecisions.length - 1];
+          return { state: next, value: decision ?? null };
+        });
+        res.json({ ok: true, decision: result });
+      } catch (error) {
+        if (error instanceof AuthorizedError) return sendError(res, error.status, error.message);
+        if (error instanceof CatalogError) return sendError(res, error.status, error.message);
+        console.error('[studio] collection decision failed', error);
+        return sendError(res, 500, 'the collection decision could not be saved');
+      }
+    });
+  };
+  collectionDecisionRoute('post', '/api/studio/collections/:id/decision');
+
+  // The old confirm endpoint stays for existing callers; it now writes the same
+  // decision row instead of mutating the collection directly, so every confirm
+  // is undoable.
   router.post('/api/studio/collections/:id/confirm', express.json({ limit: '16kb' }), async (req, res) => {
     const store = getVideoStore();
     if (!store) return sendError(res, 503, 'the video catalog is not configured on this server');
@@ -536,20 +654,16 @@ export function createStudioRouter(): express.Router {
       const resolved = await resolveVideoActor(req, state);
       if (!resolved.actor) return sendError(res, resolved.status, resolved.reason);
       assertCapability(resolved.actor, 'review');
-      const title = typeof req.body?.title === 'string' ? req.body.title.trim().slice(0, 160) : undefined;
-      const kind = req.body?.kind === 'handbook' || req.body?.kind === 'event' ? req.body.kind : undefined;
-      if (title !== undefined && title.length === 0) throw new CatalogError('a collection needs a title', 400);
       await store.update((current) => {
-        const next = JSON.parse(JSON.stringify(current)) as VideoCatalogState;
-        const collection = next.collections.find((entry) => entry.id === req.params.id || entry.slug === req.params.id);
-        if (!collection) throw new CatalogError('unknown collection', 404);
-        if (title) collection.title = title;
-        if (kind) {
-          collection.kind = kind;
-          collection.seriesId = kind === 'handbook' ? HANDBOOK_SERIES_ID : EVENTS_SERIES_ID;
-        }
-        collection.confirmedAt = new Date().toISOString();
-        collection.confirmedBy = resolved.actor!.userId;
+        const next = applyMutation(current, {
+          kind: 'collection-decision',
+          collectionId: req.params.id,
+          action: 'confirm',
+          title: optionalString(req.body?.title) ?? undefined,
+          collectionKind: req.body?.kind === 'handbook' || req.body?.kind === 'event' ? req.body.kind : undefined,
+          actorId: resolved.actor!.userId,
+          now: new Date().toISOString(),
+        });
         return { state: next, value: null };
       });
       res.json({ ok: true });
@@ -559,6 +673,38 @@ export function createStudioRouter(): express.Router {
       console.error('[studio] collection confirm failed', error);
       return sendError(res, 500, 'the collection could not be confirmed');
     }
+  });
+
+  router.post('/api/studio/collection-decisions/:id/undo', express.json({ limit: '8kb' }), async (req, res) => {
+    const store = getVideoStore();
+    if (!store) return sendError(res, 503, 'the video catalog is not configured on this server');
+    try {
+      const state = await store.read();
+      const resolved = await resolveVideoActor(req, state);
+      if (!resolved.actor) return sendError(res, resolved.status, resolved.reason);
+      assertCapability(resolved.actor, 'review');
+      await store.update((current) => {
+        const next = applyMutation(current, {
+          kind: 'undo-collection-decision',
+          decisionId: req.params.id,
+          actorId: resolved.actor!.userId,
+          now: new Date().toISOString(),
+        });
+        return { state: next, value: null };
+      });
+      res.json({ ok: true });
+    } catch (error) {
+      if (error instanceof AuthorizedError) return sendError(res, error.status, error.message);
+      if (error instanceof CatalogError) return sendError(res, error.status, error.message);
+      console.error('[studio] collection undo failed', error);
+      return sendError(res, 500, 'the decision could not be undone');
+    }
+  });
+
+  // Exactly what is publishable now, computed by the same predicate the publish
+  // route enforces.
+  studioRoute(router, 'read', 'get', '/api/studio/editorial-queue', async (_req, res, { state }) => {
+    res.json(editorialQueue(state));
   });
 
   // Attaching an unresolved file ---------------------------------------------
@@ -883,7 +1029,241 @@ export function createStudioRouter(): express.Router {
     }
   });
 
+  // ---------------------------------------------------------------- handbook media (Video Studio R2 integration)
+  handbookMediaRoutes(router);
+
   return router;
+}
+
+// ---------------------------------------------------------------------------
+// Handbook media registration (Video Studio R2 integration)
+//
+// Video Studio uploads clips to R2 itself and then registers them here. This
+// router validates the handbook/chapter relationship against the manuscripts'
+// own guide registry before accepting anything, and records the decision as a
+// sync-script override so the generated mapping stays reproducible.
+// Uploading to R2 and publishing on the website stay separate, explicit steps:
+// register/link only associates, publication shows or hides the chapter video.
+// ---------------------------------------------------------------------------
+
+const HANDBOOK_OVERRIDES_PATH = 'content-import/media/handbook-video-overrides.json';
+const HANDBOOK_LISTING_PATH = 'content-import/media/r2-handbook-videos-listing.json';
+const HANDBOOK_MAP_PATH = 'src/data/handbookChapterVideoMap.json';
+const HANDBOOK_PUBLIC_REPORT = 'public/handbook-videos/sync-report.json';
+const HANDBOOK_STUDIO_STATUS = 'content-import/media/handbook-video-studio-status.json';
+
+/**
+ * The manuscripts as the app serves them, through the SAME registry the sync
+ * uses. The studio endpoint rebuilds the served map, so a local
+ * "first file in filename order" harvest here would regenerate it from the
+ * Martyr's superseded 16-chapter first edition — silently undoing the identity
+ * fix at the first rebuild, and rejecting assignments to chapters 17–18.
+ *
+ * A guide id that resolves ambiguously is a 503, not a guess: a rebuild from an
+ * unresolved corpus would rewrite the map readers are served.
+ */
+function readHandbookGuideRegistry(): HandbookGuideRecord[] {
+  const resolution = loadHandbookGuideRegistry();
+  if (resolution.problems.length > 0) {
+    throw new CatalogError(
+      `the manuscripts do not resolve: ${resolution.problems
+        .slice(0, 3)
+        .map((problem) => `${problem.code} ${problem.guideId ?? ''}`)
+        .join('; ')}`,
+      503,
+    );
+  }
+  if (resolution.guides.length === 0) {
+    throw new CatalogError('no handbook guides found in content-import/pattern-handbooks', 503);
+  }
+  return resolution.guides;
+}
+
+function readJsonFile(path: string, fallback: unknown): any {
+  if (!existsSync(path)) return fallback;
+  try {
+    return JSON.parse(readFileSync(path, 'utf8'));
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJsonFile(path: string, value: unknown): void {
+  writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);
+}
+
+function rebuildHandbookMap(
+  overrides: HandbookVideoOverrides,
+): { guides: number; chapters: number } {
+  const listing = readJsonFile(HANDBOOK_LISTING_PATH, null) as { objects?: ListingObject[] } | null;
+  if (!listing || !Array.isArray(listing.objects)) {
+    throw new CatalogError('the saved R2 listing is missing; run scripts/sync-handbook-videos.ts first', 503);
+  }
+  const guides = readHandbookGuideRegistry();
+  if (guides.length === 0) throw new CatalogError('no handbook guides found in content-import/pattern-handbooks', 503);
+  const result = buildHandbookVideoMap({ objects: listing.objects, guides, overrides });
+  const mapDoc = readJsonFile(HANDBOOK_MAP_PATH, {}) as Record<string, any>;
+  const mapGuides = (mapDoc.guides ?? {}) as Record<string, Record<string, unknown>>;
+  for (const [guideId, chapters] of Object.entries(result.guides)) {
+    mapGuides[guideId] = chapters as Record<string, unknown>;
+  }
+  // An explicit `null` override hides the chapter: drop it from the served map.
+  for (const [guideId, chapters] of Object.entries(overrides)) {
+    for (const [chapter, override] of Object.entries(chapters ?? {})) {
+      if (override === null || (typeof override === 'object' && (override as any)?.key === null)) {
+        delete (mapGuides[guideId] ?? {})[chapter];
+      }
+    }
+  }
+  mapDoc.guides = mapGuides;
+  mapDoc.listedAt = new Date().toISOString();
+  writeJsonFile(HANDBOOK_MAP_PATH, mapDoc);
+  const pub = readJsonFile(HANDBOOK_PUBLIC_REPORT, null);
+  if (pub && typeof pub === 'object') {
+    (pub as any).guides = mapGuides;
+    (pub as any).listedAt = mapDoc.listedAt;
+    writeJsonFile(HANDBOOK_PUBLIC_REPORT, pub);
+  }
+  return { guides: Object.keys(mapGuides).length, chapters: Object.values(mapGuides).reduce((n, c) => n + Object.keys(c).length, 0) };
+}
+
+function resolveHandbookTarget(
+  guides: readonly HandbookGuideRecord[],
+  patternSlug: string,
+  handbook: string,
+  chapter: number,
+): HandbookGuideRecord {
+  const want = handbook === 'brutal' ? 'brutal-guide' : 'recovery-guide';
+  const key = patternKey(patternSlug);
+  const owned = guides.filter((g) => patternKey(g.patternId) === key && g.contentType === want);
+  if (owned.length !== 1) {
+    throw new CatalogError(
+      owned.length === 0
+        ? `no ${handbook} handbook claims pattern "${patternSlug}"`
+        : `pattern "${patternSlug}" has ${owned.length} ${handbook} handbooks; refusing to guess`,
+      422,
+    );
+  }
+  const guide = owned[0]!;
+  if (!guide.chapters.includes(chapter)) {
+    throw new CatalogError(
+      `${guide.guideId} has chapters ${guide.chapters.join(', ') || 'none'}; no chapter ${chapter}`,
+      422,
+    );
+  }
+  return guide;
+}
+
+function handbookMediaRoutes(router: express.Router): void {
+  studioRoute(router, 'register', 'post', '/api/studio/handbook-media/register', async (req, res, { actorId }) => {
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const patternSlug = String(body.pattern_slug ?? '').trim().toLowerCase();
+    const handbook = String(body.handbook ?? '').trim().toLowerCase();
+    const chapter = Number(body.chapter);
+    const r2Key = String(body.r2_key ?? '').trim();
+    if (!patternSlug || (handbook !== 'brutal' && handbook !== 'recovery') || !Number.isInteger(chapter) || chapter < 1) {
+      throw new CatalogError('pattern_slug, handbook (brutal|recovery) and an integer chapter >= 1 are required', 400);
+    }
+    if (!r2Key.startsWith('video/handbooks/') || !r2Key.endsWith('.mp4')) {
+      throw new CatalogError('r2_key must be an object under video/handbooks/ ending in .mp4', 400);
+    }
+    // The key itself must agree with the claim: Brutal and Recovery are never interchanged.
+    const { parsed } = parseHandbookObject({ key: r2Key });
+    if (!parsed || !parsed.mode) throw new CatalogError('r2_key carries no recognizable b/r chapter trailer', 422);
+    const claimedMode = handbook === 'brutal' ? 'b' : 'r';
+    if (parsed.mode !== claimedMode || patternKey(parsed.folderToken) !== patternKey(patternSlug) || parsed.chapter !== chapter) {
+      throw new CatalogError(
+        `r2_key points at ${parsed.folderToken}/${parsed.mode}${parsed.chapter}, not ${patternSlug}/${claimedMode}${chapter}`,
+        422,
+      );
+    }
+    const guides = readHandbookGuideRegistry();
+    const guide = resolveHandbookTarget(guides, patternSlug, handbook, chapter);
+    const overrides = readJsonFile(HANDBOOK_OVERRIDES_PATH, {}) as HandbookVideoOverrides;
+    overrides[guide.guideId] = overrides[guide.guideId] ?? {};
+    (overrides[guide.guideId] as Record<string, unknown>)[String(chapter)] = r2Key;
+    writeJsonFile(HANDBOOK_OVERRIDES_PATH, overrides);
+    const counts = rebuildHandbookMap(overrides);
+    const status = readJsonFile(HANDBOOK_STUDIO_STATUS, {}) as Record<string, any>;
+    status[guide.guideId] = status[guide.guideId] ?? {};
+    status[guide.guideId][String(chapter)] = {
+      status: 'linked',
+      r2_key: r2Key,
+      clip_id: typeof body.clip_id === 'string' ? body.clip_id : null,
+      task_id: typeof body.task_id === 'string' ? body.task_id : null,
+      version: typeof body.version === 'number' ? body.version : parsed.version,
+      editorial_status: typeof body.editorial_status === 'string' ? body.editorial_status : null,
+      linkedBy: actorId,
+      linkedAt: new Date().toISOString(),
+    };
+    writeJsonFile(HANDBOOK_STUDIO_STATUS, status);
+    res.json({
+      ok: true,
+      guideId: guide.guideId,
+      chapter,
+      playbackUrl: `${R2_MEDIA_BASE}/${encodeURI(r2Key)}`,
+      mapping: counts,
+    });
+  });
+
+  studioRoute(router, 'publish', 'post', '/api/studio/handbook-media/publication', async (req, res, { actorId }) => {
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const patternSlug = String(body.pattern_slug ?? '').trim().toLowerCase();
+    const handbook = String(body.handbook ?? '').trim().toLowerCase();
+    const chapter = Number(body.chapter);
+    if (!patternSlug || (handbook !== 'brutal' && handbook !== 'recovery') || !Number.isInteger(chapter) || chapter < 1) {
+      throw new CatalogError('pattern_slug, handbook (brutal|recovery) and an integer chapter >= 1 are required', 400);
+    }
+    const guides = readHandbookGuideRegistry();
+    const guide = resolveHandbookTarget(guides, patternSlug, handbook, chapter);
+    const overrides = readJsonFile(HANDBOOK_OVERRIDES_PATH, {}) as HandbookVideoOverrides;
+    const published = body.published !== false;
+    if (published) {
+      // Publishing restores a hidden chapter; the R2 listing still holds the object.
+      if ((overrides[guide.guideId] as Record<string, unknown> | undefined)?.[String(chapter)] === null) {
+        delete (overrides[guide.guideId] as Record<string, unknown>)[String(chapter)];
+        writeJsonFile(HANDBOOK_OVERRIDES_PATH, overrides);
+      }
+    } else {
+      overrides[guide.guideId] = overrides[guide.guideId] ?? {};
+      (overrides[guide.guideId] as Record<string, unknown>)[String(chapter)] = null;
+      writeJsonFile(HANDBOOK_OVERRIDES_PATH, overrides);
+    }
+    const counts = rebuildHandbookMap(overrides);
+    const status = readJsonFile(HANDBOOK_STUDIO_STATUS, {}) as Record<string, any>;
+    status[guide.guideId] = status[guide.guideId] ?? {};
+    status[guide.guideId][String(chapter)] = {
+      ...(status[guide.guideId][String(chapter)] ?? {}),
+      status: published ? 'published' : 'unpublished',
+      changedBy: actorId,
+      changedAt: new Date().toISOString(),
+    };
+    writeJsonFile(HANDBOOK_STUDIO_STATUS, status);
+    res.json({ ok: true, guideId: guide.guideId, chapter, published, mapping: counts });
+  });
+
+  studioRoute(router, 'read', 'get', '/api/studio/handbook-media/coverage', async (req, res) => {
+    const patternSlug = String(req.query.pattern ?? '').trim().toLowerCase();
+    if (!patternSlug) throw new CatalogError('?pattern=<slug> is required', 400);
+    const guides = readHandbookGuideRegistry();
+    const key = patternKey(patternSlug);
+    const owned = guides.filter((g) => patternKey(g.patternId) === key);
+    const map = readJsonFile(HANDBOOK_MAP_PATH, { guides: {} }) as { guides: Record<string, Record<string, any>> };
+    const status = readJsonFile(HANDBOOK_STUDIO_STATUS, {}) as Record<string, any>;
+    res.json({
+      ok: true,
+      pattern: patternSlug,
+      guides: owned.map((g) => ({
+        guideId: g.guideId,
+        contentType: g.contentType,
+        chapters: g.chapters.map((chapter) => ({
+          chapter,
+          video: (map.guides?.[g.guideId]?.[String(chapter)] as any) ?? null,
+          studio: status[g.guideId]?.[String(chapter)] ?? null,
+        })),
+      })),
+    });
+  });
 }
 
 // ---------------------------------------------------------------------------

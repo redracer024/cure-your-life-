@@ -21,11 +21,65 @@ export interface VideoSeries {
   description: string | null;
 }
 
+export type CollectionReviewState = 'proposed' | 'confirmed' | 'rejected' | 'merged';
+
+export type CollectionAction = 'confirm' | 'rename' | 'reclassify' | 'merge' | 'split' | 'reject' | 'reopen';
+
+/**
+ * Everything an editorial decision can change, captured so it can be undone.
+ * `proposedTitle` / `proposedKind` are deliberately not here: the import's own
+ * reading of the archive is evidence and no decision may rewrite it.
+ */
+export interface VideoCollectionSnapshot {
+  title: string;
+  kind: SeriesKind;
+  seriesId: string;
+  subtitle: string | null;
+  confirmedAt: string | null;
+  confirmedBy: string | null;
+  reviewState: CollectionReviewState;
+  mergedIntoId: string | null;
+  rejectedAt: string | null;
+  rejectedBy: string | null;
+  state: VideoCollection['state'];
+  publishedAt: string | null;
+  publishedBy: string | null;
+}
+
+/**
+ * One editorial act on a discovered collection, append-only. `before`/`after`
+ * are snapshots, `movedSketchIds` is what a merge or split relocated, and
+ * `undoneAt` marks the decision as reversed without deleting its record.
+ */
+export interface VideoCollectionDecision {
+  id: string;
+  action: CollectionAction;
+  collectionId: string;
+  /** Merge: the collection that absorbed the sketches. Split: the one created. */
+  counterpartId: string | null;
+  actorId: string;
+  decidedAt: string;
+  note: string | null;
+  before: VideoCollectionSnapshot;
+  after: VideoCollectionSnapshot;
+  movedSketchIds: string[];
+  undoneAt: string | null;
+  undoneBy: string | null;
+}
+
 export interface VideoCollection {
   id: string;
   seriesId: string;
   slug: string;
   title: string;
+  /** The archive's own words, preserved verbatim; never rewritten by a rename. */
+  proposedTitle: string;
+  /** The kind the importer inferred; `kind` is the editorial decision. */
+  proposedKind: SeriesKind;
+  reviewState: CollectionReviewState;
+  mergedIntoId: string | null;
+  rejectedAt: string | null;
+  rejectedBy: string | null;
   subtitle: string | null;
   description: string | null;
   eventYear: number | null;
@@ -383,4 +437,6 @@ export interface VideoCatalogState {
   scans: VideoScan[];
   localFiles: VideoLocalFile[];
   roles: AppRoleRecord[];
+  /** Append-only editorial history for discovered collections. */
+  collectionDecisions: VideoCollectionDecision[];
 }

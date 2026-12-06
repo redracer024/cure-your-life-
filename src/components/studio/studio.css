@@ -711,3 +711,105 @@
 .studio-candidate p {
   margin: 0;
 }
+
+/* Collection review ------------------------------------------------------- */
+
+.studio-review-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.6);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.studio-review-bar__spacer {
+  flex: 1 1 auto;
+}
+
+.studio-review-bar select {
+  min-width: 12rem;
+}
+
+.studio-review-table td {
+  vertical-align: top;
+}
+
+.studio-review-table .studio-collection {
+  padding-left: 0;
+}
+
+.studio-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  max-width: 22rem;
+}
+
+.studio-review-actions .studio-button {
+  font-size: 0.7rem;
+  padding: 0.32rem 0.55rem;
+}
+
+.studio-reasons {
+  margin-top: 0.35rem;
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
+.studio-reasons summary {
+  cursor: pointer;
+  color: #c7d2fe;
+}
+
+.studio-reasons ul {
+  margin: 0.35rem 0 0 1rem;
+  padding: 0;
+  list-style: disc;
+}
+
+.studio-reasons__lead {
+  margin-top: 0.35rem;
+  max-width: 32rem;
+}
+
+/* A selection row: the checkbox is a decision about the sketch, the row is a
+   way into it. Keeping them separate stops a checkbox click opening a pane. */
+.studio-sketch-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.studio-sketch-item > input[type='checkbox'] {
+  margin-top: 0.9rem;
+}
+
+.studio-split {
+  border-color: rgba(201, 162, 39, 0.32);
+}
+
+.studio-split h3 {
+  margin-bottom: 0.25rem;
+}
+
+/* In the review table the collection is a link, not a card: the row is already
+   the surface, and a second bordered box inside it read like a text field. */
+.studio-review-table .studio-collection {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  gap: 0;
+  width: auto;
+}
+
+.studio-review-table .studio-collection:hover .studio-collection__title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

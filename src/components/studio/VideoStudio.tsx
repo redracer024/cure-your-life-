@@ -18,6 +18,9 @@ import {
   applyFolder,
   attachLocalFile,
   confirmCollection,
+  decideCollection,
+  undoCollectionDecision,
+  getEditorialQueue,
   applyImport,
   assignSubmissionRender,
   confirmCharacter,
@@ -36,9 +39,13 @@ import {
   setDevStudioToken,
   setPatternLink,
   setSketchPublication,
+  type EditorialQueueResponse,
   type FolderScanPreview,
   type ImportPreview,
   type StudioCollection,
+  type StudioCollectionDecision,
+  type StudioCollectionRow,
+  type StudioConfidence,
   type StudioSession,
   type StudioSketch,
   type StudioSketchDetail,
@@ -60,6 +67,7 @@ type View =
   | { kind: 'folder' }
   | { kind: 'import' }
   | { kind: 'collections' }
+  | { kind: 'queue' }
   | { kind: 'collection'; slug: string }
   | { kind: 'sketch'; slug: string; sketchId: string };
 
@@ -838,7 +846,7 @@ const SketchPane: React.FC<{ sketchId: string; onBack: () => void; onReload: () 
   const assignmentUnresolved = !sketch.assignmentResolved;
 
   return (
-    <section className="studio-pane" aria-label={`${sketch.code} ${sketch.title}`} data-testid="studio-sketch">
+    <section className="studio-pane" aria-label={`${sketch.code} ${sketch.title}`} data-testid="studio-sketch" data-sketch-id={sketch.id}>
       <button type="button" className="studio-back" onClick={onBack}>
         <ArrowLeft size={13} /> Back to the collection
       </button>
@@ -1343,6 +1351,532 @@ const SketchPane: React.FC<{ sketchId: string; onBack: () => void; onReload: () 
 /** Mirrors `DEV_TOKENS.owner` in lib/server/videoAuth; the server decides. */
 const DEV_OWNER_TOKEN = 'dev-owner';
 
+// ---------------------------------------------------------------------------
+// Collection review
+// ---------------------------------------------------------------------------
+
+const CONFIDENCE_TONE: Record<StudioConfidence, 'good' | 'warn' | 'bad' | 'quiet'> = {
+  confirmed: 'good',
+  strong: 'good',
+  probable: 'warn',
+  weak: 'bad',
+};
+
+const CONFIDENCE_LABEL: Record<StudioConfidence, string> = {
+  confirmed: 'confirmed',
+  strong: 'strong evidence',
+  probable: 'probable',
+  weak: 'weak evidence',
+};
+
+const REVIEW_LABEL: Record<string, string> = {
+  proposed: 'proposed',
+  confirmed: 'confirmed',
+  rejected: 'rejected',
+  merged: 'merged away',
+};
+
+/**
+ * The review queue for the collections an import discovered.
+ *
+ * Selection is what makes a 64-row review practical: confirm the batch that is
+ * obviously right, then drop back to the handful that need words. Every action
+ * appends to the decision history, and each row offers undo for its own last
+ * decision. Nothing on this screen publishes.
+ */
+const CollectionsPane: React.FC<{
+  rows: StudioCollectionRow[];
+  decisions: StudioCollectionDecision[];
+  onReload: () => Promise<void>;
+  onOpen: (slug: string) => void;
+}> = ({ rows, decisions, onReload, onOpen }) => {
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [showReviewed, setShowReviewed] = useState(false);
+  const [renameId, setRenameId] = useState<string | null>(null);
+  const [renameValue, setRenameValue] = useState('');
+  const [mergeTarget, setMergeTarget] = useState<string>('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const active = rows.filter((row) => row.reviewState !== 'merged' && row.reviewState !== 'rejected');
+  const visible = showReviewed ? rows : active;
+  const selectedRows = rows.filter((row) => selected.has(row.id));
+
+  const run = async (work: () => Promise<unknown>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await work();
+      await onReload();
+    } catch (caught) {
+      setError((caught as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toggle = (id: string) => {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const confirmSelected = () =>
+    run(async () => {
+      for (const row of selectedRows) {
+        if (row.reviewState === 'merged') continue;
+        await decideCollection(row.id, { action: 'confirm' });
+      }
+      setSelected(new Set());
+    });
+
+  const rejectSelected = () =>
+    run(async () => {
+      for (const row of selectedRows) {
+        if (row.reviewState === 'merged') continue;
+        await decideCollection(row.id, { action: 'reject' });
+      }
+      setSelected(new Set());
+    });
+
+  const lastOpenDecision = (collectionId: string) =>
+    decisions.find((decision) => decision.collectionId === collectionId && !decision.undoneAt) ?? null;
+
+  // Counted over every row, including the hidden rejected and merged ones —
+  // a queue that reports zero rejections because it hid them is lying.
+  const statusCounts: Record<string, number> = {};
+  for (const row of rows) {
+    const key = row.reviewState ?? 'proposed';
+    statusCounts[key] = (statusCounts[key] ?? 0) + 1;
+  }
+
+  return (
+    <section className="studio-pane" aria-label="Collections">
+      <div className="studio-pane__head">
+        <h2>Collection review</h2>
+        <p>
+          {rows.length} discovered collections: {statusCounts.proposed ?? 0} proposed, {statusCounts.confirmed ?? 0} confirmed,{' '}
+          {statusCounts.rejected ?? 0} rejected, {statusCounts.merged ?? 0} merged away. Confidence is derived from the
+          evidence the import kept — the archive's own words, how many labels resolve, how many sketches have prompts —
+          not from a guess about what a file shows.
+        </p>
+      </div>
+
+      {error && (
+        <p className="studio-alert studio-alert--bad" role="alert" data-testid="studio-review-error">
+          <AlertTriangle size={14} /> {error}
+        </p>
+      )}
+
+      <div className="studio-review-bar" data-testid="studio-review-bar">
+        <button
+          type="button"
+          className="studio-button"
+          onClick={() => setSelected(new Set(active.filter((row) => row.confidence === 'strong').map((row) => row.id)))}
+          data-testid="studio-review-select-strong"
+        >
+          Select strong evidence ({active.filter((row) => row.confidence === 'strong').length})
+        </button>
+        <button
+          type="button"
+          className="studio-button"
+          onClick={() => setSelected(new Set(active.filter((row) => row.reviewState === 'proposed').map((row) => row.id)))}
+          data-testid="studio-review-select-proposed"
+        >
+          Select all proposed ({active.filter((row) => row.reviewState === 'proposed').length})
+        </button>
+        <button type="button" className="studio-button" onClick={() => setSelected(new Set())} disabled={selected.size === 0}>
+          Clear
+        </button>
+        <button
+          type="button"
+          className="studio-button"
+          onClick={() => setShowReviewed((value) => !value)}
+          data-testid="studio-review-show-inactive"
+        >
+          {showReviewed ? 'Hide' : 'Show'} rejected and merged
+        </button>
+
+        <span className="studio-review-bar__spacer" />
+
+        <button
+          type="button"
+          className="studio-button studio-button--primary"
+          disabled={busy || selected.size === 0}
+          onClick={confirmSelected}
+          data-testid="studio-review-bulk-confirm"
+        >
+          <Check size={13} /> Confirm selected ({selected.size})
+        </button>
+        <button
+          type="button"
+          className="studio-button"
+          disabled={busy || selected.size === 0}
+          onClick={rejectSelected}
+          data-testid="studio-review-bulk-reject"
+        >
+          <CircleSlash size={13} /> Reject selected
+        </button>
+        <select
+          value={mergeTarget}
+          onChange={(event) => setMergeTarget(event.target.value)}
+          aria-label="Merge into collection"
+          data-testid="studio-review-merge-target"
+        >
+          <option value="">Merge into…</option>
+          {active
+            .filter((row) => !selected.has(row.id))
+            .map((row) => (
+              <option key={row.id} value={row.id}>
+                {row.title}
+              </option>
+            ))}
+        </select>
+        <button
+          type="button"
+          className="studio-button"
+          disabled={busy || selected.size === 0 || !mergeTarget}
+          onClick={() =>
+            run(async () => {
+              for (const row of selectedRows) {
+                if (row.id === mergeTarget) continue;
+                await decideCollection(row.id, { action: 'merge', targetCollectionId: mergeTarget });
+              }
+              setSelected(new Set());
+              setMergeTarget('');
+            })
+          }
+          data-testid="studio-review-merge"
+        >
+          Merge selected
+        </button>
+      </div>
+
+      <table className="studio-table studio-review-table" data-testid="studio-review-collections">
+        <thead>
+          <tr>
+            <th aria-label="Select" />
+            <th>Collection</th>
+            <th>Kind</th>
+            <th>Evidence</th>
+            <th>Review</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {visible.map((row) => {
+            const last = lastOpenDecision(row.id);
+            return (
+              <tr key={row.id} data-testid="studio-review-row" data-confidence={row.confidence} data-collection-slug={row.slug}>
+                <td>
+                  <input
+                    type="checkbox"
+                    checked={selected.has(row.id)}
+                    disabled={row.reviewState === 'merged'}
+                    onChange={() => toggle(row.id)}
+                    aria-label={`Select ${row.title}`}
+                    data-testid="studio-review-select"
+                  />
+                </td>
+                <td>
+                  {renameId === row.id ? (
+                    <span className="studio-inline">
+                      <input
+                        value={renameValue}
+                        onChange={(event) => setRenameValue(event.target.value)}
+                        aria-label={`New title for ${row.title}`}
+                        data-testid="studio-review-rename-input"
+                      />
+                      <button
+                        type="button"
+                        className="studio-button studio-button--primary"
+                        disabled={busy || renameValue.trim().length === 0}
+                        onClick={() =>
+                          run(async () => {
+                            await decideCollection(row.id, { action: 'rename', title: renameValue.trim() });
+                            setRenameId(null);
+                          })
+                        }
+                        data-testid="studio-review-save-rename"
+                      >
+                        Save
+                      </button>
+                      <button type="button" className="studio-button" onClick={() => setRenameId(null)}>
+                        Cancel
+                      </button>
+                    </span>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        className="studio-collection"
+                        onClick={() => onOpen(row.slug)}
+                        data-testid="studio-review-open"
+                      >
+                        <span className="studio-collection__title">{row.title}</span>
+                      </button>
+                      {row.proposedTitle && row.proposedTitle !== row.title && (
+                        <span className="studio-note" data-testid="studio-review-proposed">
+                          archive said “{row.proposedTitle}”{row.proposedKind && row.proposedKind !== row.kind ? ` · ${row.proposedKind}` : ''}
+                        </span>
+                      )}
+                      {row.evidence.prefixes.length > 1 && (
+                        <span className="studio-note">codes: {row.evidence.prefixes.join(' · ')}</span>
+                      )}
+                    </>
+                  )}
+                </td>
+                <td>
+                  <select
+                    value={row.kind ?? 'event'}
+                    onChange={(event) =>
+                      run(() => decideCollection(row.id, { action: 'reclassify', kind: event.target.value as 'event' | 'handbook' }))
+                    }
+                    aria-label={`Kind for ${row.title}`}
+                    data-testid="studio-review-kind"
+                  >
+                    <option value="event">event</option>
+                    <option value="handbook">handbook</option>
+                  </select>
+                </td>
+                <td>
+                  <Badge tone={CONFIDENCE_TONE[row.confidence]}>{CONFIDENCE_LABEL[row.confidence]}</Badge>
+                  <div className="studio-note" data-testid="studio-review-counts">
+                    {row.sketchCount} sketches · {row.evidence.fileCount} files · {row.evidence.takeCount} takes ·{' '}
+                    {row.evidence.labelsConfirmed}/{row.evidence.labelsTotal} labels
+                  </div>
+                  <details className="studio-reasons" data-testid="studio-review-reasons">
+                    <summary>Why</summary>
+                    <ul>
+                      {row.confidenceReasons.map((reason) => (
+                        <li key={reason}>{reason}</li>
+                      ))}
+                    </ul>
+                  </details>
+                  {row.confidenceReasons.length > 0 && (
+                    <p className="studio-note studio-reasons__lead" data-testid="studio-review-reason-lead">
+                      {row.confidenceReasons[0]}
+                    </p>
+                  )}
+                </td>
+                <td>
+                  <span data-testid="studio-review-state">
+                    <Badge tone={row.reviewState === 'confirmed' ? 'good' : row.reviewState === 'proposed' ? 'warn' : 'bad'}>
+                      {REVIEW_LABEL[row.reviewState ?? 'proposed']}
+                    </Badge>
+                  </span>
+                  <div className="studio-note">{row.decisions} decision(s)</div>
+                </td>
+                <td>
+                  <div className="studio-review-actions">
+                    {row.reviewState !== 'confirmed' && row.reviewState !== 'merged' && (
+                      <button
+                        type="button"
+                        className="studio-button"
+                        disabled={busy}
+                        onClick={() => run(() => decideCollection(row.id, { action: 'confirm' }))}
+                        data-testid="studio-review-confirm"
+                      >
+                        Confirm
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="studio-button"
+                      disabled={busy || row.reviewState === 'merged'}
+                      onClick={() => {
+                        setRenameId(row.id);
+                        setRenameValue(row.title);
+                      }}
+                      data-testid="studio-review-rename"
+                    >
+                      Rename
+                    </button>
+                    {row.reviewState === 'rejected' ? (
+                      <button
+                        type="button"
+                        className="studio-button"
+                        disabled={busy}
+                        onClick={() => run(() => decideCollection(row.id, { action: 'reopen' }))}
+                        data-testid="studio-review-reopen"
+                      >
+                        Reopen
+                      </button>
+                    ) : (
+                      row.reviewState !== 'merged' && (
+                        <button
+                          type="button"
+                          className="studio-button"
+                          disabled={busy}
+                          onClick={() => run(() => decideCollection(row.id, { action: 'reject' }))}
+                          data-testid="studio-review-reject"
+                        >
+                          Reject
+                        </button>
+                      )
+                    )}
+                    {row.reviewState === 'confirmed' && (
+                      <button
+                        type="button"
+                        className="studio-button"
+                        disabled={busy}
+                        onClick={() => run(() => decideCollection(row.id, { action: 'reopen' }))}
+                      >
+                        Reopen
+                      </button>
+                    )}
+                    {last && (
+                      <button
+                        type="button"
+                        className="studio-button"
+                        disabled={busy}
+                        onClick={() => run(() => undoCollectionDecision(last.id))}
+                        data-testid="studio-review-undo"
+                        title={`Undo ${last.action} from ${last.decidedAt.slice(0, 16).replace('T', ' ')}`}
+                      >
+                        Undo {last.action}
+                      </button>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+
+      <div className="studio-card" data-testid="studio-review-history">
+        <h3>Decision history</h3>
+        <p className="studio-note">
+          Every confirm, rename, reclassify, merge, split and rejection is kept with the state it replaced. Undo is a
+          stack: the newest open decision for a collection is the one that can be reversed.
+        </p>
+        {decisions.length === 0 ? (
+          <p className="studio-empty">No editorial decisions yet. The import's proposals are untouched.</p>
+        ) : (
+          <ul className="studio-rows">
+            {decisions.slice(0, 24).map((decision) => (
+              <li key={decision.id} data-testid="studio-review-decision">
+                <code>{decision.action}</code>
+                <span>
+                  {decision.collectionTitle}
+                  {decision.counterpartTitle ? ` → ${decision.counterpartTitle}` : ''}
+                  {decision.movedSketches > 0 ? ` (${decision.movedSketches} sketches moved)` : ''}
+                </span>
+                <span className="studio-note">{decision.decidedAt.slice(0, 16).replace('T', ' ')}</span>
+                {decision.undoneAt ? (
+                  <Badge tone="quiet">undone</Badge>
+                ) : (
+                  <button
+                    type="button"
+                    className="studio-button"
+                    disabled={busy}
+                    onClick={() => run(() => undoCollectionDecision(decision.id))}
+                    data-testid="studio-review-history-undo"
+                  >
+                    Undo
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  );
+};
+
+/** Exactly what is publishable now, grouped by collection. */
+const PublishQueuePane: React.FC<{ onOpen: (slug: string) => void }> = ({ onOpen }) => {
+  const [queue, setQueue] = useState<EditorialQueueResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    getEditorialQueue()
+      .then((next) => {
+        if (!cancelled) setQueue(next);
+      })
+      .catch((caught: Error) => {
+        if (!cancelled) setError(caught.message);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (error) return <p className="studio-alert studio-alert--bad" role="alert">{error}</p>;
+  if (!queue) return <p className="studio-empty" role="status"><Loader2 size={16} className="studio-spin" /> Building the queue…</p>;
+
+  const ready = queue.collections.filter((entry) => entry.readyCount > 0);
+  const waiting = queue.collections.filter((entry) => entry.readyCount === 0 && entry.blockedCount > 0);
+
+  return (
+    <section className="studio-pane" aria-label="Publish-ready queue" data-testid="studio-publish-queue">
+      <div className="studio-pane__head">
+        <h2>Publish-ready queue</h2>
+        <p>
+          {queue.readySketchCount} sketch(es) in {ready.length} collection(s) pass every publish check right now;{' '}
+          {queue.publishedSketchCount} are already published and {queue.blockedSketchCount} are blocked. This list is
+          computed by the same predicate the publish route enforces, so it is what the server will accept.
+        </p>
+      </div>
+
+      <table className="studio-table">
+        <thead>
+          <tr>
+            <th>Blocker</th>
+            <th>Sketches</th>
+          </tr>
+        </thead>
+        <tbody>
+          {queue.byBlocker.map((entry) => (
+            <tr key={entry.blocker} data-testid="studio-queue-blocker">
+              <td>{entry.blocker}</td>
+              <td>{entry.count}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h3>Ready now</h3>
+      {ready.length === 0 ? (
+        <p className="studio-empty" data-testid="studio-queue-empty">
+          No sketch is publishable yet. The blockers above are the whole distance; nothing has been published.
+        </p>
+      ) : (
+        <ul className="studio-rows">
+          {ready.map((entry) => (
+            <li key={entry.id} data-testid="studio-queue-collection">
+              <button type="button" className="studio-button" onClick={() => onOpen(entry.slug)}>
+                {entry.title}
+              </button>
+              <Badge tone="good">{entry.readyCount} ready</Badge>
+              <Badge tone="warn">{entry.confidence}</Badge>
+              <span className="studio-note">{entry.sketches.filter((sketch) => sketch.readiness === 'ready').map((sketch) => sketch.code).join(', ')}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <h3>Waiting</h3>
+      <ul className="studio-rows">
+        {waiting.map((entry) => (
+          <li key={entry.id} data-testid="studio-queue-waiting">
+            <span>{entry.title}</span>
+            <span className="studio-note">
+              {entry.blockers.map((blocker) => `${blocker.blocker} (${blocker.count})`).join(' · ')}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};
+
 export const VideoStudio: React.FC = () => {
   const [session, setSession] = useState<StudioSession | null>(null);
   const [sessionError, setSessionError] = useState<string | null>(null);
@@ -1402,6 +1936,19 @@ export const VideoStudio: React.FC = () => {
   const knownDevToken = useMemo(() => getDevStudioToken(), []);
   const [sketchFilter, setSketchFilter] = useState<'all' | 'file' | 'no-file' | 'unresolved' | 'unreviewed' | 'selected' | 'approved'>('all');
   const [sketchQuery, setSketchQuery] = useState('');
+  const [splitIds, setSplitIds] = useState<Set<string>>(new Set());
+  const [splitTitle, setSplitTitle] = useState('');
+
+  // A selection belongs to one collection; moving to another clears it so a
+  // split can never carry a sketch id across collections.
+  useEffect(() => {
+    setSplitIds(new Set());
+    setSplitTitle('');
+  }, [view.kind === 'collection' ? view.slug : null]);
+
+  const collectionMeta = collection
+    ? (collections?.collections.find((row) => row.slug === collection.collection.slug) ?? null)
+    : null;
 
   const filteredSketches = useMemo(() => {
     const sketches = collection?.sketches ?? [];
@@ -1529,11 +2076,19 @@ export const VideoStudio: React.FC = () => {
         </button>
         <button
           type="button"
-          className={view.kind !== 'import' && view.kind !== 'folder' ? 'is-active' : undefined}
+          className={view.kind !== 'import' && view.kind !== 'folder' && view.kind !== 'queue' ? 'is-active' : undefined}
           onClick={() => setView({ kind: 'collections' })}
           data-testid="studio-tab-collections"
         >
           Collections
+        </button>
+        <button
+          type="button"
+          className={view.kind === 'queue' ? 'is-active' : undefined}
+          onClick={() => setView({ kind: 'queue' })}
+          data-testid="studio-tab-queue"
+        >
+          Publish-ready
         </button>
         {collections && (
           <span className="studio-note" data-testid="studio-counts">
@@ -1547,24 +2102,18 @@ export const VideoStudio: React.FC = () => {
 
       {view.kind === 'import' && <ImportPane onApplied={reloadCatalog} />}
 
+      {view.kind === 'queue' && (
+        <PublishQueuePane onOpen={(slug) => setView({ kind: 'collection', slug })} />
+      )}
+
       {view.kind === 'collections' && collections && (
-        <section className="studio-pane" aria-label="Collections">
-          <h2>Collections</h2>
-          <ul className="studio-collections">
-            {collections.collections.map((entry) => (
-              <li key={entry.id}>
-                <button type="button" className="studio-collection" onClick={() => setView({ kind: 'collection', slug: entry.slug })} data-testid="studio-collection">
-                  <span className="studio-kicker">
-                    {entry.eventYear ?? '—'} · {entry.state}
-                  </span>
-                  <span className="studio-collection__title">{entry.title}</span>
-                  <span className="studio-note">
-                    {entry.sketchCount} sketches · {entry.playableCount} playable · {entry.publishedCount} published
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+        <>
+          <CollectionsPane
+            rows={collections.collections}
+            decisions={collections.decisions}
+            onReload={reloadCatalog}
+            onOpen={(slug) => setView({ kind: 'collection', slug })}
+          />
 
           {collections.rows.length > 0 && (
             <div className="studio-card">
@@ -1580,17 +2129,27 @@ export const VideoStudio: React.FC = () => {
               </ul>
             </div>
           )}
-        </section>
+        </>
       )}
 
       {view.kind === 'collection' && collection && (
         <section className="studio-pane" aria-label={collection.collection.title}>
           <div className="studio-collection-head">
-            <button type="button" className="studio-back" onClick={() => setView({ kind: 'collections' })}>
+            <button type="button" className="studio-back" onClick={() => setView({ kind: 'collections' })} data-testid="studio-back">
               <ArrowLeft size={13} /> Collections
             </button>
             <h2>{collection.collection.title}</h2>
             <p className="studio-note">{collection.collection.subtitle}</p>
+            {collectionMeta && (
+              <p className="studio-note" data-testid="studio-collection-meta">
+                {collectionMeta.kind} · {REVIEW_LABEL[collectionMeta.reviewState ?? 'proposed']} ·{' '}
+                {CONFIDENCE_LABEL[collectionMeta.confidence]} · {collectionMeta.evidence.fileCount} file(s) ·{' '}
+                {collectionMeta.evidence.labelsConfirmed}/{collectionMeta.evidence.labelsTotal} labels resolve
+                {collectionMeta.proposedTitle !== collectionMeta.title
+                  ? ` · archive said “${collectionMeta.proposedTitle}”`
+                  : ''}
+              </p>
+            )}
             <div className="studio-actions">
               <button
                 type="button"
@@ -1643,9 +2202,66 @@ export const VideoStudio: React.FC = () => {
             </span>
           </div>
 
+          {splitIds.size > 0 && (
+            <div className="studio-card studio-split" data-testid="studio-split-panel">
+              <h3>Split {splitIds.size} sketch(es) into a new collection</h3>
+              <p className="studio-note">
+                The moved sketches keep their codes, prompts, takes and files. The new collection starts as a private
+                draft and is recorded as confirmed, because a split is a person's decision rather than an import
+                proposal.
+              </p>
+              <div className="studio-inline">
+                <input
+                  value={splitTitle}
+                  onChange={(event) => setSplitTitle(event.target.value)}
+                  placeholder="Title for the new collection"
+                  aria-label="Title for the new collection"
+                  data-testid="studio-split-title"
+                />
+                <button
+                  type="button"
+                  className="studio-button studio-button--primary"
+                  disabled={splitTitle.trim().length === 0}
+                  onClick={async () => {
+                    await decideCollection(collection.collection.id, {
+                      action: 'split',
+                      sketchIds: [...splitIds],
+                      newTitle: splitTitle.trim(),
+                    }).catch((caught: Error) => setError(caught.message));
+                    setSplitIds(new Set());
+                    setSplitTitle('');
+                    await reloadCatalog();
+                    const refreshed = await getStudioCollection(collection.collection.slug).catch(() => null);
+                    if (refreshed) setCollection(refreshed);
+                  }}
+                  data-testid="studio-split-apply"
+                >
+                  Split selected
+                </button>
+                <button type="button" className="studio-button" onClick={() => setSplitIds(new Set())}>
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+
           <ul className="studio-sketch-list" data-testid="studio-sketch-list">
             {filteredSketches.map((sketch) => (
-              <li key={sketch.id}>
+              <li key={sketch.id} className="studio-sketch-item">
+                <input
+                  type="checkbox"
+                  checked={splitIds.has(sketch.id)}
+                  onChange={() =>
+                    setSplitIds((current) => {
+                      const next = new Set(current);
+                      if (next.has(sketch.id)) next.delete(sketch.id);
+                      else next.add(sketch.id);
+                      return next;
+                    })
+                  }
+                  aria-label={`Select ${sketch.code} for a split`}
+                  data-testid="studio-split-select"
+                />
                 <button type="button" className="studio-sketch-row" onClick={() => setView({ kind: 'sketch', slug: collection.collection.slug, sketchId: sketch.id })} data-testid="studio-sketch-row">
                   <span className="studio-kicker">{sketch.code}</span>
                   <span className="studio-sketch-row__title">{sketch.title}</span>
