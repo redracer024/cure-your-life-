@@ -5,7 +5,7 @@
 // not about the real archive. The last section then checks the invariants the
 // real catalog must satisfy after the upgrade.
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import {
   applyMutation,
   emptyCatalog,
@@ -289,9 +289,17 @@ console.log('confidence and the queue');
   check('the queue publishes nothing', ready.publications.length === 0);
 }
 
+// The operator's catalog holds a real archive's 1,045 scanned files and is
+// gitignored by design (`.local/`), so this section proves one machine's data,
+// not the code. It runs wherever that catalog exists and says so where it does
+// not, rather than failing a checkout that was never supposed to have it.
+const REAL_CATALOG = '.local/video-catalog/studio.json';
+
 console.log('the real catalog after upgrade');
-{
-  const real = upgradeCatalog(JSON.parse(readFileSync('.local/video-catalog/studio.json', 'utf8')) as VideoCatalogState);
+if (!existsSync(REAL_CATALOG)) {
+  console.log(`  skipped — no operator catalog at ${REAL_CATALOG}. Run the Studio once to create it; CI has none by design.`);
+} else {
+  const real = upgradeCatalog(JSON.parse(readFileSync(REAL_CATALOG, 'utf8')) as VideoCatalogState);
   check('every collection carries a proposed title', real.collections.every((entry) => typeof entry.proposedTitle === 'string' && entry.proposedTitle.length > 0));
   check('every collection carries a review state', real.collections.every((entry) => ['proposed', 'confirmed', 'rejected', 'merged'].includes(entry.reviewState)));
   check('the decision log starts empty', real.collectionDecisions.length === 0);
